@@ -481,19 +481,19 @@ export default async () => {
       expect(composerBlock(mail)).toBe(null);
     });
 
-    it('blocks the composer only in a Matrix room known to be encrypted', () => {
+    it('keeps the composer in an encrypted room, which the daemon can send to', () => {
       const room = (encrypted: boolean | null) => ({
         chatId: '!r',
         public: false,
         encrypted,
         memberCount: 2,
       });
-      const matrix = (id: string, encrypted: boolean | null) =>
-        entry({ id, backend: 'matrix', accountId: 'matrix-1', kind: 'group', room: room(encrypted) });
-      expect(composerBlock(matrix('a', true))).not.toBe(null);
-      expect(composerBlock(matrix('b', false))).toBe(null);
-      expect(composerBlock(matrix('c', null))).toBe(null);
-      expect(composerBlock(entry({ id: 'd', backend: 'matrix' }))).toBe(null);
+      // Since ADR 0019 an encrypted room is sendable: the send is routed to the daemon's live
+      // client. Whether one runs is not knowable here, so the send path answers it, not the list.
+      expect(composerBlock(entry({ id: 'a', room: room(true) }))).toBe(null);
+      expect(composerBlock(entry({ id: 'b', room: room(false) }))).toBe(null);
+      expect(composerBlock(entry({ id: 'c', room: room(null) }))).toBe(null);
+      expect(composerBlock(entry({ id: 'd' }))).toBe(null);
       // An XMPP room is encrypted by curlew itself (OMEMO, ADR 0022): the flag is a fact about
       // the room, never a reason to take the composer away.
       const xmpp = entry({
