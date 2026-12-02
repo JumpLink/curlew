@@ -11,6 +11,8 @@ import type EBook from 'gi://EBook?version=1.2';
 import type EBookContacts from 'gi://EBookContacts?version=1.2';
 import type EDataServer from 'gi://EDataServer?version=1.2';
 
+import { readSources } from '@gjsify/pim/eds';
+
 import { extractList, getRegistry, sourceGoaAccountId } from './eds.gjs.ts';
 import { gnomeError, isGnomeFailure } from './errors.ts';
 import { book, eds } from './libs.gjs.ts';
@@ -101,35 +103,24 @@ async function searchContactsImpl(options: SearchContactsOptions): Promise<Conta
   }
 
   const sexp = contactsLib.BookQuery.any_field_contains(query ?? '').to_string();
-  const results: ContactDTO[] = [];
-  let opened = 0;
-  let lastError: unknown = null;
-
-  for (const source of sources) {
-    if (results.length >= limit) break;
-    let client: EBook.BookClient;
-    try {
-      client = await connectBook(ebook, source);
-      opened++;
-    } catch (err) {
-      lastError = err;
-      continue;
-    }
-    try {
-      const contacts = extractList<EBookContacts.Contact>(await client.get_contacts(sexp, null));
-      for (const contact of contacts) {
-        results.push(mapContact(contact));
-        if (results.length >= limit) break;
+  // All books at once: a book whose backend never reports itself connected holds its connect for
+  // the full CONNECT_WAIT_SECONDS, and one after the other those waits added up (45 s for three).
+  const { items, opened, lastError } = await readSources(
+    sources,
+    (source) => connectBook(ebook, source),
+    async (client, source) => {
+      try {
+        return extractList<EBookContacts.Contact>(await client.get_contacts(sexp, null)).map(mapContact);
+      } catch (err) {
+        throw gnomeError(`get_contacts(${source.get_display_name()})`, err);
       }
-    } catch (err) {
-      throw gnomeError(`get_contacts(${source.get_display_name()})`, err);
-    }
-  }
+    },
+  );
 
   if (opened === 0 && sources.length > 0 && lastError) {
     throw gnomeError('connect address book', lastError);
   }
-  return results;
+  return items.slice(0, limit);
 }
 
 /**
