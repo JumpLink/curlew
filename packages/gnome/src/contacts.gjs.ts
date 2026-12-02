@@ -11,7 +11,7 @@ import type EBook from 'gi://EBook?version=1.2';
 import type EBookContacts from 'gi://EBookContacts?version=1.2';
 import type EDataServer from 'gi://EDataServer?version=1.2';
 
-import { readSources } from '@gjsify/pim/eds';
+import { createClientCache, readSources } from '@gjsify/pim/eds';
 
 import { extractList, getRegistry, sourceGoaAccountId } from './eds.gjs.ts';
 import { gnomeError, isGnomeFailure } from './errors.ts';
@@ -22,8 +22,17 @@ const DEFAULT_LIMIT = 50;
 /** Seconds BookClient.connect waits for the backend to be connected. */
 const CONNECT_WAIT_SECONDS = 15;
 
+/**
+ * One connected client per book for the life of the process, so a long-running MCP server or the
+ * window pays the connect wait once, not on every search. A client whose backend died (an
+ * evolution-addressbook-factory restart) leaves the cache and the next search connects again.
+ */
+const books = createClientCache<EBook.BookClient>((client, onDead) => {
+  client.connect('backend-died', onDead);
+});
+
 /** Promise wrapper around the static async BookClient.connect (callback-only in @girs). */
-function connectBook(lib: typeof EBook, source: EDataServer.Source): Promise<EBook.BookClient> {
+function openBook(lib: typeof EBook, source: EDataServer.Source): Promise<EBook.BookClient> {
   return new Promise((resolve, reject) => {
     lib.BookClient.connect(source, CONNECT_WAIT_SECONDS, null, (_src, res) => {
       try {
@@ -33,6 +42,10 @@ function connectBook(lib: typeof EBook, source: EDataServer.Source): Promise<EBo
       }
     });
   });
+}
+
+function connectBook(lib: typeof EBook, source: EDataServer.Source): Promise<EBook.BookClient> {
+  return books.get(source.get_uid(), () => openBook(lib, source));
 }
 
 function attrValue(attr: EBookContacts.VCardAttribute): string | null {
