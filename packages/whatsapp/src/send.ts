@@ -56,7 +56,7 @@ import { readFileSync } from 'node:fs';
 import type { WaEventMap, WaSendSocketHandle, WaSentMessage } from './api.ts';
 import { SERVER_ACK, toNumber } from './api.ts';
 import { subscribeMapped } from './events.ts';
-import { chatKindOf, parseJid, sendableJid } from './jid.ts';
+import { chatKindOf, isGroupJid, parseJid, sendableJid } from './jid.ts';
 import type { EventJournal } from './journal.ts';
 import { extractAttachments, remoteMessageId, type WhatsAppMapper } from './map.ts';
 
@@ -203,7 +203,7 @@ export class WhatsAppSender implements MessageSender {
    */
   async readSync(sync: SendingReadSync): Promise<void> {
     const to = this.recipient(sync.to);
-    if (sync.target.fromSelf === true) return;
+    if (sync.target.fromSelf === true || isGroupJid(parseJid(to))) return;
     this.requireJournal();
     await this.socket.ready();
     await this.socket.markRead(to, sync.target.remoteId);
@@ -233,6 +233,9 @@ export class WhatsAppSender implements MessageSender {
 
   async react(reaction: SendingReaction): Promise<void> {
     const to = this.recipient(reaction.to);
+    if (isGroupJid(parseJid(to)) && reaction.target.fromSelf !== true) {
+      throw new Error(_('curlew cannot react to other people\'s messages in WhatsApp groups yet — nothing was sent'));
+    }
     if (reaction.emoji === '') throw new Error(_('a reaction needs an emoji, or null to take it back'));
     this.requireJournal();
     await this.socket.ready();
@@ -290,6 +293,9 @@ export class WhatsAppSender implements MessageSender {
     if (files.length > 0) {
       if (message.replyTo) throw new Error(_('a reply to a WhatsApp message cannot carry files'));
       return this.sendFiles(to, message, files);
+    }
+    if (message.replyTo && isGroupJid(parseJid(to)) && message.replyTo.fromSelf !== true) {
+      throw new Error(_('curlew cannot reply to other people\'s messages in WhatsApp groups yet — nothing was sent'));
     }
     const quote = message.replyTo && {
       id: message.replyTo.remoteId,
@@ -434,13 +440,6 @@ export class WhatsAppSender implements MessageSender {
     if (jid && chatKindOf(jid) === 'broadcast') {
       throw new Error(
         _('curlew does not send status updates or broadcasts — send a message to a person instead'),
-      );
-    }
-    if (jid && chatKindOf(jid) === 'group') {
-      throw new Error(
-        _(
-          'curlew cannot send to a WhatsApp group: a group message is encrypted for every member, and curlew keeps no member list to do that with — send it from WhatsApp',
-        ),
       );
     }
     const target = sendableJid(to);

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-11-27 18:33+0100\n"
+"POT-Creation-Date: 2026-11-27 21:27+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -2583,7 +2583,7 @@ msgid "Could not fetch the attachment: {error}"
 msgstr "Der Anhang konnte nicht abgerufen werden: {error}"
 
 #: app/src/window/attachment-view.ts:184 app/src/window/attachment-view.ts:193
-#: app/src/window/conversation-list-model.ts:532
+#: app/src/window/conversation-list-model.ts:537
 #: app/src/window/conversation-model.ts:324
 #: app/src/window/conversation-model.ts:329
 msgid "Attachment"
@@ -2703,7 +2703,7 @@ msgid "The newest chat decides"
 msgstr "Der neueste Chat entscheidet"
 
 #: app/src/window/contact-page.ts:264 app/src/window/contact-page.ts:279
-#: app/src/window/conversation-list-model.ts:473
+#: app/src/window/conversation-list-model.ts:478
 msgid "Automatic"
 msgstr "Automatisch"
 
@@ -2818,8 +2818,8 @@ msgid "Yesterday"
 msgstr "Gestern"
 
 #: app/src/window/conversation-list-model.ts:277
-#: app/src/window/conversation-list-model.ts:742
-#: app/src/window/conversation-list-model.ts:1028
+#: app/src/window/conversation-list-model.ts:747
+#: app/src/window/conversation-list-model.ts:1033
 msgid "Note to self"
 msgstr "Notiz an mich"
 
@@ -2833,86 +2833,86 @@ msgstr[1] "Unbenannte Gruppe · {count} Mitglieder"
 msgid "Unnamed conversation"
 msgstr "Unbenannte Unterhaltung"
 
-#: app/src/window/conversation-list-model.ts:392
+#: app/src/window/conversation-list-model.ts:397
 msgid "Only via {protocol}, which has no address for this person"
 msgstr "Nur über {protocol}, das keine Adresse für diese Person hat"
 
-#: app/src/window/conversation-list-model.ts:396
+#: app/src/window/conversation-list-model.ts:401
 msgid "Encrypted rooms are not supported yet"
 msgstr "Verschlüsselte Räume werden noch nicht unterstützt"
 
-#: app/src/window/conversation-list-model.ts:405
+#: app/src/window/conversation-list-model.ts:410
 msgid "Sending to Signal groups is not supported yet"
 msgstr "Das Senden an Signal-Gruppen wird noch nicht unterstützt"
 
-#: app/src/window/conversation-list-model.ts:407
-msgid "Sending to WhatsApp groups is not supported yet"
-msgstr "Das Senden an WhatsApp-Gruppen wird noch nicht unterstützt"
+#: app/src/window/conversation-list-model.ts:412
+msgid "This WhatsApp group is not ready to send to yet"
+msgstr "An diese WhatsApp-Gruppe kann noch nicht gesendet werden"
 
-#: app/src/window/conversation-list-model.ts:409
+#: app/src/window/conversation-list-model.ts:414
 msgid "This Telegram chat is not ready to send to yet"
 msgstr "An diesen Telegram-Chat kann noch nicht gesendet werden"
 
-#: app/src/window/conversation-list-model.ts:411
+#: app/src/window/conversation-list-model.ts:416
 msgid "Sending to XMPP groups is not supported yet"
 msgstr "Das Senden an XMPP-Gruppen wird noch nicht unterstützt"
 
-#: app/src/window/conversation-list-model.ts:469
-#: app/src/window/conversation-list-model.ts:488
+#: app/src/window/conversation-list-model.ts:474
+#: app/src/window/conversation-list-model.ts:493
 msgid "Only via {protocol}"
 msgstr "Nur über {protocol}"
 
-#: app/src/window/conversation-list-model.ts:535
+#: app/src/window/conversation-list-model.ts:540
 msgid "You: {text}"
 msgstr "Du: {text}"
 
-#: app/src/window/conversation-list-model.ts:537
+#: app/src/window/conversation-list-model.ts:542
 msgid "{name}: {text}"
 msgstr "{name}: {text}"
 
-#: app/src/window/conversation-list-model.ts:567
+#: app/src/window/conversation-list-model.ts:572
 msgid "Public room · {count} member"
 msgid_plural "Public room · {count} members"
 msgstr[0] "Öffentlicher Raum · {count} Mitglied"
 msgstr[1] "Öffentlicher Raum · {count} Mitglieder"
 
-#: app/src/window/conversation-list-model.ts:568
+#: app/src/window/conversation-list-model.ts:573
 msgid "Room · {count} member"
 msgid_plural "Room · {count} members"
 msgstr[0] "Raum · {count} Mitglied"
 msgstr[1] "Raum · {count} Mitglieder"
 
-#: app/src/window/conversation-list-model.ts:905
+#: app/src/window/conversation-list-model.ts:910
 msgid "Favourites"
 msgstr "Favoriten"
 
-#: app/src/window/conversation-list-model.ts:906
+#: app/src/window/conversation-list-model.ts:911
 #: app/src/window/conversation-list.ts:780
 msgid "Unread"
 msgstr "Ungelesen"
 
-#: app/src/window/conversation-list-model.ts:907
+#: app/src/window/conversation-list-model.ts:912
 msgid "People"
 msgstr "Personen"
 
-#: app/src/window/conversation-list-model.ts:908
+#: app/src/window/conversation-list-model.ts:913
 msgid "Groups"
 msgstr "Gruppen"
 
-#: app/src/window/conversation-list-model.ts:948
+#: app/src/window/conversation-list-model.ts:953
 msgid "Muted"
 msgstr "Stummgeschaltet"
 
-#: app/src/window/conversation-list-model.ts:949
+#: app/src/window/conversation-list-model.ts:954
 msgid "Muted on {networks}"
 msgstr "Stummgeschaltet auf {networks}"
 
-#: app/src/window/conversation-list-model.ts:954
+#: app/src/window/conversation-list-model.ts:959
 #: app/src/window/conversation-list.ts:776
 msgid "Favourite"
 msgstr "Favorit"
 
-#: app/src/window/conversation-list-model.ts:959
+#: app/src/window/conversation-list-model.ts:964
 msgid "{count} unread message"
 msgid_plural "{count} unread messages"
 msgstr[0] "{count} ungelesene Nachricht"
@@ -4070,7 +4070,7 @@ msgstr "Mails als gelesen zu markieren ist hier nicht möglich"
 
 #: packages/imap/src/send.ts:86 packages/matrix/src/send.ts:442
 #: packages/signal/src/send.ts:536 packages/telegram/src/sender.ts:87
-#: packages/whatsapp/src/send.ts:452
+#: packages/whatsapp/src/send.ts:451
 msgid "sending to {address} is not granted for account {account}"
 msgstr "Das Senden an {address} ist für Konto {account} nicht freigegeben"
 
@@ -4902,24 +4902,24 @@ msgstr ""
 msgid "the WhatsApp connection is not open — no pictures"
 msgstr "Die WhatsApp-Verbindung ist nicht offen — keine Bilder"
 
-#: packages/whatsapp/src/client.ts:178
+#: packages/whatsapp/src/client.ts:200
 msgid "the WhatsApp connection closed: {reason}"
 msgstr "Die WhatsApp-Verbindung wurde geschlossen: {reason}"
 
-#: packages/whatsapp/src/client.ts:241 packages/whatsapp/src/client.ts:270
+#: packages/whatsapp/src/client.ts:264 packages/whatsapp/src/client.ts:294
 msgid "WhatsApp did not take the message — nothing was sent"
 msgstr "WhatsApp hat die Nachricht nicht angenommen — es wurde nichts gesendet"
 
-#: packages/whatsapp/src/client.ts:278
+#: packages/whatsapp/src/client.ts:302
 msgid "WhatsApp did not take the reaction — nothing was sent"
 msgstr "WhatsApp hat die Reaktion nicht angenommen — es wurde nichts gesendet"
 
-#: packages/whatsapp/src/client.ts:288
+#: packages/whatsapp/src/client.ts:312
 msgid "WhatsApp did not take the edit — nothing was sent"
 msgstr ""
 "WhatsApp hat die Bearbeitung nicht angenommen — es wurde nichts gesendet"
 
-#: packages/whatsapp/src/client.ts:293
+#: packages/whatsapp/src/client.ts:317
 msgid "WhatsApp did not take the deletion — nothing was sent"
 msgstr "WhatsApp hat die Löschung nicht angenommen — es wurde nichts gesendet"
 
@@ -5003,7 +5003,7 @@ msgstr "verknüpfe es mit `curlew accounts add whatsapp` neu"
 msgid "WhatsApp logged this device out ({reason}) — {hint}"
 msgstr "WhatsApp hat dieses Gerät abgemeldet ({reason}) — {hint}"
 
-#: packages/whatsapp/src/send.ts:180 packages/whatsapp/src/send.ts:269
+#: packages/whatsapp/src/send.ts:180 packages/whatsapp/src/send.ts:272
 msgid ""
 "a WhatsApp message holds at most {max} bytes of text, this one has {bytes} — "
 "shorten it"
@@ -5011,11 +5011,19 @@ msgstr ""
 "Eine WhatsApp-Nachricht fasst höchstens {max} Byte Text, diese hat {bytes} — "
 "kürze sie"
 
-#: packages/whatsapp/src/send.ts:236
+#: packages/whatsapp/src/send.ts:237
+msgid ""
+"curlew cannot react to other people's messages in WhatsApp groups yet — "
+"nothing was sent"
+msgstr ""
+"curlew kann in WhatsApp-Gruppen noch nicht auf Nachrichten anderer "
+"reagieren — es wurde nichts gesendet"
+
+#: packages/whatsapp/src/send.ts:239
 msgid "a reaction needs an emoji, or null to take it back"
 msgstr "eine Reaktion braucht ein Emoji, oder null zum Zurücknehmen"
 
-#: packages/whatsapp/src/send.ts:252 packages/whatsapp/src/send.ts:282
+#: packages/whatsapp/src/send.ts:255 packages/whatsapp/src/send.ts:285
 msgid ""
 "a message that arrived while curlew was connected could not be written down "
 "({reason}) — nothing was sent"
@@ -5023,16 +5031,24 @@ msgstr ""
 "Eine Nachricht, die eintraf, während curlew verbunden war, konnte nicht "
 "festgehalten werden ({reason}) — es wurde nichts gesendet"
 
-#: packages/whatsapp/src/send.ts:291
+#: packages/whatsapp/src/send.ts:294
 msgid "a reply to a WhatsApp message cannot carry files"
 msgstr "eine Antwort auf eine WhatsApp-Nachricht kann keine Dateien tragen"
 
-#: packages/whatsapp/src/send.ts:334
+#: packages/whatsapp/src/send.ts:298
+msgid ""
+"curlew cannot reply to other people's messages in WhatsApp groups yet — "
+"nothing was sent"
+msgstr ""
+"curlew kann in WhatsApp-Gruppen noch nicht auf Nachrichten anderer "
+"antworten — es wurde nichts gesendet"
+
+#: packages/whatsapp/src/send.ts:340
 msgid "{sent} of {total} files were sent, then {file} failed: {reason}"
 msgstr ""
 "{sent} von {total} Dateien wurden gesendet, dann scheiterte {file}: {reason}"
 
-#: packages/whatsapp/src/send.ts:366
+#: packages/whatsapp/src/send.ts:372
 msgid ""
 "WhatsApp returned no id for the message — it may have been sent; look at the "
 "chat before sending it again"
@@ -5040,7 +5056,7 @@ msgstr ""
 "WhatsApp hat keine ID für die Nachricht zurückgegeben — sie wurde "
 "möglicherweise gesendet; sieh in den Chat, bevor du sie erneut sendest"
 
-#: packages/whatsapp/src/send.ts:377
+#: packages/whatsapp/src/send.ts:383
 msgid ""
 "WhatsApp did not confirm the message within {seconds} s — it was handed "
 "over, but look at the chat before sending it again"
@@ -5048,7 +5064,7 @@ msgstr ""
 "WhatsApp hat die Nachricht nicht innerhalb von {seconds} s bestätigt — sie "
 "wurde übergeben, aber sieh in den Chat, bevor du sie erneut sendest"
 
-#: packages/whatsapp/src/send.ts:387
+#: packages/whatsapp/src/send.ts:393
 msgid ""
 "the message was sent, but a message that arrived at the same time could not "
 "be written down ({reason}) — it may be missing from the chat"
@@ -5057,7 +5073,7 @@ msgstr ""
 "konnte nicht festgehalten werden ({reason}) — sie fehlt möglicherweise im "
 "Chat"
 
-#: packages/whatsapp/src/send.ts:436
+#: packages/whatsapp/src/send.ts:442
 msgid ""
 "curlew does not send status updates or broadcasts — send a message to a "
 "person instead"
@@ -5065,17 +5081,7 @@ msgstr ""
 "curlew sendet keine Statusmeldungen oder Broadcasts — sende stattdessen eine "
 "Nachricht an eine Person"
 
-#: packages/whatsapp/src/send.ts:442
-msgid ""
-"curlew cannot send to a WhatsApp group: a group message is encrypted for "
-"every member, and curlew keeps no member list to do that with — send it from "
-"WhatsApp"
-msgstr ""
-"curlew kann nicht in eine WhatsApp-Gruppe senden: Eine Gruppennachricht wird "
-"für jedes Mitglied verschlüsselt, und curlew führt dafür keine "
-"Mitgliederliste — sende sie aus WhatsApp"
-
-#: packages/whatsapp/src/send.ts:466
+#: packages/whatsapp/src/send.ts:465
 msgid ""
 "{address} names one device of a person, not the person — drop the `:"
 "<device>` and use the id `conversations_list` shows for the chat"
@@ -5083,7 +5089,7 @@ msgstr ""
 "{address} benennt ein Gerät einer Person, nicht die Person — lass das `:"
 "<device>` weg und nimm die ID, die `conversations_list` für den Chat anzeigt"
 
-#: packages/whatsapp/src/send.ts:474
+#: packages/whatsapp/src/send.ts:473
 msgid ""
 "{address} is a phone number, not a WhatsApp chat id — a chat is filed under "
 "the LID whenever curlew knows one, so use the id `conversations_list` shows "
@@ -5093,7 +5099,7 @@ msgstr ""
 "unter der LID geführt, sobald curlew eine kennt, nimm also die ID, die "
 "`conversations_list` für den Chat anzeigt"
 
-#: packages/whatsapp/src/send.ts:481
+#: packages/whatsapp/src/send.ts:480
 msgid ""
 "{address} is not a WhatsApp chat id — use the id `conversations_list` shows "
 "for the chat (`<digits>@lid` or `<digits>@s.whatsapp.net`)"
@@ -5364,6 +5370,18 @@ msgid ""
 msgstr ""
 "{count} Geräte von {jid} tragen diesen Fingerabdruck, er benennt also keines "
 "— nichts wurde geändert"
+
+#~ msgid "Sending to WhatsApp groups is not supported yet"
+#~ msgstr "Das Senden an WhatsApp-Gruppen wird noch nicht unterstützt"
+
+#~ msgid ""
+#~ "curlew cannot send to a WhatsApp group: a group message is encrypted for "
+#~ "every member, and curlew keeps no member list to do that with — send it "
+#~ "from WhatsApp"
+#~ msgstr ""
+#~ "curlew kann nicht in eine WhatsApp-Gruppe senden: Eine Gruppennachricht "
+#~ "wird für jedes Mitglied verschlüsselt, und curlew führt dafür keine "
+#~ "Mitgliederliste — sende sie aus WhatsApp"
 
 #~ msgid ""
 #~ "No mail account yet. Once you add one, you can switch this on in its "
