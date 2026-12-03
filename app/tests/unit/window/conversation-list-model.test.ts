@@ -451,6 +451,13 @@ export default async () => {
       );
       expect(waReady.target).toBe('120363000000000001@g.us');
       expect(composerBlock(waReady)).toBe(null);
+      const xmppReady = toEntry(
+        conversation({ id: 'x2', backend: 'xmpp', accountId: 'xmpp-abc123', kind: 'group' }),
+        undefined,
+        { chatId: 'orga@rooms.example.org', public: null, encrypted: null, memberCount: null },
+      );
+      expect(xmppReady.target).toBe('orga@rooms.example.org');
+      expect(composerBlock(xmppReady)).toBe(null);
       const matrix = toEntry(conversation({ id: 'm9', backend: 'matrix', kind: 'group' }), undefined, {
         chatId: '!r:example.org',
         public: null,

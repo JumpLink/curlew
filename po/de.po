@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-11-27 21:27+0100\n"
+"POT-Creation-Date: 2026-12-03 15:47+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -2583,7 +2583,7 @@ msgid "Could not fetch the attachment: {error}"
 msgstr "Der Anhang konnte nicht abgerufen werden: {error}"
 
 #: app/src/window/attachment-view.ts:184 app/src/window/attachment-view.ts:193
-#: app/src/window/conversation-list-model.ts:542
+#: app/src/window/conversation-list-model.ts:543
 #: app/src/window/conversation-model.ts:324
 #: app/src/window/conversation-model.ts:329
 msgid "Attachment"
@@ -2703,7 +2703,7 @@ msgid "The newest chat decides"
 msgstr "Der neueste Chat entscheidet"
 
 #: app/src/window/contact-page.ts:264 app/src/window/contact-page.ts:279
-#: app/src/window/conversation-list-model.ts:483
+#: app/src/window/conversation-list-model.ts:484
 msgid "Automatic"
 msgstr "Automatisch"
 
@@ -2818,8 +2818,8 @@ msgid "Yesterday"
 msgstr "Gestern"
 
 #: app/src/window/conversation-list-model.ts:277
-#: app/src/window/conversation-list-model.ts:752
-#: app/src/window/conversation-list-model.ts:1038
+#: app/src/window/conversation-list-model.ts:753
+#: app/src/window/conversation-list-model.ts:1039
 msgid "Note to self"
 msgstr "Notiz an mich"
 
@@ -2833,86 +2833,86 @@ msgstr[1] "Unbenannte Gruppe · {count} Mitglieder"
 msgid "Unnamed conversation"
 msgstr "Unbenannte Unterhaltung"
 
-#: app/src/window/conversation-list-model.ts:396
+#: app/src/window/conversation-list-model.ts:397
 msgid "Only via {protocol}, which has no address for this person"
 msgstr "Nur über {protocol}, das keine Adresse für diese Person hat"
 
-#: app/src/window/conversation-list-model.ts:403
+#: app/src/window/conversation-list-model.ts:404
 msgid "Encrypted rooms are not supported yet"
 msgstr "Verschlüsselte Räume werden noch nicht unterstützt"
 
-#: app/src/window/conversation-list-model.ts:413
+#: app/src/window/conversation-list-model.ts:414
 msgid "Sending to Signal groups is not supported yet"
 msgstr "Das Senden an Signal-Gruppen wird noch nicht unterstützt"
 
-#: app/src/window/conversation-list-model.ts:415
+#: app/src/window/conversation-list-model.ts:416
 msgid "Sending to WhatsApp groups is not supported yet"
 msgstr "Das Senden an WhatsApp-Gruppen wird noch nicht unterstützt"
 
-#: app/src/window/conversation-list-model.ts:417
+#: app/src/window/conversation-list-model.ts:418
 msgid "This Telegram chat is not ready to send to yet"
 msgstr "An diesen Telegram-Chat kann noch nicht gesendet werden"
 
-#: app/src/window/conversation-list-model.ts:421
+#: app/src/window/conversation-list-model.ts:422
 msgid "This XMPP room is not ready to send to yet"
 msgstr "An diesen XMPP-Raum kann noch nicht gesendet werden"
 
-#: app/src/window/conversation-list-model.ts:479
-#: app/src/window/conversation-list-model.ts:498
+#: app/src/window/conversation-list-model.ts:480
+#: app/src/window/conversation-list-model.ts:499
 msgid "Only via {protocol}"
 msgstr "Nur über {protocol}"
 
-#: app/src/window/conversation-list-model.ts:545
+#: app/src/window/conversation-list-model.ts:546
 msgid "You: {text}"
 msgstr "Du: {text}"
 
-#: app/src/window/conversation-list-model.ts:547
+#: app/src/window/conversation-list-model.ts:548
 msgid "{name}: {text}"
 msgstr "{name}: {text}"
 
-#: app/src/window/conversation-list-model.ts:577
+#: app/src/window/conversation-list-model.ts:578
 msgid "Public room · {count} member"
 msgid_plural "Public room · {count} members"
 msgstr[0] "Öffentlicher Raum · {count} Mitglied"
 msgstr[1] "Öffentlicher Raum · {count} Mitglieder"
 
-#: app/src/window/conversation-list-model.ts:578
+#: app/src/window/conversation-list-model.ts:579
 msgid "Room · {count} member"
 msgid_plural "Room · {count} members"
 msgstr[0] "Raum · {count} Mitglied"
 msgstr[1] "Raum · {count} Mitglieder"
 
-#: app/src/window/conversation-list-model.ts:915
+#: app/src/window/conversation-list-model.ts:916
 msgid "Favourites"
 msgstr "Favoriten"
 
-#: app/src/window/conversation-list-model.ts:916
+#: app/src/window/conversation-list-model.ts:917
 #: app/src/window/conversation-list.ts:780
 msgid "Unread"
 msgstr "Ungelesen"
 
-#: app/src/window/conversation-list-model.ts:917
+#: app/src/window/conversation-list-model.ts:918
 msgid "People"
 msgstr "Personen"
 
-#: app/src/window/conversation-list-model.ts:918
+#: app/src/window/conversation-list-model.ts:919
 msgid "Groups"
 msgstr "Gruppen"
 
-#: app/src/window/conversation-list-model.ts:958
+#: app/src/window/conversation-list-model.ts:959
 msgid "Muted"
 msgstr "Stummgeschaltet"
 
-#: app/src/window/conversation-list-model.ts:959
+#: app/src/window/conversation-list-model.ts:960
 msgid "Muted on {networks}"
 msgstr "Stummgeschaltet auf {networks}"
 
-#: app/src/window/conversation-list-model.ts:964
+#: app/src/window/conversation-list-model.ts:965
 #: app/src/window/conversation-list.ts:776
 msgid "Favourite"
 msgstr "Favorit"
 
-#: app/src/window/conversation-list-model.ts:969
+#: app/src/window/conversation-list-model.ts:970
 msgid "{count} unread message"
 msgid_plural "{count} unread messages"
 msgstr[0] "{count} ungelesene Nachricht"

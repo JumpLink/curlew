@@ -354,8 +354,10 @@ export function toEntry(
     target:
       conversation.backend === 'matrix'
         ? targetOf(conversation, room)
-        : (conversation.backend === 'telegram' || conversation.backend === 'whatsapp') &&
-            conversation.kind === 'group'
+        : conversation.kind === 'group' &&
+            (conversation.backend === 'telegram' ||
+              conversation.backend === 'whatsapp' ||
+              conversation.backend === 'xmpp')
           ? targetOf(conversation, room)
           : (selfAddressOf(conversation, identity) ?? targetOf(conversation)),
     emailChat: conversation.emailChat,
