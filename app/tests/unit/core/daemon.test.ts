@@ -177,6 +177,12 @@ function quietLink(): XmppLink {
     sendCorrection: async () => {},
     sendRetraction: async () => {},
     sendEncrypted: async () => {},
+    roomInfo: async () => null,
+    joinRoom: async () => {
+      throw new Error('no rooms in this fake');
+    },
+    leaveRoom: async () => {},
+    roomMembers: async () => [],
     uploadSlot: async () => {
       throw new Error('no upload in this fake');
     },

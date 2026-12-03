@@ -24,7 +24,7 @@ const PERMIT: SendPermit = { account: ACCOUNT, addresses: [PEER] };
 interface Sent {
   to: string;
   body?: string;
-  reply?: { id: string; author: string };
+  reply?: { id: string; author: string | null };
   reaction?: { target: string; emojis: readonly string[] };
   correction?: { target: string; body: string };
   retraction?: { target: string };
@@ -55,6 +55,12 @@ function fakeLink(sent: Sent[]): XmppLink {
     sendEncrypted: async (to, _id, _stanza, _fallback, reply) => {
       sent.push({ to, ...(reply ? { reply } : {}), encrypted: true });
     },
+    roomInfo: async () => null,
+    joinRoom: async () => {
+      throw new Error('no rooms in this fake');
+    },
+    leaveRoom: async () => {},
+    roomMembers: async () => [],
     uploadSlot: async () => {
       throw new Error('no upload in this test');
     },
@@ -72,6 +78,9 @@ const omemo = (): GrantedOmemo =>
     decrypt: async () => [],
     encrypts: async () => true,
     encrypt: async () => ({ senderDeviceId: 1, keys: [], iv: new Uint8Array(12) }) as EncryptedStanza,
+    encryptsGroup: async () => true,
+    encryptGroup: async () => ({ senderDeviceId: 1, keys: [], iv: new Uint8Array(12) }) as EncryptedStanza,
+    requires: () => false,
     close: () => {},
   }) as GrantedOmemo;
 

@@ -210,6 +210,9 @@ export class XmppBackend implements ChatBackend, SendBackend {
       decrypt: omemo.decrypt,
       encrypt: (to, text) => omemo.encrypt(to, text),
       encrypts: (to) => omemo.encrypts(to),
+      encryptGroup: (members, text) => omemo.encryptGroup(members, text),
+      encryptsGroup: (members) => omemo.encryptsGroup(members),
+      requires: (jid) => omemo.requires(jid),
       close: () => store.close(),
     });
   }

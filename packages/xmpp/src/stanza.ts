@@ -53,7 +53,10 @@ export const NS = {
   reply: 'urn:xmpp:reply:0',
   reactions: 'urn:xmpp:reactions:0',
   fallback: 'urn:xmpp:fallback:0',
+  muc: 'http://jabber.org/protocol/muc',
   mucUser: 'http://jabber.org/protocol/muc#user',
+  mucAdmin: 'http://jabber.org/protocol/muc#admin',
+  stanzas: 'urn:ietf:params:xml:ns:xmpp-stanzas',
   omemoLegacy: 'eu.siacs.conversations.axolotl',
   omemo: 'urn:xmpp:omemo:2',
   openpgp: 'urn:xmpp:openpgp:0',
@@ -77,6 +80,20 @@ export function bareJid(jid: string): string {
 export function resourceOf(jid: string): string | null {
   const slash = jid.indexOf('/');
   return slash === -1 ? null : jid.slice(slash + 1);
+}
+
+/**
+ * The nick to join a room under when no bookmark names one: the account's local part.
+ *
+ * It must be derived the same way everywhere, because it is also what the archive's copy of our
+ * own messages carries as the occupant resource — `isFromSelf` recognises a room echo by it, and
+ * a nick that differed between the join and the mapping would make every message we sent into a
+ * room look like a stranger's.
+ */
+export function defaultNick(jid: string): string {
+  const bare = bareJid(jid);
+  const at = bare.indexOf('@');
+  return at === -1 ? bare : bare.slice(0, at);
 }
 
 /** The domain of a JID. */
@@ -184,6 +201,153 @@ export function parseVcardPhoto(vcard: XmlElement | undefined): { bytes: Uint8Ar
 
 export const rosterQuery = () => xml('query', { xmlns: NS.roster });
 export const discoInfoQuery = () => xml('query', { xmlns: NS.discoInfo });
+
+// ── rooms (XEP-0045) ────────────────────────────────────────────────────
+
+/**
+ * What a room's disco#info says about it.
+ *
+ * Only the facts the send path needs: that the address IS a room, and the two properties that
+ * together decide whether it can be encrypted (ADR 0022 §4). Without `nonAnonymous` the room
+ * never discloses who its occupants are, so there is nobody to encrypt to; without
+ * `membersOnly` the set of people who can read along is open-ended and changes behind our back.
+ */
+export interface RoomInfo {
+  /** The room's bare JID. */
+  jid: string;
+  name: string | null;
+  /** Every occupant's real address is visible to every occupant (`muc_nonanonymous`). */
+  nonAnonymous: boolean;
+  /** Only members may enter (`muc_membersonly`). */
+  membersOnly: boolean;
+}
+
+/**
+ * The room behind a disco#info result, or null when the address is not a room.
+ *
+ * Null rather than a throw: asking is how the send path tells a room from a person, and "this is
+ * a contact" is the ordinary answer, not a failure.
+ */
+export function parseRoomInfo(jid: string, query: XmlElement | undefined): RoomInfo | null {
+  if (!query) return null;
+  const identity = query.getChildren('identity').find((i) => i.attrs.category === 'conference');
+  const features = parseDiscoFeatures(query);
+  if (!identity && !features.has(NS.muc)) return null;
+  return {
+    jid: bareJid(jid),
+    name: identity?.attrs.name?.trim() || null,
+    nonAnonymous: features.has('muc_nonanonymous'),
+    membersOnly: features.has('muc_membersonly'),
+  };
+}
+
+/**
+ * The join presence (XEP-0045 §7.2): available to `room/nick` with the MUC element that makes it
+ * a join rather than directed presence.
+ *
+ * No history is asked for (`maxchars='0'`). What curlew shows comes from the room's archive
+ * (MAM), and a replay would arrive as live stanzas the index never reads — on every reconnect.
+ */
+export function joinPresence(room: string, nick: string) {
+  return xml(
+    'presence',
+    { to: `${bareJid(room)}/${nick}` },
+    xml('x', { xmlns: NS.muc }, xml('history', { maxchars: '0' })),
+  );
+}
+
+/** Leave the room (XEP-0045 §7.14). */
+export function leavePresence(room: string, nick: string) {
+  return xml('presence', { to: `${bareJid(room)}/${nick}`, type: 'unavailable' });
+}
+
+/** The RFC 6120 conditions a stanza error can carry; a fixed list, so no element walk is needed. */
+const STANZA_CONDITIONS = [
+  'bad-request',
+  'conflict',
+  'feature-not-implemented',
+  'forbidden',
+  'gone',
+  'internal-server-error',
+  'item-not-found',
+  'jid-malformed',
+  'not-acceptable',
+  'not-allowed',
+  'not-authorized',
+  'policy-violation',
+  'recipient-unavailable',
+  'redirect',
+  'registration-required',
+  'remote-server-not-found',
+  'remote-server-timeout',
+  'resource-constraint',
+  'service-unavailable',
+  'subscription-required',
+  'unexpected-request',
+] as const;
+
+/**
+ * The condition of a stanza's `<error/>`, or null when it carries none. Never the error text,
+ * which a server may fill with anything.
+ */
+export function errorCondition(stanza: XmlElement): string | null {
+  const error = stanza.getChild('error');
+  if (!error) return null;
+  for (const condition of STANZA_CONDITIONS) {
+    if (error.getChild(condition, NS.stanzas)) return condition;
+  }
+  return 'undefined-condition';
+}
+
+/** One occupant's presence in a room — what a join and a member fan-out read from it. */
+export interface OccupantPresence {
+  /** The room's bare JID. */
+  room: string;
+  /** The occupant's nick (the resource of the room JID they are present as). */
+  nick: string;
+  /** Their real bare JID, where the room discloses it (non-anonymous). */
+  jid: string | null;
+  /** The server marked this presence as ours (status 110): the join is complete. */
+  self: boolean;
+  /** The occupant left (`type='unavailable'`). */
+  gone: boolean;
+  /** The room refused us — the RFC 6120 condition, for a presence of `type='error'`. */
+  error: string | null;
+}
+
+/** A presence from `room`, parsed; null for a presence from anywhere else. */
+export function parseOccupantPresence(stanza: XmlElement, room: string): OccupantPresence | null {
+  if (stanza.name !== 'presence' || !stanza.attrs.from) return null;
+  const from = stanza.attrs.from;
+  const bare = bareJid(room);
+  if (bareJid(from) !== bare) return null;
+  const nick = resourceOf(from);
+  if (nick === null) return null;
+  const x = stanza.getChild('x', NS.mucUser);
+  const real = x?.getChild('item')?.attrs.jid;
+  return {
+    room: bare,
+    nick,
+    jid: real ? bareJid(real) : null,
+    // 110 is the server saying "this one is you", and it is the only reliable way to know: a
+    // room may hand out a different nick than the one asked for (conflict resolution).
+    self: (x?.getChildren('status') ?? []).some((s) => s.attrs.code === '110'),
+    gone: stanza.attrs.type === 'unavailable',
+    error: stanza.attrs.type === 'error' ? (errorCondition(stanza) ?? 'undefined-condition') : null,
+  };
+}
+
+/** `<query xmlns='…muc#admin'><item affiliation='…'/>` — ask a room for one affiliation list. */
+export const affiliationQuery = (affiliation: string) =>
+  xml('query', { xmlns: NS.mucAdmin }, xml('item', { affiliation }));
+
+/** The real bare JIDs an affiliation list names (XEP-0045 §9.5). */
+export function parseAffiliationList(query: XmlElement | undefined): string[] {
+  const jids = (query?.getChildren('item') ?? []).flatMap((item) =>
+    item.attrs.jid ? [bareJid(item.attrs.jid)] : [],
+  );
+  return [...new Set(jids)];
+}
 export const bookmarksQuery = () => xml('pubsub', { xmlns: NS.pubsub }, xml('items', { node: NS.bookmarks }));
 export const legacyBookmarksQuery = () =>
   xml('query', { xmlns: NS.privateStorage }, xml('storage', { xmlns: NS.legacyBookmarks }));
@@ -554,12 +718,22 @@ export interface ChatMessageSpec {
   oobUrl?: string;
   /** The message this one answers (XEP-0461). */
   reply?: ReplyRef;
+  /** `to` is a MUC room, so the stanza is a `groupchat` (XEP-0045 §7.4) and not a `chat`. */
+  group?: boolean;
 }
 
-/** XEP-0461: the id the answered message was sent with, and the JID of its author. */
+/**
+ * XEP-0461: the id the answered message was sent with, and the JID of its author.
+ *
+ * `author` is null when there is no address to name: in a room the XEP wants the OCCUPANT JID of
+ * the person being answered, and a reply built from an index row knows the message's id but not
+ * which nick wrote it. The attribute is then left out — it is a SHOULD, and every client that
+ * renders replies resolves them by id — rather than filled with the room's own address, which
+ * would claim the room said it.
+ */
 export interface ReplyRef {
   id: string;
-  author: string;
+  author: string | null;
 }
 
 /**
@@ -567,7 +741,11 @@ export interface ReplyRef {
  * decrypts), so the server sees that a reply happened and to which id — never what was said.
  */
 export function replyElement(reply: ReplyRef) {
-  return xml('reply', { xmlns: NS.reply, to: reply.author, id: reply.id });
+  return xml('reply', {
+    xmlns: NS.reply,
+    ...(reply.author === null ? {} : { to: reply.author }),
+    id: reply.id,
+  });
 }
 
 /**
@@ -580,7 +758,13 @@ export function replyElement(reply: ReplyRef) {
  * with the text replaced, and an envelope that drifted between the two would show up as our own
  * sent messages going missing from the archive on one path only.
  */
-export function chatEnvelope(id: string) {
+export function chatEnvelope(id: string, group = false) {
+  // A room hands the message to every occupant. A receipt request (XEP-0184) and `markable`
+  // (XEP-0333) would therefore ask each of them to answer — one stanza per occupant, for a
+  // message whose arrival the room's own reflection already proves. Both are 1:1 mechanisms;
+  // the origin-id and the `store` hint are what a room message needs, and the archive's copy is
+  // still matched to the send by the origin-id (ADR 0021 §2).
+  if (group) return [xml('origin-id', { xmlns: NS.sid, id }), xml('store', { xmlns: NS.hints })];
   return [
     xml('origin-id', { xmlns: NS.sid, id }),
     xml('request', { xmlns: NS.receipts }),
@@ -599,12 +783,24 @@ export function chatEnvelope(id: string) {
 export function chatMessage(spec: ChatMessageSpec) {
   return xml(
     'message',
-    { type: 'chat', to: spec.to, id: spec.id },
+    { type: messageType(spec.group), to: spec.to, id: spec.id },
     xml('body', {}, spec.body),
     ...(spec.oobUrl ? [xml('x', { xmlns: NS.oob }, xml('url', {}, spec.oobUrl))] : []),
     ...(spec.reply ? [replyElement(spec.reply)] : []),
-    ...chatEnvelope(spec.id),
+    ...chatEnvelope(spec.id, spec.group),
   );
+}
+
+/**
+ * The `type` of an outgoing message: `groupchat` for a room, `chat` for a person.
+ *
+ * One function rather than the ternary in five builders, because the two types are not
+ * interchangeable at the server: a `chat` to a room JID is delivered to one occupant as a private
+ * message (or bounced), and a `groupchat` to a person is an error. Getting it wrong is silent —
+ * the send succeeds and nobody in the room sees the message.
+ */
+export function messageType(group?: boolean): 'chat' | 'groupchat' {
+  return group === true ? 'groupchat' : 'chat';
 }
 
 /**
@@ -612,10 +808,16 @@ export function chatMessage(spec: ChatMessageSpec) {
  * an empty set takes them all back. The `store` hint makes the server archive it, so the
  * person's other clients and the next sync see it.
  */
-export function reactionMessage(spec: { to: string; id: string; target: string; emojis: readonly string[] }) {
+export function reactionMessage(spec: {
+  to: string;
+  id: string;
+  target: string;
+  emojis: readonly string[];
+  group?: boolean;
+}) {
   return xml(
     'message',
-    { type: 'chat', to: spec.to, id: spec.id },
+    { type: messageType(spec.group), to: spec.to, id: spec.id },
     xml(
       'reactions',
       { xmlns: NS.reactions, id: spec.target },
@@ -630,13 +832,19 @@ export function reactionMessage(spec: { to: string; id: string; target: string; 
  * its origin id) with the new body. A message of its own, so it carries the same envelope as any
  * chat message and comes back through the archive like one.
  */
-export function correctionMessage(spec: { to: string; id: string; target: string; body: string }) {
+export function correctionMessage(spec: {
+  to: string;
+  id: string;
+  target: string;
+  body: string;
+  group?: boolean;
+}) {
   return xml(
     'message',
-    { type: 'chat', to: spec.to, id: spec.id },
+    { type: messageType(spec.group), to: spec.to, id: spec.id },
     xml('body', {}, spec.body),
     xml('replace', { xmlns: NS.correct, id: spec.target }),
-    ...chatEnvelope(spec.id),
+    ...chatEnvelope(spec.id, spec.group),
   );
 }
 
@@ -647,10 +855,10 @@ export function correctionMessage(spec: { to: string; id: string; target: string
  */
 export const RETRACT_FALLBACK = 'This person attempted to retract a previous message, but it is unsupported by your client.';
 
-export function retractionMessage(spec: { to: string; id: string; target: string }) {
+export function retractionMessage(spec: { to: string; id: string; target: string; group?: boolean }) {
   return xml(
     'message',
-    { type: 'chat', to: spec.to, id: spec.id },
+    { type: messageType(spec.group), to: spec.to, id: spec.id },
     xml('retract', { xmlns: NS.retract, id: spec.target }),
     xml('fallback', { xmlns: NS.fallback, for: NS.retract }),
     xml('body', {}, RETRACT_FALLBACK),

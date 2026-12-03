@@ -16,7 +16,7 @@ import { type XmppApi, type XmppLink, XmppQueryError } from './api.ts';
 import { readOnly } from './client.ts';
 import { MESSAGES } from './messages.ts';
 import type { EncryptedStanza } from './omemo-stanza.ts';
-import { bareJid, mdsPublish } from './stanza.ts';
+import { bareJid, defaultNick, mdsPublish } from './stanza.ts';
 import { type DecryptEntries, XmppChatSession } from './session.ts';
 import { checkedSlotUrl } from './upload.ts';
 
@@ -100,8 +100,43 @@ export interface GrantedOmemo {
    * throws: a refusal is a refusal at either step.
    */
   encrypts(to: string): Promise<boolean>;
+  /**
+   * The same for a ROOM: one stanza encrypted to every device of every `member` (ADR 0022 §4), or
+   * null when no member uses OMEMO and the room goes in the clear. The members are real bare
+   * JIDs; finding them is the session's job, because only it knows which room was entered.
+   */
+  encryptGroup(members: readonly string[], text: string | null): Promise<EncryptedStanza | null>;
+  /** Whether a message to these members goes out encrypted — asked before a file is uploaded. */
+  encryptsGroup(members: readonly string[]): Promise<boolean>;
+  /**
+   * Whether `encryption: "required"` names this address. The send path asks because a room that
+   * cannot be encrypted at all is an ordinary room for most people and a refusal for someone who
+   * asked never to send in the clear.
+   */
+  requires(jid: string): boolean;
   /** Releases what opening it took — the account's secret file. */
   close(): void;
+}
+
+/**
+ * A room this session may send into: what it answered, and who a message has to be encrypted for.
+ *
+ * Resolved once per room per connection, because all three facts are properties of the room and
+ * of the session's place in it — asking disco#info and the affiliation lists again for every
+ * message would be three round trips per line typed.
+ */
+interface RoomTarget {
+  /** The room's bare JID. */
+  readonly jid: string;
+  /** The nick the room handed out, which its reflection of our own messages carries. */
+  readonly nick: string;
+  /**
+   * The real bare JIDs to encrypt to, including this account's own, or null when the room cannot
+   * be encrypted at all and its messages go in the clear (ADR 0022 §4).
+   */
+  readonly members: readonly string[] | null;
+  /** With `members: null`: what to tell someone whose config says never to send in the clear. */
+  readonly plainOnly: string | null;
 }
 
 export class GrantedXmppSession {
@@ -109,6 +144,11 @@ export class GrantedXmppSession {
   private readonly permit: SendPermit;
   private readonly newId: () => string;
   private readonly omemo: GrantedOmemo | undefined;
+  /**
+   * What each address turned out to be, once per connection: a room (with the nick it gave us and
+   * who to encrypt to) or null for a person. A failed lookup is not kept — see `target`.
+   */
+  private readonly rooms = new Map<string, Promise<RoomTarget | null>>();
 
   constructor(
     link: XmppLink,
@@ -142,39 +182,54 @@ export class GrantedXmppSession {
      */
     originIdGiven?: string,
   ): Promise<SentChat> {
-    const chatJid = this.recipient(to);
+    const { jid: chatJid, room } = await this.target(to);
     if (text.trim().length === 0) throw new Error(MESSAGES.emptyText);
     if (text.length > MAX_TEXT_CHARS) throw new Error(MESSAGES.tooLong(MAX_TEXT_CHARS));
     const originId = originIdGiven ?? this.newId();
-    // XEP-0461 names the author of the answered message: the person, or the one this chat is with.
-    const reply = answers && { id: answers.id, author: answers.fromSelf ? bareJid(this.link.jid) : chatJid };
-    const encrypted = await this.omemo?.encrypt(chatJid, text);
-    if (encrypted) await this.link.sendEncrypted(chatJid, originId, encrypted, MESSAGES.omemoFallback, reply);
-    else await this.link.sendChat(chatJid, originId, text, undefined, reply);
+    const reply = answers && { id: answers.id, author: this.replyAuthor(chatJid, room, answers.fromSelf) };
+    const encrypted = await this.encryptFor(chatJid, room, text);
+    const group = room !== null;
+    if (encrypted) {
+      await this.link.sendEncrypted(chatJid, originId, encrypted, MESSAGES.omemoFallback, reply, group);
+    } else await this.link.sendChat(chatJid, originId, text, undefined, reply, group);
     return { chatJid, originId, sentAt: now().toISOString(), encrypted: Boolean(encrypted) };
   }
 
   /**
-   * The person's emoji on a message of a 1:1 chat, replacing their earlier set; `null` takes it
-   * back. A reaction cannot be encrypted (XEP-0444 has no payload for it), so an OMEMO chat
-   * refuses it rather than put the emoji in the clear next to messages that are not.
+   * Who XEP-0461 names as the author of the answered message.
+   *
+   * In a 1:1 chat that is a bare JID: the person, or the one the chat is with. In a room the XEP
+   * wants the OCCUPANT JID, which is known only for our own messages (the room told us our nick
+   * on the way in) — for somebody else's message the index holds the id but not the nick, so the
+   * attribute is left out rather than filled with the room's address, which would claim the room
+   * said it. The `to` attribute is a SHOULD and every client resolves a reply by its id.
    */
-  async react(to: string, targetId: string, emoji: string | null): Promise<void> {
-    const chatJid = this.recipient(to);
-    if (await this.omemo?.encrypts(chatJid)) throw new Error(MESSAGES.reactNotEncrypted);
-    await this.link.sendReaction(chatJid, this.newId(), targetId, emoji === null ? [] : [emoji]);
+  private replyAuthor(chatJid: string, room: RoomTarget | null, fromSelf: boolean): string | null {
+    if (room === null) return fromSelf ? bareJid(this.link.jid) : chatJid;
+    return fromSelf ? `${room.jid}/${room.nick}` : null;
   }
 
   /**
-   * Replaces the text of one of the person's own messages of a 1:1 chat (XEP-0308). An OMEMO chat
-   * refuses: the correction would carry the new text in the clear next to messages that are not.
+   * The person's emoji on a message, replacing their earlier set; `null` takes it back. A
+   * reaction cannot be encrypted (XEP-0444 has no payload for it), so an encrypted chat — 1:1 or
+   * a room — refuses it rather than put the emoji in the clear next to messages that are not.
+   */
+  async react(to: string, targetId: string, emoji: string | null): Promise<void> {
+    const { jid: chatJid, room } = await this.target(to);
+    if (await this.encrypts(chatJid, room)) throw new Error(MESSAGES.reactNotEncrypted);
+    await this.link.sendReaction(chatJid, this.newId(), targetId, emoji === null ? [] : [emoji], room !== null);
+  }
+
+  /**
+   * Replaces the text of one of the person's own messages (XEP-0308). An encrypted chat refuses:
+   * the correction would carry the new text in the clear next to messages that are not.
    */
   async correct(to: string, targetId: string, text: string): Promise<void> {
-    const chatJid = this.recipient(to);
+    const { jid: chatJid, room } = await this.target(to);
     if (text.trim().length === 0) throw new Error(MESSAGES.emptyText);
     if (text.length > MAX_TEXT_CHARS) throw new Error(MESSAGES.tooLong(MAX_TEXT_CHARS));
-    if (await this.omemo?.encrypts(chatJid)) throw new Error(MESSAGES.changeNotEncrypted);
-    await this.link.sendCorrection(chatJid, this.newId(), targetId, text);
+    if (await this.encrypts(chatJid, room)) throw new Error(MESSAGES.changeNotEncrypted);
+    await this.link.sendCorrection(chatJid, this.newId(), targetId, text, room !== null);
   }
 
   /**
@@ -198,11 +253,11 @@ export class GrantedXmppSession {
     }
   }
 
-  /** Takes one of the person's own messages of a 1:1 chat back for everyone (XEP-0424); not in an OMEMO chat. */
+  /** Takes one of the person's own messages back for everyone (XEP-0424); not in an encrypted chat. */
   async retract(to: string, targetId: string): Promise<void> {
-    const chatJid = this.recipient(to);
-    if (await this.omemo?.encrypts(chatJid)) throw new Error(MESSAGES.changeNotEncrypted);
-    await this.link.sendRetraction(chatJid, this.newId(), targetId);
+    const { jid: chatJid, room } = await this.target(to);
+    if (await this.encrypts(chatJid, room)) throw new Error(MESSAGES.changeNotEncrypted);
+    await this.link.sendRetraction(chatJid, this.newId(), targetId, room !== null);
   }
 
   /**
@@ -215,12 +270,14 @@ export class GrantedXmppSession {
    * Conversations does for an encrypted URL it was not given a key for.
    */
   async sendImage(to: string, url: string, now: () => Date = () => new Date()): Promise<SentChat> {
-    const chatJid = this.recipient(to);
+    const { jid: chatJid, room } = await this.target(to);
     const href = validateImageUrl(url);
     const originId = this.newId();
-    const encrypted = await this.omemo?.encrypt(chatJid, href);
-    if (encrypted) await this.link.sendEncrypted(chatJid, originId, encrypted, MESSAGES.omemoFallback);
-    else await this.link.sendChat(chatJid, originId, href, href);
+    const group = room !== null;
+    const encrypted = await this.encryptFor(chatJid, room, href);
+    if (encrypted) {
+      await this.link.sendEncrypted(chatJid, originId, encrypted, MESSAGES.omemoFallback, undefined, group);
+    } else await this.link.sendChat(chatJid, originId, href, href, undefined, group);
     return { chatJid, originId, sentAt: now().toISOString(), encrypted: Boolean(encrypted) };
   }
 
@@ -237,19 +294,19 @@ export class GrantedXmppSession {
    * Same permit check as `send`, before anything leaves.
    */
   async sendFile(to: string, file: FileToSend, now: () => Date = () => new Date()): Promise<SentChat> {
-    const chatJid = this.recipient(to);
+    const { jid: chatJid, room } = await this.target(to);
     const originId = this.newId();
-    if (!(await this.omemo?.encrypts(chatJid))) {
+    const group = room !== null;
+    if (!(await this.encrypts(chatJid, room))) {
       const slot = await this.link.uploadSlot({
         filename: file.filename,
         size: file.bytes.length,
         contentType: file.contentType,
       });
       await this.link.putFile(slot, file);
-      await this.link.sendChat(chatJid, originId, slot.getUrl, slot.getUrl);
+      await this.link.sendChat(chatJid, originId, slot.getUrl, slot.getUrl, undefined, group);
       return { chatJid, originId, sentAt: now().toISOString(), encrypted: false, link: slot.getUrl };
     }
-    const omemo = this.omemo!;
     const key = crypto.getRandomValues(new Uint8Array(32));
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const bytes = await aesGcmEncrypt(key, iv, file.bytes);
@@ -260,9 +317,9 @@ export class GrantedXmppSession {
     const link = checkedSlotUrl(slot.getUrl);
     if (link === null) throw new Error(MESSAGES.uploadBadSlot(file.filename));
     const aesgcmLink = `aesgcm:${link.slice('https:'.length)}#${toHex(iv)}${toHex(key)}`;
-    const encrypted = await omemo.encrypt(chatJid, aesgcmLink);
-    if (encrypted === null) throw new Error(MESSAGES.encryptionLost(chatJid));
-    await this.link.sendEncrypted(chatJid, originId, encrypted, MESSAGES.omemoFallback);
+    const encrypted = await this.encryptFor(chatJid, room, aesgcmLink);
+    if (!encrypted) throw new Error(MESSAGES.encryptionLost(chatJid));
+    await this.link.sendEncrypted(chatJid, originId, encrypted, MESSAGES.omemoFallback, undefined, group);
     return { chatJid, originId, sentAt: now().toISOString(), encrypted: true, link: aesgcmLink };
   }
 
@@ -272,6 +329,86 @@ export class GrantedXmppSession {
     const chatJid = to.includes('/') ? null : normalizeAddress('jid', to);
     if (!chatJid || !chatJid.includes('@')) throw new Error(MESSAGES.notBare(to));
     return chatJid;
+  }
+
+  /**
+   * The checked address plus, when it is a room, everything a send into it needs — asked once per
+   * room per connection and remembered (ADR 0022 §3).
+   *
+   * The permit is still re-checked for every send by `recipient`; what is cached is only what the
+   * SERVER said about the address, which does not change between two messages typed into the same
+   * room. A lookup that threw is dropped from the cache: a room that was unreachable once must be
+   * asked again rather than refuse every later send with a stale error.
+   */
+  private async target(to: string): Promise<{ jid: string; room: RoomTarget | null }> {
+    const jid = this.recipient(to);
+    let pending = this.rooms.get(jid);
+    if (pending === undefined) {
+      pending = this.resolveRoom(jid);
+      this.rooms.set(jid, pending);
+      pending.catch(() => this.rooms.delete(jid));
+    }
+    return { jid, room: await pending };
+  }
+
+  /**
+   * Ask what the address is, and for a room enter it and work out who to encrypt to.
+   *
+   * The join happens here rather than at connect: a room drops a `groupchat` from someone who is
+   * not an occupant, so the first send has to be preceded by it — and joining is presence, which
+   * the person's other clients see, so it is not done merely because a room is in a bookmark.
+   */
+  private async resolveRoom(jid: string): Promise<RoomTarget | null> {
+    const info = await this.link.roomInfo(jid);
+    if (info === null) return null;
+    const joined = await this.link.joinRoom(jid, defaultNick(this.link.jid));
+    // Only a room that names its occupants AND fixes who they can be has a member list to
+    // encrypt to (ADR 0022 §4). Anything else is a room whose readership we cannot enumerate.
+    if (!info.nonAnonymous || !info.membersOnly) {
+      return {
+        jid,
+        nick: joined.nick,
+        members: null,
+        plainOnly: MESSAGES.groupNotEncryptable(jid),
+      };
+    }
+    const members = await this.link.roomMembers(jid);
+    if (members.length === 0) {
+      return { jid, nick: joined.nick, members: null, plainOnly: MESSAGES.groupNoMembers(jid) };
+    }
+    return { jid, nick: joined.nick, members, plainOnly: null };
+  }
+
+  /**
+   * The `<encrypted>` element for this message, or null when it goes out in the clear.
+   *
+   * One place for both chat shapes so that no send method has to decide what a room is: a room
+   * encrypts to its members, a person to their own devices, and a room that cannot be encrypted
+   * at all refuses for the one person whose config says never to send plain.
+   */
+  private async encryptFor(
+    chatJid: string,
+    room: RoomTarget | null,
+    text: string,
+  ): Promise<EncryptedStanza | null | undefined> {
+    if (this.omemo === undefined) return undefined;
+    if (room === null) return this.omemo.encrypt(chatJid, text);
+    if (room.members === null) {
+      if (this.omemo.requires(chatJid)) throw new Error(room.plainOnly ?? MESSAGES.groupNotEncryptable(chatJid));
+      return null;
+    }
+    return this.omemo.encryptGroup(room.members, text);
+  }
+
+  /** Whether this message will be encrypted — the same decision, asked before a file is uploaded. */
+  private async encrypts(chatJid: string, room: RoomTarget | null): Promise<boolean> {
+    if (this.omemo === undefined) return false;
+    if (room === null) return this.omemo.encrypts(chatJid);
+    if (room.members === null) {
+      if (this.omemo.requires(chatJid)) throw new Error(room.plainOnly ?? MESSAGES.groupNotEncryptable(chatJid));
+      return false;
+    }
+    return this.omemo.encryptsGroup(room.members);
   }
 
   /** Follow mode: carbons on, then the presence (available, show=away, priority -1). */

@@ -17,6 +17,23 @@ export const MESSAGES = {
     ),
   notBare: (to: string) =>
     fmt(_('{to} is not a bare XMPP address — expected name@example.org'), { to: JSON.stringify(to) }),
+  notARoom: (jid: string) =>
+    fmt(_('{jid} is not a group chat — it answered as an ordinary address, so nothing was sent'), { jid }),
+  joinRefused: (room: string, condition: string) =>
+    fmt(_('the room {room} did not let this account in ({condition}) — nothing was sent'), {
+      room,
+      condition,
+    }),
+  /** Why a room cannot be encrypted: each is a room setting someone has to change (ADR 0022 §4). */
+  groupNotEncryptable: (room: string) =>
+    fmt(
+      _(
+        'nothing was sent: {room} is not both non-anonymous and members-only, so there is no member list to encrypt to — an owner has to change the room configuration, or the room stays unencrypted',
+      ),
+      { room },
+    ),
+  groupNoMembers: (room: string) =>
+    fmt(_('nothing was sent: {room} would not tell this account who its members are'), { room }),
   get replyNoId() {
     return _('this message has no XMPP id to reply to — a full scan of the chat adds it');
   },
@@ -99,6 +116,13 @@ export const MESSAGES = {
       fmt(
         _(
           'nothing was sent: {to} has no OMEMO devices and encryption is required for them — remove them from config.encryption to allow plain text',
+        ),
+        { to },
+      ),
+    'member-without-omemo': (to: string) =>
+      fmt(
+        _(
+          'nothing was sent: some members of {to} use OMEMO and others have none, so the message would either leave people out or go out unencrypted — everyone has to use a client with OMEMO, or nobody',
         ),
         { to },
       ),
