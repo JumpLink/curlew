@@ -257,11 +257,15 @@ Markdown and no image.
 
 **Groups are refused.** A group message needs the member list and the group's credentials from
 Signal's storage service, which curlew does not sync, so a `group:<base64 id>` target is turned
-away with that sentence rather than half-attempted.
+away with that sentence rather than half-attempted. *(Superseded by
+[ADR 0024](0024-signal-group-sending-uses-a-sender-key.md): the group read exists since #211, and a
+grant may now name `group:<base64 id>`.)*
 
 **Sealed sender is not used.** Nothing in `@curlew/signal` fetches or stores a sender certificate,
 so every copy goes out as an ordinary authenticated `PUT /v1/messages/{serviceId}`. The recipient
-sees the sender, which Signal's own clients would hide.
+sees the sender, which Signal's own clients would hide. *(Still true for direct chats; superseded
+for groups by [ADR 0024](0024-signal-group-sending-uses-a-sender-key.md), where a multi-recipient
+envelope is unidentified by construction.)*
 
 **A send takes the receive lease.** The double-ratchet state lives in one secret file with no
 lock, and the daemon loads it whole; two writers would leave the session somewhere neither side
