@@ -15,7 +15,7 @@
 
 import type * as Core from '@signalapp/libsignal-client';
 import type { ChatFetch } from './guard.ts';
-import { groupsFetch, guardedFetch, sendFetch } from './guard.ts';
+import { type GroupMembers, groupsFetch, guardedFetch, multiRecipientFetch, sendFetch } from './guard.ts';
 import type { SignalLib } from './lib.ts';
 import type { DeviceAccount } from './protocol-store.ts';
 import type { ChatConnector } from './receiver.ts';
@@ -107,6 +107,7 @@ export async function sendChannel(
   net: Core.Net.Net,
   account: DeviceAccount,
   recipients: readonly string[],
+  members?: GroupMembers,
 ): Promise<{ fetch: ChatFetch; close(): Promise<void> }> {
   const connection = await net.connectAuthenticatedChat(
     `${account.aci}.${account.deviceId}`,
@@ -119,15 +120,19 @@ export async function sendChannel(
       onReceivedAlerts: () => undefined,
     },
   );
-  const fetch = sendFetch(async (request) => {
-    const response = await connection.fetch({
-      verb: request.verb,
-      path: request.path,
-      headers: request.headers,
-      body: request.body as Uint8Array<ArrayBuffer> | undefined,
-    });
-    return { status: response.status, message: response.message, body: response.body };
-  }, recipients);
+  const fetch = sendFetch(
+    async (request) => {
+      const response = await connection.fetch({
+        verb: request.verb,
+        path: request.path,
+        headers: request.headers,
+        body: request.body as Uint8Array<ArrayBuffer> | undefined,
+      });
+      return { status: response.status, message: response.message, body: response.body };
+    },
+    recipients,
+    members,
+  );
   return { fetch, close: () => connection.disconnect() };
 }
 
@@ -152,6 +157,31 @@ export async function groupsChannel(
     },
   );
   const fetch = groupsFetch(async (request) => {
+    const response = await connection.fetch({
+      verb: request.verb,
+      path: request.path,
+      headers: request.headers,
+      body: request.body as Uint8Array<ArrayBuffer> | undefined,
+    });
+    return { status: response.status, message: response.message, body: response.body };
+  });
+  return { fetch, close: () => connection.disconnect() };
+}
+
+/**
+ * The connection ONE group message leaves on: unauthenticated, with only
+ * `PUT /v1/multi_recipient_message` reachable (`multiRecipientFetch`).
+ *
+ * It carries no credentials at all, and that is the point — a multi-recipient envelope is
+ * unidentified by construction, and the `Group-Send-Token` header is what stands in for the
+ * authentication (ADR 0024). Sending it on the authenticated connection would hand the server the
+ * sender of every group message for nothing.
+ */
+export async function multiRecipientChannel(
+  net: Core.Net.Net,
+): Promise<{ fetch: ChatFetch; close(): Promise<void> }> {
+  const connection = await net.connectUnauthenticatedChat({ onConnectionInterrupted: () => undefined });
+  const fetch = multiRecipientFetch(async (request) => {
     const response = await connection.fetch({
       verb: request.verb,
       path: request.path,
