@@ -320,6 +320,10 @@ export function targetOf(conversation: Conversation, room: RoomFacts | null = nu
   if (conversation.backend === 'matrix') return room?.chatId ?? null;
   // A Telegram group or channel is sent to by its marked chat id (negative), as the index stores it.
   if (conversation.backend === 'telegram' && conversation.kind === 'group') return room?.chatId ?? null;
+  // A WhatsApp group is sent to by its group JID (ADR 0023), which only the chat row holds.
+  if (conversation.backend === 'whatsapp' && conversation.kind === 'group') {
+    return room?.chatId.endsWith('@g.us') === true ? room.chatId : null;
+  }
   if (conversation.kind !== 'direct' || conversation.participants.length !== 1) return null;
   const kind = SEND_KIND[conversation.backend];
   if (kind === undefined) return null;
@@ -347,7 +351,8 @@ export function toEntry(
     target:
       conversation.backend === 'matrix'
         ? targetOf(conversation, room)
-        : conversation.backend === 'telegram' && conversation.kind === 'group'
+        : (conversation.backend === 'telegram' || conversation.backend === 'whatsapp') &&
+            conversation.kind === 'group'
           ? targetOf(conversation, room)
           : (selfAddressOf(conversation, identity) ?? targetOf(conversation)),
     emailChat: conversation.emailChat,
@@ -381,7 +386,7 @@ function personOf(conversation: Conversation, identity?: string): string | null 
 
 /**
  * Why the composer cannot be used in this conversation, or null when it can. A group no backend
- * can send to yet (Signal, WhatsApp, XMPP) says so instead of losing the composer. An encrypted Matrix
+ * can send to yet (Signal, XMPP) says so instead of losing the composer. An encrypted Matrix
  * room is the one case: curlew has no way to encrypt, and a cleartext message there would be
  * readable by the server and defeat what the room's members chose (the send path refuses it too;
  * this only says so before anyone types). Unknown encryption is not a block — the sender asks the
@@ -404,7 +409,7 @@ function unsupportedGroup(entry: ListEntry): string | null {
     case 'signal':
       return _('Sending to Signal groups is not supported yet');
     case 'whatsapp':
-      return _('Sending to WhatsApp groups is not supported yet');
+      return _('This WhatsApp group is not ready to send to yet');
     case 'telegram':
       return _('This Telegram chat is not ready to send to yet');
     case 'xmpp':

@@ -204,7 +204,14 @@ export default async () => {
       // The permitted list is normalized, so a grant naming a device or a number matches nothing.
       expect(sendRefusal(ANNA_LID, [ANNA_LID])).toBe(null);
       expect(sendRefusal(ANNA_PN, [ANNA_PN])).toBe(null);
-      for (const jid of [GROUP, 'status@broadcast', '+4915100000001', `${ANNA_LID.split('@')[0]}:3@lid`]) {
+      expect(sendRefusal(GROUP, [GROUP])).toBe(null);
+      expect(sendRefusal(GROUP, [ANNA_LID])).toBe('a chat no grant names');
+      for (const jid of [
+        'status@broadcast',
+        '120363000000000001@broadcast',
+        '+4915100000001',
+        `${ANNA_LID.split('@')[0]}:3@lid`,
+      ]) {
         expect(sendRefusal(jid, [ANNA_LID])).toBe('an address that is not a WhatsApp chat id');
       }
       // Somebody no grant names is refused — without the refusal repeating their JID.
@@ -366,7 +373,7 @@ export default async () => {
               await reasonOf(
                 sender.react?.({ to: GROUP, target: { remoteId: 'x' }, emoji: '👍' }) as Promise<unknown>,
               )
-            ).includes('group'),
+            ).includes('is not granted'),
           ).toBe(true);
           expect(socket.reactions.length).toBe(2);
         } finally {
@@ -527,8 +534,8 @@ export default async () => {
         const sender = await rig.backend.openSender(rig.accountId, permit);
         try {
           const refusals = [
-            // A group message is encrypted for every member, from a list curlew does not keep.
-            { to: GROUP, says: 'cannot send to a WhatsApp group' },
+            // A group is sendable, but only where a grant names it.
+            { to: GROUP, says: 'is not granted' },
             { to: 'status@broadcast', says: 'does not send status updates' },
             // One device of a person is not the person; the fan-out is the protocol's job.
             { to: `${ANNA_LID.split('@')[0]}:3@lid`, says: 'names one device of a person' },
@@ -544,6 +551,37 @@ export default async () => {
           await sender.close();
         }
         expect(rig.senders[0].sent.length).toBe(0);
+      });
+    });
+
+    await it('sends text and files into a granted group, and not into one no grant names', async () => {
+      await withRig({ grants: [grant('whatsapp.send', GROUP)] }, async (rig) => {
+        const out = await send(rig, GROUP, 'Hallo Gruppe');
+        expect(out.chatJid).toBe(GROUP);
+        expect(out.sendWarning === undefined).toBe(true);
+        expect(rig.senders[0].sent.map((s) => `${s.jid} ${s.text}`).join()).toBe(`${GROUP} Hallo Gruppe`);
+        const sender = await rig.backend.openSender(rig.accountId, {
+          account: rig.accountId,
+          addresses: [GROUP],
+        });
+        try {
+          const path = join(rig.dir, 'a.txt');
+          writeFileSync(path, 'x');
+          const sent = await sender.send({ to: GROUP, text: 'Datei', attachments: [{ path }] });
+          expect(sent.chatRemoteId).toBe(GROUP);
+          expect(rig.senders[1].files.map((f) => f.jid).join()).toBe(GROUP);
+          const theirs = { remoteId: 'W1', fromSelf: false };
+          expect(
+            (await reasonOf(sender.send({ to: GROUP, text: 'x', replyTo: theirs }))).includes('groups'),
+          ).toBe(true);
+          expect(await refused(sender.send({ to: 'status@broadcast', text: 'x' }))).toBe(true);
+          expect(await refused(sender.send({ to: ANNA_LID, text: 'x' }))).toBe(true);
+        } finally {
+          await sender.close();
+        }
+      });
+      await withRig(GRANTED, async (rig) => {
+        expect(await refused(send(rig, GROUP, 'Hallo'))).toBe(true);
       });
     });
 
