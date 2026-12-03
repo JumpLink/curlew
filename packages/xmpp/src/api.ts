@@ -9,7 +9,15 @@
  */
 
 import type { EncryptedStanza } from './omemo-stanza.ts';
-import type { ArchivedEntry, Bookmark, ReplyRef, RosterItem, XmlElement } from './stanza.ts';
+import type {
+  ArchivedEntry,
+  Bookmark,
+  OccupantPresence,
+  ReplyRef,
+  RoomInfo,
+  RosterItem,
+  XmlElement,
+} from './stanza.ts';
 import type { SlotRequest, UploadBody, UploadSlot } from './upload.ts';
 
 export interface MamQuery {
@@ -58,19 +66,71 @@ export interface XmppApi {
   close(): Promise<void>;
 }
 
+/** A room this connection is in: what it answered on the way, and the nick it gave us. */
+export interface JoinedRoom {
+  readonly info: RoomInfo;
+  /**
+   * The nick the room actually accepted. A room may hand out a different one than the one asked
+   * for, and the archive's copy of our own messages carries THIS one as its occupant resource.
+   */
+  readonly nick: string;
+  /** Who was present when we joined, including ourselves (XEP-0045 §7.2.2). */
+  readonly occupants: readonly OccupantPresence[];
+}
+
 /**
  * A live connection: everything `XmppApi` does, plus the writes ADR 0004 puts behind
  * `xmpp.send`. Reached only through `XmppBackend.openGranted`; the sync path is typed `XmppApi`.
  */
 export interface XmppLink extends XmppApi {
-  /** Send a stanza built by `chatMessage`. Resolves when it is written to the stream. */
-  sendChat(to: string, id: string, body: string, oobUrl?: string, reply?: ReplyRef): Promise<void>;
+  /**
+   * Send a stanza built by `chatMessage`. Resolves when it is written to the stream.
+   *
+   * `group` makes it a `groupchat` for a room (XEP-0045 §7.4) instead of a `chat`. It is the
+   * caller's, not inferred from the address here: only the granted session knows whether the
+   * address was asked about and joined, and guessing from the JID would send a `groupchat` to a
+   * person the moment a contact's domain happened to look like a conference service.
+   */
+  sendChat(to: string, id: string, body: string, oobUrl?: string, reply?: ReplyRef, group?: boolean): Promise<void>;
   /** Send a reaction built by `reactionMessage`: the whole set of emoji for the message `target`. */
-  sendReaction(to: string, id: string, target: string, emojis: readonly string[]): Promise<void>;
+  sendReaction(
+    to: string,
+    id: string,
+    target: string,
+    emojis: readonly string[],
+    group?: boolean,
+  ): Promise<void>;
   /** Send a correction built by `correctionMessage`: the new body for the person's own message `target`. */
-  sendCorrection(to: string, id: string, target: string, body: string): Promise<void>;
+  sendCorrection(to: string, id: string, target: string, body: string, group?: boolean): Promise<void>;
   /** Send a retraction built by `retractionMessage` for the person's own message `target`. */
-  sendRetraction(to: string, id: string, target: string): Promise<void>;
+  sendRetraction(to: string, id: string, target: string, group?: boolean): Promise<void>;
+  /**
+   * What an address's disco#info says about it as a room, or null when it is not one (a contact).
+   *
+   * On `XmppLink` rather than `XmppApi` even though it only reads: the answer decides what the
+   * next stanza looks like, and the read-only sync path has no next stanza. `features()` is the
+   * generic disco for everyone else.
+   */
+  roomInfo(jid: string): Promise<RoomInfo | null>;
+  /**
+   * Enter a room under `nick` and resolve once the room confirmed us (status 110), with the
+   * occupants it listed on the way. Throws when it refuses us, naming the RFC 6120 condition.
+   *
+   * A send into a room the session has not entered is dropped by the server, so this runs before
+   * the first message — and only then: joining is presence, which other clients of the account
+   * see, so it is not done merely to look at a room.
+   */
+  joinRoom(room: string, nick: string): Promise<JoinedRoom>;
+  /** Leave a room (XEP-0045 §7.14); a room never entered is not an error. */
+  leaveRoom(room: string, nick: string): Promise<void>;
+  /**
+   * The real bare JIDs of a room's members — owners, admins and members (XEP-0045 §9.5).
+   *
+   * Who a message has to be encrypted FOR, including the members who are offline, which is why
+   * the affiliation lists are asked for and not just the occupants present. Empty when the room
+   * will not tell us.
+   */
+  roomMembers(room: string): Promise<string[]>;
   /**
    * The same for an OMEMO message (`encryptedChatMessage`). `fallback` is the plaintext body
    * clients without OMEMO show — a notice that something arrived, never the message.
@@ -85,6 +145,7 @@ export interface XmppLink extends XmppApi {
     encrypted: EncryptedStanza,
     fallback?: string,
     reply?: ReplyRef,
+    group?: boolean,
   ): Promise<void>;
   /**
    * Ask the account's upload service (XEP-0363) for a slot. Throws with the reason when the

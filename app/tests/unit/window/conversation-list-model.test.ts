@@ -444,6 +444,13 @@ export default async () => {
         conversation({ id: 'w1', backend: 'whatsapp', accountId: 'whatsapp-1', kind: 'group' }),
       );
       expect(composerBlock(wa)).toBe('Sending to WhatsApp groups is not supported yet');
+      const xmppReady = toEntry(
+        conversation({ id: 'x2', backend: 'xmpp', accountId: 'xmpp-abc123', kind: 'group' }),
+        undefined,
+        { chatId: 'orga@rooms.example.org', public: null, encrypted: null, memberCount: null },
+      );
+      expect(xmppReady.target).toBe('orga@rooms.example.org');
+      expect(composerBlock(xmppReady)).toBe(null);
       const matrix = toEntry(conversation({ id: 'm9', backend: 'matrix', kind: 'group' }), undefined, {
         chatId: '!r:example.org',
         public: null,
@@ -456,17 +463,33 @@ export default async () => {
       expect(composerBlock(mail)).toBe(null);
     });
 
-    it('blocks the composer only in a room known to be encrypted', () => {
+    it('blocks the composer only in a Matrix room known to be encrypted', () => {
       const room = (encrypted: boolean | null) => ({
         chatId: '!r',
         public: false,
         encrypted,
         memberCount: 2,
       });
-      expect(composerBlock(entry({ id: 'a', room: room(true) }))).not.toBe(null);
-      expect(composerBlock(entry({ id: 'b', room: room(false) }))).toBe(null);
-      expect(composerBlock(entry({ id: 'c', room: room(null) }))).toBe(null);
-      expect(composerBlock(entry({ id: 'd' }))).toBe(null);
+      const matrix = (id: string, encrypted: boolean | null) =>
+        entry({ id, backend: 'matrix', accountId: 'matrix-1', kind: 'group', room: room(encrypted) });
+      expect(composerBlock(matrix('a', true))).not.toBe(null);
+      expect(composerBlock(matrix('b', false))).toBe(null);
+      expect(composerBlock(matrix('c', null))).toBe(null);
+      expect(composerBlock(entry({ id: 'd', backend: 'matrix' }))).toBe(null);
+      // An XMPP room is encrypted by curlew itself (OMEMO, ADR 0022): the flag is a fact about
+      // the room, never a reason to take the composer away.
+      const xmpp = entry({
+        id: 'x',
+        kind: 'group',
+        target: 'orga@rooms.example.org',
+        room: { ...room(true), chatId: 'orga@rooms.example.org' },
+      });
+      expect(xmpp.room?.encrypted).toBe(true);
+      expect(composerBlock(xmpp)).toBe(null);
+      // A room the index has no chat row for has no address yet, and says so.
+      expect(composerBlock(entry({ id: 'y', kind: 'group' }))).toBe(
+        'This XMPP room is not ready to send to yet',
+      );
     });
 
     it('hints a room as public with its members, and says nothing it does not know', () => {
