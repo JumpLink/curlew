@@ -6,15 +6,17 @@
  * caller reads there. A phone number is not an address here: Signal resolves one to an ACI through
  * a service curlew does not speak (CDSI), and a grant has to name what the caller can read back.
  *
+ * A group is the same path with a different envelope: the address is `group:<base64 group id>` as
+ * the index holds it, the member list and the authorisation come from the group service, and the
+ * message goes out once on a sender key rather than once per recipient (`group-send.ts`, ADR 0024).
+ * Everything above the envelope — the body, the attachments, the quote, the reaction, the edit, the
+ * delete, the transcript — is shared, so a group has the same features a direct chat has.
+ *
  * What this path does NOT do, and refuses rather than approximates:
  *
- * - **groups.** A group message is a sender-key message to the group's members, and the member
- *   list plus the credentials to send it come from Signal's storage service, which curlew does not
- *   sync. It could not even name the recipients, so `group:<base64 id>` is refused by address.
- * - **sealed sender.** Sending unidentified needs a sender certificate from
- *   `GET /v1/certificate/delivery`; nothing in this package fetches or stores one. A message
- *   therefore goes out identified — which changes nothing the recipient sees, and nothing the
- *   server does not already know: its socket is authenticated as this device.
+ * - **sealed sender in a direct chat.** A 1:1 message goes out identified: the socket is
+ *   authenticated as this device anyway, so the certificate would hide nothing from the server.
+ *   A group message is sealed by construction (a multi-recipient envelope cannot be anything else).
  * - **styles, reactions, edits.** The body is the message. Attachments are encrypted, uploaded to
  *   the CDN and sent as pointers (`upload.ts`). A reply is a `quote` of
  *   the message it answers: its sent timestamp and its author's ACI, which is what a Signal
@@ -51,9 +53,18 @@ import {
 import { inspectSendFiles } from '@curlew/store';
 import type * as Core from '@signalapp/libsignal-client';
 import { readFileSync } from 'node:fs';
-import type { ChatFetch, ChatResponseLike } from './guard.ts';
+import { GroupSendPath, type GroupSendState } from './group-send.ts';
+import { type GroupMembershipSource, groupKeyOf } from './groups.ts';
+import type { ChatFetch, ChatResponseLike, GroupMembers } from './guard.ts';
 import type { SignalLib } from './lib.ts';
-import { attachmentHandle, GROUP_PREFIX, kindOfContentType, messageRemoteId, parseMessageRemoteId, VOICE_MESSAGE } from './map.ts';
+import {
+  attachmentHandle,
+  GROUP_PREFIX,
+  kindOfContentType,
+  messageRemoteId,
+  parseMessageRemoteId,
+  VOICE_MESSAGE,
+} from './map.ts';
 import { basicAuth, JSON_TYPE, jsonBody } from './net.ts';
 import { type DeviceAccount, fromBase64, NS, type SignalProtocolStore, toBase64 } from './protocol-store.ts';
 import { ProtoWriter } from './proto.ts';
@@ -84,10 +95,27 @@ export const SIGNAL_MAX_MESSAGE_BYTES = 2048;
  * zero there would make every message curlew sends look like a timer change on the next sync.
  */
 const F = {
-  content: { dataMessage: 1, syncMessage: 2, editMessage: 11 },
-  data: { body: 1, attachments: 2, quote: 8, timestamp: 7, reaction: 16, delete: 17 },
+  content: { dataMessage: 1, syncMessage: 2, senderKeyDistribution: 7, editMessage: 11 },
+  data: { body: 1, attachments: 2, quote: 8, timestamp: 7, groupV2: 15, reaction: 16, delete: 17 },
+  /**
+   * `GroupContextV2`: the group's master key and the revision the sender saw. It is what makes a
+   * message a GROUP message — the receive path reads the chat id back out of it (`map.ts`), so
+   * every copy of an outgoing group message carries it, the transcript included.
+   */
+  groupV2: { masterKey: 1, revision: 2 },
   /** `AttachmentPointer`; the CDN key and number are the current form, `cdnId` the legacy one. */
-  attachment: { contentType: 2, key: 3, size: 4, digest: 6, fileName: 7, flags: 8, width: 9, height: 10, cdnNumber: 14, cdnKey: 15 },
+  attachment: {
+    contentType: 2,
+    key: 3,
+    size: 4,
+    digest: 6,
+    fileName: 7,
+    flags: 8,
+    width: 9,
+    height: 10,
+    cdnNumber: 14,
+    cdnKey: 15,
+  },
   /** `EditMessage`: the sent timestamp of the message being replaced, and its new `DataMessage`. */
   edit: { targetSentTimestamp: 1, dataMessage: 2 },
   /** `DataMessage.Delete`: the sent timestamp of the message being deleted for everyone. */
@@ -120,7 +148,10 @@ const REQUEST_CONTACTS = 1;
  */
 export function encodeContactsRequest(): Uint8Array {
   return new ProtoWriter()
-    .message(F.content.syncMessage, new ProtoWriter().message(F.sync.request, new ProtoWriter().uint(F.request.type, REQUEST_CONTACTS)))
+    .message(
+      F.content.syncMessage,
+      new ProtoWriter().message(F.sync.request, new ProtoWriter().uint(F.request.type, REQUEST_CONTACTS)),
+    )
     .finish();
 }
 
@@ -174,6 +205,25 @@ interface OutgoingMessageJson {
   content: string;
 }
 
+/**
+ * What a GROUP send needs on top of a 1:1 one (ADR 0024). Absent: a group is refused by address,
+ * which is what a connection built without it can do and nothing more.
+ */
+export interface SignalGroupSendSession {
+  /** Who is in the group and the proof this account may write to them, from its master key. */
+  membership: GroupMembershipSource;
+  /**
+   * The half of the gate that only the group service can fill in: a group grant names the group,
+   * the message goes to its members' devices, and `admit` widens the gate to exactly the list
+   * that came back for that group (`guard.ts`).
+   */
+  members: GroupMembers;
+  /** The unauthenticated connection the one multi-recipient PUT leaves on (`net.ts`). */
+  openMultiRecipient: () => Promise<{ fetch: ChatFetch; close(): Promise<void> }>;
+  /** Signal's production parameters by default; a test that plays the group service passes its own. */
+  serverPublicParams?: Uint8Array;
+}
+
 /** What one granted sender needs. `fetch` is already wrapped in `sendFetch` by `openSender`. */
 export interface SignalSendSession {
   lib: SignalLib;
@@ -182,6 +232,8 @@ export interface SignalSendSession {
   fetch: ChatFetch;
   /** Puts an encrypted attachment on the CDN — a test plays the CDN. Real HTTPS by default. */
   upload?: AttachmentUploader;
+  /** What a group send needs; without it `group:<id>` is refused as it was before ADR 0024. */
+  groups?: SignalGroupSendSession;
   onClose: () => Promise<void>;
   /**
    * Run one whole send — encrypt, PUT, flush — with the protocol store to itself.
@@ -193,6 +245,12 @@ export interface SignalSendSession {
    */
   exclusive?: <T>(send: () => Promise<T>) => Promise<T>;
 }
+
+/**
+ * Where one message goes. A direct chat is an ACI; a group is its chat id plus everything the
+ * group service said about it, read once per send (`destination`).
+ */
+type Destination = { kind: 'direct'; aci: string } | { kind: 'group'; chatId: string; state: GroupSendState };
 
 /** Refuses text over Signal's limit before anything is uploaded or sent. */
 function checkTextLength(text: string): void {
@@ -242,6 +300,9 @@ export class SignalSender implements MessageSender {
   private readonly permit: SendPermit;
   private readonly onClose: () => Promise<void>;
   private readonly exclusive: <T>(send: () => Promise<T>) => Promise<T>;
+  private readonly groups: SignalGroupSendSession | null;
+  /** The group path, built on first use: it is only reachable for a permit that names a group. */
+  private path: GroupSendPath | null = null;
 
   constructor(session: SignalSendSession, permit: SendPermit) {
     this.lib = session.lib;
@@ -252,6 +313,7 @@ export class SignalSender implements MessageSender {
     this.permit = permit;
     this.onClose = session.onClose;
     this.exclusive = session.exclusive ?? ((send) => send());
+    this.groups = session.groups ?? null;
   }
 
   send(message: SendingMessage): Promise<SentMessage> {
@@ -279,7 +341,7 @@ export class SignalSender implements MessageSender {
    * only. It is a transcript, not a receipt: nothing goes to the peer, who is never asked.
    */
   private async readSyncNow(sync: SendingReadSync): Promise<void> {
-    this.recipient(sync.to);
+    this.permitted(sync.to);
     const { authorAci, sentTimestamp } = parseMessageRemoteId(sync.target.remoteId);
     const delivered = await this.deliver(
       this.account.aci,
@@ -287,7 +349,8 @@ export class SignalSender implements MessageSender {
       Date.now(),
       [this.account.deviceId],
     );
-    if (delivered === 0) throw new Error(_('this account has no other Signal device to tell — nothing was sent'));
+    if (delivered === 0)
+      throw new Error(_('this account has no other Signal device to tell — nothing was sent'));
   }
 
   /**
@@ -314,49 +377,47 @@ export class SignalSender implements MessageSender {
 
   /** An `EditMessage`: the new text under a timestamp of its own, naming the message it replaces. */
   private async editNow(edit: SendingEdit): Promise<void> {
-    const aci = this.recipient(edit.to);
+    const dest = await this.destination(edit.to);
     const target = this.ownTimestamp(edit.target);
     checkTextLength(edit.text);
     const timestamp = Date.now();
     const dataMessage = new ProtoWriter().string(F.data.body, edit.text).uint(F.data.timestamp, timestamp);
-    await this.transmit(aci, dataMessage, timestamp, target);
+    await this.transmit(dest, dataMessage, timestamp, target);
   }
 
   /** A `DataMessage` whose `delete` names the message taken back for everyone. */
   private async deleteNow(deletion: SendingDeletion): Promise<void> {
-    const aci = this.recipient(deletion.to);
+    const dest = await this.destination(deletion.to);
     const target = this.ownTimestamp(deletion.target);
     const timestamp = Date.now();
     const dataMessage = new ProtoWriter()
       .uint(F.data.timestamp, timestamp)
       .message(F.data.delete, new ProtoWriter().uint(F.delete.targetSentTimestamp, target));
-    await this.transmit(aci, dataMessage, timestamp);
+    await this.transmit(dest, dataMessage, timestamp);
   }
 
   private async reactNow(reaction: SendingReaction): Promise<void> {
-    const aci = this.recipient(reaction.to);
+    const dest = await this.destination(reaction.to);
     const emoji = reaction.emoji ?? reaction.previous;
     if (emoji === undefined) {
       throw new Error(_('Signal needs the emoji being taken back — nothing was sent'));
     }
     const target = parseMessageRemoteId(reaction.target.remoteId);
     const timestamp = Date.now();
-    const dataMessage = new ProtoWriter()
-      .uint(F.data.timestamp, timestamp)
-      .message(
-        F.data.reaction,
-        new ProtoWriter()
-          .string(F.reaction.emoji, emoji)
-          .bool(F.reaction.remove, reaction.emoji === null ? true : null)
-          .string(F.reaction.targetAuthorAci, target.authorAci)
-          .uint(F.reaction.targetSentTimestamp, target.sentTimestamp)
-          .bytes(F.reaction.targetAuthorAciBinary, uuidToBytes(target.authorAci)),
-      );
-    await this.transmit(aci, dataMessage, timestamp);
+    const dataMessage = new ProtoWriter().uint(F.data.timestamp, timestamp).message(
+      F.data.reaction,
+      new ProtoWriter()
+        .string(F.reaction.emoji, emoji)
+        .bool(F.reaction.remove, reaction.emoji === null ? true : null)
+        .string(F.reaction.targetAuthorAci, target.authorAci)
+        .uint(F.reaction.targetSentTimestamp, target.sentTimestamp)
+        .bytes(F.reaction.targetAuthorAciBinary, uuidToBytes(target.authorAci)),
+    );
+    await this.transmit(dest, dataMessage, timestamp);
   }
 
   private async sendNow(message: SendingMessage): Promise<SentMessage> {
-    const aci = this.recipient(message.to);
+    const dest = await this.destination(message.to);
     const files = inspectSendFiles(message.attachments ?? [], {
       perFile: SIGNAL_MAX_FILE_BYTES,
       count: SIGNAL_MAX_FILES,
@@ -408,9 +469,7 @@ export class SignalSender implements MessageSender {
     }
     // The sent timestamp is the message's identity on this network, together with its author.
     const timestamp = Date.now();
-    const dataMessage = new ProtoWriter()
-      .string(F.data.body, message.text)
-      .uint(F.data.timestamp, timestamp);
+    const dataMessage = new ProtoWriter().string(F.data.body, message.text).uint(F.data.timestamp, timestamp);
     for (const pointer of pointers) dataMessage.message(F.data.attachments, pointer);
     if (message.replyTo) {
       const quoted = parseMessageRemoteId(message.replyTo.remoteId);
@@ -423,7 +482,7 @@ export class SignalSender implements MessageSender {
       );
     }
 
-    const warning = await this.transmit(aci, dataMessage, timestamp);
+    const warning = await this.transmit(dest, dataMessage, timestamp);
 
     return {
       target: message.to,
@@ -431,7 +490,7 @@ export class SignalSender implements MessageSender {
       // comes back replaces curlew's local echo instead of adding a second copy.
       id: messageRemoteId(this.account.aci, timestamp),
       sentAt: new Date(timestamp).toISOString(),
-      chatRemoteId: aci,
+      chatRemoteId: dest.kind === 'group' ? dest.chatId : dest.aci,
       encrypted: true,
       ...(warning === undefined ? {} : { warning }),
       ...(echoAttachments.length === 0
@@ -451,32 +510,49 @@ export class SignalSender implements MessageSender {
    * timestamp, in the copies (`Content`) and in the transcript (`Sent`) alike.
    */
   private async transmit(
-    aci: string,
+    dest: Destination,
     dataMessage: ProtoWriter,
     timestamp: number,
     editOf?: number,
   ): Promise<string | undefined> {
-    const own = aci === this.account.aci;
+    // Before anything is wrapped: `edit` and the transcript both serialise this writer, and a copy
+    // of a group message without its group context would arrive as a message from nowhere.
+    if (dest.kind === 'group') {
+      dataMessage.message(
+        F.data.groupV2,
+        new ProtoWriter()
+          .bytes(F.groupV2.masterKey, dest.state.masterKey)
+          .uint(F.groupV2.revision, dest.state.revision ?? 1),
+      );
+    }
+    const own = dest.kind === 'direct' && dest.aci === this.account.aci;
     const edit =
       editOf === undefined
         ? undefined
-        : new ProtoWriter()
-            .uint(F.edit.targetSentTimestamp, editOf)
-            .message(F.edit.dataMessage, dataMessage);
+        : new ProtoWriter().uint(F.edit.targetSentTimestamp, editOf).message(F.edit.dataMessage, dataMessage);
     // The recipient first: a transcript on the phone for a message the recipient never got would
     // show the user something that does not exist.
     if (!own) {
       const content = new ProtoWriter()
         .message(edit ? F.content.editMessage : F.content.dataMessage, edit ?? dataMessage)
         .finish();
-      await this.deliver(aci, content, timestamp);
+      if (dest.kind === 'group') {
+        await this.groupPath(this.groupPermit(dest.chatId)).send(dest.chatId, dest.state, content, timestamp);
+      } else {
+        await this.deliver(dest.aci, content, timestamp);
+      }
     }
 
     const sent = new ProtoWriter()
       .uint(F.sent.timestamp, timestamp)
-      .message(edit ? F.sent.editMessage : F.sent.message, edit ?? dataMessage)
-      .string(F.sent.destinationServiceId, aci)
-      .bytes(F.sent.destinationServiceIdBinary, uuidToBytes(aci));
+      .message(edit ? F.sent.editMessage : F.sent.message, edit ?? dataMessage);
+    // A group transcript names no destination: the group context inside the message is what says
+    // where it went, and a destination next to it would read as a second, direct chat.
+    if (dest.kind === 'direct') {
+      sent
+        .string(F.sent.destinationServiceId, dest.aci)
+        .bytes(F.sent.destinationServiceIdBinary, uuidToBytes(dest.aci));
+    }
     const transcript = new ProtoWriter()
       .message(F.content.syncMessage, new ProtoWriter().message(F.sync.sent, sent))
       .finish();
@@ -511,15 +587,99 @@ export class SignalSender implements MessageSender {
     await this.onClose();
   }
 
-  /** The ACI the permit names, or a refusal — the permit is the second check. */
-  private recipient(to: string): string {
-    if (to.startsWith(GROUP_PREFIX)) {
+  /**
+   * Where `to` goes, with the permit checked first (ADR 0004) and, for a group, the group service
+   * asked second (ADR 0024).
+   *
+   * The order is the point: nothing about a group leaves the process until a grant has named that
+   * exact group, and the member list that comes back then widens the request gate to those
+   * people and nobody else (`GroupMembers.admit`).
+   */
+  private async destination(to: string): Promise<Destination> {
+    if (!to.startsWith(GROUP_PREFIX)) return { kind: 'direct', aci: this.recipient(to) };
+    const groups = this.groupPermit(to);
+    const masterKey = groupKeyOf(this.store, to);
+    if (!masterKey) {
       throw new Error(
         _(
-          'curlew cannot send to a Signal group: a group message needs the member list and credentials from Signal\'s storage service, which curlew does not sync — send it from a Signal client',
+          'curlew has no key for this Signal group: it only learns one from a message received in the group — nothing was sent',
         ),
       );
     }
+    const membership = await groups.membership(masterKey);
+    if (membership.members.length === 0) {
+      throw new Error(
+        _(
+          'Signal lists nobody in this group, which is what it answers for a group this account has left — nothing was sent',
+        ),
+      );
+    }
+    groups.members.admit(to, membership.members);
+    return {
+      kind: 'group',
+      chatId: to,
+      state: {
+        groupId: fromBase64(to.slice(GROUP_PREFIX.length)),
+        masterKey,
+        revision: membership.revision,
+        members: membership.members,
+        endorsements: membership.endorsements,
+      },
+    };
+  }
+
+  /**
+   * The group half of the permit check: a grant has to name this group EXACTLY, and the
+   * connection has to be one that can send into groups at all.
+   *
+   * A group id is not normalized — it is the base64 the index holds, and the grant target is the
+   * same string, so there is nothing to fold. Without `this.groups` the sender was built for 1:1
+   * sending only, which is what every caller before ADR 0024 gets.
+   */
+  private groupPermit(to: string): SignalGroupSendSession {
+    if (!this.permit.addresses.includes(to)) {
+      throw new Error(
+        fmt(_('sending to {address} is not granted for account {account}'), {
+          address: to,
+          account: this.permit.account,
+        }),
+      );
+    }
+    if (!this.groups) {
+      throw new Error(_('this Signal connection cannot send into groups — nothing was sent'));
+    }
+    return this.groups;
+  }
+
+  /** The permit check alone, for the one thing that tells nobody but this account's own devices. */
+  private permitted(to: string): void {
+    if (to.startsWith(GROUP_PREFIX)) {
+      this.groupPermit(to);
+      return;
+    }
+    this.recipient(to);
+  }
+
+  /** The sender-key path, built on first use from this sender's own store, fetch and devices. */
+  private groupPath(groups: SignalGroupSendSession): GroupSendPath {
+    this.path ??= new GroupSendPath({
+      lib: this.lib,
+      store: this.store,
+      account: this.account,
+      fetch: this.fetch,
+      openMultiRecipient: groups.openMultiRecipient,
+      devicesOf: (aci, refresh) => this.devicesOf(aci, [], refresh),
+      deliver: (aci, content, timestamp) => this.deliver(aci, content, timestamp),
+      encodeDistribution: (message) =>
+        new ProtoWriter().bytes(F.content.senderKeyDistribution, message).finish(),
+      checkIdentities: () => this.refuseIdentityChange(),
+      ...(groups.serverPublicParams ? { serverPublicParams: groups.serverPublicParams } : {}),
+    });
+    return this.path;
+  }
+
+  /** The ACI the permit names, or a refusal — the permit is the second check. */
+  private recipient(to: string): string {
     const aci = normalizeServiceId(to);
     if (!aci || !isAci(aci)) {
       throw new Error(
@@ -691,9 +851,7 @@ export class SignalSender implements MessageSender {
       headers: [this.auth, JSON_TYPE],
     });
     if (response.status === 404) {
-      throw new Error(
-        fmt(_('Signal has no account {address} — nothing was sent'), { address: serviceId }),
-      );
+      throw new Error(fmt(_('Signal has no account {address} — nothing was sent'), { address: serviceId }));
     }
     if (response.status < 200 || response.status >= 300) {
       throw new Error(
@@ -806,10 +964,9 @@ export class SignalSender implements MessageSender {
     for (const deviceId of gone) this.store.set(NS.session, `${serviceId}.${deviceId}`, null);
     if (gone.length === 0 && (body.missingDevices ?? []).length === 0) {
       throw new Error(
-        fmt(
-          _('Signal reported a device mismatch ({status}) without naming a device — nothing was sent'),
-          { status: statusOf(response) },
-        ),
+        fmt(_('Signal reported a device mismatch ({status}) without naming a device — nothing was sent'), {
+          status: statusOf(response),
+        }),
       );
     }
     return this.devicesOf(serviceId, exclude, true);

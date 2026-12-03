@@ -15,9 +15,9 @@ export const SIGNAL_MANIFEST: BackendManifest = {
   // writes only a plain-text message into a chat `signal.send` names.
   capabilities: {
     edits: true,
-    // Reactions are read and sent (direct chats; curlew sends to no group).
+    // Reactions are read and sent, into a direct chat and into a group (ADR 0024).
     reactions: true,
-    // Sent too: an `EditMessage`, and a `DataMessage.Delete` (direct chats).
+    // Sent too: an `EditMessage`, and a `DataMessage.Delete`.
     editsOwn: true,
     deletesOwn: true,
     // Quoted replies (sent as `quote`), no threads.
