@@ -443,7 +443,14 @@ export default async () => {
       const wa = toEntry(
         conversation({ id: 'w1', backend: 'whatsapp', accountId: 'whatsapp-1', kind: 'group' }),
       );
-      expect(composerBlock(wa)).toBe('Sending to WhatsApp groups is not supported yet');
+      expect(composerBlock(wa)).toBe('This WhatsApp group is not ready to send to yet');
+      const waReady = toEntry(
+        conversation({ id: 'w2', backend: 'whatsapp', accountId: 'whatsapp-1', kind: 'group' }),
+        undefined,
+        { chatId: '120363000000000001@g.us', public: null, encrypted: null, memberCount: null },
+      );
+      expect(waReady.target).toBe('120363000000000001@g.us');
+      expect(composerBlock(waReady)).toBe(null);
       const matrix = toEntry(conversation({ id: 'm9', backend: 'matrix', kind: 'group' }), undefined, {
         chatId: '!r:example.org',
         public: null,
