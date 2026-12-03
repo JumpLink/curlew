@@ -444,6 +444,13 @@ export default async () => {
         conversation({ id: 'w1', backend: 'whatsapp', accountId: 'whatsapp-1', kind: 'group' }),
       );
       expect(composerBlock(wa)).toBe('Sending to WhatsApp groups is not supported yet');
+      const xmppReady = toEntry(
+        conversation({ id: 'x2', backend: 'xmpp', accountId: 'xmpp-abc123', kind: 'group' }),
+        undefined,
+        { chatId: 'orga@rooms.example.org', public: null, encrypted: null, memberCount: null },
+      );
+      expect(xmppReady.target).toBe('orga@rooms.example.org');
+      expect(composerBlock(xmppReady)).toBe(null);
       const matrix = toEntry(conversation({ id: 'm9', backend: 'matrix', kind: 'group' }), undefined, {
         chatId: '!r:example.org',
         public: null,
