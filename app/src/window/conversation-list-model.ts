@@ -320,6 +320,10 @@ export function targetOf(conversation: Conversation, room: RoomFacts | null = nu
   if (conversation.backend === 'matrix') return room?.chatId ?? null;
   // A Telegram group or channel is sent to by its marked chat id (negative), as the index stores it.
   if (conversation.backend === 'telegram' && conversation.kind === 'group') return room?.chatId ?? null;
+  // A Signal group is addressed by `group:<id>`, the chat id the index holds — the same string a
+  // grant names and the send path's permit checks (ADR 0024). Whether curlew can actually send
+  // into it is the send path's answer, not the list's: it needs the group's master key.
+  if (conversation.backend === 'signal' && conversation.kind === 'group') return room?.chatId ?? null;
   if (conversation.kind !== 'direct' || conversation.participants.length !== 1) return null;
   const kind = SEND_KIND[conversation.backend];
   if (kind === undefined) return null;
@@ -347,7 +351,8 @@ export function toEntry(
     target:
       conversation.backend === 'matrix'
         ? targetOf(conversation, room)
-        : conversation.backend === 'telegram' && conversation.kind === 'group'
+        : conversation.kind === 'group' &&
+            (conversation.backend === 'telegram' || conversation.backend === 'signal')
           ? targetOf(conversation, room)
           : (selfAddressOf(conversation, identity) ?? targetOf(conversation)),
     emailChat: conversation.emailChat,
@@ -401,8 +406,6 @@ export function composerBlock(entry: ListEntry): string | null {
 function unsupportedGroup(entry: ListEntry): string | null {
   if (canSend(entry) || entry.kind !== 'group') return null;
   switch (entry.backend) {
-    case 'signal':
-      return _('Sending to Signal groups is not supported yet');
     case 'whatsapp':
       return _('Sending to WhatsApp groups is not supported yet');
     case 'telegram':
