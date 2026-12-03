@@ -31,6 +31,7 @@ import {
   utf8ToBytes,
   type BundleKeys,
   type DeviceAddress,
+  type DeviceId,
   type OmemoProfile,
   type OmemoStorage,
   type RandomSource,
@@ -58,7 +59,15 @@ export type RefusalReason =
   /** A device of the peer published a key that replaced the one we hold — a human decides (§6). */
   | 'identity-changed'
   /** The peer has no OMEMO at all, and `encryption: "required"` forbids the clear anyway (§7). */
-  | 'encryption-required';
+  | 'encryption-required'
+  /**
+   * A room where some members have OMEMO and others have none (ADR 0022 §4).
+   *
+   * Neither answer may be given quietly: encrypting anyway cuts the members without it out of
+   * their own room, and sending in the clear takes the encryption away from the ones who have
+   * it. So the person decides — the message does not go.
+   */
+  | 'member-without-omemo';
 
 /** A device left out of a send, with why. */
 export interface SkippedDevice {
@@ -170,42 +179,100 @@ export async function planOmemoSend(
   peerJid: string,
   options: PlanOptions = {},
 ): Promise<OmemoSendPlan | null> {
-  const ttl = options.ttlMs === undefined ? {} : { ttlMs: options.ttlMs };
-  const now = options.now ?? (() => new Date());
-  // The peer's list is asked for on every send: a device they added since the last one is
-  // otherwise missing a key for up to the TTL. The cache is what answers when the server does not.
-  const peers = await fetchDeviceList(pep, storage, peerJid, { now, ttlMs: 0 });
-  if (peers.kind === 'failed') throw new OmemoSendRefusedError('device-list-failed');
-  if (peers.deviceIds.length === 0) {
+  return planFor(pep, storage, device, selfJid, [peerJid], options);
+}
+
+/**
+ * The same for a room (ADR 0022 §4): every MEMBER's devices, not just the occupants present.
+ *
+ * A room is addressed by one JID but read by many accounts, so the recipients are the member
+ * list's real bare JIDs — which is why only a non-anonymous, members-only room can be encrypted
+ * at all. Somebody who is offline right now still gets a copy for every device they published;
+ * leaving them out would make the room's history unreadable for them when they come back.
+ *
+ * Null, like the 1:1 plan, means "nobody here uses OMEMO": the room goes in the clear. A room
+ * where SOME members use it and others do not is a refusal, not a choice this makes quietly.
+ */
+export async function planOmemoGroupSend(
+  pep: PepPort,
+  storage: TrustStorage,
+  device: OwnDevice,
+  selfJid: string,
+  members: readonly string[],
+  options: PlanOptions = {},
+): Promise<OmemoSendPlan | null> {
+  const peers = [...new Set(members)].filter((jid) => jid !== selfJid);
+  // A room whose only member is this account: there is nobody to encrypt to, and the message is
+  // for the archive. `requireEncryption` still refuses — the person asked never to send plain.
+  if (peers.length === 0) {
     if (options.requireEncryption === true) throw new OmemoSendRefusedError('encryption-required');
     return null;
   }
+  return planFor(pep, storage, device, selfJid, peers, options);
+}
+
+/**
+ * The plan for one or more peers. Each peer is treated exactly as the 1:1 rule treats the one
+ * peer: a peer whose every device fell away refuses the whole send, because a message that
+ * reached only some of the addressees is not the message the person believed they sent.
+ */
+async function planFor(
+  pep: PepPort,
+  storage: TrustStorage,
+  device: OwnDevice,
+  selfJid: string,
+  peers: readonly string[],
+  options: PlanOptions,
+): Promise<OmemoSendPlan | null> {
+  const ttl = options.ttlMs === undefined ? {} : { ttlMs: options.ttlMs };
+  const now = options.now ?? (() => new Date());
+  // A peer's list is asked for on every send: a device they added since the last one is
+  // otherwise missing a key for up to the TTL. The cache is what answers when the server does not.
+  const lists = new Map<string, { deviceIds: readonly DeviceId[]; stale: boolean }>();
+  const withoutOmemo: string[] = [];
+  for (const jid of peers) {
+    const list = await fetchDeviceList(pep, storage, jid, { now, ttlMs: 0 });
+    if (list.kind === 'failed') throw new OmemoSendRefusedError('device-list-failed');
+    if (list.deviceIds.length === 0) withoutOmemo.push(jid);
+    else lists.set(jid, { deviceIds: list.deviceIds, stale: list.stale });
+  }
+  if (lists.size === 0) {
+    if (options.requireEncryption === true) throw new OmemoSendRefusedError('encryption-required');
+    return null;
+  }
+  if (withoutOmemo.length > 0) throw new OmemoSendRefusedError('member-without-omemo');
 
   // Our own list is allowed to fail: it costs the person a copy on their other devices, which is
-  // a worse message than no message at all only if there is no message at all. The PEER is what
+  // a worse message than no message at all only if there is no message at all. The PEERS are what
   // the refusal rule protects.
   const own = await fetchDeviceList(pep, storage, selfJid, { now, ...ttl });
   const ownIds = own.kind === 'failed' ? [] : own.deviceIds.filter((id) => id !== device.deviceId);
 
   const skipped: SkippedDevice[] = [];
   const recipients: Recipient[] = [];
-  let peerRecipients = 0;
-  for (const jid of [peerJid, selfJid]) {
-    for (const deviceId of jid === peerJid ? peers.deviceIds : ownIds) {
+  const reached = new Map<string, number>();
+  for (const [jid, list] of [...lists, [selfJid, { deviceIds: ownIds }] as const]) {
+    for (const deviceId of list.deviceIds) {
       const resolved = await resolveRecipient(pep, storage, { jid, deviceId }, options);
       if (resolved.kind === 'skip') {
         skipped.push({ address: { jid, deviceId }, reason: resolved.reason });
         continue;
       }
       recipients.push(resolved.recipient);
-      if (jid === peerJid) peerRecipients++;
+      if (lists.has(jid)) reached.set(jid, (reached.get(jid) ?? 0) + 1);
     }
   }
 
-  // Only the peer's devices decide this. A send that reached the peer but none of our own other
+  // Only a peer's own devices decide this. A send that reached the peer but none of our own other
   // devices is a send; a send that reached none of the peer's is not, whatever we told the user.
-  if (peerRecipients === 0) throw new OmemoSendRefusedError(refusalFor(skipped, peerJid), skipped);
-  return { recipients, skipped, staleDeviceList: peers.stale };
+  for (const jid of lists.keys()) {
+    if ((reached.get(jid) ?? 0) === 0) throw new OmemoSendRefusedError(refusalFor(skipped, jid), skipped);
+  }
+  return {
+    recipients,
+    skipped,
+    staleDeviceList: [...lists.values()].some((list) => list.stale),
+  };
 }
 
 /** Which of the peer's skips explains the refusal: the one that says the most about why. */
@@ -404,6 +471,24 @@ export async function omemoEncryptFor(
   options: PlanOptions & EncryptOptions = {},
 ): Promise<EncryptedStanza | null> {
   const plan = await planOmemoSend(pep, storage, device, selfJid, peerJid, options);
+  if (plan === null) return null;
+  return encryptOmemo(storage, device, plan, text, options);
+}
+
+/**
+ * The same for a room: plan across its members, then encrypt once for every device of all of
+ * them (ADR 0022 §4). Null means no member of the room uses OMEMO and the room goes plain.
+ */
+export async function omemoGroupEncryptFor(
+  pep: PepPort,
+  storage: TrustStorage,
+  device: OwnDevice,
+  selfJid: string,
+  members: readonly string[],
+  text: string | null,
+  options: PlanOptions & EncryptOptions = {},
+): Promise<EncryptedStanza | null> {
+  const plan = await planOmemoGroupSend(pep, storage, device, selfJid, members, options);
   if (plan === null) return null;
   return encryptOmemo(storage, device, plan, text, options);
 }

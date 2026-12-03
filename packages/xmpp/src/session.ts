@@ -18,7 +18,7 @@ import {
   unresolvedReferences,
   windowEntries,
 } from './map.ts';
-import { type ArchivedEntry, bareJid } from './stanza.ts';
+import { type ArchivedEntry, bareJid, defaultNick } from './stanza.ts';
 
 /** Older entries fetched to resolve a correction or retraction of a message outside the page. */
 export const LOOKBACK = 100;
@@ -105,7 +105,11 @@ export class XmppChatSession implements ChatSession {
         kind: 'group',
         chatJid: room.jid,
         selfJid: self,
-        selfNick: room.nick,
+        // A bookmark without a nick is joined under `defaultNick` (ADR 0022 §5), so that is also
+        // the occupant resource the room's reflection of our own messages carries. Falling back to
+        // null here instead would leave `isFromSelf` with nothing to compare in a semi-anonymous
+        // room, and every message we sent into it would look like a stranger's.
+        selfNick: room.nick ?? defaultNick(self),
         name: room.name,
         archived: true,
       });

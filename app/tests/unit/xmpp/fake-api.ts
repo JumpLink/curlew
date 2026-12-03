@@ -132,6 +132,22 @@ function answer(all: readonly ArchivedEntry[], query: MamQuery): MamPage {
   return { entries: entries.slice(0, query.max), complete: entries.length <= query.max };
 }
 
+/**
+ * The room half of `XmppLink` for a fake where every address is a person: `roomInfo` answers
+ * null, so nothing is ever a room and the join is never reached. A fake that wants a room
+ * overrides these four after spreading them.
+ */
+export function noRooms(): Pick<XmppLink, 'roomInfo' | 'joinRoom' | 'leaveRoom' | 'roomMembers'> {
+  return {
+    roomInfo: async () => null,
+    joinRoom: async () => {
+      throw new Error('no rooms in this fake');
+    },
+    leaveRoom: async () => {},
+    roomMembers: async () => [],
+  };
+}
+
 export function fakeApi(server: FakeServer): XmppApi {
   return {
     jid: ME,
@@ -184,6 +200,7 @@ export function fakeLinkFactory(server: FakeServer, password = 'correct horse'):
       sendCorrection: async () => {},
       sendRetraction: async () => {},
       sendEncrypted: async () => {},
+      ...noRooms(),
       uploadSlot: async () => {
         throw new Error('no upload in this fake');
       },

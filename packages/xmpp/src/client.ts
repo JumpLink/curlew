@@ -41,7 +41,14 @@ import SASLFactory from 'saslmechanisms';
 import { readFileSync } from 'node:fs';
 import tls from 'node:tls';
 import { MESSAGES } from './messages.ts';
-import { type MamPage, type MamQuery, type XmppApi, type XmppLink, XmppQueryError } from './api.ts';
+import {
+  type JoinedRoom,
+  type MamPage,
+  type MamQuery,
+  type XmppApi,
+  type XmppLink,
+  XmppQueryError,
+} from './api.ts';
 import { encryptedChatMessage, type EncryptedStanza } from './omemo-stanza.ts';
 import {
   type DiscoveryDeps,
@@ -51,6 +58,7 @@ import {
   parseService,
 } from './transport.ts';
 import {
+  affiliationQuery,
   type ArchivedEntry,
   bareJid,
   bookmarksQuery,
@@ -63,17 +71,24 @@ import {
   domainOf,
   followPresence,
   isArrivalHint,
+  joinPresence,
+  leavePresence,
   legacyBookmarksQuery,
   mamQuery,
   NS,
+  type OccupantPresence,
+  parseAffiliationList,
   parseBookmarks,
   parseDiscoFeatures,
   parseFin,
   parseLegacyBookmarks,
   parseMamResult,
+  parseOccupantPresence,
+  parseRoomInfo,
   parseRoster,
   parseVcardPhoto,
   type ReplyRef,
+  type RoomInfo,
   rosterQuery,
   vcardQuery,
 } from './stanza.ts';
@@ -119,6 +134,12 @@ const UPLOAD_TIMEOUT_MS = 10 * 60_000;
 /** A followed link idle this long is probed with a ping; one that does not answer is dead. */
 const PING_IDLE_MS = 30_000;
 const PING_TIMEOUT_MS = 15_000;
+/**
+ * How long a room has to confirm a join. Presence is answered with presence, not an IQ, so there
+ * is nothing that fails by itself: a room that stays silent has to be given up on, or the send
+ * waiting behind it never returns.
+ */
+const JOIN_TIMEOUT_MS = 20_000;
 
 function withTimeout<T>(promise: Promise<T>, ms: number, what: string): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -243,20 +264,20 @@ export class XmppConnection implements XmppLink {
     }, PING_IDLE_MS);
   }
 
-  async sendChat(to: string, id: string, body: string, oobUrl?: string, reply?: ReplyRef) {
-    await this.entity.send(chatMessage({ to, id, body, oobUrl, ...(reply ? { reply } : {}) }));
+  async sendChat(to: string, id: string, body: string, oobUrl?: string, reply?: ReplyRef, group?: boolean) {
+    await this.entity.send(chatMessage({ to, id, body, oobUrl, ...(reply ? { reply } : {}), group }));
   }
 
-  async sendReaction(to: string, id: string, target: string, emojis: readonly string[]) {
-    await this.entity.send(reactionMessage({ to, id, target, emojis }));
+  async sendReaction(to: string, id: string, target: string, emojis: readonly string[], group?: boolean) {
+    await this.entity.send(reactionMessage({ to, id, target, emojis, group }));
   }
 
-  async sendCorrection(to: string, id: string, target: string, body: string) {
-    await this.entity.send(correctionMessage({ to, id, target, body }));
+  async sendCorrection(to: string, id: string, target: string, body: string, group?: boolean) {
+    await this.entity.send(correctionMessage({ to, id, target, body, group }));
   }
 
-  async sendRetraction(to: string, id: string, target: string) {
-    await this.entity.send(retractionMessage({ to, id, target }));
+  async sendRetraction(to: string, id: string, target: string, group?: boolean) {
+    await this.entity.send(retractionMessage({ to, id, target, group }));
   }
 
   async sendEncrypted(
@@ -265,6 +286,7 @@ export class XmppConnection implements XmppLink {
     encrypted: EncryptedStanza,
     fallback?: string,
     reply?: ReplyRef,
+    group?: boolean,
   ) {
     await this.entity.send(
       encryptedChatMessage({
@@ -273,8 +295,82 @@ export class XmppConnection implements XmppLink {
         encrypted,
         ...(fallback === undefined ? {} : { fallback }),
         ...(reply ? { reply } : {}),
+        group,
       }),
     );
+  }
+
+  async roomInfo(jid: string): Promise<RoomInfo | null> {
+    return this.query(async () =>
+      parseRoomInfo(jid, await this.iq.get(discoInfoQuery(), bareJid(jid), QUERY_TIMEOUT_MS)),
+    );
+  }
+
+  /**
+   * Enter the room and wait for its own presence back (status 110), collecting the occupants it
+   * lists on the way.
+   *
+   * Presence has no IQ to await, so the join is a listener with a timeout rather than a request:
+   * a room that neither confirms nor refuses would otherwise leave the send hanging for ever.
+   * The listener is removed in `finally`, so a second join over the same connection does not see
+   * the first one's stanzas.
+   */
+  async joinRoom(room: string, nick: string): Promise<JoinedRoom> {
+    const bare = bareJid(room);
+    const info = await this.roomInfo(bare);
+    if (info === null) throw new Error(MESSAGES.notARoom(bare));
+    const occupants: OccupantPresence[] = [];
+    let settle: ((value: OccupantPresence) => void) | undefined;
+    let fail: ((reason: Error) => void) | undefined;
+    const onStanza = (stanza: Element) => {
+      const presence = parseOccupantPresence(stanza, bare);
+      if (presence === null) return;
+      if (presence.error !== null) {
+        fail?.(new Error(MESSAGES.joinRefused(bare, presence.error)));
+        return;
+      }
+      if (presence.gone) return;
+      occupants.push(presence);
+      if (presence.self) settle?.(presence);
+    };
+    this.entity.on('stanza', onStanza);
+    try {
+      const joined = new Promise<OccupantPresence>((resolve, reject) => {
+        settle = resolve;
+        fail = reject;
+      });
+      await this.entity.send(joinPresence(bare, nick));
+      const self = await withTimeout(joined, JOIN_TIMEOUT_MS, `joining ${bare}`);
+      // The room's own nick for us, not the one asked for: it resolves conflicts itself, and the
+      // archive's copy of our messages carries the nick it handed out.
+      return { info, nick: self.nick, occupants: [...occupants] };
+    } finally {
+      this.entity.removeListener('stanza', onStanza);
+    }
+  }
+
+  async leaveRoom(room: string, nick: string): Promise<void> {
+    await this.entity.send(leavePresence(room, nick));
+  }
+
+  /**
+   * The three affiliations that may read a members-only room, as real bare JIDs.
+   *
+   * A list the room refuses (we are not an admin there) is not an error: it leaves the members we
+   * do know, and whether that is enough to encrypt is the send path's decision, not this one's.
+   */
+  async roomMembers(room: string): Promise<string[]> {
+    const bare = bareJid(room);
+    const found = new Set<string>();
+    for (const affiliation of ['owner', 'admin', 'member']) {
+      try {
+        const answer = await this.iq.get(affiliationQuery(affiliation), bare, QUERY_TIMEOUT_MS);
+        for (const jid of parseAffiliationList(answer)) found.add(jid);
+      } catch {
+        // `forbidden` for a non-admin, `not-allowed` for a room that keeps no such list.
+      }
+    }
+    return [...found];
   }
 
   /**
