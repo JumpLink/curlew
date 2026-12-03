@@ -39,6 +39,22 @@ export const NS = {
   senderKey: 'signal.senderkey',
   /** What was learnt about each group by chat id: its name and revision, never its key. */
   groups: 'signal.groups',
+  /**
+   * The master key of each group this device saw a message in, by chat id — base64.
+   *
+   * It is the one thing a group message carries that cannot be derived back from the chat id, and
+   * a send needs it: the member list and the send endorsements come from the group service, which
+   * answers only for a presentation built from this key (ADR 0024). Secret, like every other
+   * value in this file: whoever holds it can read the group's name and membership.
+   */
+  groupKey: 'signal.groupkey',
+  /** Per group: the sender-key chain this device sends on, and who already has it (ADR 0024). */
+  groupSender: 'signal.groupsender',
+  /**
+   * This device's delivery sender certificate, cached until it expires. A sealed-sender envelope
+   * carries it instead of an authenticated socket, and a group send is sealed by construction.
+   */
+  senderCert: 'signal.sendercert',
 } as const;
 
 /** curlew's own namespace in the same file: which account this is, for `accounts list`. */
@@ -195,7 +211,8 @@ export function toBase64(bytes: Uint8Array): string {
 export function fromBase64(text: string): Uint8Array<ArrayBuffer> {
   // fixed upstream in gjsify: atob drops the last byte of unpadded input (Signal sends signatures
   // that way); remove this padding once curlew pins a gjsify with the atob fix.
-  const padded = text.length % 4 === 0 || text.includes('=') ? text : text + '='.repeat(4 - (text.length % 4));
+  const padded =
+    text.length % 4 === 0 || text.includes('=') ? text : text + '='.repeat(4 - (text.length % 4));
   const binary = atob(padded);
   const out = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i);

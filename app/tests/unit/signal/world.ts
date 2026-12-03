@@ -60,15 +60,24 @@ export class TrustRoot {
   }
 
   certificate(party: Party): Signal.SenderCertificate {
-    return Signal.SenderCertificate.new(
+    return this.certificateFor(
       party.address.name(),
-      null,
       party.address.deviceId(),
       party.identity.identity.getPublicKey(),
-      Date.now() + 86_400_000,
-      this.serverCert,
-      this.server,
     );
+  }
+
+  /**
+   * The same certificate for a device that is NOT a `Party`: curlew's own, whose identity key
+   * lives in the session file. It is what `GET /v1/certificate/delivery` hands a group sender.
+   */
+  certificateFor(
+    aci: string,
+    deviceId: number,
+    key: Signal.PublicKey,
+    expiration = Date.now() + 86_400_000,
+  ): Signal.SenderCertificate {
+    return Signal.SenderCertificate.new(aci, null, deviceId, key, expiration, this.serverCert, this.server);
   }
 }
 
