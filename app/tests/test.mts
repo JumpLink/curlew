@@ -63,6 +63,7 @@ import signalAttachments from './unit/signal/attachments.test.ts';
 import signalStoreFence from './unit/signal/store-fence.test.ts';
 import signalContactsRequest from './unit/signal/contacts-request.test.ts';
 import signalGroups from './unit/signal/groups.test.ts';
+import signalGroupSend from './unit/signal/group-send.test.ts';
 import whatsapp from './unit/whatsapp/whatsapp.test.ts';
 import whatsappSend from './unit/whatsapp/send.test.ts';
 import whatsappAvatars from './unit/whatsapp/avatars.test.ts';
@@ -258,6 +259,7 @@ run({
   signalStoreFence,
   signalContactsRequest,
   signalGroups,
+  signalGroupSend,
   whatsapp,
   whatsappSend,
   whatsappAvatars,
