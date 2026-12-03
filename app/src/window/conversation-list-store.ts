@@ -30,8 +30,9 @@ import { type ListEntry, toEntries, withPreviews } from './conversation-list-mod
 // Mail is two orders of magnitude bigger than chat: one shared limit let 480 newsletters push every
 // chat but a handful out of the list. Chats are listed whole, mail by its own limit.
 /**
- * The chat rows the list needs: Matrix rooms, Telegram, WhatsApp and XMPP groups, whose composer
- * sends to the chat id rather than to a participant's address.
+ * The chat rows the list needs: Matrix rooms, Telegram, WhatsApp, XMPP and Signal groups, whose
+ * composer sends to the chat id rather than to a participant's address (`group:<id>` for Signal,
+ * ADR 0024).
  */
 function chatRooms(db: IndexDatabase) {
   return new Map([
@@ -39,6 +40,7 @@ function chatRooms(db: IndexDatabase) {
     ...listChatRooms(db, 'telegram'),
     ...listChatRooms(db, 'whatsapp'),
     ...listChatRooms(db, 'xmpp'),
+    ...listChatRooms(db, 'signal'),
   ]);
 }
 

@@ -433,13 +433,24 @@ export default async () => {
       expect(composerBlock(e)).toBe(null);
     });
 
+    it('targets a Signal group by its group id, never without a chat row', () => {
+      const group = conversation({ id: 's1', backend: 'signal', accountId: 'signal-1', kind: 'group' });
+      const room = { chatId: 'group:Zm9v', public: null, encrypted: null, memberCount: null };
+      expect(targetOf(group, room)).toBe('group:Zm9v');
+      expect(targetOf(group, null)).toBe(null);
+      const e = toEntry(group, undefined, room);
+      expect(e.target).toBe('group:Zm9v');
+      expect(canSend(e)).toBe(true);
+      expect(composerBlock(e)).toBe(null);
+      // Without the chat row there is no address, and the row keeps its composer with no reason:
+      // the Signal send path answers why (it needs the group's master key), not the list.
+      const unknown = toEntry(group);
+      expect(unknown.target).toBe(null);
+      expect(canSend(unknown)).toBe(false);
+      expect(composerBlock(unknown)).toBe(null);
+    });
+
     it('keeps the composer, blocked with a reason, in a group nothing can send to', () => {
-      const signal = toEntry(
-        conversation({ id: 's1', backend: 'signal', accountId: 'signal-1', kind: 'group' }),
-      );
-      expect(signal.target).toBe(null);
-      expect(canSend(signal)).toBe(false);
-      expect(composerBlock(signal)).toBe('Sending to Signal groups is not supported yet');
       const wa = toEntry(
         conversation({ id: 'w1', backend: 'whatsapp', accountId: 'whatsapp-1', kind: 'group' }),
       );
