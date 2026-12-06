@@ -17,6 +17,9 @@ if (target !== 'gjs' && target !== 'node') {
 
 const id = (process.env.CURLEW_TELEGRAM_EMBEDDED_API_ID ?? '').trim();
 const hash = (process.env.CURLEW_TELEGRAM_EMBEDDED_API_HASH ?? '').trim();
+// `GJSIFY_PROFILE=development` (read by `gjsify build` itself) makes a second app next to the
+// installed one, so its bundles get a `-dev` name instead of overwriting the default ones.
+const suffix = process.env.GJSIFY_PROFILE === 'development' ? '-dev' : '';
 const defines = [];
 if (id || hash) {
   if (!/^[1-9][0-9]*$/.test(id) || !/^[0-9a-f]{32}$/i.test(hash)) {
@@ -48,7 +51,7 @@ const result = spawnSync(
     '--external',
     'jimp,sharp',
     '--outfile',
-    `dist/curlew.${target}.mjs`,
+    `dist/curlew${suffix}.${target}.mjs`,
     ...defines,
   ],
   { stdio: 'inherit' },
@@ -69,7 +72,7 @@ const windowBuild = spawnSync(
     target,
     ...(target === 'node' ? ['--external', 'jimp,sharp'] : []),
     '--outfile',
-    `dist/window.${target}.mjs`,
+    `dist/window${suffix}.${target}.mjs`,
     '--channel',
     'web',
   ],

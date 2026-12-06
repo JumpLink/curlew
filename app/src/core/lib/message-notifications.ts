@@ -10,6 +10,7 @@
 import GLib from 'gi://GLib?version=2.0';
 import Gio from 'gi://Gio?version=2.0';
 import { _ } from '@curlew/protocol';
+import { APP_ID_NOW } from '@curlew/store';
 import type { Notice } from './message-notices.ts';
 import { inSandbox } from './sandbox.ts';
 import { scopedArgv } from './window-launch.ts';
@@ -19,8 +20,8 @@ const NOTIFICATIONS_PATH = '/org/freedesktop/Notifications';
 const PORTAL_NAME = 'org.freedesktop.portal.Desktop';
 const PORTAL_PATH = '/org/freedesktop/portal/desktop';
 const PORTAL_NOTIFICATION = 'org.freedesktop.portal.Notification';
-const APP_ID = 'eu.jumplink.curlew';
-const APP_PATH = '/eu/jumplink/curlew';
+const APP_ID = APP_ID_NOW;
+const APP_PATH = `/${APP_ID_NOW.replaceAll('.', '/')}`;
 const OPEN_ACTION = 'open-conversation';
 
 /** Where a notice goes. The daemon owns one for its run and closes it at the end. */

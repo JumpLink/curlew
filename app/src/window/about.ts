@@ -11,10 +11,11 @@ import GLib from 'gi://GLib?version=2.0';
 import Gtk from 'gi://Gtk?version=4.0';
 import { supportPath } from '@gjsify/distribution';
 import { _ } from '@curlew/protocol';
+import { APP_ID_NOW, buildProfile, builtVersion } from '@curlew/store';
 
 import { VERSION } from '../core/version.ts';
 
-export const APP_ID = 'eu.jumplink.curlew';
+export const APP_ID = APP_ID_NOW;
 
 const WEBSITE = 'https://jumplink.eu/curlew/';
 const SUPPORT_URL = `${WEBSITE}en/support/`;
@@ -34,9 +35,9 @@ export function installAboutAction(app: Adw.Application): void {
   action.connect('activate', () => {
     const lang = siteLanguage(GLib.get_language_names());
     const dialog = new Adw.AboutDialog({
-      applicationName: _('Curlew'),
+      applicationName: buildProfile === 'development' ? `${_('Curlew')} (Dev)` : _('Curlew'),
       applicationIcon: APP_ID,
-      version: VERSION,
+      version: builtVersion ?? VERSION,
       developerName: 'Pascal Garber',
       developers: ['JumpLink (Pascal Garber) https://github.com/JumpLink'],
       copyright: _('© 2026 Pascal Garber'),
