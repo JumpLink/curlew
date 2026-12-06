@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-11-27 18:33+0100\n"
+"POT-Creation-Date: 2026-12-06 09:16+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: app-android/app/window.ts:18 app/src/window/about.ts:37
+#: app-android/app/window.ts:18 app/src/window/about.ts:38
 #: app/src/window/appearance-rows.ts:126
 #: app/src/window/conversation-view.ts:283 app/src/window/window.ts:114
 #: app/src/window/window.ts:287
@@ -994,7 +994,7 @@ msgstr ""
 "Der laufende curlew-Daemon hat die Zugriffsrückfrage nicht beantwortet "
 "({reason})"
 
-#: app/src/core/lib/daemon-bus.ts:290
+#: app/src/core/lib/daemon-bus.ts:291
 msgid ""
 "the running curlew daemon speaks send protocol {theirs} and this curlew "
 "speaks {ours} — nothing was sent; restart it with `systemctl --user restart "
@@ -1004,7 +1004,7 @@ msgstr ""
 "spricht {ours} — es wurde nichts gesendet; starte ihn mit `systemctl --user "
 "restart curlew-daemon` neu"
 
-#: app/src/core/lib/daemon-bus.ts:334
+#: app/src/core/lib/daemon-bus.ts:335
 msgid ""
 "the caller speaks send protocol {theirs} and this curlew daemon speaks "
 "{ours} — nothing was sent; restart it with `systemctl --user restart curlew-"
@@ -1014,7 +1014,7 @@ msgstr ""
 "{ours} — es wurde nichts gesendet; starte ihn mit `systemctl --user restart "
 "curlew-daemon` neu"
 
-#: app/src/core/lib/daemon-bus.ts:518
+#: app/src/core/lib/daemon-bus.ts:519
 msgid ""
 "the caller speaks attachment protocol {theirs} and this curlew daemon speaks "
 "{ours} — restart it with `systemctl --user restart curlew-daemon`"
@@ -1022,7 +1022,7 @@ msgstr ""
 "Der Aufrufer spricht Anhangsprotokoll {theirs}, dieser curlew-Daemon spricht "
 "{ours} — starte ihn mit `systemctl --user restart curlew-daemon` neu"
 
-#: app/src/core/lib/daemon-bus.ts:550
+#: app/src/core/lib/daemon-bus.ts:551
 msgid ""
 "the running curlew daemon speaks attachment protocol {theirs} and this "
 "curlew speaks {ours} — restart it with `systemctl --user restart curlew-"
@@ -1031,7 +1031,7 @@ msgstr ""
 "Der laufende curlew-Daemon spricht Anhangsprotokoll {theirs}, dieses curlew "
 "spricht {ours} — starte ihn mit `systemctl --user restart curlew-daemon` neu"
 
-#: app/src/core/lib/daemon-bus.ts:856
+#: app/src/core/lib/daemon-bus.ts:857
 msgid ""
 "the caller speaks access protocol {theirs} and this curlew daemon speaks "
 "{ours} — restart it with `systemctl --user restart curlew-daemon`"
@@ -1039,7 +1039,7 @@ msgstr ""
 "Der Aufrufer spricht Zugriffsprotokoll {theirs}, dieser curlew-Daemon "
 "spricht {ours} — starte ihn mit `systemctl --user restart curlew-daemon` neu"
 
-#: app/src/core/lib/daemon-bus.ts:894
+#: app/src/core/lib/daemon-bus.ts:895
 msgid ""
 "the running curlew daemon speaks access protocol {theirs} and this curlew "
 "speaks {ours} — restart it with `systemctl --user restart curlew-daemon`"
@@ -1108,7 +1108,7 @@ msgid_plural "{n} more chats have new messages"
 msgstr[0] "{n} weiterer Chat hat neue Nachrichten"
 msgstr[1] "{n} weitere Chats haben neue Nachrichten"
 
-#: app/src/core/lib/message-notifications.ts:197
+#: app/src/core/lib/message-notifications.ts:198
 #: app/src/window/attachment-view.ts:131
 msgid "Open"
 msgstr "Öffnen"
@@ -1871,27 +1871,27 @@ msgstr "Das Fenster öffnen (Regeln für den Agentenzugriff)"
 msgid "curlew window takes no arguments."
 msgstr "curlew window nimmt keine Argumente."
 
-#: app/src/window/about.ts:42
+#: app/src/window/about.ts:43
 msgid "© 2026 Pascal Garber"
 msgstr "© 2026 Pascal Garber"
 
-#: app/src/window/about.ts:43
+#: app/src/window/about.ts:44
 msgid "Chats across messengers"
 msgstr "Chats über alle Messenger"
 
-#: app/src/window/about.ts:48
+#: app/src/window/about.ts:49
 msgid "Support"
 msgstr "Unterstützen"
 
-#: app/src/window/about.ts:49
+#: app/src/window/about.ts:50
 msgid "Source code"
 msgstr "Quellcode"
 
-#: app/src/window/about.ts:50
+#: app/src/window/about.ts:51
 msgid "Privacy"
 msgstr "Datenschutz"
 
-#: app/src/window/about.ts:51
+#: app/src/window/about.ts:52
 msgid "Legal notice"
 msgstr "Impressum"
 

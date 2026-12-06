@@ -341,6 +341,7 @@ packages/smtp/src/wire-entry.ts
 packages/smtp/src/wire.ts
 packages/store/src/account-data.ts
 packages/store/src/attachments.ts
+packages/store/src/build-profile.ts
 packages/store/src/changes.ts
 packages/store/src/chat-backfill.ts
 packages/store/src/chat-flags.ts
