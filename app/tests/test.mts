@@ -6,6 +6,7 @@ import { run } from '@gjsify/unit';
 import runtime from './unit/runtime.test.ts';
 import dispatch from './unit/dispatch.test.ts';
 import version from './unit/core/version.test.ts';
+import buildProfileTest from './unit/core/build-profile.test.ts';
 import gnomeCalendarIcal from './unit/gnome/calendar-ical.test.ts';
 import gnomeOptional from './unit/gnome/optional.test.ts';
 import backends from './unit/backends.test.ts';
@@ -392,4 +393,5 @@ run({
   omemo,
   bundlePaths,
   version,
+  buildProfileTest,
 });

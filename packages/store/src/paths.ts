@@ -13,6 +13,7 @@
  */
 
 import { join } from 'node:path';
+import { DIR_NAME_NOW } from './build-profile.ts';
 
 /**
  * The base directories everything else hangs off. All absolute.
@@ -48,9 +49,9 @@ export function envValue(env: NodeJS.ProcessEnv, name: string): string | undefin
   return env[`CURLEW_${name}`]?.trim() || undefined;
 }
 
-/** `<home>/curlew`. */
-export function homeSubdir(home: string): string {
-  return join(home, 'curlew');
+/** `<home>/curlew`, or `<home>/curlew-devel` for a development build. */
+export function homeSubdir(home: string, name: string = DIR_NAME_NOW): string {
+  return join(home, name);
 }
 
 /**

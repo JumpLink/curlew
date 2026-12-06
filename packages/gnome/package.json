@@ -20,8 +20,8 @@
     "@girs/ebookcontacts-1.2": "^4.1.0",
     "@girs/edataserver-1.2": "^4.1.0",
     "@girs/icalglib-3.0": "^4.1.0",
-    "@gjsify/node-gi": "0.64.54",
+    "@gjsify/node-gi": "0.64.65",
     "@gjsify/pim": "0.64.62-next.380",
-    "@gjsify/system-accounts": "0.64.54"
+    "@gjsify/system-accounts": "0.64.65"
   }
 }

@@ -43,6 +43,7 @@ gjsify install                                 # NEVER npm install
 gjsify foreach -A check                        # type-check everything
 gjsify workspace curlew-cli build            # → app/dist/curlew.gjs.mjs
 gjsify workspace curlew-cli test             # both runtimes, no session bus
+gjsify workspace curlew-cli build:dev           # development profile: id eu.jumplink.curlew.Devel, dirs curlew-devel, "(Dev)" name; start:dev, ship:dev
 gjsify run app/dist/curlew.gjs.mjs <command>
 ```
 

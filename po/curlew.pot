@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-11-27 18:33+0100\n"
+"POT-Creation-Date: 2026-12-06 09:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: app-android/app/window.ts:18 app/src/window/about.ts:37
+#: app-android/app/window.ts:18 app/src/window/about.ts:38
 #: app/src/window/appearance-rows.ts:126
 #: app/src/window/conversation-view.ts:283 app/src/window/window.ts:114
 #: app/src/window/window.ts:287
@@ -845,40 +845,40 @@ msgstr ""
 msgid "the running curlew daemon did not answer the access prompt ({reason})"
 msgstr ""
 
-#: app/src/core/lib/daemon-bus.ts:290
+#: app/src/core/lib/daemon-bus.ts:291
 msgid ""
 "the running curlew daemon speaks send protocol {theirs} and this curlew "
 "speaks {ours} — nothing was sent; restart it with `systemctl --user restart "
 "curlew-daemon`"
 msgstr ""
 
-#: app/src/core/lib/daemon-bus.ts:334
+#: app/src/core/lib/daemon-bus.ts:335
 msgid ""
 "the caller speaks send protocol {theirs} and this curlew daemon speaks "
 "{ours} — nothing was sent; restart it with `systemctl --user restart curlew-"
 "daemon`"
 msgstr ""
 
-#: app/src/core/lib/daemon-bus.ts:518
+#: app/src/core/lib/daemon-bus.ts:519
 msgid ""
 "the caller speaks attachment protocol {theirs} and this curlew daemon speaks "
 "{ours} — restart it with `systemctl --user restart curlew-daemon`"
 msgstr ""
 
-#: app/src/core/lib/daemon-bus.ts:550
+#: app/src/core/lib/daemon-bus.ts:551
 msgid ""
 "the running curlew daemon speaks attachment protocol {theirs} and this "
 "curlew speaks {ours} — restart it with `systemctl --user restart curlew-"
 "daemon`"
 msgstr ""
 
-#: app/src/core/lib/daemon-bus.ts:856
+#: app/src/core/lib/daemon-bus.ts:857
 msgid ""
 "the caller speaks access protocol {theirs} and this curlew daemon speaks "
 "{ours} — restart it with `systemctl --user restart curlew-daemon`"
 msgstr ""
 
-#: app/src/core/lib/daemon-bus.ts:894
+#: app/src/core/lib/daemon-bus.ts:895
 msgid ""
 "the running curlew daemon speaks access protocol {theirs} and this curlew "
 "speaks {ours} — restart it with `systemctl --user restart curlew-daemon`"
@@ -937,7 +937,7 @@ msgid_plural "{n} more chats have new messages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/src/core/lib/message-notifications.ts:197
+#: app/src/core/lib/message-notifications.ts:198
 #: app/src/window/attachment-view.ts:131
 msgid "Open"
 msgstr ""
@@ -1605,27 +1605,27 @@ msgstr ""
 msgid "curlew window takes no arguments."
 msgstr ""
 
-#: app/src/window/about.ts:42
+#: app/src/window/about.ts:43
 msgid "© 2026 Pascal Garber"
 msgstr ""
 
-#: app/src/window/about.ts:43
+#: app/src/window/about.ts:44
 msgid "Chats across messengers"
 msgstr ""
 
-#: app/src/window/about.ts:48
+#: app/src/window/about.ts:49
 msgid "Support"
 msgstr ""
 
-#: app/src/window/about.ts:49
+#: app/src/window/about.ts:50
 msgid "Source code"
 msgstr ""
 
-#: app/src/window/about.ts:50
+#: app/src/window/about.ts:51
 msgid "Privacy"
 msgstr ""
 
-#: app/src/window/about.ts:51
+#: app/src/window/about.ts:52
 msgid "Legal notice"
 msgstr ""
 

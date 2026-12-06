@@ -2,6 +2,7 @@
  * Barrel of the local-state layer. Re-exports only — no implementation.
  */
 
+export * from './build-profile.ts';
 export * from './paths.ts';
 export * from './desktop-paths.ts';
 export * from './download.ts';
