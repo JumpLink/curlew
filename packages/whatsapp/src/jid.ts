@@ -88,9 +88,9 @@ export function bareJid(jid: Jid): string {
  * The JID a granted send may be addressed to, in the form the index files the chat under, or
  * null when the address is not one curlew can send to.
  *
- * Only a full user JID counts — `<lid>@lid` or `<pn>@s.whatsapp.net`, exactly what `chatId`
- * returns for a direct chat and therefore exactly what a caller reads back from
- * `conversations_list`. Two forms are refused on purpose:
+ * Only a full user JID or a group JID counts — `<lid>@lid`, `<pn>@s.whatsapp.net` or
+ * `<id>@g.us`, exactly what `chatId` returns for a chat and therefore exactly what a caller reads
+ * back from `conversations_list` (ADR 0023). Broadcast lists and `status@broadcast` are refused. Two forms are refused on purpose:
  *
  * - a bare phone number (`+4915…`, `4915…`). A direct chat is filed under the LID whenever one
  *   is known, so a number names no chat here: curlew would either send into a conversation the
@@ -102,8 +102,14 @@ export function bareJid(jid: Jid): string {
 export function sendableJid(raw: string | null | undefined): string | null {
   const jid = parseJid(raw);
   if (!jid || jid.device !== null) return null;
+  if (isGroupJid(jid)) return bareJid(jid);
   if (!isPnJid(jid) && !isLidJid(jid)) return null;
   return bareJid(jid);
+}
+
+/** A group chat: `<digits>@g.us`, or the older `<creator>-<timestamp>@g.us`. Broadcast lists and stories are not groups. */
+export function isGroupJid(jid: Jid | null): boolean {
+  return jid !== null && jid.server === 'g.us' && /^\d+(-\d+)?$/.test(jid.user);
 }
 
 /** What kind of chat a chat JID names. */

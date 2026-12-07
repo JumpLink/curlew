@@ -37,7 +37,7 @@
 
 import { _, fmt } from '@curlew/protocol';
 import { Buffer } from 'node:buffer';
-import { downloadContentFromMessage, makeWASocket, type proto } from 'baileys';
+import { downloadContentFromMessage, makeWASocket, type GroupMetadata, type proto } from 'baileys';
 import type { WaMediaDownloader, WaSendSocketHandle, WaSocketHandle } from './api.ts';
 import { disconnectReason } from './api.ts';
 import type { SecretStoreAuthState } from './auth-state.ts';
@@ -129,6 +129,12 @@ function silentLogger(): Parameters<typeof makeWASocket>[0]['logger'] {
 export const createBaileysConnection: ConnectionFactory = ({ auth, fullHistory = false }) => {
   /** What this connection sent, for a retry receipt — keyed by the message id Baileys generated. */
   const outgoing = new Map<string, proto.IMessage>();
+  /**
+   * Group metadata (participants) for the sender-key fan-out of a group send, kept current from
+   * `groups.upsert` / `groups.update`. A membership change drops the entry, so Baileys fetches
+   * the list again instead of encrypting for people who left (ADR 0023).
+   */
+  const groups = new Map<string, GroupMetadata>();
   const sock = makeWASocket({
     auth: auth.state,
     logger: silentLogger(),
@@ -138,7 +144,23 @@ export const createBaileysConnection: ConnectionFactory = ({ auth, fullHistory =
     // dropped chunk is gone — the phone does not send it twice.
     shouldSyncHistoryMessage: () => true,
     getMessage: async (key) => (key.id ? outgoing.get(key.id) : undefined),
+    cachedGroupMetadata: async (jid) => groups.get(jid),
   });
+  sock.ev.on('groups.upsert', (list) => {
+    for (const group of list) groups.set(group.id, group);
+  });
+  sock.ev.on('groups.update', (list) => {
+    for (const update of list) {
+      const known = update.id ? groups.get(update.id) : undefined;
+      if (update.id && known) groups.set(update.id, { ...known, ...update, id: update.id });
+    }
+  });
+  sock.ev.on('group-participants.update', ({ id }) => groups.delete(id));
+  /** The member list of a group about to be written to: fetched once, then kept current by the events above. */
+  const warmGroup = async (jid: string) => {
+    if (!jid.endsWith('@g.us') || groups.has(jid)) return;
+    groups.set(jid, await sock.groupMetadata(jid));
+  };
   sock.ev.on('creds.update', () => auth.saveCreds());
 
   // WhatsApp keeps its pin limit on the client, so the one to refuse a fourth pin is us: the chats
@@ -223,6 +245,7 @@ export const createBaileysConnection: ConnectionFactory = ({ auth, fullHistory =
         if (closed) throw closed;
       },
       sendText: async (jid, text, quote) => {
+        await warmGroup(jid);
         // `linkPreview: null`. `generateWAMessageContent` calls `generateLinkPreviewIfRequired`
         // only when the field is `undefined`, and that would fetch a URL found in the message
         // text over plain HTTP from this machine. `null` is the documented way to say no preview.
@@ -243,6 +266,7 @@ export const createBaileysConnection: ConnectionFactory = ({ auth, fullHistory =
         return sent;
       },
       sendFile: async (jid, file) => {
+        await warmGroup(jid);
         // Pictures and videos go as such, everything else as a document that keeps its name.
         // `linkPreview: null` as for a text: a caption with a URL must not fetch it from here.
         const bytes = Buffer.from(file.bytes.buffer, file.bytes.byteOffset, file.bytes.byteLength);
