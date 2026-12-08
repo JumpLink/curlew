@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-11-21 11:40+0100\n"
+"POT-Creation-Date: 2026-12-08 01:22+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -12,10 +12,10 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: app-android/app/window.ts:18 app/src/window/about.ts:37
+#: app-android/app/window.ts:18 app/src/window/about.ts:38
 #: app/src/window/appearance-rows.ts:126
-#: app/src/window/conversation-view.ts:260 app/src/window/window.ts:111
-#: app/src/window/window.ts:241
+#: app/src/window/conversation-view.ts:283 app/src/window/window.ts:114
+#: app/src/window/window.ts:287
 msgid "Curlew"
 msgstr "Curlew"
 
@@ -161,7 +161,7 @@ msgid "systemctl --user {verb} exited {code}"
 msgstr "systemctl --user {verb} endete mit {code}"
 
 #: app/src/core/actions/chat-attachment.ts:140
-#: app/src/core/actions/daemon.ts:629
+#: app/src/core/actions/daemon.ts:683
 msgid "the attachment was not found in the index"
 msgstr "Der Anhang wurde im Index nicht gefunden"
 
@@ -181,22 +181,22 @@ msgstr "{backend} kann keine Anhänge abrufen"
 
 #: app/src/core/actions/chat-thumbnail.ts:109
 #: app/src/core/actions/chat-thumbnail.ts:150
-#: app/src/core/actions/daemon.ts:604
+#: app/src/core/actions/daemon.ts:658
 msgid "the attachment has no thumbnail to fetch"
 msgstr "Der Anhang hat kein abrufbares Vorschaubild"
 
-#: app/src/core/actions/daemon.ts:401
+#: app/src/core/actions/daemon.ts:404
 msgid "this account is paused — switch it on in Accounts to send from it"
 msgstr ""
 "dieses Konto ist pausiert — schalte es unter Konten ein, um davon zu senden"
 
-#: app/src/core/actions/daemon.ts:414
+#: app/src/core/actions/daemon.ts:417
 msgid "{capability} is not what {backend} sends under — nothing was sent"
 msgstr ""
 "{capability} ist nicht die Berechtigung, unter der {backend} sendet — es "
 "wurde nichts gesendet"
 
-#: app/src/core/actions/daemon.ts:436
+#: app/src/core/actions/daemon.ts:439
 msgid ""
 "the running curlew daemon could not open a sender ({reason}) — nothing was "
 "sent"
@@ -204,11 +204,11 @@ msgstr ""
 "Der laufende curlew-Daemon konnte keinen Sender öffnen ({reason}) — es wurde "
 "nichts gesendet"
 
-#: app/src/core/actions/daemon.ts:494
+#: app/src/core/actions/daemon.ts:508 app/src/core/actions/daemon.ts:548
 msgid "this account is paused"
 msgstr "Dieses Konto ist pausiert"
 
-#: app/src/core/actions/daemon.ts:542
+#: app/src/core/actions/daemon.ts:596
 msgid "the download stalled — try again"
 msgstr "Der Download ist hängen geblieben — versuche es noch einmal"
 
@@ -228,7 +228,7 @@ msgstr "{backend} kann keine Nachricht bearbeiten"
 msgid "only your own messages can be edited"
 msgstr "nur eigene Nachrichten können bearbeitet werden"
 
-#: app/src/core/actions/index-sync.ts:238
+#: app/src/core/actions/index-sync.ts:239
 msgid ""
 "the index stayed locked by another process during the {phase} phase "
 "({message})"
@@ -236,7 +236,7 @@ msgstr ""
 "der Download ist hängen geblieben – versuche es noch einmalDer Index blieb "
 "während der Phase „{phase}“ von einem anderen Prozess gesperrt ({message})"
 
-#: app/src/core/actions/index-sync.ts:257
+#: app/src/core/actions/index-sync.ts:258
 msgid ""
 "no backend is enabled — `curlew backends list` shows them, `backends enable "
 "<name>` turns one on"
@@ -244,7 +244,7 @@ msgstr ""
 "Kein Backend ist aktiviert — `curlew backends list` zeigt sie an, `backends "
 "enable <name>` schaltet eines ein"
 
-#: app/src/core/actions/index-sync.ts:317
+#: app/src/core/actions/index-sync.ts:322
 msgid ""
 "backend {name} uses the {kind} driver, which this curlew cannot sync yet"
 msgstr ""
@@ -259,8 +259,8 @@ msgstr "Kein XMPP-Konto {account} — `curlew accounts list` zeigt sie an"
 msgid "{backend} cannot send a reaction"
 msgstr "{backend} kann keine Reaktion senden"
 
-#: app/src/core/actions/read-receipt.ts:49 app/src/core/actions/send.ts:474
-#: app/src/core/actions/send.ts:534 app/src/core/actions/sender-write.ts:52
+#: app/src/core/actions/read-receipt.ts:49 app/src/core/actions/send.ts:495
+#: app/src/core/actions/send.ts:555 app/src/core/actions/sender-write.ts:52
 msgid "no account {account} — `curlew accounts list` shows them"
 msgstr "Kein Konto {account} — `curlew accounts list` zeigt sie an"
 
@@ -276,7 +276,7 @@ msgstr ""
 "mit include_bodies oder mail_get_message), um gefragt zu werden, oder füge "
 "eine Leseregel zu config.agentAccess.rules hinzu"
 
-#: app/src/core/actions/send.ts:190 app/src/core/actions/send.ts:203
+#: app/src/core/actions/send.ts:204 app/src/core/actions/send.ts:217
 msgid ""
 "the message index is busy, so curlew cannot tell whether {account} is in use "
 "elsewhere — nothing was sent; try again in a moment"
@@ -285,7 +285,7 @@ msgstr ""
 "{account} anderswo in Benutzung ist — es wurde nichts gesendet; versuche es "
 "gleich noch einmal"
 
-#: app/src/core/actions/send.ts:209
+#: app/src/core/actions/send.ts:223
 msgid ""
 "{account} is being received by {holder} right now, {backend} cannot send and "
 "receive at the same time, and that process did not take the send over — "
@@ -297,44 +297,44 @@ msgstr ""
 "übernommen — es wurde nichts gesendet; beende ihn (`curlew daemon stop`) und "
 "sende erneut, oder sende von deinem Telefon"
 
-#: app/src/core/actions/send.ts:288
+#: app/src/core/actions/send.ts:302
 msgid "account {account} is paused — switch it on in Accounts to send from it"
 msgstr ""
 "Konto {account} ist pausiert — schalte es unter Konten ein, um davon zu "
 "senden"
 
-#: app/src/core/actions/send.ts:361
+#: app/src/core/actions/send.ts:377
 msgid "{backend} cannot send an image — give text and leave image_url out"
 msgstr "{backend} kann kein Bild senden — gib Text an und lass image_url weg"
 
-#: app/src/core/actions/send.ts:371
+#: app/src/core/actions/send.ts:387
 msgid "nothing to send: the text is empty after rendering"
 msgstr "Nichts zu senden: Der Text ist nach dem Rendern leer"
 
-#: app/src/core/actions/send.ts:374 app/src/core/actions/send.ts:566
+#: app/src/core/actions/send.ts:390 app/src/core/actions/send.ts:587
 msgid "{backend} cannot send attachments"
 msgstr "{backend} kann keine Anhänge senden"
 
-#: app/src/core/actions/send.ts:378
+#: app/src/core/actions/send.ts:394
 msgid "{backend} cannot send a reply"
 msgstr "{backend} kann keine Antwort senden"
 
-#: app/src/core/actions/send.ts:518
+#: app/src/core/actions/send.ts:539
 msgid ""
 "this person is pinned to {pinned}: a message through {backend} is refused"
 msgstr ""
 "Diese Person ist auf {pinned} festgelegt: eine Nachricht über {backend} wird "
 "abgelehnt"
 
-#: app/src/core/actions/send.ts:528 app/src/core/actions/sender-write.ts:47
+#: app/src/core/actions/send.ts:549 app/src/core/actions/sender-write.ts:47
 msgid "Demo mode: nothing is sent."
 msgstr "Demo-Modus: Es wird nichts gesendet."
 
-#: app/src/core/actions/send.ts:541 app/src/core/actions/sender-write.ts:57
+#: app/src/core/actions/send.ts:562 app/src/core/actions/sender-write.ts:57
 msgid "{backend} cannot send"
 msgstr "{backend} kann nicht senden"
 
-#: app/src/core/actions/send.ts:547
+#: app/src/core/actions/send.ts:568
 msgid ""
 "account {account} is not opted into Delta Chat — switch on \"Use for Delta "
 "Chat\" on its page in Accounts (or set mailAccounts.{account}.deltaChat to "
@@ -345,15 +345,15 @@ msgstr ""
 "mailAccounts.{account}.deltaChat in der Konfiguration auf true), um eine E-"
 "Mail-Chat-Nachricht zu senden"
 
-#: app/src/core/actions/send.ts:556
+#: app/src/core/actions/send.ts:577
 msgid "nothing to send: give text, an image URL or an attachment"
 msgstr "Nichts zu senden: Gib Text, eine Bild-URL oder einen Anhang an"
 
-#: app/src/core/actions/send.ts:558
+#: app/src/core/actions/send.ts:579
 msgid "{backend} messages carry no subject"
 msgstr "Nachrichten von {backend} haben keinen Betreff"
 
-#: app/src/core/actions/send.ts:561
+#: app/src/core/actions/send.ts:582
 msgid "{backend} cannot send email chat headers"
 msgstr "{backend} kann keine E-Mail-Chat-Kopfzeilen senden"
 
@@ -994,7 +994,7 @@ msgstr ""
 "Der laufende curlew-Daemon hat die Zugriffsrückfrage nicht beantwortet "
 "({reason})"
 
-#: app/src/core/lib/daemon-bus.ts:269
+#: app/src/core/lib/daemon-bus.ts:291
 msgid ""
 "the running curlew daemon speaks send protocol {theirs} and this curlew "
 "speaks {ours} — nothing was sent; restart it with `systemctl --user restart "
@@ -1004,7 +1004,7 @@ msgstr ""
 "spricht {ours} — es wurde nichts gesendet; starte ihn mit `systemctl --user "
 "restart curlew-daemon` neu"
 
-#: app/src/core/lib/daemon-bus.ts:307
+#: app/src/core/lib/daemon-bus.ts:335
 msgid ""
 "the caller speaks send protocol {theirs} and this curlew daemon speaks "
 "{ours} — nothing was sent; restart it with `systemctl --user restart curlew-"
@@ -1014,7 +1014,7 @@ msgstr ""
 "{ours} — es wurde nichts gesendet; starte ihn mit `systemctl --user restart "
 "curlew-daemon` neu"
 
-#: app/src/core/lib/daemon-bus.ts:484
+#: app/src/core/lib/daemon-bus.ts:519
 msgid ""
 "the caller speaks attachment protocol {theirs} and this curlew daemon speaks "
 "{ours} — restart it with `systemctl --user restart curlew-daemon`"
@@ -1022,7 +1022,7 @@ msgstr ""
 "Der Aufrufer spricht Anhangsprotokoll {theirs}, dieser curlew-Daemon spricht "
 "{ours} — starte ihn mit `systemctl --user restart curlew-daemon` neu"
 
-#: app/src/core/lib/daemon-bus.ts:516
+#: app/src/core/lib/daemon-bus.ts:551
 msgid ""
 "the running curlew daemon speaks attachment protocol {theirs} and this "
 "curlew speaks {ours} — restart it with `systemctl --user restart curlew-"
@@ -1031,7 +1031,7 @@ msgstr ""
 "Der laufende curlew-Daemon spricht Anhangsprotokoll {theirs}, dieses curlew "
 "spricht {ours} — starte ihn mit `systemctl --user restart curlew-daemon` neu"
 
-#: app/src/core/lib/daemon-bus.ts:741
+#: app/src/core/lib/daemon-bus.ts:857
 msgid ""
 "the caller speaks access protocol {theirs} and this curlew daemon speaks "
 "{ours} — restart it with `systemctl --user restart curlew-daemon`"
@@ -1039,7 +1039,7 @@ msgstr ""
 "Der Aufrufer spricht Zugriffsprotokoll {theirs}, dieser curlew-Daemon "
 "spricht {ours} — starte ihn mit `systemctl --user restart curlew-daemon` neu"
 
-#: app/src/core/lib/daemon-bus.ts:779
+#: app/src/core/lib/daemon-bus.ts:895
 msgid ""
 "the running curlew daemon speaks access protocol {theirs} and this curlew "
 "speaks {ours} — restart it with `systemctl --user restart curlew-daemon`"
@@ -1047,13 +1047,13 @@ msgstr ""
 "Der laufende curlew-Daemon spricht Zugriffsprotokoll {theirs}, dieses curlew "
 "spricht {ours} — starte ihn mit `systemctl --user restart curlew-daemon` neu"
 
-#: app/src/core/lib/daemon-send-client.ts:121
+#: app/src/core/lib/daemon-send-client.ts:129
 #: packages/imap/src/attachments.ts:101 packages/imap/src/attachments.ts:123
 #: packages/store/src/send-files.ts:99
 msgid "attachment {path} cannot be read"
 msgstr "Anhang {path} kann nicht gelesen werden"
 
-#: app/src/core/lib/daemon-send-client.ts:160
+#: app/src/core/lib/daemon-send-client.ts:168
 msgid ""
 "the running curlew daemon does not understand this send — nothing was sent; "
 "restart it with `systemctl --user restart curlew-daemon`"
@@ -1061,7 +1061,7 @@ msgstr ""
 "Der laufende curlew-Daemon versteht dieses Senden nicht — es wurde nichts "
 "gesendet; starte ihn mit `systemctl --user restart curlew-daemon` neu"
 
-#: app/src/core/lib/daemon-send-client.ts:169
+#: app/src/core/lib/daemon-send-client.ts:177
 msgid ""
 "the running curlew daemon did not answer ({reason}); it may have sent the "
 "message — look at the chat before sending it again"
@@ -1070,13 +1070,13 @@ msgstr ""
 "Nachricht möglicherweise gesendet — sieh in den Chat, bevor du sie erneut "
 "sendest"
 
-#: app/src/core/lib/daemon-send-client.ts:210
+#: app/src/core/lib/daemon-send-client.ts:218
 msgid ""
 "the running curlew daemon did not answer the attachment fetch ({reason})"
 msgstr ""
 "Der laufende curlew-Daemon hat den Anhangsabruf nicht beantwortet ({reason})"
 
-#: app/src/core/lib/daemon-send-service.ts:262
+#: app/src/core/lib/daemon-send-service.ts:285
 msgid "the daemon could not take the attachments ({reason}) — nothing was sent"
 msgstr ""
 "Der Daemon konnte die Anhänge nicht übernehmen ({reason}) — es wurde nichts "
@@ -1087,28 +1087,28 @@ msgid "Sent an attachment"
 msgstr "Hat einen Anhang gesendet"
 
 #: app/src/core/lib/message-notices.ts:46
-#: app/src/core/lib/message-notices.ts:91
-#: app/src/core/lib/message-notices.ts:101
+#: app/src/core/lib/message-notices.ts:106
+#: app/src/core/lib/message-notices.ts:116
 msgid "New message"
 msgstr "Neue Nachricht"
 
-#: app/src/core/lib/message-notices.ts:100
+#: app/src/core/lib/message-notices.ts:115
 msgid "{name} wrote a message"
 msgstr "{name} hat eine Nachricht geschrieben"
 
-#: app/src/core/lib/message-notices.ts:102
+#: app/src/core/lib/message-notices.ts:117
 msgid "{n} new message"
 msgid_plural "{n} new messages"
 msgstr[0] "{n} neue Nachricht"
 msgstr[1] "{n} neue Nachrichten"
 
-#: app/src/core/lib/message-notices.ts:114
+#: app/src/core/lib/message-notices.ts:129
 msgid "{n} more chat has new messages"
 msgid_plural "{n} more chats have new messages"
 msgstr[0] "{n} weiterer Chat hat neue Nachrichten"
 msgstr[1] "{n} weitere Chats haben neue Nachrichten"
 
-#: app/src/core/lib/message-notifications.ts:197
+#: app/src/core/lib/message-notifications.ts:198
 #: app/src/window/attachment-view.ts:131
 msgid "Open"
 msgstr "Öffnen"
@@ -1842,6 +1842,11 @@ msgid_plural "{n} warnings"
 msgstr[0] "{n} Warnung"
 msgstr[1] "{n} Warnungen"
 
+#: app/src/frontends/cli/transcribe.ts:18
+msgid "Transcribe an audio file on this computer (nothing is sent anywhere)"
+msgstr ""
+"Eine Audiodatei auf diesem Computer transkribieren (nichts wird versendet)"
+
 #: app/src/frontends/cli/watch.ts:20
 msgid ""
 "Print the change journal as it grows, one JSON line per row — the reference "
@@ -1866,27 +1871,27 @@ msgstr "Das Fenster öffnen (Regeln für den Agentenzugriff)"
 msgid "curlew window takes no arguments."
 msgstr "curlew window nimmt keine Argumente."
 
-#: app/src/window/about.ts:42
+#: app/src/window/about.ts:43
 msgid "© 2026 Pascal Garber"
 msgstr "© 2026 Pascal Garber"
 
-#: app/src/window/about.ts:43
+#: app/src/window/about.ts:44
 msgid "Chats across messengers"
 msgstr "Chats über alle Messenger"
 
-#: app/src/window/about.ts:48
+#: app/src/window/about.ts:49
 msgid "Support"
 msgstr "Unterstützen"
 
-#: app/src/window/about.ts:49
+#: app/src/window/about.ts:50
 msgid "Source code"
 msgstr "Quellcode"
 
-#: app/src/window/about.ts:50
+#: app/src/window/about.ts:51
 msgid "Privacy"
 msgstr "Datenschutz"
 
-#: app/src/window/about.ts:51
+#: app/src/window/about.ts:52
 msgid "Legal notice"
 msgstr "Impressum"
 
@@ -1976,7 +1981,7 @@ msgstr ""
 "deines Kontos."
 
 #: app/src/window/account-add.ts:368 app/src/window/accounts-model.ts:132
-#: app/src/window/conversation-list-model.ts:139
+#: app/src/window/conversation-list-model.ts:143
 msgid "Mail"
 msgstr "E-Mail"
 
@@ -2032,10 +2037,10 @@ msgstr "Dieses Konto pausieren?"
 #: app/src/window/account-remove-model.ts:37
 #: app/src/window/account-remove-model.ts:71
 #: app/src/window/agent-access-page.ts:233
-#: app/src/window/conversation-list.ts:512
-#: app/src/window/conversation-list.ts:625
-#: app/src/window/conversation-view.ts:978 app/src/window/protocols-page.ts:66
-#: app/src/window/protocols-page.ts:142
+#: app/src/window/conversation-list.ts:710
+#: app/src/window/conversation-list.ts:875
+#: app/src/window/conversation-view.ts:1018 app/src/window/protocols-page.ts:66
+#: app/src/window/protocols-page.ts:142 app/src/window/transcribe-ui.ts:23
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -2174,7 +2179,7 @@ msgstr "Der Hintergrunddienst ließ sich nicht starten: {reason}"
 
 #: app/src/window/accounts-dialog.ts:93 app/src/window/accounts-page.ts:206
 #: app/src/window/welcome-model.ts:104 app/src/window/welcome.ts:177
-#: app/src/window/window.ts:254
+#: app/src/window/window.ts:300
 msgid "Accounts"
 msgstr "Konten"
 
@@ -2210,7 +2215,7 @@ msgstr "Offline"
 msgid "Daemon not running"
 msgstr "Daemon läuft nicht"
 
-#: app/src/window/accounts-page.ts:41 app/src/window/preferences-dialog.ts:84
+#: app/src/window/accounts-page.ts:41 app/src/window/preferences-dialog.ts:92
 #: app/src/window/welcome-model.ts:124
 msgid "Off"
 msgstr "Aus"
@@ -2265,13 +2270,13 @@ msgstr ""
 msgid "Start"
 msgstr "Starten"
 
-#: app/src/window/accounts-page.ts:199 app/src/window/conversation-list.ts:370
+#: app/src/window/accounts-page.ts:199 app/src/window/conversation-list.ts:462
 #: app/src/window/protocols-page.ts:248 app/src/window/welcome-model.ts:102
 #: app/src/window/welcome.ts:153
 msgid "Protocols"
 msgstr "Protokolle"
 
-#: app/src/window/agent-access-dialog.ts:120 app/src/window/window.ts:258
+#: app/src/window/agent-access-dialog.ts:120 app/src/window/window.ts:304
 msgid "Agent access"
 msgstr "Agentenzugriff"
 
@@ -2547,7 +2552,7 @@ msgstr "Chat-Hintergrund"
 msgid "A quiet pattern behind the messages"
 msgstr "Ein dezentes Muster hinter den Nachrichten"
 
-#: app/src/window/attachment-store.ts:81
+#: app/src/window/attachment-store.ts:87
 msgid "the account is signed out"
 msgstr "das Konto ist abgemeldet"
 
@@ -2578,9 +2583,9 @@ msgid "Could not fetch the attachment: {error}"
 msgstr "Der Anhang konnte nicht abgerufen werden: {error}"
 
 #: app/src/window/attachment-view.ts:184 app/src/window/attachment-view.ts:193
-#: app/src/window/conversation-list-model.ts:527
-#: app/src/window/conversation-model.ts:318
-#: app/src/window/conversation-model.ts:323
+#: app/src/window/conversation-list-model.ts:548
+#: app/src/window/conversation-model.ts:324
+#: app/src/window/conversation-model.ts:329
 msgid "Attachment"
 msgstr "Anhang"
 
@@ -2597,7 +2602,7 @@ msgid "Sign in again to load this video"
 msgstr "Melde dich erneut an, um dieses Video zu laden"
 
 #: app/src/window/attachment-view.ts:624
-#: app/src/window/conversation-model.ts:326
+#: app/src/window/conversation-model.ts:332
 msgid "and {n} more attachment"
 msgid_plural "and {n} more attachments"
 msgstr[0] "und {n} weiterer Anhang"
@@ -2627,31 +2632,31 @@ msgstr "Melde dich erneut an, um dies abzuspielen"
 msgid "Could not play the attachment: {error}"
 msgstr "Der Anhang konnte nicht abgespielt werden: {error}"
 
-#: app/src/window/composer-files.ts:75
+#: app/src/window/composer-files.ts:83
 msgid "Remove {file}"
 msgstr "{file} entfernen"
 
-#: app/src/window/composer-files.ts:91
+#: app/src/window/composer-files.ts:99
 msgid "Attach a file"
 msgstr "Datei anhängen"
 
-#: app/src/window/composer-files.ts:136
+#: app/src/window/composer-files.ts:144
 msgid "At most {max} files per message"
 msgstr "Höchstens {max} Dateien pro Nachricht"
 
-#: app/src/window/composer-files.ts:149
+#: app/src/window/composer-files.ts:157
 msgid "{file} is not a file that can be attached"
 msgstr "{file} lässt sich nicht anhängen"
 
-#: app/src/window/composer-files.ts:157
+#: app/src/window/composer-files.ts:165
 msgid "Attach files"
 msgstr "Dateien anhängen"
 
-#: app/src/window/composer-files.ts:184
+#: app/src/window/composer-files.ts:192
 msgid "The picture could not be saved"
 msgstr "Das Bild konnte nicht gespeichert werden"
 
-#: app/src/window/composer-input.ts:103 app/src/window/composer-input.ts:109
+#: app/src/window/composer-input.ts:38 app/src/window/composer-input.ts:44
 msgid "Insert emoji"
 msgstr "Emoji einfügen"
 
@@ -2698,7 +2703,7 @@ msgid "The newest chat decides"
 msgstr "Der neueste Chat entscheidet"
 
 #: app/src/window/contact-page.ts:264 app/src/window/contact-page.ts:279
-#: app/src/window/conversation-list-model.ts:468
+#: app/src/window/conversation-list-model.ts:489
 msgid "Automatic"
 msgstr "Automatisch"
 
@@ -2706,7 +2711,7 @@ msgstr "Automatisch"
 msgid "Picture"
 msgstr "Bild"
 
-#: app/src/window/contact-page.ts:315 app/src/window/conversation-list.ts:539
+#: app/src/window/contact-page.ts:315 app/src/window/conversation-list.ts:737
 msgid "Separate"
 msgstr "Trennen"
 
@@ -2772,7 +2777,7 @@ msgstr "Nicht verschlüsselt"
 msgid "Members the app knows"
 msgstr "Mitglieder, die die App kennt"
 
-#: app/src/window/contact-page.ts:403 app/src/window/conversation-model.ts:360
+#: app/src/window/contact-page.ts:403 app/src/window/conversation-model.ts:366
 msgid "{count} person"
 msgid_plural "{count} people"
 msgstr[0] "{count} Person"
@@ -2782,153 +2787,176 @@ msgstr[1] "{count} Personen"
 msgid "Your own picture is shown instead"
 msgstr "Stattdessen wird dein eigenes Bild gezeigt"
 
-#: app/src/window/conversation-list-model.ts:141
+#: app/src/window/conversation-list-model.ts:145
 #: app/src/window/welcome-model.ts:111 app/src/window/welcome.ts:189
 #: app/src/window/welcome.ts:208
 msgid "Delta Chat"
 msgstr "Delta Chat"
 
-#: app/src/window/conversation-list-model.ts:142
+#: app/src/window/conversation-list-model.ts:146
 msgid "XMPP"
 msgstr "XMPP"
 
-#: app/src/window/conversation-list-model.ts:143
+#: app/src/window/conversation-list-model.ts:147
 msgid "Signal"
 msgstr "Signal"
 
-#: app/src/window/conversation-list-model.ts:144
+#: app/src/window/conversation-list-model.ts:148
 msgid "Matrix"
 msgstr "Matrix"
 
-#: app/src/window/conversation-list-model.ts:145
+#: app/src/window/conversation-list-model.ts:149
 msgid "Telegram"
 msgstr "Telegram"
 
-#: app/src/window/conversation-list-model.ts:146
+#: app/src/window/conversation-list-model.ts:150
 msgid "WhatsApp"
 msgstr "WhatsApp"
 
-#: app/src/window/conversation-list-model.ts:197
+#: app/src/window/conversation-list-model.ts:201
 msgid "Yesterday"
 msgstr "Gestern"
 
-#: app/src/window/conversation-list-model.ts:273
-#: app/src/window/conversation-list-model.ts:735
-#: app/src/window/conversation-list-model.ts:966
+#: app/src/window/conversation-list-model.ts:277
+#: app/src/window/conversation-list-model.ts:758
+#: app/src/window/conversation-list-model.ts:1044
 msgid "Note to self"
 msgstr "Notiz an mich"
 
-#: app/src/window/conversation-list-model.ts:291
+#: app/src/window/conversation-list-model.ts:295
 msgid "Unnamed group · {count} member"
 msgid_plural "Unnamed group · {count} members"
 msgstr[0] "Unbenannte Gruppe · {count} Mitglied"
 msgstr[1] "Unbenannte Gruppe · {count} Mitglieder"
 
-#: app/src/window/conversation-list-model.ts:295
+#: app/src/window/conversation-list-model.ts:299
 msgid "Unnamed conversation"
 msgstr "Unbenannte Unterhaltung"
 
-#: app/src/window/conversation-list-model.ts:388
+#: app/src/window/conversation-list-model.ts:409
 msgid "Only via {protocol}, which has no address for this person"
 msgstr "Nur über {protocol}, das keine Adresse für diese Person hat"
 
-#: app/src/window/conversation-list-model.ts:400
-msgid "Sending to Signal groups is not supported yet"
-msgstr "Das Senden an Signal-Gruppen wird noch nicht unterstützt"
+#: app/src/window/conversation-list-model.ts:421
+msgid "This WhatsApp group is not ready to send to yet"
+msgstr "An diese WhatsApp-Gruppe kann noch nicht gesendet werden"
 
-#: app/src/window/conversation-list-model.ts:402
-msgid "Sending to WhatsApp groups is not supported yet"
-msgstr "Das Senden an WhatsApp-Gruppen wird noch nicht unterstützt"
-
-#: app/src/window/conversation-list-model.ts:404
+#: app/src/window/conversation-list-model.ts:423
 msgid "This Telegram chat is not ready to send to yet"
 msgstr "An diesen Telegram-Chat kann noch nicht gesendet werden"
 
-#: app/src/window/conversation-list-model.ts:406
-msgid "Sending to XMPP groups is not supported yet"
-msgstr "Das Senden an XMPP-Gruppen wird noch nicht unterstützt"
+#: app/src/window/conversation-list-model.ts:427
+msgid "This XMPP room is not ready to send to yet"
+msgstr "An diesen XMPP-Raum kann noch nicht gesendet werden"
 
-#: app/src/window/conversation-list-model.ts:464
-#: app/src/window/conversation-list-model.ts:483
+#: app/src/window/conversation-list-model.ts:485
+#: app/src/window/conversation-list-model.ts:504
 msgid "Only via {protocol}"
 msgstr "Nur über {protocol}"
 
-#: app/src/window/conversation-list-model.ts:530
+#: app/src/window/conversation-list-model.ts:551
 msgid "You: {text}"
 msgstr "Du: {text}"
 
-#: app/src/window/conversation-list-model.ts:532
+#: app/src/window/conversation-list-model.ts:553
 msgid "{name}: {text}"
 msgstr "{name}: {text}"
 
-#: app/src/window/conversation-list-model.ts:562
+#: app/src/window/conversation-list-model.ts:583
 msgid "Public room · {count} member"
 msgid_plural "Public room · {count} members"
 msgstr[0] "Öffentlicher Raum · {count} Mitglied"
 msgstr[1] "Öffentlicher Raum · {count} Mitglieder"
 
-#: app/src/window/conversation-list-model.ts:563
+#: app/src/window/conversation-list-model.ts:584
 msgid "Room · {count} member"
 msgid_plural "Room · {count} members"
 msgstr[0] "Raum · {count} Mitglied"
 msgstr[1] "Raum · {count} Mitglieder"
 
-#: app/src/window/conversation-list-model.ts:898
-#: app/src/window/conversation-list.ts:541
+#: app/src/window/conversation-list-model.ts:921
+msgid "Favourites"
+msgstr "Favoriten"
+
+#: app/src/window/conversation-list-model.ts:922
+#: app/src/window/conversation-list.ts:780
 msgid "Unread"
 msgstr "Ungelesen"
 
-#: app/src/window/conversation-list-model.ts:899
+#: app/src/window/conversation-list-model.ts:923
 msgid "People"
 msgstr "Personen"
 
-#: app/src/window/conversation-list-model.ts:900
+#: app/src/window/conversation-list-model.ts:924
 msgid "Groups"
 msgstr "Gruppen"
 
-#: app/src/window/conversation-list.ts:240
+#: app/src/window/conversation-list-model.ts:964
+msgid "Muted"
+msgstr "Stummgeschaltet"
+
+#: app/src/window/conversation-list-model.ts:965
+msgid "Muted on {networks}"
+msgstr "Stummgeschaltet auf {networks}"
+
+#: app/src/window/conversation-list-model.ts:970
+#: app/src/window/conversation-list.ts:776
+msgid "Favourite"
+msgstr "Favorit"
+
+#: app/src/window/conversation-list-model.ts:975
+msgid "{count} unread message"
+msgid_plural "{count} unread messages"
+msgstr[0] "{count} ungelesene Nachricht"
+msgstr[1] "{count} ungelesene Nachrichten"
+
+#: app/src/window/conversation-list.ts:322
 msgid "Add an account"
 msgstr "Konto hinzufügen"
 
-#: app/src/window/conversation-list.ts:248
-#: app/src/window/conversation-list.ts:249
+#: app/src/window/conversation-list.ts:334
+msgid "Loading conversations"
+msgstr "Unterhaltungen werden geladen"
+
+#: app/src/window/conversation-list.ts:336
+#: app/src/window/conversation-list.ts:337
 msgid "Search conversations"
 msgstr "Unterhaltungen durchsuchen"
 
-#: app/src/window/conversation-list.ts:253
+#: app/src/window/conversation-list.ts:341
 msgid "Everything"
 msgstr "Alles"
 
-#: app/src/window/conversation-list.ts:254
+#: app/src/window/conversation-list.ts:342
 msgid "Names and numbers"
 msgstr "Namen und Nummern"
 
-#: app/src/window/conversation-list.ts:255
+#: app/src/window/conversation-list.ts:343
 msgid "Messages"
 msgstr "Nachrichten"
 
-#: app/src/window/conversation-list.ts:259
-#: app/src/window/conversation-list.ts:263
+#: app/src/window/conversation-list.ts:347
+#: app/src/window/conversation-list.ts:351
 msgid "Search in"
 msgstr "Suchen in"
 
-#: app/src/window/conversation-list.ts:284
+#: app/src/window/conversation-list.ts:372
 msgid "Filter conversations"
 msgstr "Unterhaltungen filtern"
 
-#: app/src/window/conversation-list.ts:393
+#: app/src/window/conversation-list.ts:485
 msgid "Clear filters"
 msgstr "Filter zurücksetzen"
 
-#: app/src/window/conversation-list.ts:419
+#: app/src/window/conversation-list.ts:527
 msgid "No conversations yet"
 msgstr "Noch keine Unterhaltungen"
 
-#: app/src/window/conversation-list.ts:419
+#: app/src/window/conversation-list.ts:527
 msgid "No matches"
 msgstr "Keine Treffer"
 
-#: app/src/window/conversation-list.ts:421
+#: app/src/window/conversation-list.ts:529
 msgid ""
 "Conversations appear here once an account is added and its messages have "
 "arrived."
@@ -2936,44 +2964,86 @@ msgstr ""
 "Unterhaltungen erscheinen hier, sobald ein Konto hinzugefügt wurde und seine "
 "Nachrichten angekommen sind."
 
-#: app/src/window/conversation-list.ts:427
+#: app/src/window/conversation-list.ts:535
 msgid "Nothing fits the search and filters."
 msgstr "Nichts passt zur Suche und den Filtern."
 
-#: app/src/window/conversation-list.ts:495
+#: app/src/window/conversation-list.ts:687
 msgid "Search"
 msgstr "Suchen"
 
-#: app/src/window/conversation-list.ts:501
+#: app/src/window/conversation-list.ts:693
 #: app/src/window/new-conversation.ts:26
 msgid "New conversation"
 msgstr "Neue Unterhaltung"
 
-#: app/src/window/conversation-list.ts:536
-#: app/src/window/conversation-list.ts:626
+#: app/src/window/conversation-list.ts:704
+msgid "Refreshing conversations"
+msgstr "Unterhaltungen werden aktualisiert"
+
+#: app/src/window/conversation-list.ts:734
+#: app/src/window/conversation-list.ts:876
 #: app/src/window/merge-assistant.ts:116
 msgid "Merge"
 msgstr "Zusammenführen"
 
-#: app/src/window/conversation-list.ts:540
-#: app/src/window/conversation-view.ts:1267
-#: app/src/window/conversation-view.ts:1268
+#: app/src/window/conversation-list.ts:744
+#: app/src/window/conversation-list.ts:749
+#: app/src/window/conversation-list.ts:754
+msgid "Mute"
+msgstr "Stummschalten"
+
+#: app/src/window/conversation-list.ts:758
+msgid "For 1 hour"
+msgstr "Für 1 Stunde"
+
+#: app/src/window/conversation-list.ts:759
+msgid "For 1 day"
+msgstr "Für 1 Tag"
+
+#: app/src/window/conversation-list.ts:760
+msgid "For 1 week"
+msgstr "Für 1 Woche"
+
+#: app/src/window/conversation-list.ts:761
+msgid "Until I unmute"
+msgstr "Bis ich es aufhebe"
+
+#: app/src/window/conversation-list.ts:774
+msgid "Unmute"
+msgstr "Stummschaltung aufheben"
+
+#: app/src/window/conversation-list.ts:776
+msgid "Add to Favourites"
+msgstr "Zu Favoriten hinzufügen"
+
+#: app/src/window/conversation-list.ts:777
+msgid "Unfavourite"
+msgstr "Kein Favorit"
+
+#: app/src/window/conversation-list.ts:777
+msgid "Remove from Favourites"
+msgstr "Aus Favoriten entfernen"
+
+#: app/src/window/conversation-list.ts:779
+#: app/src/window/conversation-view.ts:1369
+#: app/src/window/conversation-view.ts:1370
 msgid "Read"
 msgstr "Gelesen"
 
-#: app/src/window/conversation-list.ts:540
+#: app/src/window/conversation-list.ts:779
 msgid "Mark as Read"
 msgstr "Als gelesen markieren"
 
-#: app/src/window/conversation-list.ts:541
+#: app/src/window/conversation-list.ts:780
 msgid "Mark as Unread"
 msgstr "Als ungelesen markieren"
 
-#: app/src/window/conversation-list.ts:622
+#: app/src/window/conversation-list.ts:872
 msgid "Merge these people?"
 msgstr "Diese Personen zusammenführen?"
 
-#: app/src/window/conversation-list.ts:623
+#: app/src/window/conversation-list.ts:873
 msgid ""
 "Their chats become one conversation. Nothing is deleted, and you can "
 "separate them again."
@@ -2981,23 +3051,23 @@ msgstr ""
 "Ihre Chats werden zu einer Unterhaltung. Nichts wird gelöscht, und du kannst "
 "sie wieder trennen."
 
-#: app/src/window/conversation-list.ts:656
+#: app/src/window/conversation-list.ts:919
 msgid "Review"
 msgstr "Prüfen"
 
-#: app/src/window/conversation-list.ts:663
+#: app/src/window/conversation-list.ts:926
 #: app/src/window/preferences-dialog.ts:61
 msgid "Conversations"
 msgstr "Unterhaltungen"
 
-#: app/src/window/conversation-list.ts:685
+#: app/src/window/conversation-list.ts:962
 msgid "{count} possible duplicate"
 msgid_plural "{count} possible duplicates"
 msgstr[0] "{count} mögliches Duplikat"
 msgstr[1] "{count} mögliche Duplikate"
 
 #: app/src/window/conversation-model.ts:144
-#: app/src/window/conversation-view.ts:1643
+#: app/src/window/conversation-view.ts:1720
 msgid "Continuing via {protocol}"
 msgstr "Weiter über {protocol}"
 
@@ -3005,201 +3075,231 @@ msgstr "Weiter über {protocol}"
 msgid "Unknown sender"
 msgstr "Unbekannter Absender"
 
-#: app/src/window/conversation-model.ts:309
+#: app/src/window/conversation-model.ts:315
 msgid "{kind}: {name}"
 msgstr "{kind}: {name}"
 
-#: app/src/window/conversation-model.ts:314
+#: app/src/window/conversation-model.ts:320
 msgid "Image"
 msgstr "Bild"
 
-#: app/src/window/conversation-model.ts:315
+#: app/src/window/conversation-model.ts:321
 msgid "Video"
 msgstr "Video"
 
-#: app/src/window/conversation-model.ts:316
+#: app/src/window/conversation-model.ts:322
 msgid "Audio"
 msgstr "Audio"
 
-#: app/src/window/conversation-model.ts:317
+#: app/src/window/conversation-model.ts:323
 msgid "File"
 msgstr "Datei"
 
-#: app/src/window/conversation-model.ts:358
+#: app/src/window/conversation-model.ts:364
 msgid "You and {count} other"
 msgid_plural "You and {count} others"
 msgstr[0] "Du und {count} weitere Person"
 msgstr[1] "Du und {count} weitere Personen"
 
-#: app/src/window/conversation-model.ts:359
-#: app/src/window/conversation-model.ts:372
-#: app/src/window/conversation-view.ts:962
+#: app/src/window/conversation-model.ts:365
+#: app/src/window/conversation-model.ts:378
+#: app/src/window/conversation-view.ts:1002
 msgid "You"
 msgstr "Du"
 
-#: app/src/window/conversation-view.ts:266
+#: app/src/window/conversation-view.ts:289
 msgid "Choose how to reach this person"
 msgstr "Erreichbarkeit dieser Person wählen"
 
-#: app/src/window/conversation-view.ts:279
-#: app/src/window/conversation-view.ts:1769
+#: app/src/window/conversation-view.ts:302
+#: app/src/window/conversation-view.ts:1980
 msgid "Contact details"
 msgstr "Kontaktdetails"
 
-#: app/src/window/conversation-view.ts:298
+#: app/src/window/conversation-view.ts:321
 msgid "No messages yet"
 msgstr "Noch keine Nachrichten"
 
-#: app/src/window/conversation-view.ts:307
-#: app/src/window/conversation-view.ts:638
+#: app/src/window/conversation-view.ts:332
+#: app/src/window/conversation-view.ts:333
+#: app/src/window/conversation-view.ts:678
 msgid "Write a message"
 msgstr "Nachricht schreiben"
 
-#: app/src/window/conversation-view.ts:318
+#: app/src/window/conversation-view.ts:347
 msgid "Send message"
 msgstr "Nachricht senden"
 
-#: app/src/window/conversation-view.ts:331
+#: app/src/window/conversation-view.ts:363
 msgid "Cancel reply"
 msgstr "Antwort abbrechen"
 
-#: app/src/window/conversation-view.ts:344
+#: app/src/window/conversation-view.ts:376
 msgid "Cancel editing"
 msgstr "Bearbeiten abbrechen"
 
-#: app/src/window/conversation-view.ts:357
+#: app/src/window/conversation-view.ts:389
 msgid "Got It"
 msgstr "Verstanden"
 
-#: app/src/window/conversation-view.ts:428
-#: app/src/window/conversation-view.ts:432
+#: app/src/window/conversation-view.ts:465
+#: app/src/window/conversation-view.ts:469
 msgid "Next match"
 msgstr "Nächster Treffer"
 
-#: app/src/window/conversation-view.ts:435
-#: app/src/window/conversation-view.ts:439
+#: app/src/window/conversation-view.ts:472
+#: app/src/window/conversation-view.ts:476
 msgid "Previous match"
 msgstr "Vorheriger Treffer"
 
-#: app/src/window/conversation-view.ts:442
-#: app/src/window/conversation-view.ts:446
+#: app/src/window/conversation-view.ts:479
+#: app/src/window/conversation-view.ts:483
 msgid "Stop stepping through matches"
 msgstr "Trefferliste beenden"
 
-#: app/src/window/conversation-view.ts:458
+#: app/src/window/conversation-view.ts:495
 msgid "Conversation"
 msgstr "Unterhaltung"
 
-#: app/src/window/conversation-view.ts:604
+#: app/src/window/conversation-view.ts:644
 msgid "{protocol} cannot send files; the attached files were removed"
 msgstr ""
 "{protocol} kann keine Dateien senden; die angehängten Dateien wurden entfernt"
 
-#: app/src/window/conversation-view.ts:656
+#: app/src/window/conversation-view.ts:696
 msgid "Send via {protocol}"
 msgstr "Senden über {protocol}"
 
-#: app/src/window/conversation-view.ts:761
+#: app/src/window/conversation-view.ts:801
 msgid "Show the quoted message"
 msgstr "Zitierte Nachricht anzeigen"
 
-#: app/src/window/conversation-view.ts:768
-#: app/src/window/conversation-view.ts:908
+#: app/src/window/conversation-view.ts:808
+#: app/src/window/conversation-view.ts:948
 msgid "Reply to {author}: {excerpt}"
 msgstr "Antwort auf {author}: {excerpt}"
 
-#: app/src/window/conversation-view.ts:783
+#: app/src/window/conversation-view.ts:823
 msgid "The quoted message is no longer in the history"
 msgstr "Die zitierte Nachricht ist nicht mehr im Verlauf"
 
-#: app/src/window/conversation-view.ts:847
+#: app/src/window/conversation-view.ts:887
 msgid "{current} of {total}"
 msgstr "{current} von {total}"
 
-#: app/src/window/conversation-view.ts:933
+#: app/src/window/conversation-view.ts:973
 msgid "Reaction not sent: {error}"
 msgstr "Reaktion nicht gesendet: {error}"
 
-#: app/src/window/conversation-view.ts:961
+#: app/src/window/conversation-view.ts:1001
 msgid "Edit message"
 msgstr "Nachricht bearbeiten"
 
-#: app/src/window/conversation-view.ts:965
+#: app/src/window/conversation-view.ts:1005
 msgid "Editing your message: {excerpt}"
 msgstr "Eigene Nachricht bearbeiten: {excerpt}"
 
-#: app/src/window/conversation-view.ts:973
+#: app/src/window/conversation-view.ts:1013
 msgid "Delete message?"
 msgstr "Nachricht löschen?"
 
-#: app/src/window/conversation-view.ts:974
+#: app/src/window/conversation-view.ts:1014
 msgid "This will remove the message for everyone in the chat."
 msgstr "Dadurch wird die Nachricht für alle im Chat entfernt."
 
-#: app/src/window/conversation-view.ts:979
+#: app/src/window/conversation-view.ts:1019
 msgid "Delete for everyone"
 msgstr "Für alle löschen"
 
-#: app/src/window/conversation-view.ts:996
+#: app/src/window/conversation-view.ts:1036
 msgid "Message not deleted: {error}"
 msgstr "Nachricht nicht gelöscht: {error}"
 
-#: app/src/window/conversation-view.ts:1053
+#: app/src/window/conversation-view.ts:1139
 msgid "Reply"
 msgstr "Antworten"
 
-#: app/src/window/conversation-view.ts:1054
+#: app/src/window/conversation-view.ts:1140
 msgid "Edit"
 msgstr "Bearbeiten"
 
-#: app/src/window/conversation-view.ts:1055
+#: app/src/window/conversation-view.ts:1141
 msgid "Copy"
 msgstr "Kopieren"
 
-#: app/src/window/conversation-view.ts:1056
+#: app/src/window/conversation-view.ts:1142
 msgid "Delete"
 msgstr "Löschen"
 
-#: app/src/window/conversation-view.ts:1195
-msgid "Forwarded from {sender}"
-msgstr "Weitergeleitet von {sender}"
-
-#: app/src/window/conversation-view.ts:1196
-msgid "Forwarded"
-msgstr "Weitergeleitet"
-
-#: app/src/window/conversation-view.ts:1210
-msgid "Encrypted message: it cannot be shown here"
-msgstr "Verschlüsselte Nachricht: Sie kann hier nicht angezeigt werden"
-
-#: app/src/window/conversation-view.ts:1211
-msgid "No text body"
-msgstr "Kein Textinhalt"
-
-#: app/src/window/conversation-view.ts:1257
-#: app/src/window/conversation-view.ts:1413
-msgid "edited"
-msgstr "bearbeitet"
-
-#: app/src/window/conversation-view.ts:1507
-msgid "Could not load older messages: {error}"
-msgstr "Ältere Nachrichten konnten nicht geladen werden: {error}"
-
-#: app/src/window/conversation-view.ts:1608
-msgid "Message not edited: {error}"
-msgstr "Nachricht nicht bearbeitet: {error}"
-
-#: app/src/window/conversation-view.ts:1655
-msgid "Message not sent: {error}"
-msgstr "Nachricht nicht gesendet: {error}"
-
-#: app/src/window/conversation-view.ts:1658
+#: app/src/window/conversation-view.ts:1143
 msgid "Retry"
 msgstr "Erneut versuchen"
 
-#: app/src/window/conversation-view.ts:1769
+#: app/src/window/conversation-view.ts:1145
+msgid "Discard"
+msgstr "Verwerfen"
+
+#: app/src/window/conversation-view.ts:1146
+msgid "Transcribe"
+msgstr "Transkribieren"
+
+#: app/src/window/conversation-view.ts:1288
+msgid "Forwarded from {sender}"
+msgstr "Weitergeleitet von {sender}"
+
+#: app/src/window/conversation-view.ts:1289
+msgid "Forwarded"
+msgstr "Weitergeleitet"
+
+#: app/src/window/conversation-view.ts:1303
+msgid "Encrypted message: it cannot be shown here"
+msgstr "Verschlüsselte Nachricht: Sie kann hier nicht angezeigt werden"
+
+#: app/src/window/conversation-view.ts:1304
+msgid "No text body"
+msgstr "Kein Textinhalt"
+
+#: app/src/window/conversation-view.ts:1359
+#: app/src/window/conversation-view.ts:1524
+msgid "edited"
+msgstr "bearbeitet"
+
+#: app/src/window/conversation-view.ts:1622
+msgid "Could not load older messages: {error}"
+msgstr "Ältere Nachrichten konnten nicht geladen werden: {error}"
+
+#: app/src/window/conversation-view.ts:1767
+msgid "Message not sent: {error}"
+msgstr "Nachricht nicht gesendet: {error}"
+
+#: app/src/window/conversation-view.ts:1835
+msgid "Message not edited: {error}"
+msgstr "Nachricht nicht bearbeitet: {error}"
+
+#: app/src/window/conversation-view.ts:1980
 msgid "Group details"
 msgstr "Gruppendetails"
+
+#: app/src/window/dictation.ts:81
+msgid "Cancel dictation"
+msgstr "Diktat abbrechen"
+
+#: app/src/window/dictation.ts:101 app/src/window/transcribe-ui.ts:107
+msgid "No speech found"
+msgstr "Keine Sprache erkannt"
+
+#: app/src/window/dictation.ts:129 app/src/window/voice-recorder.ts:125
+msgid "The recording was too short"
+msgstr "Die Aufnahme war zu kurz"
+
+#: app/src/window/dictation.ts:149 app/src/window/dictation.ts:156
+#: app/src/window/voice-recorder.ts:153 app/src/window/voice-recorder.ts:160
+msgid "No microphone could be opened"
+msgstr "Es konnte kein Mikrofon geöffnet werden"
+
+#: app/src/window/dictation.ts:161
+msgid "Stop dictating"
+msgstr "Diktat beenden"
 
 #: app/src/window/email-chat-model.ts:11
 msgid ""
@@ -3384,6 +3484,26 @@ msgstr "Diese Personen haben ähnliche Namen. Sind sie dieselbe Person?"
 msgid "Skip"
 msgstr "Überspringen"
 
+#: app/src/window/microphone-model.ts:53
+msgid "Record a voice message"
+msgstr "Sprachnachricht aufnehmen"
+
+#: app/src/window/microphone-model.ts:54
+msgid "Voice message"
+msgstr "Sprachnachricht"
+
+#: app/src/window/microphone-model.ts:56
+msgid "Dictate a message"
+msgstr "Nachricht diktieren"
+
+#: app/src/window/microphone-model.ts:56
+msgid "Dictate"
+msgstr "Diktieren"
+
+#: app/src/window/microphone-model.ts:63
+msgid "Choose what the microphone does"
+msgstr "Wählen, was das Mikrofon tut"
+
 #: app/src/window/new-conversation-model.ts:136
 msgid "No contact fits the search"
 msgstr "Kein Kontakt passt zur Suche"
@@ -3399,6 +3519,14 @@ msgstr "Kontakte suchen"
 #: app/src/window/new-conversation.ts:102
 msgid "The address book could not be read"
 msgstr "Das Adressbuch konnte nicht gelesen werden"
+
+#: app/src/window/pending-send-model.ts:67
+msgid "Not sent"
+msgstr "Nicht gesendet"
+
+#: app/src/window/pending-send-model.ts:67
+msgid "Sending…"
+msgstr "Wird gesendet …"
 
 #: app/src/window/preferences-dialog.ts:57
 msgid "Show all emails"
@@ -3429,44 +3557,56 @@ msgstr ""
 "WhatsApp sieht es auch die andere Person, dort daher nur mit eingeschalteten "
 "Lesebestätigungen"
 
-#: app/src/window/preferences-dialog.ts:82
+#: app/src/window/preferences-dialog.ts:81
+msgid "Sync muted conversations with the network"
+msgstr "Stummgeschaltete Unterhaltungen mit dem Netzwerk abgleichen"
+
+#: app/src/window/preferences-dialog.ts:83
+msgid ""
+"A conversation you mute here is muted on your other devices too, and the "
+"other way round. Nobody else is told"
+msgstr ""
+"Eine hier stummgeschaltete Unterhaltung ist auch auf deinen anderen Geräten "
+"stumm, und umgekehrt. Niemand sonst erfährt davon"
+
+#: app/src/window/preferences-dialog.ts:90
 msgid "Message notifications"
 msgstr "Benachrichtigungen für Nachrichten"
 
-#: app/src/window/preferences-dialog.ts:83
+#: app/src/window/preferences-dialog.ts:91
 msgid "What a desktop notification for a new chat message shows"
 msgstr "Was eine Desktop-Benachrichtigung über eine neue Chat-Nachricht zeigt"
 
-#: app/src/window/preferences-dialog.ts:84
+#: app/src/window/preferences-dialog.ts:92
 msgid "Sender and text"
 msgstr "Absender und Text"
 
-#: app/src/window/preferences-dialog.ts:84
+#: app/src/window/preferences-dialog.ts:92
 msgid "Sender only"
 msgstr "Nur Absender"
 
-#: app/src/window/preferences-dialog.ts:87
+#: app/src/window/preferences-dialog.ts:95
 msgid "Notifications"
 msgstr "Benachrichtigungen"
 
-#: app/src/window/preferences-dialog.ts:90
+#: app/src/window/preferences-dialog.ts:98
 msgid "Play videos silently in chats"
 msgstr "Videos in Chats stumm abspielen"
 
-#: app/src/window/preferences-dialog.ts:91
+#: app/src/window/preferences-dialog.ts:99
 msgid "A video in a conversation plays muted while it is on screen"
 msgstr "Ein Video in einer Unterhaltung läuft stumm, solange es im Bild ist"
 
-#: app/src/window/preferences-dialog.ts:97
+#: app/src/window/preferences-dialog.ts:105
 msgid "Media"
 msgstr "Medien"
 
-#: app/src/window/preferences-dialog.ts:100 app/src/window/welcome-model.ts:124
+#: app/src/window/preferences-dialog.ts:108 app/src/window/welcome-model.ts:124
 #: app/src/window/welcome.ts:264
 msgid "AI features"
 msgstr "KI-Funktionen"
 
-#: app/src/window/preferences-dialog.ts:102
+#: app/src/window/preferences-dialog.ts:110
 msgid ""
 "Let AI assistants read and send your messages through Curlew, each time as "
 "you allow it. Off: no assistant can reach your data"
@@ -3474,11 +3614,11 @@ msgstr ""
 "KI-Assistenten dürfen über Curlew deine Nachrichten lesen und senden, "
 "jeweils so, wie du es erlaubst. Aus: Kein Assistent erreicht deine Daten"
 
-#: app/src/window/preferences-dialog.ts:106 app/src/window/welcome.ts:276
+#: app/src/window/preferences-dialog.ts:114 app/src/window/welcome.ts:276
 msgid "AI"
 msgstr "KI"
 
-#: app/src/window/preferences-dialog.ts:118 app/src/window/window.ts:256
+#: app/src/window/preferences-dialog.ts:126 app/src/window/window.ts:302
 msgid "Preferences"
 msgstr "Einstellungen"
 
@@ -3486,7 +3626,7 @@ msgstr "Einstellungen"
 msgid "Accept and Turn On"
 msgstr "Zustimmen und einschalten"
 
-#: app/src/window/protocols-page.ts:83 app/src/window/window.ts:431
+#: app/src/window/protocols-page.ts:83 app/src/window/window.ts:479
 msgid "Close"
 msgstr "Schließen"
 
@@ -3521,16 +3661,16 @@ msgid_plural "{count} selected"
 msgstr[0] "{count} ausgewählt"
 msgstr[1] "{count} ausgewählt"
 
-#: app/src/window/selection-model.ts:40
+#: app/src/window/selection-model.ts:46
 msgid "Groups cannot be merged"
 msgstr "Gruppen lassen sich nicht zusammenführen"
 
-#: app/src/window/selection-model.ts:42
+#: app/src/window/selection-model.ts:48
 msgid "{name} has no person yet, so it cannot be merged"
 msgstr ""
 "{name} gehört noch zu keiner Person und lässt sich nicht zusammenführen"
 
-#: app/src/window/selection-model.ts:43
+#: app/src/window/selection-model.ts:49
 msgid "Select at least two people to merge"
 msgstr "Wähle mindestens zwei Personen zum Zusammenführen"
 
@@ -3542,20 +3682,69 @@ msgstr "Nutzungsbedingungen von {protocol}"
 msgid "I understand and accept the risk for my account"
 msgstr "Ich verstehe das Risiko für mein Konto und nehme es in Kauf"
 
-#: app/src/window/voice-recorder.ts:78 app/src/window/voice-recorder.ts:81
-#: app/src/window/voice-recorder.ts:94
-msgid "Record a voice message"
-msgstr "Sprachnachricht aufnehmen"
+#: app/src/window/transcribe-model.ts:226
+msgid "This computer cannot transcribe speech"
+msgstr "Dieser Computer kann keine Sprache transkribieren"
 
-#: app/src/window/voice-recorder.ts:105
-msgid "The recording was too short"
-msgstr "Die Aufnahme war zu kurz"
+#: app/src/window/transcribe-model.ts:228
+msgid "The speech model could not be downloaded"
+msgstr "Das Sprachmodell konnte nicht heruntergeladen werden"
 
-#: app/src/window/voice-recorder.ts:133
-msgid "No microphone could be opened"
-msgstr "Es konnte kein Mikrofon geöffnet werden"
+#: app/src/window/transcribe-model.ts:228
+msgid "Transcribing failed"
+msgstr "Transkribieren fehlgeschlagen"
 
-#: app/src/window/voice-recorder.ts:141
+#: app/src/window/transcribe-ui.ts:15
+msgid "Download the speech model?"
+msgstr "Sprachmodell herunterladen?"
+
+#: app/src/window/transcribe-ui.ts:18
+msgid ""
+"Transcribing needs a speech model of {size}. It is downloaded once and kept "
+"on this computer; the audio never leaves it."
+msgstr ""
+"Zum Transkribieren wird ein Sprachmodell von {size} benötigt. Es wird einmal "
+"heruntergeladen und auf diesem Computer gespeichert; das Audio verlässt ihn "
+"nie."
+
+#: app/src/window/transcribe-ui.ts:24
+msgid "Download {size}"
+msgstr "{size} herunterladen"
+
+#: app/src/window/transcribe-ui.ts:47 app/src/window/transcribe-ui.ts:52
+msgid "Cancel transcribing"
+msgstr "Transkription abbrechen"
+
+#: app/src/window/transcribe-ui.ts:57
+msgid "Speech model download"
+msgstr "Download des Sprachmodells"
+
+#: app/src/window/transcribe-ui.ts:66
+msgid "Transcript"
+msgstr "Transkript"
+
+#: app/src/window/transcribe-ui.ts:82
+msgid "Waiting for your answer"
+msgstr "Warte auf deine Antwort"
+
+#: app/src/window/transcribe-ui.ts:96
+msgid "Downloading the speech model… {percent}%"
+msgstr "Sprachmodell wird heruntergeladen… {percent} %"
+
+#: app/src/window/transcribe-ui.ts:101
+msgid "Transcribing…"
+msgstr "Wird transkribiert…"
+
+#: app/src/window/voice-recorder.ts:57 app/src/window/voice-recorder.ts:62
+msgid "Discard the recording"
+msgstr "Aufnahme verwerfen"
+
+#: app/src/window/voice-recorder.ts:70
+msgid "Microphone level"
+msgstr "Mikrofonpegel"
+
+#: app/src/window/voice-recorder.ts:76 app/src/window/voice-recorder.ts:81
+#: app/src/window/voice-recorder.ts:167
 msgid "Stop and keep the recording"
 msgstr "Aufnahme beenden und behalten"
 
@@ -3645,7 +3834,7 @@ msgid "On"
 msgstr "An"
 
 #: app/src/window/welcome.ts:112 app/src/window/welcome.ts:130
-#: app/src/window/window.ts:261
+#: app/src/window/window.ts:307
 msgid "Welcome"
 msgstr "Willkommen"
 
@@ -3707,53 +3896,73 @@ msgstr ""
 msgid "Start Using Curlew"
 msgstr "Curlew benutzen"
 
-#: app/src/window/window.ts:105
+#: app/src/window/window.ts:108
 msgid "Select a conversation"
 msgstr "Unterhaltung auswählen"
 
-#: app/src/window/window.ts:106
+#: app/src/window/window.ts:109
 msgid "Pick a conversation from the list."
 msgstr "Wähle eine Unterhaltung aus der Liste."
 
-#: app/src/window/window.ts:146
+#: app/src/window/window.ts:192
 msgid "Resize the conversation list"
 msgstr "Breite der Unterhaltungsliste ändern"
 
-#: app/src/window/window.ts:148
+#: app/src/window/window.ts:194
 msgid "Drag to resize the conversation list. Double-click to reset."
 msgstr ""
 "Ziehen, um die Breite der Unterhaltungsliste zu ändern. Doppelklick setzt "
 "sie zurück."
 
-#: app/src/window/window.ts:255
+#: app/src/window/window.ts:301
 msgid "Merge contacts…"
 msgstr "Kontakte zusammenführen…"
 
-#: app/src/window/window.ts:263
+#: app/src/window/window.ts:309
 msgid "About Curlew"
 msgstr "Über Curlew"
 
-#: app/src/window/window.ts:264
+#: app/src/window/window.ts:310
 msgid "Quit"
 msgstr "Beenden"
 
-#: app/src/window/window.ts:313
+#: app/src/window/window.ts:359
 msgid "This conversation has no recipient address."
 msgstr "Diese Unterhaltung hat keine Empfängeradresse."
 
-#: app/src/window/window.ts:429
+#: app/src/window/window.ts:477
 msgid "No further details are known about this person."
 msgstr "Über diese Person ist nichts Weiteres bekannt."
 
-#: app/src/window/window.ts:582
+#: app/src/window/window.ts:548
+msgid ""
+"This network has no free pin left, so the favourite stays in Curlew only."
+msgstr ""
+"Dieses Netzwerk hat keinen freien Pin mehr, der Favorit bleibt nur in Curlew."
+
+#: app/src/window/window.ts:551
+msgid ""
+"This network allows {count} pinned chat, so the favourite stays in Curlew "
+"only."
+msgid_plural ""
+"This network allows {count} pinned chats, so the favourite stays in Curlew "
+"only."
+msgstr[0] ""
+"Dieses Netzwerk erlaubt {count} angeheftete Unterhaltung, der Favorit bleibt "
+"nur in Curlew."
+msgstr[1] ""
+"Dieses Netzwerk erlaubt {count} angeheftete Unterhaltungen, der Favorit "
+"bleibt nur in Curlew."
+
+#: app/src/window/window.ts:712
 msgid "Curlew (demo)"
 msgstr "Curlew (Demo)"
 
-#: app/src/window/window.ts:585
+#: app/src/window/window.ts:715
 msgid "Demo data — nothing here is real"
 msgstr "Demo-Daten – nichts hier ist echt"
 
-#: app/src/window/window.ts:734
+#: app/src/window/window.ts:874
 msgid "No contacts to merge"
 msgstr "Keine Kontakte zum Zusammenführen"
 
@@ -3851,9 +4060,9 @@ msgstr "Das E-Mail-Konto {account} ist unvollständig — füge es erneut hinzu"
 msgid "marking mail as read is not available here"
 msgstr "Mails als gelesen zu markieren ist hier nicht möglich"
 
-#: packages/imap/src/send.ts:86 packages/matrix/src/send.ts:506
-#: packages/signal/src/send.ts:536 packages/telegram/src/sender.ts:84
-#: packages/whatsapp/src/send.ts:425
+#: packages/imap/src/send.ts:86 packages/matrix/src/send.ts:560
+#: packages/signal/src/send.ts:642 packages/signal/src/send.ts:696
+#: packages/telegram/src/sender.ts:87 packages/whatsapp/src/send.ts:451
 msgid "sending to {address} is not granted for account {account}"
 msgstr "Das Senden an {address} ist für Konto {account} nicht freigegeben"
 
@@ -4006,7 +4215,7 @@ msgstr ""
 msgid "this Matrix account is already connected in this process"
 msgstr "dieses Matrix-Konto ist in diesem Prozess bereits verbunden"
 
-#: packages/matrix/src/client.ts:522
+#: packages/matrix/src/client.ts:532
 msgid "this device does not know the room {room} yet — nothing was sent"
 msgstr ""
 "dieses Gerät kennt den Raum {room} noch nicht — es wurde nichts gesendet"
@@ -4057,7 +4266,7 @@ msgid_plural "matrix: {n} events not decryptable"
 msgstr[0] "matrix: {n} Ereignis nicht entschlüsselbar"
 msgstr[1] "matrix: {n} Ereignisse nicht entschlüsselbar"
 
-#: packages/matrix/src/send.ts:194
+#: packages/matrix/src/send.ts:202
 msgid ""
 "{room} is end-to-end encrypted, and encrypted messages are sent by the "
 "curlew daemon, which is not running — start it and send again; nothing was "
@@ -4067,24 +4276,24 @@ msgstr ""
 "der curlew-Daemon, der nicht läuft — starte ihn und sende erneut; es wurde "
 "nichts gesendet"
 
-#: packages/matrix/src/send.ts:239
+#: packages/matrix/src/send.ts:247
 msgid ""
 "{room} is end-to-end encrypted — refusing to send a readable message there"
 msgstr ""
 "{room} ist Ende-zu-Ende-verschlüsselt — eine lesbare Nachricht wird dort "
 "nicht gesendet"
 
-#: packages/matrix/src/send.ts:252
+#: packages/matrix/src/send.ts:260
 msgid "the homeserver refused the message to {room} ({reason})"
 msgstr "Der Homeserver hat die Nachricht an {room} abgewiesen ({reason})"
 
-#: packages/matrix/src/send.ts:261
+#: packages/matrix/src/send.ts:269
 msgid "the homeserver accepted the message to {room} but returned no event id"
 msgstr ""
 "Der Homeserver hat die Nachricht an {room} angenommen, aber keine Event-ID "
 "zurückgegeben"
 
-#: packages/matrix/src/send.ts:293
+#: packages/matrix/src/send.ts:301
 msgid ""
 "the homeserver did not say whether {room} is encrypted ({reason}) — nothing "
 "was sent"
@@ -4092,21 +4301,29 @@ msgstr ""
 "Der Homeserver hat nicht mitgeteilt, ob {room} verschlüsselt ist ({reason}) "
 "— es wurde nichts gesendet"
 
-#: packages/matrix/src/send.ts:309
+#: packages/matrix/src/send.ts:317
 msgid "the homeserver refused the file {file} ({reason})"
 msgstr "der Homeserver hat die Datei {file} abgewiesen ({reason})"
 
-#: packages/matrix/src/send.ts:318
+#: packages/matrix/src/send.ts:326
 msgid "the homeserver accepted the file {file} but returned no media URI"
 msgstr ""
 "der Homeserver hat die Datei {file} angenommen, aber keine Medien-URI "
 "zurückgegeben"
 
-#: packages/matrix/src/send.ts:350
+#: packages/matrix/src/send.ts:358
 msgid "the homeserver refused the read marker in {room} ({reason})"
 msgstr "Der Homeserver hat die Lesemarkierung in {room} abgewiesen ({reason})"
 
-#: packages/matrix/src/send.ts:392
+#: packages/matrix/src/send.ts:381
+msgid "the homeserver refused the mute of {room} ({reason})"
+msgstr "Der Homeserver hat die Stummschaltung von {room} abgewiesen ({reason})"
+
+#: packages/matrix/src/send.ts:403
+msgid "the homeserver refused the favourite of {room} ({reason})"
+msgstr "Der Homeserver hat den Favoriten {room} abgewiesen ({reason})"
+
+#: packages/matrix/src/send.ts:445
 msgid ""
 "the homeserver did not list the reactions in {room} ({reason}) — nothing was "
 "sent"
@@ -4114,22 +4331,22 @@ msgstr ""
 "Der Homeserver hat die Reaktionen in {room} nicht aufgelistet ({reason}) — "
 "es wurde nichts gesendet"
 
-#: packages/matrix/src/send.ts:427
+#: packages/matrix/src/send.ts:480
 msgid "the homeserver did not redact the event in {room} ({reason})"
 msgstr "Der Homeserver hat das Ereignis in {room} nicht entfernt ({reason})"
 
-#: packages/matrix/src/send.ts:445
+#: packages/matrix/src/send.ts:498
 msgid "a Matrix file event needs an uploaded file — nothing was sent"
 msgstr ""
 "ein Matrix-Dateiereignis braucht eine hochgeladene Datei — es wurde nichts "
 "gesendet"
 
-#: packages/matrix/src/send.ts:538 packages/matrix/src/send.ts:651
-#: packages/matrix/src/send.ts:667 packages/matrix/src/send.ts:707
+#: packages/matrix/src/send.ts:592 packages/matrix/src/send.ts:705
+#: packages/matrix/src/send.ts:721 packages/matrix/src/send.ts:761
 msgid "{id} is not a Matrix event id — nothing was sent"
 msgstr "{id} ist keine Matrix-Event-ID — es wurde nichts gesendet"
 
-#: packages/matrix/src/send.ts:543
+#: packages/matrix/src/send.ts:597
 msgid ""
 "a Matrix message holds at most {max} bytes of text, this one has {bytes} — "
 "shorten it"
@@ -4137,14 +4354,14 @@ msgstr ""
 "Eine Matrix-Nachricht fasst höchstens {max} Byte Text, diese hat {bytes} — "
 "kürze sie"
 
-#: packages/matrix/src/send.ts:670 packages/signal/src/send.ts:310
-#: packages/telegram/src/sender.ts:145 packages/whatsapp/src/send.ts:163
-#: packages/xmpp/src/messages.ts:36
+#: packages/matrix/src/send.ts:724 packages/signal/src/send.ts:373
+#: packages/telegram/src/sender.ts:148 packages/whatsapp/src/send.ts:168
+#: packages/xmpp/src/messages.ts:53
 msgid "only your own messages can be changed — nothing was sent"
 msgstr ""
 "nur eigene Nachrichten können geändert werden — es wurde nichts gesendet"
 
-#: packages/matrix/src/send.ts:683
+#: packages/matrix/src/send.ts:737
 msgid "the edited text is too long for one Matrix message — nothing was sent"
 msgstr ""
 "der bearbeitete Text ist zu lang für eine Matrix-Nachricht — es wurde nichts "
@@ -4174,13 +4391,92 @@ msgid ""
 msgstr ""
 "der Signal-Anhang kam mit {actual} Bytes an, angekündigt waren {announced}"
 
-#: packages/signal/src/backend.ts:141 packages/signal/src/backend.ts:198
+#: packages/signal/src/backend.ts:170 packages/signal/src/backend.ts:230
 msgid "no Signal session for {account} — {hint}"
 msgstr "Keine Signal-Sitzung für {account} — {hint}"
 
-#: packages/signal/src/backend.ts:205
+#: packages/signal/src/backend.ts:238
 msgid "the Signal session {account} was never linked — {hint}"
 msgstr "Die Signal-Sitzung {account} wurde nie verknüpft — {hint}"
+
+#: packages/signal/src/group-send.ts:164
+msgid "this Signal group lists nobody but you — nothing was sent"
+msgstr ""
+"Diese Signal-Gruppe führt niemanden außer dir — es wurde nichts gesendet"
+
+#: packages/signal/src/group-send.ts:183
+msgid ""
+"Signal kept disagreeing about the group members' devices — nothing was sent; "
+"try again, or send it from a Signal client"
+msgstr ""
+"Signal war sich über die Geräte der Gruppenmitglieder dauerhaft uneinig — es "
+"wurde nichts gesendet; versuche es erneut oder sende aus einem Signal-Client"
+
+#: packages/signal/src/group-send.ts:196
+msgid ""
+"Signal refused the group send: this account may no longer be a member of the "
+"group — nothing was sent"
+msgstr ""
+"Signal hat das Senden in die Gruppe abgelehnt: Dieses Konto ist "
+"möglicherweise kein Mitglied der Gruppe mehr — es wurde nichts gesendet"
+
+#: packages/signal/src/group-send.ts:201
+msgid "Signal refused the group message ({status}) — nothing was sent"
+msgstr ""
+"Signal hat die Gruppennachricht abgelehnt ({status}) — es wurde nichts "
+"gesendet"
+
+#: packages/signal/src/group-send.ts:310
+msgid "Signal lists no device for anyone in this group — nothing was sent"
+msgstr ""
+"Signal führt für niemanden in dieser Gruppe ein Gerät — es wurde nichts "
+"gesendet"
+
+#: packages/signal/src/group-send.ts:331
+msgid ""
+"Signal reported a device mismatch ({status}) in a form curlew cannot read — "
+"nothing was sent"
+msgstr ""
+"Signal hat eine Geräteabweichung gemeldet ({status}), in einer Form, die "
+"Curlew nicht lesen kann — es wurde nichts gesendet"
+
+#: packages/signal/src/group-send.ts:349 packages/signal/src/send.ts:967
+msgid ""
+"Signal reported a device mismatch ({status}) without naming a device — "
+"nothing was sent"
+msgstr ""
+"Signal hat eine Geräteabweichung gemeldet ({status}), ohne ein Gerät zu "
+"nennen — es wurde nichts gesendet"
+
+#: packages/signal/src/group-send.ts:433
+msgid ""
+"Signal issued no send authorisation for this group, so curlew cannot send "
+"into it — send it from a Signal client"
+msgstr ""
+"Signal hat für diese Gruppe keine Sendeberechtigung ausgestellt, daher kann "
+"Curlew nicht hineinsenden — sende aus einem Signal-Client"
+
+#: packages/signal/src/group-send.ts:443
+msgid ""
+"a device of this group belongs to nobody the group lists — nothing was sent"
+msgstr ""
+"Ein Gerät dieser Gruppe gehört zu niemandem, den die Gruppe führt — es wurde "
+"nichts gesendet"
+
+#: packages/signal/src/group-send.ts:484
+msgid ""
+"Signal did not hand over a sending certificate ({status}) — nothing was sent"
+msgstr ""
+"Signal hat kein Sendezertifikat herausgegeben ({status}) — es wurde nichts "
+"gesendet"
+
+#: packages/signal/src/group-send.ts:499
+msgid ""
+"Signal answered the certificate request with something curlew cannot read — "
+"nothing was sent"
+msgstr ""
+"Signal hat auf die Zertifikatsanfrage mit etwas geantwortet, das Curlew "
+"nicht lesen kann — es wurde nichts gesendet"
 
 #: packages/signal/src/lib.ts:33
 msgid "Signal needs gcompat on this system ({reason})"
@@ -4267,7 +4563,7 @@ msgstr ""
 "Verknüpft. Bald synchronisieren: Signal hält für dieses Gerät Eingegangenes "
 "nur bis zum Empfang vor, und das Telefon sendet die Kontaktliste von selbst."
 
-#: packages/signal/src/manifest.ts:54
+#: packages/signal/src/manifest.ts:57
 msgid ""
 "Curlew connects to Signal as a linked device, like Signal Desktop. It is not "
 "an official Signal client and Signal does not support it, so Signal could "
@@ -4293,7 +4589,7 @@ msgstr "verknüpfe es mit `curlew accounts add signal` neu"
 msgid "Signal no longer knows this device (it was unlinked) — {hint}"
 msgstr "Signal kennt dieses Gerät nicht mehr (es wurde entkoppelt) — {hint}"
 
-#: packages/signal/src/send.ts:202
+#: packages/signal/src/send.ts:260
 msgid ""
 "a Signal message holds at most {max} bytes of text, this one has {bytes} — "
 "shorten it"
@@ -4301,22 +4597,22 @@ msgstr ""
 "Eine Signal-Nachricht fasst höchstens {max} Byte Text, diese hat {bytes} — "
 "kürze sie"
 
-#: packages/signal/src/send.ts:219
+#: packages/signal/src/send.ts:277
 msgid "Signal answered {what} with something that is not JSON"
 msgstr "Signal hat {what} mit etwas beantwortet, das kein JSON ist"
 
-#: packages/signal/src/send.ts:290
+#: packages/signal/src/send.ts:353
 msgid "this account has no other Signal device to tell — nothing was sent"
 msgstr ""
 "Dieses Konto hat kein anderes Signal-Gerät, dem es das mitteilen könnte — es "
 "wurde nichts gesendet"
 
-#: packages/signal/src/send.ts:340
+#: packages/signal/src/send.ts:403
 msgid "Signal needs the emoji being taken back — nothing was sent"
 msgstr ""
 "Signal braucht das Emoji, das zurückgenommen wird — es wurde nichts gesendet"
 
-#: packages/signal/src/send.ts:495
+#: packages/signal/src/send.ts:571
 msgid ""
 "the message was delivered, but this account's other devices were not told "
 "about it ({reason}) — it will not appear on the phone"
@@ -4324,7 +4620,7 @@ msgstr ""
 "Die Nachricht wurde zugestellt, aber die anderen Geräte dieses Kontos haben "
 "nichts davon erfahren ({reason}) — auf dem Telefon erscheint sie nicht"
 
-#: packages/signal/src/send.ts:503
+#: packages/signal/src/send.ts:579
 msgid ""
 "a note to self is stored on this account's other devices, and this account "
 "has none — nothing was sent"
@@ -4332,17 +4628,29 @@ msgstr ""
 "Eine Notiz an dich selbst wird auf den anderen Geräten dieses Kontos "
 "gespeichert, und dieses Konto hat keine — es wurde nichts gesendet"
 
-#: packages/signal/src/send.ts:519
+#: packages/signal/src/send.ts:605
 msgid ""
-"curlew cannot send to a Signal group: a group message needs the member list "
-"and credentials from Signal's storage service, which curlew does not sync — "
-"send it from a Signal client"
+"curlew has no key for this Signal group: it only learns one from a message "
+"received in the group — nothing was sent"
 msgstr ""
-"curlew kann nicht in eine Signal-Gruppe senden: Eine Gruppennachricht "
-"braucht die Mitgliederliste und Zugangsdaten aus Signals Storage Service, "
-"den curlew nicht synchronisiert — sende sie aus einem Signal-Client"
+"Curlew hat keinen Schlüssel für diese Signal-Gruppe: Es lernt einen nur aus "
+"einer in der Gruppe empfangenen Nachricht — es wurde nichts gesendet"
 
-#: packages/signal/src/send.ts:528
+#: packages/signal/src/send.ts:613
+msgid ""
+"Signal lists nobody in this group, which is what it answers for a group this "
+"account has left — nothing was sent"
+msgstr ""
+"Signal führt niemanden in dieser Gruppe, was es für eine Gruppe antwortet, "
+"die dieses Konto verlassen hat — es wurde nichts gesendet"
+
+#: packages/signal/src/send.ts:649
+msgid "this Signal connection cannot send into groups — nothing was sent"
+msgstr ""
+"Diese Signal-Verbindung kann nicht in Gruppen senden — es wurde nichts "
+"gesendet"
+
+#: packages/signal/src/send.ts:688
 msgid ""
 "{address} is not a Signal account id — use the id `conversations_list` shows "
 "for the chat, not a phone number"
@@ -4350,7 +4658,7 @@ msgstr ""
 "{address} ist keine Signal-Konto-ID — nimm die ID, die `conversations_list` "
 "für den Chat anzeigt, keine Telefonnummer"
 
-#: packages/signal/src/send.ts:587
+#: packages/signal/src/send.ts:747
 msgid ""
 "Signal kept disagreeing about the recipient's devices — nothing was sent; "
 "try again, or send it from a Signal client"
@@ -4358,7 +4666,7 @@ msgstr ""
 "Signal war sich über die Geräte des Empfängers dauerhaft uneinig — es wurde "
 "nichts gesendet; versuche es erneut oder sende aus einem Signal-Client"
 
-#: packages/signal/src/send.ts:596
+#: packages/signal/src/send.ts:756
 msgid ""
 "Signal refused this device (unauthorized) — nothing was sent; the device may "
 "be unlinked"
@@ -4366,33 +4674,33 @@ msgstr ""
 "Signal hat dieses Gerät abgewiesen (nicht autorisiert) — es wurde nichts "
 "gesendet; das Gerät ist möglicherweise entkoppelt"
 
-#: packages/signal/src/send.ts:600
+#: packages/signal/src/send.ts:760
 msgid "Signal wants a rate-limit challenge answered — nothing was sent"
 msgstr ""
 "Signal verlangt die Antwort auf eine Ratenbegrenzungs-Abfrage — es wurde "
 "nichts gesendet"
 
-#: packages/signal/src/send.ts:603
+#: packages/signal/src/send.ts:763
 msgid "Signal refused the message ({status}) — nothing was sent"
 msgstr ""
 "Signal hat die Nachricht abgelehnt ({status}) — es wurde nichts gesendet"
 
-#: packages/signal/src/send.ts:695
+#: packages/signal/src/send.ts:854
 msgid "Signal has no account {address} — nothing was sent"
 msgstr "Signal kennt kein Konto {address} — es wurde nichts gesendet"
 
-#: packages/signal/src/send.ts:700
+#: packages/signal/src/send.ts:858
 msgid ""
 "Signal did not hand over the keys for {address} ({status}) — nothing was sent"
 msgstr ""
 "Signal hat die Schlüssel für {address} nicht herausgegeben ({status}) — es "
 "wurde nichts gesendet"
 
-#: packages/signal/src/send.ts:718
+#: packages/signal/src/send.ts:876
 msgid "Signal lists no device for {address} — nothing was sent"
 msgstr "Signal führt kein Gerät für {address} — es wurde nichts gesendet"
 
-#: packages/signal/src/send.ts:738
+#: packages/signal/src/send.ts:896
 msgid ""
 "a device of {address} publishes no usable keys, so curlew cannot start a "
 "session with it — nothing was sent"
@@ -4400,7 +4708,7 @@ msgstr ""
 "Ein Gerät von {address} veröffentlicht keine brauchbaren Schlüssel, also "
 "kann curlew keine Sitzung damit beginnen — es wurde nichts gesendet"
 
-#: packages/signal/src/send.ts:784
+#: packages/signal/src/send.ts:942
 msgid ""
 "the safety number of {address} changed — nothing was sent; check it with "
 "them, then send again to accept the new one"
@@ -4408,14 +4716,6 @@ msgstr ""
 "Die Sicherheitsnummer von {address} hat sich geändert — es wurde nichts "
 "gesendet; prüfe sie gemeinsam mit der Person und sende dann erneut, um die "
 "neue zu akzeptieren"
-
-#: packages/signal/src/send.ts:810
-msgid ""
-"Signal reported a device mismatch ({status}) without naming a device — "
-"nothing was sent"
-msgstr ""
-"Signal hat eine Geräteabweichung gemeldet ({status}), ohne ein Gerät zu "
-"nennen — es wurde nichts gesendet"
 
 #: packages/signal/src/upload.ts:83
 msgid "Signal would not take the file ({status}) — nothing was sent"
@@ -4540,15 +4840,15 @@ msgstr "keine Telegram-Sitzung für {account} — {hint}"
 msgid "the Telegram session {account} is not usable ({reason}) — {hint}"
 msgstr "die Telegram-Sitzung {account} ist nicht nutzbar ({reason}) — {hint}"
 
-#: packages/telegram/src/client.ts:236
+#: packages/telegram/src/client.ts:262
 msgid "That code was not accepted — try again."
 msgstr "Dieser Code wurde nicht akzeptiert — versuche es noch einmal."
 
-#: packages/telegram/src/client.ts:236
+#: packages/telegram/src/client.ts:262
 msgid "Wrong password — try again."
 msgstr "Falsches Passwort — versuche es noch einmal."
 
-#: packages/telegram/src/client.ts:252
+#: packages/telegram/src/client.ts:278
 msgid ""
 "Telegram asks for an email login setup first — finish it in an official app"
 msgstr ""
@@ -4557,7 +4857,7 @@ msgstr ""
 
 #. TRANSLATORS: {channel} is Telegram's own word for the route it used ("sms", "app", …),
 #. and arrives untranslated from the server.
-#: packages/telegram/src/client.ts:256
+#: packages/telegram/src/client.ts:282
 msgid "Telegram sent the login code via {channel}."
 msgstr "Telegram hat den Anmeldecode über {channel} geschickt."
 
@@ -4640,7 +4940,7 @@ msgstr ""
 "Datei unter {pending} liegen und wird NICHT gelöscht. Verschiebe sie nach "
 "{target}, oder lösche sie und melde dich neu an."
 
-#: packages/telegram/src/manifest.ts:60
+#: packages/telegram/src/manifest.ts:66
 msgid ""
 "Curlew connects to Telegram as a third-party client through the official "
 "API, using the API credentials of Curlew's own registered app. You can use "
@@ -4655,12 +4955,12 @@ msgstr ""
 "eingeschränkt oder gesperrt werden. Curlew liest deine Chats und sendet nur, "
 "was du ihm aufträgst."
 
-#: packages/telegram/src/sender.ts:54
+#: packages/telegram/src/sender.ts:56
 msgid "{id} is not a message of this Telegram chat — nothing was sent"
 msgstr ""
 "{id} ist keine Nachricht dieses Telegram-Chats – es wurde nichts gesendet"
 
-#: packages/telegram/src/sender.ts:101 packages/telegram/src/sender.ts:156
+#: packages/telegram/src/sender.ts:104 packages/telegram/src/sender.ts:159
 msgid ""
 "a Telegram message holds at most {max} characters, this one has {length} — "
 "shorten it"
@@ -4668,7 +4968,7 @@ msgstr ""
 "Eine Telegram-Nachricht fasst höchstens {max} Zeichen, diese hat {length} — "
 "kürze sie"
 
-#: packages/telegram/src/sender.ts:132
+#: packages/telegram/src/sender.ts:135
 msgid ""
 "Telegram allows reactions here only with Premium (for example in Saved "
 "Messages)"
@@ -4676,7 +4976,7 @@ msgstr ""
 "Telegram erlaubt Reaktionen hier nur mit Premium (zum Beispiel in "
 "„Gespeicherte Nachrichten“)"
 
-#: packages/telegram/src/sender.ts:135
+#: packages/telegram/src/sender.ts:138
 msgid "this chat does not allow that reaction"
 msgstr "Dieser Chat erlaubt diese Reaktion nicht"
 
@@ -4725,24 +5025,24 @@ msgstr ""
 msgid "the WhatsApp connection is not open — no pictures"
 msgstr "Die WhatsApp-Verbindung ist nicht offen — keine Bilder"
 
-#: packages/whatsapp/src/client.ts:164
+#: packages/whatsapp/src/client.ts:200
 msgid "the WhatsApp connection closed: {reason}"
 msgstr "Die WhatsApp-Verbindung wurde geschlossen: {reason}"
 
-#: packages/whatsapp/src/client.ts:227 packages/whatsapp/src/client.ts:256
+#: packages/whatsapp/src/client.ts:264 packages/whatsapp/src/client.ts:294
 msgid "WhatsApp did not take the message — nothing was sent"
 msgstr "WhatsApp hat die Nachricht nicht angenommen — es wurde nichts gesendet"
 
-#: packages/whatsapp/src/client.ts:264
+#: packages/whatsapp/src/client.ts:302
 msgid "WhatsApp did not take the reaction — nothing was sent"
 msgstr "WhatsApp hat die Reaktion nicht angenommen — es wurde nichts gesendet"
 
-#: packages/whatsapp/src/client.ts:274
+#: packages/whatsapp/src/client.ts:312
 msgid "WhatsApp did not take the edit — nothing was sent"
 msgstr ""
 "WhatsApp hat die Bearbeitung nicht angenommen — es wurde nichts gesendet"
 
-#: packages/whatsapp/src/client.ts:279
+#: packages/whatsapp/src/client.ts:317
 msgid "WhatsApp did not take the deletion — nothing was sent"
 msgstr "WhatsApp hat die Löschung nicht angenommen — es wurde nichts gesendet"
 
@@ -4802,7 +5102,7 @@ msgstr ""
 "Verknüpft. Bald synchronisieren: WhatsApp übergibt den jüngsten Verlauf und "
 "alles Wartende einmalig an die erste Verbindung, die es annimmt."
 
-#: packages/whatsapp/src/manifest.ts:55
+#: packages/whatsapp/src/manifest.ts:61
 msgid ""
 "Curlew connects to WhatsApp as a linked device through Baileys, an "
 "unofficial client. This violates WhatsApp's Terms of Service, so WhatsApp "
@@ -4826,7 +5126,7 @@ msgstr "verknüpfe es mit `curlew accounts add whatsapp` neu"
 msgid "WhatsApp logged this device out ({reason}) — {hint}"
 msgstr "WhatsApp hat dieses Gerät abgemeldet ({reason}) — {hint}"
 
-#: packages/whatsapp/src/send.ts:175 packages/whatsapp/src/send.ts:242
+#: packages/whatsapp/src/send.ts:180 packages/whatsapp/src/send.ts:272
 msgid ""
 "a WhatsApp message holds at most {max} bytes of text, this one has {bytes} — "
 "shorten it"
@@ -4834,11 +5134,19 @@ msgstr ""
 "Eine WhatsApp-Nachricht fasst höchstens {max} Byte Text, diese hat {bytes} — "
 "kürze sie"
 
-#: packages/whatsapp/src/send.ts:209
+#: packages/whatsapp/src/send.ts:237
+msgid ""
+"curlew cannot react to other people's messages in WhatsApp groups yet — "
+"nothing was sent"
+msgstr ""
+"curlew kann in WhatsApp-Gruppen noch nicht auf Nachrichten anderer reagieren "
+"— es wurde nichts gesendet"
+
+#: packages/whatsapp/src/send.ts:239
 msgid "a reaction needs an emoji, or null to take it back"
 msgstr "eine Reaktion braucht ein Emoji, oder null zum Zurücknehmen"
 
-#: packages/whatsapp/src/send.ts:225 packages/whatsapp/src/send.ts:255
+#: packages/whatsapp/src/send.ts:255 packages/whatsapp/src/send.ts:285
 msgid ""
 "a message that arrived while curlew was connected could not be written down "
 "({reason}) — nothing was sent"
@@ -4846,16 +5154,24 @@ msgstr ""
 "Eine Nachricht, die eintraf, während curlew verbunden war, konnte nicht "
 "festgehalten werden ({reason}) — es wurde nichts gesendet"
 
-#: packages/whatsapp/src/send.ts:264
+#: packages/whatsapp/src/send.ts:294
 msgid "a reply to a WhatsApp message cannot carry files"
 msgstr "eine Antwort auf eine WhatsApp-Nachricht kann keine Dateien tragen"
 
-#: packages/whatsapp/src/send.ts:307
+#: packages/whatsapp/src/send.ts:298
+msgid ""
+"curlew cannot reply to other people's messages in WhatsApp groups yet — "
+"nothing was sent"
+msgstr ""
+"curlew kann in WhatsApp-Gruppen noch nicht auf Nachrichten anderer antworten "
+"— es wurde nichts gesendet"
+
+#: packages/whatsapp/src/send.ts:340
 msgid "{sent} of {total} files were sent, then {file} failed: {reason}"
 msgstr ""
 "{sent} von {total} Dateien wurden gesendet, dann scheiterte {file}: {reason}"
 
-#: packages/whatsapp/src/send.ts:339
+#: packages/whatsapp/src/send.ts:372
 msgid ""
 "WhatsApp returned no id for the message — it may have been sent; look at the "
 "chat before sending it again"
@@ -4863,7 +5179,7 @@ msgstr ""
 "WhatsApp hat keine ID für die Nachricht zurückgegeben — sie wurde "
 "möglicherweise gesendet; sieh in den Chat, bevor du sie erneut sendest"
 
-#: packages/whatsapp/src/send.ts:350
+#: packages/whatsapp/src/send.ts:383
 msgid ""
 "WhatsApp did not confirm the message within {seconds} s — it was handed "
 "over, but look at the chat before sending it again"
@@ -4871,7 +5187,7 @@ msgstr ""
 "WhatsApp hat die Nachricht nicht innerhalb von {seconds} s bestätigt — sie "
 "wurde übergeben, aber sieh in den Chat, bevor du sie erneut sendest"
 
-#: packages/whatsapp/src/send.ts:360
+#: packages/whatsapp/src/send.ts:393
 msgid ""
 "the message was sent, but a message that arrived at the same time could not "
 "be written down ({reason}) — it may be missing from the chat"
@@ -4880,7 +5196,7 @@ msgstr ""
 "konnte nicht festgehalten werden ({reason}) — sie fehlt möglicherweise im "
 "Chat"
 
-#: packages/whatsapp/src/send.ts:409
+#: packages/whatsapp/src/send.ts:442
 msgid ""
 "curlew does not send status updates or broadcasts — send a message to a "
 "person instead"
@@ -4888,17 +5204,7 @@ msgstr ""
 "curlew sendet keine Statusmeldungen oder Broadcasts — sende stattdessen eine "
 "Nachricht an eine Person"
 
-#: packages/whatsapp/src/send.ts:415
-msgid ""
-"curlew cannot send to a WhatsApp group: a group message is encrypted for "
-"every member, and curlew keeps no member list to do that with — send it from "
-"WhatsApp"
-msgstr ""
-"curlew kann nicht in eine WhatsApp-Gruppe senden: Eine Gruppennachricht wird "
-"für jedes Mitglied verschlüsselt, und curlew führt dafür keine "
-"Mitgliederliste — sende sie aus WhatsApp"
-
-#: packages/whatsapp/src/send.ts:439
+#: packages/whatsapp/src/send.ts:465
 msgid ""
 "{address} names one device of a person, not the person — drop the `:"
 "<device>` and use the id `conversations_list` shows for the chat"
@@ -4906,7 +5212,7 @@ msgstr ""
 "{address} benennt ein Gerät einer Person, nicht die Person — lass das `:"
 "<device>` weg und nimm die ID, die `conversations_list` für den Chat anzeigt"
 
-#: packages/whatsapp/src/send.ts:447
+#: packages/whatsapp/src/send.ts:473
 msgid ""
 "{address} is a phone number, not a WhatsApp chat id — a chat is filed under "
 "the LID whenever curlew knows one, so use the id `conversations_list` shows "
@@ -4916,7 +5222,7 @@ msgstr ""
 "unter der LID geführt, sobald curlew eine kennt, nimm also die ID, die "
 "`conversations_list` für den Chat anzeigt"
 
-#: packages/whatsapp/src/send.ts:454
+#: packages/whatsapp/src/send.ts:480
 msgid ""
 "{address} is not a WhatsApp chat id — use the id `conversations_list` shows "
 "for the chat (`<digits>@lid` or `<digits>@s.whatsapp.net`)"
@@ -5018,514 +5324,6 @@ msgstr "{to} ist keine reine XMPP-Adresse — erwartet wird name@example.org"
 
 #: packages/xmpp/src/messages.ts:21
 msgid ""
-"this message has no XMPP id to reply to — a full scan of the chat adds it"
-msgstr ""
-"diese Nachricht hat keine XMPP-Kennung, auf die man antworten kann — ein "
-"vollständiger Scan des Chats ergänzt sie"
-
-#: packages/xmpp/src/messages.ts:24
-msgid ""
-"this message has no XMPP id to react to — a full scan of the chat adds it"
-msgstr ""
-"diese Nachricht hat keine XMPP-Kennung, auf die man reagieren kann — ein "
-"vollständiger Scan des Chats ergänzt sie"
-
-#: packages/xmpp/src/messages.ts:27
-msgid ""
-"a reaction goes out unencrypted and this chat is end-to-end encrypted — "
-"nothing was sent"
-msgstr ""
-"Eine Reaktion geht unverschlüsselt hinaus, dieser Chat ist aber Ende-zu-Ende "
-"verschlüsselt — es wurde nichts gesendet"
-
-#: packages/xmpp/src/messages.ts:30
-msgid "this message has no XMPP id to change — a full scan of the chat adds it"
-msgstr ""
-"diese Nachricht hat keine XMPP-Kennung, die sich ändern lässt — ein "
-"vollständiger Scan des Chats ergänzt sie"
-
-#: packages/xmpp/src/messages.ts:33
-msgid ""
-"an edit or a deletion goes out unencrypted and this chat is end-to-end "
-"encrypted — nothing was sent"
-msgstr ""
-"eine Bearbeitung oder Löschung geht unverschlüsselt hinaus, und dieser Chat "
-"ist Ende-zu-Ende-verschlüsselt — es wurde nichts gesendet"
-
-#: packages/xmpp/src/messages.ts:39
-msgid "a reply needs a text; files alone cannot carry one"
-msgstr ""
-"eine Antwort braucht einen Text; Dateien allein können sie nicht tragen"
-
-#: packages/xmpp/src/messages.ts:42
-msgid "there is nothing to send: the text is empty"
-msgstr "Es gibt nichts zu senden: Der Text ist leer"
-
-#: packages/xmpp/src/messages.ts:45
-msgid ""
-"the image URL must be a valid https:// URL without credentials or spaces"
-msgstr ""
-"Die Bild-URL muss eine gültige https://-URL ohne Zugangsdaten und "
-"Leerzeichen sein"
-
-#: packages/xmpp/src/messages.ts:47
-msgid "the image URL is longer than {max} characters"
-msgstr "Die Bild-URL ist länger als {max} Zeichen"
-
-#: packages/xmpp/src/messages.ts:48
-msgid "the text is longer than {max} characters"
-msgstr "Der Text ist länger als {max} Zeichen"
-
-#: packages/xmpp/src/messages.ts:50
-msgid ""
-"{domain} offers no file upload (XEP-0363), so no file can be sent through it"
-msgstr ""
-"{domain} bietet keinen Datei-Upload (XEP-0363) an, darüber lässt sich keine "
-"Datei senden"
-
-#: packages/xmpp/src/messages.ts:52
-msgid "{file} is larger than the {max} bytes the server accepts"
-msgstr "{file} ist größer als die {max} Bytes, die der Server annimmt"
-
-#: packages/xmpp/src/messages.ts:54
-msgid "the server refused the file {file} ({reason})"
-msgstr "der Server hat die Datei {file} abgewiesen ({reason})"
-
-#: packages/xmpp/src/messages.ts:56
-msgid "the server answered a slot for {file} that curlew will not use"
-msgstr ""
-"der Server hat für {file} einen Upload-Platz angeboten, den Curlew nicht "
-"verwendet"
-
-#: packages/xmpp/src/messages.ts:58
-msgid ""
-"nothing was sent: {to} stopped offering encryption while the file was "
-"uploading"
-msgstr ""
-"nichts wurde gesendet: {to} bietet keine Verschlüsselung mehr an, während "
-"die Datei hochgeladen wurde"
-
-#: packages/xmpp/src/messages.ts:59
-msgid "no XMPP account {id} — `curlew accounts list` shows them"
-msgstr "Kein XMPP-Konto {id} — `curlew accounts list` zeigt sie an"
-
-#: packages/xmpp/src/messages.ts:73
-msgid ""
-"nothing was sent: {to} uses OMEMO and their device list could not be read — "
-"try again when the server answers"
-msgstr ""
-"Es wurde nichts gesendet: {to} nutzt OMEMO und die Geräteliste konnte nicht "
-"gelesen werden — versuche es erneut, wenn der Server antwortet"
-
-#: packages/xmpp/src/messages.ts:80
-msgid ""
-"nothing was sent: no device of {to} may be encrypted to — `curlew omemo "
-"devices` shows them, `curlew omemo trust` decides"
-msgstr ""
-"Es wurde nichts gesendet: An kein Gerät von {to} darf verschlüsselt werden — "
-"`curlew omemo devices` zeigt sie an, `curlew omemo trust` entscheidet"
-
-#: packages/xmpp/src/messages.ts:87
-msgid ""
-"nothing was sent: no device of {to} has published keys to encrypt with — "
-"their client has to come online once"
-msgstr ""
-"Es wurde nichts gesendet: Kein Gerät von {to} hat Schlüssel zum "
-"Verschlüsseln veröffentlicht — der Client muss einmal online kommen"
-
-#: packages/xmpp/src/messages.ts:94
-msgid ""
-"nothing was sent: a device of {to} published a new OMEMO key — compare it "
-"with them, then `curlew omemo trust` decides"
-msgstr ""
-"Es wurde nichts gesendet: Ein Gerät von {to} hat einen neuen OMEMO-Schlüssel "
-"veröffentlicht — vergleiche ihn mit ihnen, dann entscheidet `curlew omemo "
-"trust`"
-
-#: packages/xmpp/src/messages.ts:101
-msgid ""
-"nothing was sent: {to} has no OMEMO devices and encryption is required for "
-"them — remove them from config.encryption to allow plain text"
-msgstr ""
-"Es wurde nichts gesendet: {to} hat keine OMEMO-Geräte und für sie ist "
-"Verschlüsselung verlangt — entferne sie aus config.encryption, um Klartext "
-"zu erlauben"
-
-#: packages/xmpp/src/messages.ts:116
-msgid ""
-"{jid} is now using a different OMEMO key: {printed}. Compare it with them "
-"out of band — `curlew omemo trust` decides."
-msgstr ""
-"{jid} verwendet jetzt einen anderen OMEMO-Schlüssel: {printed}. Vergleiche "
-"ihn auf anderem Weg mit ihnen — `curlew omemo trust` entscheidet."
-
-#: packages/xmpp/src/messages.ts:123
-msgid ""
-"that is not an OMEMO fingerprint: expected 64 hex characters, in any grouping"
-msgstr ""
-"Das ist kein OMEMO-Fingerabdruck: erwartet werden 64 Hex-Zeichen, in "
-"beliebiger Gruppierung"
-
-#: packages/xmpp/src/messages.ts:127
-msgid "that is not the fingerprint you passed — nothing changed"
-msgstr ""
-"Das ist nicht der Fingerabdruck, den du angegeben hast — nichts wurde "
-"geändert"
-
-#: packages/xmpp/src/messages.ts:130
-msgid ""
-"no device of {jid} carries that fingerprint — `curlew omemo devices` lists "
-"them"
-msgstr ""
-"Kein Gerät von {jid} trägt diesen Fingerabdruck — `curlew omemo devices` "
-"listet sie auf"
-
-#: packages/xmpp/src/messages.ts:133
-msgid ""
-"{count} devices of {jid} carry that fingerprint, so it does not name one — "
-"nothing changed"
-msgstr ""
-"{count} Geräte von {jid} tragen diesen Fingerabdruck, er benennt also keines "
-"— nichts wurde geändert"
-
-#: app/src/frontends/cli/transcribe.ts:18
-msgid "Transcribe an audio file on this computer (nothing is sent anywhere)"
-msgstr ""
-"Eine Audiodatei auf diesem Computer transkribieren (nichts wird versendet)"
-
-#: app/src/window/conversation-list-model.ts:425
-msgid "This WhatsApp group is not ready to send to yet"
-msgstr "An diese WhatsApp-Gruppe kann noch nicht gesendet werden"
-
-#: app/src/window/conversation-list-model.ts:431
-msgid "This XMPP room is not ready to send to yet"
-msgstr "An diesen XMPP-Raum kann noch nicht gesendet werden"
-
-#: app/src/window/conversation-list-model.ts:925
-msgid "Favourites"
-msgstr "Favoriten"
-
-#: app/src/window/conversation-list-model.ts:968
-msgid "Muted"
-msgstr "Stummgeschaltet"
-
-#: app/src/window/conversation-list-model.ts:969
-msgid "Muted on {networks}"
-msgstr "Stummgeschaltet auf {networks}"
-
-#: app/src/window/conversation-list-model.ts:974
-#: app/src/window/conversation-list.ts:776
-msgid "Favourite"
-msgstr "Favorit"
-
-#: app/src/window/conversation-list-model.ts:979
-msgid "{count} unread message"
-msgid_plural "{count} unread messages"
-msgstr[0] "{count} ungelesene Nachricht"
-msgstr[1] "{count} ungelesene Nachrichten"
-
-#: app/src/window/conversation-list.ts:334
-msgid "Loading conversations"
-msgstr "Unterhaltungen werden geladen"
-
-#: app/src/window/conversation-list.ts:704
-msgid "Refreshing conversations"
-msgstr "Unterhaltungen werden aktualisiert"
-
-#: app/src/window/conversation-list.ts:744
-#: app/src/window/conversation-list.ts:749
-#: app/src/window/conversation-list.ts:754
-msgid "Mute"
-msgstr "Stummschalten"
-
-#: app/src/window/conversation-list.ts:758
-msgid "For 1 hour"
-msgstr "Für 1 Stunde"
-
-#: app/src/window/conversation-list.ts:759
-msgid "For 1 day"
-msgstr "Für 1 Tag"
-
-#: app/src/window/conversation-list.ts:760
-msgid "For 1 week"
-msgstr "Für 1 Woche"
-
-#: app/src/window/conversation-list.ts:761
-msgid "Until I unmute"
-msgstr "Bis ich es aufhebe"
-
-#: app/src/window/conversation-list.ts:774
-msgid "Unmute"
-msgstr "Stummschaltung aufheben"
-
-#: app/src/window/conversation-list.ts:776
-msgid "Add to Favourites"
-msgstr "Zu Favoriten hinzufügen"
-
-#: app/src/window/conversation-list.ts:777
-msgid "Unfavourite"
-msgstr "Kein Favorit"
-
-#: app/src/window/conversation-list.ts:777
-msgid "Remove from Favourites"
-msgstr "Aus Favoriten entfernen"
-
-#: app/src/window/conversation-view.ts:1145
-msgid "Discard"
-msgstr "Verwerfen"
-
-#: app/src/window/conversation-view.ts:1146
-msgid "Transcribe"
-msgstr "Transkribieren"
-
-#: app/src/window/dictation.ts:81
-msgid "Cancel dictation"
-msgstr "Diktat abbrechen"
-
-#: app/src/window/dictation.ts:101 app/src/window/transcribe-ui.ts:107
-msgid "No speech found"
-msgstr "Keine Sprache erkannt"
-
-#: app/src/window/dictation.ts:161
-msgid "Stop dictating"
-msgstr "Diktat beenden"
-
-#: app/src/window/microphone-model.ts:54
-msgid "Voice message"
-msgstr "Sprachnachricht"
-
-#: app/src/window/microphone-model.ts:56
-msgid "Dictate a message"
-msgstr "Nachricht diktieren"
-
-#: app/src/window/microphone-model.ts:56
-msgid "Dictate"
-msgstr "Diktieren"
-
-#: app/src/window/microphone-model.ts:63
-msgid "Choose what the microphone does"
-msgstr "Wählen, was das Mikrofon tut"
-
-#: app/src/window/pending-send-model.ts:67
-msgid "Not sent"
-msgstr "Nicht gesendet"
-
-#: app/src/window/pending-send-model.ts:67
-msgid "Sending…"
-msgstr "Wird gesendet …"
-
-#: app/src/window/preferences-dialog.ts:81
-msgid "Sync muted conversations with the network"
-msgstr "Stummgeschaltete Unterhaltungen mit dem Netzwerk abgleichen"
-
-#: app/src/window/preferences-dialog.ts:83
-msgid ""
-"A conversation you mute here is muted on your other devices too, and the "
-"other way round. Nobody else is told"
-msgstr ""
-"Eine hier stummgeschaltete Unterhaltung ist auch auf deinen anderen Geräten "
-"stumm, und umgekehrt. Niemand sonst erfährt davon"
-
-#: app/src/window/transcribe-model.ts:226
-msgid "This computer cannot transcribe speech"
-msgstr "Dieser Computer kann keine Sprache transkribieren"
-
-#: app/src/window/transcribe-model.ts:228
-msgid "The speech model could not be downloaded"
-msgstr "Das Sprachmodell konnte nicht heruntergeladen werden"
-
-#: app/src/window/transcribe-model.ts:228
-msgid "Transcribing failed"
-msgstr "Transkribieren fehlgeschlagen"
-
-#: app/src/window/transcribe-ui.ts:15
-msgid "Download the speech model?"
-msgstr "Sprachmodell herunterladen?"
-
-#: app/src/window/transcribe-ui.ts:18
-msgid ""
-"Transcribing needs a speech model of {size}. It is downloaded once and kept "
-"on this computer; the audio never leaves it."
-msgstr ""
-"Zum Transkribieren wird ein Sprachmodell von {size} benötigt. Es wird einmal "
-"heruntergeladen und auf diesem Computer gespeichert; das Audio verlässt ihn "
-"nie."
-
-#: app/src/window/transcribe-ui.ts:24
-msgid "Download {size}"
-msgstr "{size} herunterladen"
-
-#: app/src/window/transcribe-ui.ts:47 app/src/window/transcribe-ui.ts:52
-msgid "Cancel transcribing"
-msgstr "Transkription abbrechen"
-
-#: app/src/window/transcribe-ui.ts:57
-msgid "Speech model download"
-msgstr "Download des Sprachmodells"
-
-#: app/src/window/transcribe-ui.ts:66
-msgid "Transcript"
-msgstr "Transkript"
-
-#: app/src/window/transcribe-ui.ts:82
-msgid "Waiting for your answer"
-msgstr "Warte auf deine Antwort"
-
-#: app/src/window/transcribe-ui.ts:96
-msgid "Downloading the speech model… {percent}%"
-msgstr "Sprachmodell wird heruntergeladen… {percent} %"
-
-#: app/src/window/transcribe-ui.ts:101
-msgid "Transcribing…"
-msgstr "Wird transkribiert…"
-
-#: app/src/window/voice-recorder.ts:57 app/src/window/voice-recorder.ts:62
-msgid "Discard the recording"
-msgstr "Aufnahme verwerfen"
-
-#: app/src/window/voice-recorder.ts:70
-msgid "Microphone level"
-msgstr "Mikrofonpegel"
-
-#: app/src/window/window.ts:548
-msgid ""
-"This network has no free pin left, so the favourite stays in Curlew only."
-msgstr ""
-"Dieses Netzwerk hat keinen freien Pin mehr, der Favorit bleibt nur in Curlew."
-
-#: app/src/window/window.ts:551
-msgid ""
-"This network allows {count} pinned chat, so the favourite stays in Curlew "
-"only."
-msgid_plural ""
-"This network allows {count} pinned chats, so the favourite stays in Curlew "
-"only."
-msgstr[0] ""
-"Dieses Netzwerk erlaubt {count} angeheftete Unterhaltung, der Favorit bleibt "
-"nur in Curlew."
-msgstr[1] ""
-"Dieses Netzwerk erlaubt {count} angeheftete Unterhaltungen, der Favorit "
-"bleibt nur in Curlew."
-
-#: packages/matrix/src/send.ts:255
-msgid "the homeserver refused the mute of {room} ({reason})"
-msgstr "Der Homeserver hat die Stummschaltung von {room} abgewiesen ({reason})"
-
-#: packages/matrix/src/send.ts:277
-msgid "the homeserver refused the favourite of {room} ({reason})"
-msgstr "Der Homeserver hat den Favoriten {room} abgewiesen ({reason})"
-
-#: packages/signal/src/group-send.ts:164
-msgid "this Signal group lists nobody but you — nothing was sent"
-msgstr ""
-"Diese Signal-Gruppe führt niemanden außer dir — es wurde nichts gesendet"
-
-#: packages/signal/src/group-send.ts:183
-msgid ""
-"Signal kept disagreeing about the group members' devices — nothing was sent; "
-"try again, or send it from a Signal client"
-msgstr ""
-"Signal war sich über die Geräte der Gruppenmitglieder dauerhaft uneinig — es "
-"wurde nichts gesendet; versuche es erneut oder sende aus einem Signal-Client"
-
-#: packages/signal/src/group-send.ts:196
-msgid ""
-"Signal refused the group send: this account may no longer be a member of the "
-"group — nothing was sent"
-msgstr ""
-"Signal hat das Senden in die Gruppe abgelehnt: Dieses Konto ist "
-"möglicherweise kein Mitglied der Gruppe mehr — es wurde nichts gesendet"
-
-#: packages/signal/src/group-send.ts:201
-msgid "Signal refused the group message ({status}) — nothing was sent"
-msgstr ""
-"Signal hat die Gruppennachricht abgelehnt ({status}) — es wurde nichts "
-"gesendet"
-
-#: packages/signal/src/group-send.ts:310
-msgid "Signal lists no device for anyone in this group — nothing was sent"
-msgstr ""
-"Signal führt für niemanden in dieser Gruppe ein Gerät — es wurde nichts "
-"gesendet"
-
-#: packages/signal/src/group-send.ts:331
-msgid ""
-"Signal reported a device mismatch ({status}) in a form curlew cannot read — "
-"nothing was sent"
-msgstr ""
-"Signal hat eine Geräteabweichung gemeldet ({status}), in einer Form, die "
-"Curlew nicht lesen kann — es wurde nichts gesendet"
-
-#: packages/signal/src/group-send.ts:433
-msgid ""
-"Signal issued no send authorisation for this group, so curlew cannot send "
-"into it — send it from a Signal client"
-msgstr ""
-"Signal hat für diese Gruppe keine Sendeberechtigung ausgestellt, daher kann "
-"Curlew nicht hineinsenden — sende aus einem Signal-Client"
-
-#: packages/signal/src/group-send.ts:443
-msgid ""
-"a device of this group belongs to nobody the group lists — nothing was sent"
-msgstr ""
-"Ein Gerät dieser Gruppe gehört zu niemandem, den die Gruppe führt — es wurde "
-"nichts gesendet"
-
-#: packages/signal/src/group-send.ts:484
-msgid ""
-"Signal did not hand over a sending certificate ({status}) — nothing was sent"
-msgstr ""
-"Signal hat kein Sendezertifikat herausgegeben ({status}) — es wurde nichts "
-"gesendet"
-
-#: packages/signal/src/group-send.ts:499
-msgid ""
-"Signal answered the certificate request with something curlew cannot read — "
-"nothing was sent"
-msgstr ""
-"Signal hat auf die Zertifikatsanfrage mit etwas geantwortet, das Curlew "
-"nicht lesen kann — es wurde nichts gesendet"
-
-#: packages/signal/src/send.ts:605
-msgid ""
-"curlew has no key for this Signal group: it only learns one from a message "
-"received in the group — nothing was sent"
-msgstr ""
-"Curlew hat keinen Schlüssel für diese Signal-Gruppe: Es lernt einen nur aus "
-"einer in der Gruppe empfangenen Nachricht — es wurde nichts gesendet"
-
-#: packages/signal/src/send.ts:613
-msgid ""
-"Signal lists nobody in this group, which is what it answers for a group this "
-"account has left — nothing was sent"
-msgstr ""
-"Signal führt niemanden in dieser Gruppe, was es für eine Gruppe antwortet, "
-"die dieses Konto verlassen hat — es wurde nichts gesendet"
-
-#: packages/signal/src/send.ts:649
-msgid "this Signal connection cannot send into groups — nothing was sent"
-msgstr ""
-"Diese Signal-Verbindung kann nicht in Gruppen senden — es wurde nichts "
-"gesendet"
-
-#: packages/whatsapp/src/send.ts:237
-msgid ""
-"curlew cannot react to other people's messages in WhatsApp groups yet — "
-"nothing was sent"
-msgstr ""
-"curlew kann in WhatsApp-Gruppen noch nicht auf Nachrichten anderer reagieren "
-"— es wurde nichts gesendet"
-
-#: packages/whatsapp/src/send.ts:298
-msgid ""
-"curlew cannot reply to other people's messages in WhatsApp groups yet — "
-"nothing was sent"
-msgstr ""
-"curlew kann in WhatsApp-Gruppen noch nicht auf Nachrichten anderer antworten "
-"— es wurde nichts gesendet"
-
-#: packages/xmpp/src/messages.ts:21
-msgid ""
 "{jid} is not a group chat — it answered as an ordinary address, so nothing "
 "was sent"
 msgstr ""
@@ -5557,6 +5355,141 @@ msgstr ""
 "Es wurde nichts gesendet: {room} verrät diesem Konto nicht, wer seine "
 "Mitglieder sind"
 
+#: packages/xmpp/src/messages.ts:38
+msgid ""
+"this message has no XMPP id to reply to — a full scan of the chat adds it"
+msgstr ""
+"diese Nachricht hat keine XMPP-Kennung, auf die man antworten kann — ein "
+"vollständiger Scan des Chats ergänzt sie"
+
+#: packages/xmpp/src/messages.ts:41
+msgid ""
+"this message has no XMPP id to react to — a full scan of the chat adds it"
+msgstr ""
+"diese Nachricht hat keine XMPP-Kennung, auf die man reagieren kann — ein "
+"vollständiger Scan des Chats ergänzt sie"
+
+#: packages/xmpp/src/messages.ts:44
+msgid ""
+"a reaction goes out unencrypted and this chat is end-to-end encrypted — "
+"nothing was sent"
+msgstr ""
+"Eine Reaktion geht unverschlüsselt hinaus, dieser Chat ist aber Ende-zu-Ende "
+"verschlüsselt — es wurde nichts gesendet"
+
+#: packages/xmpp/src/messages.ts:47
+msgid "this message has no XMPP id to change — a full scan of the chat adds it"
+msgstr ""
+"diese Nachricht hat keine XMPP-Kennung, die sich ändern lässt — ein "
+"vollständiger Scan des Chats ergänzt sie"
+
+#: packages/xmpp/src/messages.ts:50
+msgid ""
+"an edit or a deletion goes out unencrypted and this chat is end-to-end "
+"encrypted — nothing was sent"
+msgstr ""
+"eine Bearbeitung oder Löschung geht unverschlüsselt hinaus, und dieser Chat "
+"ist Ende-zu-Ende-verschlüsselt — es wurde nichts gesendet"
+
+#: packages/xmpp/src/messages.ts:56
+msgid "a reply needs a text; files alone cannot carry one"
+msgstr ""
+"eine Antwort braucht einen Text; Dateien allein können sie nicht tragen"
+
+#: packages/xmpp/src/messages.ts:59
+msgid "there is nothing to send: the text is empty"
+msgstr "Es gibt nichts zu senden: Der Text ist leer"
+
+#: packages/xmpp/src/messages.ts:62
+msgid ""
+"the image URL must be a valid https:// URL without credentials or spaces"
+msgstr ""
+"Die Bild-URL muss eine gültige https://-URL ohne Zugangsdaten und "
+"Leerzeichen sein"
+
+#: packages/xmpp/src/messages.ts:64
+msgid "the image URL is longer than {max} characters"
+msgstr "Die Bild-URL ist länger als {max} Zeichen"
+
+#: packages/xmpp/src/messages.ts:65
+msgid "the text is longer than {max} characters"
+msgstr "Der Text ist länger als {max} Zeichen"
+
+#: packages/xmpp/src/messages.ts:67
+msgid ""
+"{domain} offers no file upload (XEP-0363), so no file can be sent through it"
+msgstr ""
+"{domain} bietet keinen Datei-Upload (XEP-0363) an, darüber lässt sich keine "
+"Datei senden"
+
+#: packages/xmpp/src/messages.ts:69
+msgid "{file} is larger than the {max} bytes the server accepts"
+msgstr "{file} ist größer als die {max} Bytes, die der Server annimmt"
+
+#: packages/xmpp/src/messages.ts:71
+msgid "the server refused the file {file} ({reason})"
+msgstr "der Server hat die Datei {file} abgewiesen ({reason})"
+
+#: packages/xmpp/src/messages.ts:73
+msgid "the server answered a slot for {file} that curlew will not use"
+msgstr ""
+"der Server hat für {file} einen Upload-Platz angeboten, den Curlew nicht "
+"verwendet"
+
+#: packages/xmpp/src/messages.ts:75
+msgid ""
+"nothing was sent: {to} stopped offering encryption while the file was "
+"uploading"
+msgstr ""
+"nichts wurde gesendet: {to} bietet keine Verschlüsselung mehr an, während "
+"die Datei hochgeladen wurde"
+
+#: packages/xmpp/src/messages.ts:76
+msgid "no XMPP account {id} — `curlew accounts list` shows them"
+msgstr "Kein XMPP-Konto {id} — `curlew accounts list` zeigt sie an"
+
+#: packages/xmpp/src/messages.ts:90
+msgid ""
+"nothing was sent: {to} uses OMEMO and their device list could not be read — "
+"try again when the server answers"
+msgstr ""
+"Es wurde nichts gesendet: {to} nutzt OMEMO und die Geräteliste konnte nicht "
+"gelesen werden — versuche es erneut, wenn der Server antwortet"
+
+#: packages/xmpp/src/messages.ts:97
+msgid ""
+"nothing was sent: no device of {to} may be encrypted to — `curlew omemo "
+"devices` shows them, `curlew omemo trust` decides"
+msgstr ""
+"Es wurde nichts gesendet: An kein Gerät von {to} darf verschlüsselt werden — "
+"`curlew omemo devices` zeigt sie an, `curlew omemo trust` entscheidet"
+
+#: packages/xmpp/src/messages.ts:104
+msgid ""
+"nothing was sent: no device of {to} has published keys to encrypt with — "
+"their client has to come online once"
+msgstr ""
+"Es wurde nichts gesendet: Kein Gerät von {to} hat Schlüssel zum "
+"Verschlüsseln veröffentlicht — der Client muss einmal online kommen"
+
+#: packages/xmpp/src/messages.ts:111
+msgid ""
+"nothing was sent: a device of {to} published a new OMEMO key — compare it "
+"with them, then `curlew omemo trust` decides"
+msgstr ""
+"Es wurde nichts gesendet: Ein Gerät von {to} hat einen neuen OMEMO-Schlüssel "
+"veröffentlicht — vergleiche ihn mit ihnen, dann entscheidet `curlew omemo "
+"trust`"
+
+#: packages/xmpp/src/messages.ts:118
+msgid ""
+"nothing was sent: {to} has no OMEMO devices and encryption is required for "
+"them — remove them from config.encryption to allow plain text"
+msgstr ""
+"Es wurde nichts gesendet: {to} hat keine OMEMO-Geräte und für sie ist "
+"Verschlüsselung verlangt — entferne sie aus config.encryption, um Klartext "
+"zu erlauben"
+
 #: packages/xmpp/src/messages.ts:125
 msgid ""
 "nothing was sent: some members of {to} use OMEMO and others have none, so "
@@ -5567,6 +5500,70 @@ msgstr ""
 "nicht, die Nachricht würde also entweder Personen auslassen oder "
 "unverschlüsselt hinausgehen — entweder alle nutzen einen Client mit OMEMO "
 "oder niemand"
+
+#: packages/xmpp/src/messages.ts:140
+msgid ""
+"{jid} is now using a different OMEMO key: {printed}. Compare it with them "
+"out of band — `curlew omemo trust` decides."
+msgstr ""
+"{jid} verwendet jetzt einen anderen OMEMO-Schlüssel: {printed}. Vergleiche "
+"ihn auf anderem Weg mit ihnen — `curlew omemo trust` entscheidet."
+
+#: packages/xmpp/src/messages.ts:147
+msgid ""
+"that is not an OMEMO fingerprint: expected 64 hex characters, in any grouping"
+msgstr ""
+"Das ist kein OMEMO-Fingerabdruck: erwartet werden 64 Hex-Zeichen, in "
+"beliebiger Gruppierung"
+
+#: packages/xmpp/src/messages.ts:151
+msgid "that is not the fingerprint you passed — nothing changed"
+msgstr ""
+"Das ist nicht der Fingerabdruck, den du angegeben hast — nichts wurde "
+"geändert"
+
+#: packages/xmpp/src/messages.ts:154
+msgid ""
+"no device of {jid} carries that fingerprint — `curlew omemo devices` lists "
+"them"
+msgstr ""
+"Kein Gerät von {jid} trägt diesen Fingerabdruck — `curlew omemo devices` "
+"listet sie auf"
+
+#: packages/xmpp/src/messages.ts:157
+msgid ""
+"{count} devices of {jid} carry that fingerprint, so it does not name one — "
+"nothing changed"
+msgstr ""
+"{count} Geräte von {jid} tragen diesen Fingerabdruck, er benennt also keines "
+"— nichts wurde geändert"
+
+#~ msgid "Sending to Signal groups is not supported yet"
+#~ msgstr "Das Senden an Signal-Gruppen wird noch nicht unterstützt"
+
+#~ msgid "Sending to WhatsApp groups is not supported yet"
+#~ msgstr "Das Senden an WhatsApp-Gruppen wird noch nicht unterstützt"
+
+#~ msgid "Sending to XMPP groups is not supported yet"
+#~ msgstr "Das Senden an XMPP-Gruppen wird noch nicht unterstützt"
+
+#~ msgid ""
+#~ "curlew cannot send to a Signal group: a group message needs the member "
+#~ "list and credentials from Signal's storage service, which curlew does not "
+#~ "sync — send it from a Signal client"
+#~ msgstr ""
+#~ "curlew kann nicht in eine Signal-Gruppe senden: Eine Gruppennachricht "
+#~ "braucht die Mitgliederliste und Zugangsdaten aus Signals Storage Service, "
+#~ "den curlew nicht synchronisiert — sende sie aus einem Signal-Client"
+
+#~ msgid ""
+#~ "curlew cannot send to a WhatsApp group: a group message is encrypted for "
+#~ "every member, and curlew keeps no member list to do that with — send it "
+#~ "from WhatsApp"
+#~ msgstr ""
+#~ "curlew kann nicht in eine WhatsApp-Gruppe senden: Eine Gruppennachricht "
+#~ "wird für jedes Mitglied verschlüsselt, und curlew führt dafür keine "
+#~ "Mitgliederliste — sende sie aus WhatsApp"
 
 #~ msgid "Encrypted rooms are not supported yet"
 #~ msgstr "Verschlüsselte Räume werden noch nicht unterstützt"
