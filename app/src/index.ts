@@ -5,6 +5,7 @@ import { hideBin } from 'yargs/helpers';
 import { pickHandover } from './dispatch.ts';
 import { initI18n } from './core/lib/i18n.ts';
 import { VERSION } from './core/version.ts';
+import './core/lib/keyring.gjs.ts';
 
 import {
   accountsCommand,
@@ -138,13 +139,14 @@ if (runningOnGjs) {
   //   - parse/validation errors (rejection) → report + exit;
   //   - yargs' built-in --help / --version → they resolve with no command running.
   //
-  // A top-level `await` is deliberately avoided: we drive parse fire-and-forget and run the loop
-  // synchronously so it pumps I/O at once and owns teardown. Always exit via process.exit()
+  // We drive parse fire-and-forget and hand the loop to GJS, which owns teardown. Always exit via process.exit()
   // (gjsify idle-schedules GLib.MainLoop.quit() + system.exit()); a bare imports.system.exit()
   // from an async continuation sets GJS's exit flag without quitting the loop and would hang.
   const GLib = (
     globalThis as unknown as {
-      imports: { gi: { GLib: { MainLoop: new (ctx: unknown, running: boolean) => { run(): void } } } };
+      imports: {
+        gi: { GLib: { MainLoop: new (ctx: unknown, running: boolean) => { runAsync(): Promise<void> } } };
+      };
     }
   ).imports.gi.GLib;
   const loop = new GLib.MainLoop(null, false);
@@ -160,7 +162,12 @@ if (runningOnGjs) {
       process.exit(typeof process.exitCode === 'number' ? process.exitCode : 1);
     },
   );
-  loop.run();
+  // runAsync, not run: a `&optional` GI import (the keyring driver's `gi://Secret`, ADR 0087) puts a
+  // top-level await in the bundle, so this module body runs inside a promise job, and a loop
+  // nested there never drains the microtasks the command handler waits on (measured: addon-canary
+  // hung, wasm-canary exited silently). runAsync hands the loop to GJS, which runs it once the
+  // module has finished evaluating; with no await that is the same moment run() would have.
+  void loop.runAsync();
 } else {
   parsed.catch(reportError);
 }
