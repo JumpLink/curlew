@@ -66,6 +66,7 @@ Agent- and contributor-facing docs for the curlew repo. The hard rules that load
 - [`adr/0020-mute-and-favourites-sync-with-the-protocol.md`](adr/0020-mute-and-favourites-sync-with-the-protocol.md) — mute and favourites are local first and sync with the protocol where it has them
 - [`adr/0021-pending-confirmed-and-failed-sends.md`](adr/0021-pending-confirmed-and-failed-sends.md) — a sent message is pending, then confirmed or failed (accepted)
 - [`adr/0024-signal-group-sending-uses-a-sender-key.md`](adr/0024-signal-group-sending-uses-a-sender-key.md) — a Signal group send is one sealed envelope on a sender key (accepted)
+- [`adr/0025-online-status-and-last-seen.md`](adr/0025-online-status-and-last-seen.md) — online status and last seen are ephemeral, per thread, and offered only where the protocol has them (proposed)
 
 ## Design and references
 
