@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-08 00:05+0100\n"
+"POT-Creation-Date: 2026-12-08 00:36+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -2583,7 +2583,7 @@ msgid "Could not fetch the attachment: {error}"
 msgstr "Der Anhang konnte nicht abgerufen werden: {error}"
 
 #: app/src/window/attachment-view.ts:184 app/src/window/attachment-view.ts:193
-#: app/src/window/conversation-list-model.ts:537
+#: app/src/window/conversation-list-model.ts:549
 #: app/src/window/conversation-model.ts:324
 #: app/src/window/conversation-model.ts:329
 msgid "Attachment"
@@ -2703,7 +2703,7 @@ msgid "The newest chat decides"
 msgstr "Der neueste Chat entscheidet"
 
 #: app/src/window/contact-page.ts:264 app/src/window/contact-page.ts:279
-#: app/src/window/conversation-list-model.ts:478
+#: app/src/window/conversation-list-model.ts:490
 msgid "Automatic"
 msgstr "Automatisch"
 
@@ -2818,8 +2818,8 @@ msgid "Yesterday"
 msgstr "Gestern"
 
 #: app/src/window/conversation-list-model.ts:277
-#: app/src/window/conversation-list-model.ts:747
-#: app/src/window/conversation-list-model.ts:1033
+#: app/src/window/conversation-list-model.ts:759
+#: app/src/window/conversation-list-model.ts:1045
 msgid "Note to self"
 msgstr "Notiz an mich"
 
@@ -2833,86 +2833,86 @@ msgstr[1] "Unbenannte Gruppe · {count} Mitglieder"
 msgid "Unnamed conversation"
 msgstr "Unbenannte Unterhaltung"
 
-#: app/src/window/conversation-list-model.ts:397
+#: app/src/window/conversation-list-model.ts:403
 msgid "Only via {protocol}, which has no address for this person"
 msgstr "Nur über {protocol}, das keine Adresse für diese Person hat"
 
-#: app/src/window/conversation-list-model.ts:401
+#: app/src/window/conversation-list-model.ts:410
 msgid "Encrypted rooms are not supported yet"
 msgstr "Verschlüsselte Räume werden noch nicht unterstützt"
 
-#: app/src/window/conversation-list-model.ts:410
+#: app/src/window/conversation-list-model.ts:420
 msgid "Sending to Signal groups is not supported yet"
 msgstr "Das Senden an Signal-Gruppen wird noch nicht unterstützt"
 
-#: app/src/window/conversation-list-model.ts:412
+#: app/src/window/conversation-list-model.ts:422
 msgid "This WhatsApp group is not ready to send to yet"
 msgstr "An diese WhatsApp-Gruppe kann noch nicht gesendet werden"
 
-#: app/src/window/conversation-list-model.ts:414
+#: app/src/window/conversation-list-model.ts:424
 msgid "This Telegram chat is not ready to send to yet"
 msgstr "An diesen Telegram-Chat kann noch nicht gesendet werden"
 
-#: app/src/window/conversation-list-model.ts:416
-msgid "Sending to XMPP groups is not supported yet"
-msgstr "Das Senden an XMPP-Gruppen wird noch nicht unterstützt"
+#: app/src/window/conversation-list-model.ts:428
+msgid "This XMPP room is not ready to send to yet"
+msgstr "An diesen XMPP-Raum kann noch nicht gesendet werden"
 
-#: app/src/window/conversation-list-model.ts:474
-#: app/src/window/conversation-list-model.ts:493
+#: app/src/window/conversation-list-model.ts:486
+#: app/src/window/conversation-list-model.ts:505
 msgid "Only via {protocol}"
 msgstr "Nur über {protocol}"
 
-#: app/src/window/conversation-list-model.ts:540
+#: app/src/window/conversation-list-model.ts:552
 msgid "You: {text}"
 msgstr "Du: {text}"
 
-#: app/src/window/conversation-list-model.ts:542
+#: app/src/window/conversation-list-model.ts:554
 msgid "{name}: {text}"
 msgstr "{name}: {text}"
 
-#: app/src/window/conversation-list-model.ts:572
+#: app/src/window/conversation-list-model.ts:584
 msgid "Public room · {count} member"
 msgid_plural "Public room · {count} members"
 msgstr[0] "Öffentlicher Raum · {count} Mitglied"
 msgstr[1] "Öffentlicher Raum · {count} Mitglieder"
 
-#: app/src/window/conversation-list-model.ts:573
+#: app/src/window/conversation-list-model.ts:585
 msgid "Room · {count} member"
 msgid_plural "Room · {count} members"
 msgstr[0] "Raum · {count} Mitglied"
 msgstr[1] "Raum · {count} Mitglieder"
 
-#: app/src/window/conversation-list-model.ts:910
+#: app/src/window/conversation-list-model.ts:922
 msgid "Favourites"
 msgstr "Favoriten"
 
-#: app/src/window/conversation-list-model.ts:911
+#: app/src/window/conversation-list-model.ts:923
 #: app/src/window/conversation-list.ts:780
 msgid "Unread"
 msgstr "Ungelesen"
 
-#: app/src/window/conversation-list-model.ts:912
+#: app/src/window/conversation-list-model.ts:924
 msgid "People"
 msgstr "Personen"
 
-#: app/src/window/conversation-list-model.ts:913
+#: app/src/window/conversation-list-model.ts:925
 msgid "Groups"
 msgstr "Gruppen"
 
-#: app/src/window/conversation-list-model.ts:953
+#: app/src/window/conversation-list-model.ts:965
 msgid "Muted"
 msgstr "Stummgeschaltet"
 
-#: app/src/window/conversation-list-model.ts:954
+#: app/src/window/conversation-list-model.ts:966
 msgid "Muted on {networks}"
 msgstr "Stummgeschaltet auf {networks}"
 
-#: app/src/window/conversation-list-model.ts:959
+#: app/src/window/conversation-list-model.ts:971
 #: app/src/window/conversation-list.ts:776
 msgid "Favourite"
 msgstr "Favorit"
 
-#: app/src/window/conversation-list-model.ts:964
+#: app/src/window/conversation-list-model.ts:976
 msgid "{count} unread message"
 msgid_plural "{count} unread messages"
 msgstr[0] "{count} ungelesene Nachricht"
@@ -4316,7 +4316,7 @@ msgstr ""
 
 #: packages/matrix/src/send.ts:600 packages/signal/src/send.ts:310
 #: packages/telegram/src/sender.ts:148 packages/whatsapp/src/send.ts:168
-#: packages/xmpp/src/messages.ts:36
+#: packages/xmpp/src/messages.ts:53
 msgid "only your own messages can be changed — nothing was sent"
 msgstr ""
 "nur eigene Nachrichten können geändert werden — es wurde nichts gesendet"
@@ -5201,19 +5201,52 @@ msgstr "{to} ist keine reine XMPP-Adresse — erwartet wird name@example.org"
 
 #: packages/xmpp/src/messages.ts:21
 msgid ""
+"{jid} is not a group chat — it answered as an ordinary address, so nothing "
+"was sent"
+msgstr ""
+"{jid} ist kein Gruppenchat — die Adresse hat als gewöhnliche Adresse "
+"geantwortet, es wurde nichts gesendet"
+
+#: packages/xmpp/src/messages.ts:23
+msgid ""
+"the room {room} did not let this account in ({condition}) — nothing was sent"
+msgstr ""
+"Der Raum {room} hat dieses Konto nicht hereingelassen ({condition}) — es "
+"wurde nichts gesendet"
+
+#: packages/xmpp/src/messages.ts:31
+msgid ""
+"nothing was sent: {room} is not both non-anonymous and members-only, so "
+"there is no member list to encrypt to — an owner has to change the room "
+"configuration, or the room stays unencrypted"
+msgstr ""
+"Es wurde nichts gesendet: {room} ist nicht gleichzeitig nicht-anonym und nur "
+"für Mitglieder, also gibt es keine Mitgliederliste, für die verschlüsselt "
+"werden könnte — eine Besitzerin oder ein Besitzer muss die Raumkonfiguration "
+"ändern, sonst bleibt der Raum unverschlüsselt"
+
+#: packages/xmpp/src/messages.ts:36
+msgid ""
+"nothing was sent: {room} would not tell this account who its members are"
+msgstr ""
+"Es wurde nichts gesendet: {room} verrät diesem Konto nicht, wer seine "
+"Mitglieder sind"
+
+#: packages/xmpp/src/messages.ts:38
+msgid ""
 "this message has no XMPP id to reply to — a full scan of the chat adds it"
 msgstr ""
 "diese Nachricht hat keine XMPP-Kennung, auf die man antworten kann — ein "
 "vollständiger Scan des Chats ergänzt sie"
 
-#: packages/xmpp/src/messages.ts:24
+#: packages/xmpp/src/messages.ts:41
 msgid ""
 "this message has no XMPP id to react to — a full scan of the chat adds it"
 msgstr ""
 "diese Nachricht hat keine XMPP-Kennung, auf die man reagieren kann — ein "
 "vollständiger Scan des Chats ergänzt sie"
 
-#: packages/xmpp/src/messages.ts:27
+#: packages/xmpp/src/messages.ts:44
 msgid ""
 "a reaction goes out unencrypted and this chat is end-to-end encrypted — "
 "nothing was sent"
@@ -5221,13 +5254,13 @@ msgstr ""
 "Eine Reaktion geht unverschlüsselt hinaus, dieser Chat ist aber Ende-zu-Ende "
 "verschlüsselt — es wurde nichts gesendet"
 
-#: packages/xmpp/src/messages.ts:30
+#: packages/xmpp/src/messages.ts:47
 msgid "this message has no XMPP id to change — a full scan of the chat adds it"
 msgstr ""
 "diese Nachricht hat keine XMPP-Kennung, die sich ändern lässt — ein "
 "vollständiger Scan des Chats ergänzt sie"
 
-#: packages/xmpp/src/messages.ts:33
+#: packages/xmpp/src/messages.ts:50
 msgid ""
 "an edit or a deletion goes out unencrypted and this chat is end-to-end "
 "encrypted — nothing was sent"
@@ -5235,52 +5268,52 @@ msgstr ""
 "eine Bearbeitung oder Löschung geht unverschlüsselt hinaus, und dieser Chat "
 "ist Ende-zu-Ende-verschlüsselt — es wurde nichts gesendet"
 
-#: packages/xmpp/src/messages.ts:39
+#: packages/xmpp/src/messages.ts:56
 msgid "a reply needs a text; files alone cannot carry one"
 msgstr ""
 "eine Antwort braucht einen Text; Dateien allein können sie nicht tragen"
 
-#: packages/xmpp/src/messages.ts:42
+#: packages/xmpp/src/messages.ts:59
 msgid "there is nothing to send: the text is empty"
 msgstr "Es gibt nichts zu senden: Der Text ist leer"
 
-#: packages/xmpp/src/messages.ts:45
+#: packages/xmpp/src/messages.ts:62
 msgid ""
 "the image URL must be a valid https:// URL without credentials or spaces"
 msgstr ""
 "Die Bild-URL muss eine gültige https://-URL ohne Zugangsdaten und "
 "Leerzeichen sein"
 
-#: packages/xmpp/src/messages.ts:47
+#: packages/xmpp/src/messages.ts:64
 msgid "the image URL is longer than {max} characters"
 msgstr "Die Bild-URL ist länger als {max} Zeichen"
 
-#: packages/xmpp/src/messages.ts:48
+#: packages/xmpp/src/messages.ts:65
 msgid "the text is longer than {max} characters"
 msgstr "Der Text ist länger als {max} Zeichen"
 
-#: packages/xmpp/src/messages.ts:50
+#: packages/xmpp/src/messages.ts:67
 msgid ""
 "{domain} offers no file upload (XEP-0363), so no file can be sent through it"
 msgstr ""
 "{domain} bietet keinen Datei-Upload (XEP-0363) an, darüber lässt sich keine "
 "Datei senden"
 
-#: packages/xmpp/src/messages.ts:52
+#: packages/xmpp/src/messages.ts:69
 msgid "{file} is larger than the {max} bytes the server accepts"
 msgstr "{file} ist größer als die {max} Bytes, die der Server annimmt"
 
-#: packages/xmpp/src/messages.ts:54
+#: packages/xmpp/src/messages.ts:71
 msgid "the server refused the file {file} ({reason})"
 msgstr "der Server hat die Datei {file} abgewiesen ({reason})"
 
-#: packages/xmpp/src/messages.ts:56
+#: packages/xmpp/src/messages.ts:73
 msgid "the server answered a slot for {file} that curlew will not use"
 msgstr ""
 "der Server hat für {file} einen Upload-Platz angeboten, den Curlew nicht "
 "verwendet"
 
-#: packages/xmpp/src/messages.ts:58
+#: packages/xmpp/src/messages.ts:75
 msgid ""
 "nothing was sent: {to} stopped offering encryption while the file was "
 "uploading"
@@ -5288,11 +5321,11 @@ msgstr ""
 "nichts wurde gesendet: {to} bietet keine Verschlüsselung mehr an, während "
 "die Datei hochgeladen wurde"
 
-#: packages/xmpp/src/messages.ts:59
+#: packages/xmpp/src/messages.ts:76
 msgid "no XMPP account {id} — `curlew accounts list` shows them"
 msgstr "Kein XMPP-Konto {id} — `curlew accounts list` zeigt sie an"
 
-#: packages/xmpp/src/messages.ts:73
+#: packages/xmpp/src/messages.ts:90
 msgid ""
 "nothing was sent: {to} uses OMEMO and their device list could not be read — "
 "try again when the server answers"
@@ -5300,7 +5333,7 @@ msgstr ""
 "Es wurde nichts gesendet: {to} nutzt OMEMO und die Geräteliste konnte nicht "
 "gelesen werden — versuche es erneut, wenn der Server antwortet"
 
-#: packages/xmpp/src/messages.ts:80
+#: packages/xmpp/src/messages.ts:97
 msgid ""
 "nothing was sent: no device of {to} may be encrypted to — `curlew omemo "
 "devices` shows them, `curlew omemo trust` decides"
@@ -5308,7 +5341,7 @@ msgstr ""
 "Es wurde nichts gesendet: An kein Gerät von {to} darf verschlüsselt werden — "
 "`curlew omemo devices` zeigt sie an, `curlew omemo trust` entscheidet"
 
-#: packages/xmpp/src/messages.ts:87
+#: packages/xmpp/src/messages.ts:104
 msgid ""
 "nothing was sent: no device of {to} has published keys to encrypt with — "
 "their client has to come online once"
@@ -5316,7 +5349,7 @@ msgstr ""
 "Es wurde nichts gesendet: Kein Gerät von {to} hat Schlüssel zum "
 "Verschlüsseln veröffentlicht — der Client muss einmal online kommen"
 
-#: packages/xmpp/src/messages.ts:94
+#: packages/xmpp/src/messages.ts:111
 msgid ""
 "nothing was sent: a device of {to} published a new OMEMO key — compare it "
 "with them, then `curlew omemo trust` decides"
@@ -5325,7 +5358,7 @@ msgstr ""
 "veröffentlicht — vergleiche ihn mit ihnen, dann entscheidet `curlew omemo "
 "trust`"
 
-#: packages/xmpp/src/messages.ts:101
+#: packages/xmpp/src/messages.ts:118
 msgid ""
 "nothing was sent: {to} has no OMEMO devices and encryption is required for "
 "them — remove them from config.encryption to allow plain text"
@@ -5334,7 +5367,18 @@ msgstr ""
 "Verschlüsselung verlangt — entferne sie aus config.encryption, um Klartext "
 "zu erlauben"
 
-#: packages/xmpp/src/messages.ts:116
+#: packages/xmpp/src/messages.ts:125
+msgid ""
+"nothing was sent: some members of {to} use OMEMO and others have none, so "
+"the message would either leave people out or go out unencrypted — everyone "
+"has to use a client with OMEMO, or nobody"
+msgstr ""
+"Es wurde nichts gesendet: Manche Mitglieder von {to} nutzen OMEMO und andere "
+"nicht, die Nachricht würde also entweder Personen auslassen oder "
+"unverschlüsselt hinausgehen — entweder alle nutzen einen Client mit OMEMO "
+"oder niemand"
+
+#: packages/xmpp/src/messages.ts:140
 msgid ""
 "{jid} is now using a different OMEMO key: {printed}. Compare it with them "
 "out of band — `curlew omemo trust` decides."
@@ -5342,20 +5386,20 @@ msgstr ""
 "{jid} verwendet jetzt einen anderen OMEMO-Schlüssel: {printed}. Vergleiche "
 "ihn auf anderem Weg mit ihnen — `curlew omemo trust` entscheidet."
 
-#: packages/xmpp/src/messages.ts:123
+#: packages/xmpp/src/messages.ts:147
 msgid ""
 "that is not an OMEMO fingerprint: expected 64 hex characters, in any grouping"
 msgstr ""
 "Das ist kein OMEMO-Fingerabdruck: erwartet werden 64 Hex-Zeichen, in "
 "beliebiger Gruppierung"
 
-#: packages/xmpp/src/messages.ts:127
+#: packages/xmpp/src/messages.ts:151
 msgid "that is not the fingerprint you passed — nothing changed"
 msgstr ""
 "Das ist nicht der Fingerabdruck, den du angegeben hast — nichts wurde "
 "geändert"
 
-#: packages/xmpp/src/messages.ts:130
+#: packages/xmpp/src/messages.ts:154
 msgid ""
 "no device of {jid} carries that fingerprint — `curlew omemo devices` lists "
 "them"
@@ -5363,7 +5407,7 @@ msgstr ""
 "Kein Gerät von {jid} trägt diesen Fingerabdruck — `curlew omemo devices` "
 "listet sie auf"
 
-#: packages/xmpp/src/messages.ts:133
+#: packages/xmpp/src/messages.ts:157
 msgid ""
 "{count} devices of {jid} carry that fingerprint, so it does not name one — "
 "nothing changed"
@@ -5382,6 +5426,9 @@ msgstr ""
 #~ "curlew kann nicht in eine WhatsApp-Gruppe senden: Eine Gruppennachricht "
 #~ "wird für jedes Mitglied verschlüsselt, und curlew führt dafür keine "
 #~ "Mitgliederliste — sende sie aus WhatsApp"
+
+#~ msgid "Sending to XMPP groups is not supported yet"
+#~ msgstr "Das Senden an XMPP-Gruppen wird noch nicht unterstützt"
 
 #~ msgid ""
 #~ "No mail account yet. Once you add one, you can switch this on in its "

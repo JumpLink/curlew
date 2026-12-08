@@ -324,6 +324,9 @@ export function targetOf(conversation: Conversation, room: RoomFacts | null = nu
   if (conversation.backend === 'whatsapp' && conversation.kind === 'group') {
     return room?.chatId.endsWith('@g.us') === true ? room.chatId : null;
   }
+  // An XMPP group is a MUC: the target is the room's bare JID, which the index holds as the
+  // chat id. The group's participants are occupants, not addresses a send could name.
+  if (conversation.backend === 'xmpp' && conversation.kind === 'group') return room?.chatId ?? null;
   if (conversation.kind !== 'direct' || conversation.participants.length !== 1) return null;
   const kind = SEND_KIND[conversation.backend];
   if (kind === undefined) return null;
@@ -351,8 +354,10 @@ export function toEntry(
     target:
       conversation.backend === 'matrix'
         ? targetOf(conversation, room)
-        : (conversation.backend === 'telegram' || conversation.backend === 'whatsapp') &&
-            conversation.kind === 'group'
+        : conversation.kind === 'group' &&
+            (conversation.backend === 'telegram' ||
+              conversation.backend === 'whatsapp' ||
+              conversation.backend === 'xmpp')
           ? targetOf(conversation, room)
           : (selfAddressOf(conversation, identity) ?? targetOf(conversation)),
     emailChat: conversation.emailChat,
@@ -386,11 +391,12 @@ function personOf(conversation: Conversation, identity?: string): string | null 
 
 /**
  * Why the composer cannot be used in this conversation, or null when it can. A group no backend
- * can send to yet (Signal, XMPP) says so instead of losing the composer. An encrypted Matrix
- * room is the one case: curlew has no way to encrypt, and a cleartext message there would be
+ * can send to yet (Signal) says so instead of losing the composer. An encrypted Matrix
+ * room is the one case: curlew has no way to encrypt THERE, and a cleartext message would be
  * readable by the server and defeat what the room's members chose (the send path refuses it too;
  * this only says so before anyone types). Unknown encryption is not a block — the sender asks the
- * homeserver again right before the send.
+ * homeserver again right before the send. An XMPP room is not blocked at all: curlew encrypts it
+ * itself where the room allows it (ADR 0022) and sends plain where it does not.
  */
 export function composerBlock(entry: ListEntry): string | null {
   if (entry.pin !== null && protocolChoices(entry).length === 0) {
@@ -398,7 +404,11 @@ export function composerBlock(entry: ListEntry): string | null {
       protocol: protocolLabel(entry.pin),
     });
   }
-  if (entry.room?.encrypted === true) return _('Encrypted rooms are not supported yet');
+  // Matrix only: an XMPP room is encrypted by curlew itself (OMEMO, ADR 0022), so `encrypted`
+  // there is a fact about the room, not a reason to take the composer away.
+  if (entry.backend === 'matrix' && entry.room?.encrypted === true) {
+    return _('Encrypted rooms are not supported yet');
+  }
   return unsupportedGroup(entry);
 }
 
@@ -413,7 +423,9 @@ function unsupportedGroup(entry: ListEntry): string | null {
     case 'telegram':
       return _('This Telegram chat is not ready to send to yet');
     case 'xmpp':
-      return _('Sending to XMPP groups is not supported yet');
+      // A room curlew has no chat row for yet: it is listed from the bookmark, but the index has
+      // not stored its chat id, so there is no address to send to until the next sync.
+      return _('This XMPP room is not ready to send to yet');
     default:
       return null;
   }

@@ -67,6 +67,12 @@ function fakeLink(log: Log): XmppLink {
     sendEncrypted: async (to, _id, _stanza, fallback) => {
       log.encrypted.push({ to, ...(fallback === undefined ? {} : { fallback }) });
     },
+    roomInfo: async () => null,
+    joinRoom: async () => {
+      throw new Error('no rooms in this fake');
+    },
+    leaveRoom: async () => {},
+    roomMembers: async () => [],
     uploadSlot: async (request) => {
       log.slots.push(request);
       const slot = parseUploadSlot(parse(SLOT_XML));
@@ -102,6 +108,17 @@ function fakeOmemo(
         ? null
         : ({ senderDeviceId: 1, keys: [], iv: new Uint8Array(12) } as EncryptedStanza);
     },
+    encryptsGroup: async () => {
+      if (options.refuse) throw new Error('nothing was sent: omemo refused');
+      return options.encrypts ?? true;
+    },
+    encryptGroup: async (_members, text) => {
+      texts.push(text);
+      return options.encryptNull
+        ? null
+        : ({ senderDeviceId: 1, keys: [], iv: new Uint8Array(12) } as EncryptedStanza);
+    },
+    requires: () => false,
     close: () => {},
   } as GrantedOmemo;
 }

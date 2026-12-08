@@ -26,7 +26,7 @@ import {
   type DeviceId,
   type PublishedPreKey,
 } from '@curlew/omemo';
-import { chatEnvelope, NS, type ReplyRef, replyElement, type XmlElement } from './stanza.ts';
+import { chatEnvelope, messageType, NS, type ReplyRef, replyElement, type XmlElement } from './stanza.ts';
 
 /** The PEP node every device of an account publishes its device id into. */
 export const DEVICE_LIST_NODE = `${NS.omemoLegacy}.devicelist`;
@@ -310,10 +310,12 @@ export interface EncryptedMessageSpec {
   fallback?: string;
   /** The message this one answers (XEP-0461), outside the payload. */
   reply?: ReplyRef;
+  /** `to` is a MUC room: the stanza is a `groupchat` with the room's envelope (ADR 0022 §4). */
+  group?: boolean;
 }
 
 /**
- * A 1:1 chat message whose content is the `<encrypted>` element.
+ * A chat message whose content is the `<encrypted>` element — 1:1, or a room's `groupchat`.
  *
  * Same envelope as a plaintext `chatMessage` — the archive must store it and the peer must be
  * able to acknowledge it — plus `<encryption>` (XEP-0380), which is what lets a client that
@@ -323,12 +325,12 @@ export interface EncryptedMessageSpec {
 export function encryptedChatMessage(spec: EncryptedMessageSpec) {
   return xml(
     'message',
-    { type: 'chat', to: spec.to, id: spec.id },
+    { type: messageType(spec.group), to: spec.to, id: spec.id },
     ...(spec.fallback === undefined ? [] : [xml('body', {}, spec.fallback)]),
     encryptedElement(spec.encrypted),
     ...(spec.reply ? [replyElement(spec.reply)] : []),
     xml('encryption', { xmlns: NS.eme, namespace: NS.omemoLegacy, name: 'OMEMO' }),
-    ...chatEnvelope(spec.id),
+    ...chatEnvelope(spec.id, spec.group),
   );
 }
 
