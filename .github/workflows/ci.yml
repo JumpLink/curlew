@@ -353,6 +353,49 @@ jobs:
   # the stage recorded (`gjsify.ship.flatpak` in app/package.json) and runs `flatpak-builder` in
   # the container Flathub's own CI uses, which carries it and the GNOME runtime.
   # `--privileged` because flatpak-builder runs bubblewrap, which needs user namespaces.
+  # Native Linux arm64 (Raspberry Pi 5, Asahi, Ampere, phones on postmarketOS). The same steps as
+  # build-and-test minus everything that packages or opens a window: this leg answers "does the
+  # bundle build, relocate and pass its tests on aarch64", which is what the packages need to
+  # become possible. Free `ubuntu-24.04-arm` runner (the repo is public).
+  linux-arm64:
+    runs-on: ubuntu-24.04-arm
+    container:
+      image: fedora:44
+    steps:
+      - name: Install system prerequisites
+        run: >
+          dnf install -y --setopt=install_weak_deps=False
+          git tar xz findutils gjs
+          gnome-online-accounts evolution-data-server
+          libgda libgda-sqlite
+          openssl gettext glib2-devel
+          gtk4 libadwaita gstreamer1
+
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Bootstrap the gjsify CLI
+        run: |
+          VERSION=$(node -p "require('./app/package.json').devDependencies['@gjsify/cli']")
+          npm install -g "@gjsify/cli@$VERSION"
+
+      - name: Install dependencies (gjsify install --immutable)
+        run: gjsify install --immutable
+
+      - name: Build the CLI bundle
+        run: gjsify workspace curlew-cli build
+
+      - name: Bundle relocation probe (native addon, out of tree)
+        run: gjsify workspace curlew-cli test:relocation
+
+      - name: Tests (gjs + node)
+        timeout-minutes: 15
+        run: gjsify workspace curlew-cli test
+
   flatpak:
     needs: build-and-test
     runs-on: ubuntu-latest
