@@ -396,6 +396,23 @@ jobs:
         timeout-minutes: 15
         run: gjsify workspace curlew-cli test
 
+      - name: Keep only the app bundles in dist
+        run: find app/dist -maxdepth 1 -type f ! -name curlew.gjs.mjs ! -name window.gjs.mjs -delete
+
+      - name: Package (.deb + .rpm, arm64)
+        working-directory: app
+        run: gjsify ship linux --arch arm64 --skip-build --target deb,rpm
+
+      - name: Assert the arm64 packages arrived
+        working-directory: app/ship/out
+        run: |
+          set -eu
+          ls -la
+          version=$(node -p "require('$GITHUB_WORKSPACE/app/package.json').version")
+          for f in "curlew_${version}-1_arm64.deb" "curlew-${version}-1.aarch64.rpm"; do
+            [ -s "$f" ] || { echo "::error::missing or empty artifact: $f"; exit 1; }
+          done
+
   flatpak:
     needs: build-and-test
     runs-on: ubuntu-latest
