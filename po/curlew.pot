@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-08 01:00+0100\n"
+"POT-Creation-Date: 2026-12-08 01:22+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -131,7 +131,7 @@ msgid "systemctl --user {verb} exited {code}"
 msgstr ""
 
 #: app/src/core/actions/chat-attachment.ts:140
-#: app/src/core/actions/daemon.ts:675
+#: app/src/core/actions/daemon.ts:683
 msgid "the attachment was not found in the index"
 msgstr ""
 
@@ -151,29 +151,29 @@ msgstr ""
 
 #: app/src/core/actions/chat-thumbnail.ts:109
 #: app/src/core/actions/chat-thumbnail.ts:150
-#: app/src/core/actions/daemon.ts:650
+#: app/src/core/actions/daemon.ts:658
 msgid "the attachment has no thumbnail to fetch"
 msgstr ""
 
-#: app/src/core/actions/daemon.ts:396
+#: app/src/core/actions/daemon.ts:404
 msgid "this account is paused — switch it on in Accounts to send from it"
 msgstr ""
 
-#: app/src/core/actions/daemon.ts:409
+#: app/src/core/actions/daemon.ts:417
 msgid "{capability} is not what {backend} sends under — nothing was sent"
 msgstr ""
 
-#: app/src/core/actions/daemon.ts:431
+#: app/src/core/actions/daemon.ts:439
 msgid ""
 "the running curlew daemon could not open a sender ({reason}) — nothing was "
 "sent"
 msgstr ""
 
-#: app/src/core/actions/daemon.ts:500 app/src/core/actions/daemon.ts:540
+#: app/src/core/actions/daemon.ts:508 app/src/core/actions/daemon.ts:548
 msgid "this account is paused"
 msgstr ""
 
-#: app/src/core/actions/daemon.ts:588
+#: app/src/core/actions/daemon.ts:596
 msgid "the download stalled — try again"
 msgstr ""
 
@@ -2275,7 +2275,7 @@ msgid "Could not fetch the attachment: {error}"
 msgstr ""
 
 #: app/src/window/attachment-view.ts:184 app/src/window/attachment-view.ts:193
-#: app/src/window/conversation-list-model.ts:552
+#: app/src/window/conversation-list-model.ts:548
 #: app/src/window/conversation-model.ts:324
 #: app/src/window/conversation-model.ts:329
 msgid "Attachment"
@@ -2395,7 +2395,7 @@ msgid "The newest chat decides"
 msgstr ""
 
 #: app/src/window/contact-page.ts:264 app/src/window/contact-page.ts:279
-#: app/src/window/conversation-list-model.ts:493
+#: app/src/window/conversation-list-model.ts:489
 msgid "Automatic"
 msgstr ""
 
@@ -2510,8 +2510,8 @@ msgid "Yesterday"
 msgstr ""
 
 #: app/src/window/conversation-list-model.ts:277
-#: app/src/window/conversation-list-model.ts:762
-#: app/src/window/conversation-list-model.ts:1048
+#: app/src/window/conversation-list-model.ts:758
+#: app/src/window/conversation-list-model.ts:1044
 msgid "Note to self"
 msgstr ""
 
@@ -2525,82 +2525,78 @@ msgstr[1] ""
 msgid "Unnamed conversation"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:408
+#: app/src/window/conversation-list-model.ts:409
 msgid "Only via {protocol}, which has no address for this person"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:415
-msgid "Encrypted rooms are not supported yet"
-msgstr ""
-
-#: app/src/window/conversation-list-model.ts:425
+#: app/src/window/conversation-list-model.ts:421
 msgid "This WhatsApp group is not ready to send to yet"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:427
+#: app/src/window/conversation-list-model.ts:423
 msgid "This Telegram chat is not ready to send to yet"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:431
+#: app/src/window/conversation-list-model.ts:427
 msgid "This XMPP room is not ready to send to yet"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:489
-#: app/src/window/conversation-list-model.ts:508
+#: app/src/window/conversation-list-model.ts:485
+#: app/src/window/conversation-list-model.ts:504
 msgid "Only via {protocol}"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:555
+#: app/src/window/conversation-list-model.ts:551
 msgid "You: {text}"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:557
+#: app/src/window/conversation-list-model.ts:553
 msgid "{name}: {text}"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:587
+#: app/src/window/conversation-list-model.ts:583
 msgid "Public room · {count} member"
 msgid_plural "Public room · {count} members"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/src/window/conversation-list-model.ts:588
+#: app/src/window/conversation-list-model.ts:584
 msgid "Room · {count} member"
 msgid_plural "Room · {count} members"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/src/window/conversation-list-model.ts:925
+#: app/src/window/conversation-list-model.ts:921
 msgid "Favourites"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:926
+#: app/src/window/conversation-list-model.ts:922
 #: app/src/window/conversation-list.ts:780
 msgid "Unread"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:927
+#: app/src/window/conversation-list-model.ts:923
 msgid "People"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:928
+#: app/src/window/conversation-list-model.ts:924
 msgid "Groups"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:968
+#: app/src/window/conversation-list-model.ts:964
 msgid "Muted"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:969
+#: app/src/window/conversation-list-model.ts:965
 msgid "Muted on {networks}"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:974
+#: app/src/window/conversation-list-model.ts:970
 #: app/src/window/conversation-list.ts:776
 msgid "Favourite"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:979
+#: app/src/window/conversation-list-model.ts:975
 msgid "{count} unread message"
 msgid_plural "{count} unread messages"
 msgstr[0] ""
@@ -3686,7 +3682,7 @@ msgstr ""
 msgid "marking mail as read is not available here"
 msgstr ""
 
-#: packages/imap/src/send.ts:86 packages/matrix/src/send.ts:442
+#: packages/imap/src/send.ts:86 packages/matrix/src/send.ts:560
 #: packages/signal/src/send.ts:642 packages/signal/src/send.ts:696
 #: packages/telegram/src/sender.ts:87 packages/whatsapp/src/send.ts:451
 msgid "sending to {address} is not granted for account {account}"
@@ -3722,21 +3718,44 @@ msgid ""
 "{reason}"
 msgstr ""
 
-#: packages/matrix/src/attachments.ts:37
+#: packages/matrix/src/attachment-crypto.ts:101
+msgid ""
+"this runtime has no WebCrypto — an encrypted attachment cannot be prepared"
+msgstr ""
+
+#: packages/matrix/src/attachment-crypto.ts:122
+msgid "WebCrypto exported no key material for the attachment"
+msgstr ""
+
+#: packages/matrix/src/attachment-crypto.ts:163
+msgid "the encrypted attachment carries no SHA-256 — it cannot be verified"
+msgstr ""
+
+#: packages/matrix/src/attachment-crypto.ts:169
+msgid ""
+"the downloaded media does not match the hash in the event — it was not "
+"decrypted"
+msgstr ""
+
+#: packages/matrix/src/attachment-crypto.ts:172
+msgid "the encrypted attachment has no 16-byte counter block"
+msgstr ""
+
+#: packages/matrix/src/attachments.ts:43
 msgid "the homeserver refused the download ({reason})"
 msgstr ""
 
-#: packages/matrix/src/attachments.ts:43 packages/signal/src/attachments.ts:31
+#: packages/matrix/src/attachments.ts:49 packages/signal/src/attachments.ts:31
 #: packages/telegram/src/attachments.ts:86
 #: packages/whatsapp/src/attachments.ts:25 packages/xmpp/src/attachments.ts:28
 msgid "the attachment is larger than the limit of {limit} bytes"
 msgstr ""
 
-#: packages/matrix/src/attachments.ts:81
+#: packages/matrix/src/attachments.ts:87
 msgid "this Matrix attachment cannot be found any more"
 msgstr ""
 
-#: packages/matrix/src/attachments.ts:119
+#: packages/matrix/src/attachments.ts:131
 msgid ""
 "the Matrix attachment arrived with {actual} bytes, not the announced "
 "{announced}"
@@ -3747,63 +3766,67 @@ msgstr ""
 msgid "the picture is larger than the limit of {limit} bytes"
 msgstr ""
 
-#: packages/matrix/src/backend.ts:61
+#: packages/matrix/src/backend.ts:70
 msgid "add the account again in Accounts"
 msgstr ""
 
-#: packages/matrix/src/backend.ts:67
+#: packages/matrix/src/backend.ts:76
 msgid "How do you want to log in to Matrix?"
 msgstr ""
 
-#: packages/matrix/src/backend.ts:68 packages/matrix/src/backend.ts:78
+#: packages/matrix/src/backend.ts:77 packages/matrix/src/backend.ts:87
 #: packages/xmpp/src/backend.ts:53
 msgid "Password"
 msgstr ""
 
-#: packages/matrix/src/backend.ts:68
+#: packages/matrix/src/backend.ts:77
 msgid "Your Matrix user and password"
 msgstr ""
 
-#: packages/matrix/src/backend.ts:71
+#: packages/matrix/src/backend.ts:80
 msgid "Access Token"
 msgstr ""
 
-#: packages/matrix/src/backend.ts:72
+#: packages/matrix/src/backend.ts:81
 msgid "For servers without password login, such as matrix.org"
 msgstr ""
 
-#: packages/matrix/src/backend.ts:75
+#: packages/matrix/src/backend.ts:84
 msgid "Access token"
 msgstr ""
 
-#: packages/matrix/src/backend.ts:76
+#: packages/matrix/src/backend.ts:85
 msgid "Homeserver (URL like https://matrix.example.org, or the server name)"
 msgstr ""
 
-#: packages/matrix/src/backend.ts:77
+#: packages/matrix/src/backend.ts:86
 msgid "Matrix user (@name:example.org)"
 msgstr ""
 
-#: packages/matrix/src/backend.ts:150
+#: packages/matrix/src/backend.ts:159
 msgid "no Matrix account {account} — {hint}"
 msgstr ""
 
-#: packages/matrix/src/backend.ts:157
+#: packages/matrix/src/backend.ts:166
 msgid "the Matrix account file {account} is incomplete — {hint}"
 msgstr ""
 
-#: packages/matrix/src/backend.ts:218
+#: packages/matrix/src/backend.ts:247
 msgid "the Matrix account {account} is not usable ({reason}) — {hint}"
 msgstr ""
 
-#: packages/matrix/src/client.ts:186
+#: packages/matrix/src/client.ts:193
 msgid ""
 "the device keys are out of sync with the server — add the account again in "
 "Accounts"
 msgstr ""
 
-#: packages/matrix/src/client.ts:209
+#: packages/matrix/src/client.ts:216
 msgid "this Matrix account is already connected in this process"
+msgstr ""
+
+#: packages/matrix/src/client.ts:532
+msgid "this device does not know the room {room} yet — nothing was sent"
 msgstr ""
 
 #: packages/matrix/src/login.ts:40
@@ -3847,74 +3870,84 @@ msgid_plural "matrix: {n} events not decryptable"
 msgstr[0] ""
 msgstr[1] ""
 
-#: packages/matrix/src/send.ts:187
+#: packages/matrix/src/send.ts:202
+msgid ""
+"{room} is end-to-end encrypted, and encrypted messages are sent by the "
+"curlew daemon, which is not running — start it and send again; nothing was "
+"sent"
+msgstr ""
+
+#: packages/matrix/src/send.ts:247
+msgid ""
+"{room} is end-to-end encrypted — refusing to send a readable message there"
+msgstr ""
+
+#: packages/matrix/src/send.ts:260
 msgid "the homeserver refused the message to {room} ({reason})"
 msgstr ""
 
-#: packages/matrix/src/send.ts:196
+#: packages/matrix/src/send.ts:269
 msgid "the homeserver accepted the message to {room} but returned no event id"
 msgstr ""
 
-#: packages/matrix/src/send.ts:215
+#: packages/matrix/src/send.ts:301
 msgid ""
 "the homeserver did not say whether {room} is encrypted ({reason}) — nothing "
 "was sent"
 msgstr ""
 
-#: packages/matrix/src/send.ts:232
+#: packages/matrix/src/send.ts:317
+msgid "the homeserver refused the file {file} ({reason})"
+msgstr ""
+
+#: packages/matrix/src/send.ts:326
+msgid "the homeserver accepted the file {file} but returned no media URI"
+msgstr ""
+
+#: packages/matrix/src/send.ts:358
 msgid "the homeserver refused the read marker in {room} ({reason})"
 msgstr ""
 
-#: packages/matrix/src/send.ts:255
+#: packages/matrix/src/send.ts:381
 msgid "the homeserver refused the mute of {room} ({reason})"
 msgstr ""
 
-#: packages/matrix/src/send.ts:277
+#: packages/matrix/src/send.ts:403
 msgid "the homeserver refused the favourite of {room} ({reason})"
 msgstr ""
 
-#: packages/matrix/src/send.ts:317
+#: packages/matrix/src/send.ts:445
 msgid ""
 "the homeserver did not list the reactions in {room} ({reason}) — nothing was "
 "sent"
 msgstr ""
 
-#: packages/matrix/src/send.ts:352
+#: packages/matrix/src/send.ts:480
 msgid "the homeserver did not redact the event in {room} ({reason})"
 msgstr ""
 
-#: packages/matrix/src/send.ts:369
-msgid "the homeserver refused the file {file} ({reason})"
+#: packages/matrix/src/send.ts:498
+msgid "a Matrix file event needs an uploaded file — nothing was sent"
 msgstr ""
 
-#: packages/matrix/src/send.ts:378
-msgid "the homeserver accepted the file {file} but returned no media URI"
-msgstr ""
-
-#: packages/matrix/src/send.ts:462
-msgid ""
-"{room} is end-to-end encrypted and curlew cannot send encrypted messages yet "
-"— nothing was sent, send it from a Matrix client"
-msgstr ""
-
-#: packages/matrix/src/send.ts:478 packages/matrix/src/send.ts:580
-#: packages/matrix/src/send.ts:597 packages/matrix/src/send.ts:632
+#: packages/matrix/src/send.ts:592 packages/matrix/src/send.ts:705
+#: packages/matrix/src/send.ts:721 packages/matrix/src/send.ts:761
 msgid "{id} is not a Matrix event id — nothing was sent"
 msgstr ""
 
-#: packages/matrix/src/send.ts:483
+#: packages/matrix/src/send.ts:597
 msgid ""
 "a Matrix message holds at most {max} bytes of text, this one has {bytes} — "
 "shorten it"
 msgstr ""
 
-#: packages/matrix/src/send.ts:600 packages/signal/src/send.ts:373
+#: packages/matrix/src/send.ts:724 packages/signal/src/send.ts:373
 #: packages/telegram/src/sender.ts:148 packages/whatsapp/src/send.ts:168
 #: packages/xmpp/src/messages.ts:53
 msgid "only your own messages can be changed — nothing was sent"
 msgstr ""
 
-#: packages/matrix/src/send.ts:610
+#: packages/matrix/src/send.ts:737
 msgid "the edited text is too long for one Matrix message — nothing was sent"
 msgstr ""
 
