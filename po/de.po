@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-08 01:22+0100\n"
+"POT-Creation-Date: 2026-12-08 01:47+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -4004,7 +4004,7 @@ msgstr "E-Mail-Adresse (name@example.org)"
 msgid "Password (an app password if the provider offers them)"
 msgstr "Passwort (ein App-Passwort, wenn der Anbieter welche anbietet)"
 
-#: packages/imap/src/add-account.ts:83 packages/imap/src/own-accounts.ts:63
+#: packages/imap/src/add-account.ts:83 packages/imap/src/own-accounts.ts:77
 msgid "the password is empty"
 msgstr "Das Passwort ist leer"
 
@@ -4036,23 +4036,23 @@ msgstr "Anhang {path} hat {size} Bytes, erlaubt sind höchstens {max} pro Datei"
 msgid "the attachments together exceed {max} bytes"
 msgstr "die Anhänge zusammen überschreiten {max} Bytes"
 
-#: packages/imap/src/own-accounts.ts:42
+#: packages/imap/src/own-accounts.ts:56
 msgid "not an email address — expected name@example.org"
 msgstr "Keine E-Mail-Adresse — erwartet wird name@example.org"
 
-#: packages/imap/src/own-accounts.ts:47
+#: packages/imap/src/own-accounts.ts:61
 msgid "not a mail account id: {account}"
 msgstr "Keine E-Mail-Konto-ID: {account}"
 
-#: packages/imap/src/own-accounts.ts:53
+#: packages/imap/src/own-accounts.ts:67
 msgid "not a port: {port}"
 msgstr "Kein Port: {port}"
 
-#: packages/imap/src/own-accounts.ts:62
+#: packages/imap/src/own-accounts.ts:76
 msgid "a server name is missing"
 msgstr "Ein Servername fehlt"
 
-#: packages/imap/src/own-accounts.ts:137
+#: packages/imap/src/own-accounts.ts:184 packages/imap/src/own-accounts.ts:209
 msgid "the mail account {account} is incomplete — add it again"
 msgstr "Das E-Mail-Konto {account} ist unvollständig — füge es erneut hinzu"
 
