@@ -89,6 +89,19 @@ export function guardedFetch(phase: GatePhase, fetch: ChatFetch): ChatFetch {
  *   The own ACI is permitted so the user's other devices get the `SyncMessage.Sent` transcript;
  *   without it the phone never shows what curlew wrote.
  *
+ * A permit that names a GROUP (`group:<base64 id>`) needs two more, and nothing beyond them
+ * (ADR 0024):
+ *
+ * - `GET /v1/certificate/delivery` — this device's sealed-sender certificate. A multi-recipient
+ *   envelope is unidentified by construction, so there is no authenticated socket to stand for
+ *   the sender and the certificate has to. It names this account only, and only to the server
+ *   that issued it.
+ * - the member devices' pre-keys and the sender-key distribution message that starts their chain
+ *   — the same two paths as a 1:1 send, for service ids NO grant spells out. Those come from the
+ *   group service's own answer, not from the caller: `admit` below takes the member list the
+ *   group service returned for a group the permit names, and widens the gate to exactly it. An
+ *   agent holding one group grant therefore reaches the people in that group and nobody else.
+ *
  * Everything else is refused, including the link endpoints `ALLOWED.link` names: a send handle
  * must not be able to re-register the device. Profile fetches, receipts, typing indicators and
  * key refills stay unreachable from here too — widen this only with a test naming the request.
@@ -100,6 +113,12 @@ const SERVICE_ID = String.raw`[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0
 const PRE_KEYS = new RegExp(String.raw`^/v2/keys/(${SERVICE_ID})/(?:\*|\d+)(?:\?.*)?$`, 'i');
 const SEND = new RegExp(String.raw`^/v1/messages/(${SERVICE_ID})(?:\?.*)?$`, 'i');
 
+/** The prefix of a chat id that names a group rather than a person (`map.ts` owns the form). */
+const GROUP_TARGET = 'group:';
+
+/** This device's sealed-sender certificate; reachable only for a permit that names a group. */
+const CERT_DELIVERY = /^\/v1\/certificate\/delivery(?:\?includeE164=(?:true|false))?$/;
+
 /**
  * `GET /v4/attachments/form/upload` — where to put an encrypted attachment (CDN, key, signed URL).
  * It names nobody and changes nothing on the account; the ciphertext itself goes to the CDN over
@@ -107,16 +126,78 @@ const SEND = new RegExp(String.raw`^/v1/messages/(${SERVICE_ID})(?:\?.*)?$`, 'i'
  */
 const UPLOAD_FORM = /^\/v4\/attachments\/form\/upload(?:\?uploadLength=\d+)?$/;
 
+export class SendViolation extends Error {
+  constructor(reason: string) {
+    super(`curlew refused to send: ${reason}`);
+    this.name = 'SendViolation';
+  }
+}
+
+/**
+ * The people a GROUP send may reach, as the group service named them — the one part of the gate
+ * that is not decided before the handle is opened (ADR 0024).
+ *
+ * A group grant names `group:<base64 id>`, and a group message goes to the members' DEVICES, whose
+ * ACIs no grant can spell out: they are what the group service answers for that group. So the
+ * gate starts with the groups the permit names and nothing else, and `admit` widens it exactly
+ * once per group, with the list that came back from `GET /v2/groups` for that group's own
+ * presentation. Two things keep that from being a hole: `admit` refuses a group no permit names,
+ * and only the group service's answer is ever passed to it — never an address from a caller.
+ *
+ * A permit that names no group admits nobody, which is what makes a 1:1 grant unable to reach a
+ * group's members.
+ */
+export class GroupMembers {
+  private readonly targets: readonly string[];
+  private readonly admitted = new Set<string>();
+
+  constructor(permitted: readonly string[]) {
+    this.targets = permitted.filter((address) => address.startsWith(GROUP_TARGET));
+  }
+
+  /** True when the permit names at least one group — the only case a sealed send is reachable in. */
+  get groups(): boolean {
+    return this.targets.length > 0;
+  }
+
+  /** True when the permit names exactly this group. */
+  permits(group: string): boolean {
+    return this.targets.includes(group);
+  }
+
+  /** Widen the gate to the members the group service named for `group`. */
+  admit(group: string, members: readonly string[]): void {
+    if (!this.permits(group)) throw new SendViolation('a group no grant names');
+    for (const aci of members) this.admitted.add(aci.toLowerCase());
+  }
+
+  /** Is this service id a member of a group the permit names? */
+  has(serviceId: string): boolean {
+    return this.admitted.has(serviceId.toLowerCase());
+  }
+}
+
 /**
  * Why a request is refused for a sender permitted to write to `recipients`, or null when it may
  * go out. A service id no permit names is refused without naming it: the caller knows what it
  * asked for, and a refusal is not a place to put other people's ACIs.
+ *
+ * `members` is the group half: without it (a 1:1 sender) the sealed-sender certificate and the
+ * group's members are unreachable, whatever the paths say.
  */
-export function sendRefusal(request: ChatRequestLike, recipients: readonly string[]): string | null {
+export function sendRefusal(
+  request: ChatRequestLike,
+  recipients: readonly string[],
+  members?: GroupMembers,
+): string | null {
   const verb = request.verb.toUpperCase();
-  const permits = (id: string): boolean => recipients.some((r) => r.toLowerCase() === id.toLowerCase());
+  const permits = (id: string): boolean =>
+    recipients.some((r) => r.toLowerCase() === id.toLowerCase()) || members?.has(id) === true;
   if (verb === 'GET') {
     if (UPLOAD_FORM.test(request.path)) return null;
+    if (CERT_DELIVERY.test(request.path)) {
+      return members?.groups === true ? null : 'a sealed-sender certificate, which only a group send uses';
+    }
     const keys = PRE_KEYS.exec(request.path);
     if (keys) return permits(keys[1]) ? null : 'the pre-keys of someone no grant names';
   }
@@ -127,21 +208,50 @@ export function sendRefusal(request: ChatRequestLike, recipients: readonly strin
   return `${verb} ${request.path.split('?')[0]} is not part of sending a message`;
 }
 
-export class SendViolation extends Error {
-  constructor(reason: string) {
-    super(`curlew refused to send: ${reason}`);
-    this.name = 'SendViolation';
-  }
-}
-
 /**
  * Wrap a chat connection's `fetch` for ONE granted sender. `recipients` is copied, so a later
- * change to the permit cannot widen a handle that is already open.
+ * change to the permit cannot widen a handle that is already open; `members` is shared on purpose
+ * — it is the group service's answer arriving during the send, and it can only ever grow to the
+ * members of a group the permit already named.
  */
-export function sendFetch(fetch: ChatFetch, recipients: readonly string[]): ChatFetch {
+export function sendFetch(
+  fetch: ChatFetch,
+  recipients: readonly string[],
+  members?: GroupMembers,
+): ChatFetch {
   const permitted = [...recipients];
   return async (request) => {
-    const reason = sendRefusal(request, permitted);
+    const reason = sendRefusal(request, permitted, members);
+    if (reason) throw new SendViolation(reason);
+    return fetch(request);
+  };
+}
+
+// ── the multi-recipient gate ────────────────────────────────────────────
+
+/**
+ * One group message goes out as ONE sealed envelope for every member device, on an
+ * UNAUTHENTICATED connection: that is what makes it unidentified, and the `Group-Send-Token`
+ * header is the proof that replaces the credentials (ADR 0024).
+ *
+ * So this connection gets its own gate with exactly one request on it. It carries no credentials
+ * at all, which is why it may not be the same connection as the send channel: a leak here would
+ * be a request made as nobody, and there is nothing else it could be used for.
+ */
+const MULTI_RECIPIENT =
+  /^\/v1\/multi_recipient_message\?ts=\d+&online=(?:true|false)&urgent=(?:true|false)&story=(?:true|false)$/;
+
+/** Why a request on the multi-recipient connection is refused, or null when it may go out. */
+export function multiRecipientRefusal(request: ChatRequestLike): string | null {
+  const verb = request.verb.toUpperCase();
+  if (verb === 'PUT' && MULTI_RECIPIENT.test(request.path)) return null;
+  return `${verb} ${request.path.split('?')[0]} is not part of sending a group message`;
+}
+
+/** Wrap the unauthenticated connection so only the multi-recipient PUT leaves it. */
+export function multiRecipientFetch(fetch: ChatFetch): ChatFetch {
+  return async (request) => {
+    const reason = multiRecipientRefusal(request);
     if (reason) throw new SendViolation(reason);
     return fetch(request);
   };
@@ -163,7 +273,8 @@ export function sendFetch(fetch: ChatFetch, recipients: readonly string[]): Chat
  * A fetch gets its OWN chat connection, so the receive session still has no `fetch` at all.
  */
 
-const GROUP_CREDENTIALS = /^\/v1\/certificate\/auth\/group\?redemptionStartSeconds=\d+&redemptionEndSeconds=\d+(?:&v101=true&zkcCredential=true)?$/;
+const GROUP_CREDENTIALS =
+  /^\/v1\/certificate\/auth\/group\?redemptionStartSeconds=\d+&redemptionEndSeconds=\d+(?:&v101=true&zkcCredential=true)?$/;
 
 /** Why a chat request is refused for the group-name gate, or null when it may go out. */
 export function groupsRefusal(request: ChatRequestLike): string | null {
@@ -198,7 +309,8 @@ export interface StorageRequestLike {
 /** Why a storage request is refused, or null when it may go out. */
 export function storageRefusal(request: StorageRequestLike, storageHost: string): string | null {
   const verb = request.verb.toUpperCase();
-  if (request.host.toLowerCase() !== storageHost.toLowerCase()) return 'a host that is not the storage service';
+  if (request.host.toLowerCase() !== storageHost.toLowerCase())
+    return 'a host that is not the storage service';
   if (verb === 'GET' && request.path === '/v2/groups') return null;
   return `${verb} ${request.path.split('?')[0]} is not part of reading a group's name`;
 }

@@ -29,12 +29,18 @@ import { SignalAttachments } from './attachments.ts';
 import { type AttachmentDownloader, httpsDownloader, shouldRequestContacts } from './contacts.ts';
 import type { AttachmentUploader } from './upload.ts';
 import { EnvelopeDecryptor } from './decrypt.ts';
-import type { ChatFetch } from './guard.ts';
+import { type ChatFetch, GroupMembers } from './guard.ts';
 import { FileJournal, journalPath } from './journal.ts';
 import { type SignalLib, loadSignalLib } from './lib.ts';
 import { type LinkNetwork, linkSignal } from './link.ts';
 import { SIGNAL_MANIFEST } from './manifest.ts';
-import { GroupNames, type GroupNameSource, GroupTitles } from './groups.ts';
+import {
+  GroupNames,
+  type GroupMembershipSource,
+  type GroupNameSource,
+  GroupTitles,
+  rememberGroupKey,
+} from './groups.ts';
 import { SignalMapper } from './map.ts';
 import {
   authenticatedChannel,
@@ -43,13 +49,14 @@ import {
   isDelinked,
   linkChannel,
   liveConnector,
+  multiRecipientChannel,
   sendChannel,
 } from './net.ts';
 import { fromBase64, type DeviceAccount, readSetAside, SignalProtocolStore } from './protocol-store.ts';
 import { openProvisioning } from './provisioning.ts';
 import { type ChatConnector, type ReceiverOptions, relinkHint, SignalReceiver } from './receiver.ts';
 import { normalizeServiceId } from './schema.ts';
-import { SignalSender } from './send.ts';
+import { type SignalGroupSendSession, SignalSender } from './send.ts';
 
 /** The non-secret settings this backend reads from `backends.signal.settings`. */
 export interface SignalSettings {
@@ -73,7 +80,10 @@ export function parseSettings(settings: BackendContext['settings']): SignalSetti
   if (name !== undefined && (typeof name !== 'string' || !name.trim() || name.length > 50)) {
     throw new Error('backends.signal.settings.deviceName must be a name of 1–50 characters');
   }
-  return { deviceName: typeof name === 'string' ? name.trim() : 'curlew', groupNames: settings.groupNames !== false };
+  return {
+    deviceName: typeof name === 'string' ? name.trim() : 'curlew',
+    groupNames: settings.groupNames !== false,
+  };
 }
 
 export interface SignalBackendOptions {
@@ -90,12 +100,30 @@ export interface SignalBackendOptions {
   sendChannel?: (
     account: DeviceAccount,
     recipients: readonly string[],
+    members?: GroupMembers,
   ) => Promise<{ fetch: ChatFetch; close(): Promise<void> }>;
   /**
    * Where a group's name comes from — a test plays the group service. By default the real one:
    * the day's credentials on a chat connection behind the groups gate, then the storage host.
    */
   groupNames?: (account: DeviceAccount, lib: SignalLib) => GroupNameSource;
+  /**
+   * Who is in a group and the proof this account may write to them (ADR 0024) — a test plays the
+   * group service. The same read as `groupNames` by default, asked for its member list.
+   */
+  membership?: (account: DeviceAccount, lib: SignalLib) => GroupMembershipSource;
+  /**
+   * The unauthenticated connection ONE group envelope leaves on — a test plays the server.
+   * Whatever provides it puts the `multiRecipientFetch` gate on it.
+   */
+  multiRecipientChannel?: () => Promise<{ fetch: ChatFetch; close(): Promise<void> }>;
+  /**
+   * The zkgroup server parameters every group credential, presentation and send endorsement is
+   * verified against — Signal's production ones by default, its own for a test that plays the
+   * group service. One option, because the two halves have to agree: a group read authenticated
+   * by one server's parameters and endorsements verified against another's never line up.
+   */
+  serverPublicParams?: Uint8Array;
   /** The contact-sync download, and the one a tapped attachment uses. */
   download?: AttachmentDownloader;
   /** Where a sent file's ciphertext goes — a test plays the CDN. The real HTTPS upload by default. */
@@ -138,7 +166,9 @@ export class SignalBackend implements DeliveryBackend, SendBackend {
    */
   async openAttachments(accountId: string): Promise<AttachmentFetcher> {
     if (!existsSync(sessionPath(this.context.secretsDir, accountId))) {
-      throw new Error(fmt(_('no Signal session for {account} — {hint}'), { account: accountId, hint: relinkHint() }));
+      throw new Error(
+        fmt(_('no Signal session for {account} — {hint}'), { account: accountId, hint: relinkHint() }),
+      );
     }
     return new SignalAttachments((limit) => this.options.download ?? httpsDownloader(limit));
   }
@@ -195,14 +225,20 @@ export class SignalBackend implements DeliveryBackend, SendBackend {
     lib: SignalLib,
   ): Promise<{ path: string; file: SecretStore; store: SignalProtocolStore; account: DeviceAccount }> {
     const path = sessionPath(this.context.secretsDir, accountId);
-    if (!existsSync(path)) throw new Error(fmt(_('no Signal session for {account} — {hint}'), { account: accountId, hint: relinkHint() }));
+    if (!existsSync(path))
+      throw new Error(
+        fmt(_('no Signal session for {account} — {hint}'), { account: accountId, hint: relinkHint() }),
+      );
     const file = SecretStore.open(path);
     const store = SignalProtocolStore.open(lib, file);
     const account = store.account();
     if (!account) {
       file.close();
       throw new Error(
-        fmt(_('the Signal session {account} was never linked — {hint}'), { account: accountId, hint: relinkHint() }),
+        fmt(_('the Signal session {account} was never linked — {hint}'), {
+          account: accountId,
+          hint: relinkHint(),
+        }),
       );
     }
     return { path, file, store, account };
@@ -214,19 +250,60 @@ export class SignalBackend implements DeliveryBackend, SendBackend {
    * goes. Both send paths — the direct one and the in-session one — open theirs here, so neither
    * can reach an address the other could not.
    */
-  private sendChannelFor(
+  private async sendChannelFor(
     lib: SignalLib,
     account: DeviceAccount,
     permit: SendPermit,
-  ): Promise<{ fetch: ChatFetch; close(): Promise<void> }> {
+  ): Promise<{ fetch: ChatFetch; close(): Promise<void>; members: GroupMembers }> {
     const recipients: string[] = [
       ...permit.addresses.map((address) => normalizeServiceId(address) ?? address),
       account.aci,
     ];
-    return (this.options.sendChannel ?? ((a, r) => sendChannel(createNet(lib), a, r)))(
+    // The group half of the gate is built from the SAME permit and handed to both the connection
+    // and the sender, so what the group service admits during the send widens exactly one gate.
+    const members = new GroupMembers(permit.addresses);
+    const channel = await (this.options.sendChannel ?? ((a, r, m) => sendChannel(createNet(lib), a, r, m)))(
       account,
       recipients,
+      members,
     );
+    return { ...channel, members };
+  }
+
+  /**
+   * What a GROUP send needs beyond the send channel (ADR 0024): who is in the group, the gate the
+   * group service's answer widens, and the unauthenticated connection the one envelope leaves on.
+   *
+   * Null when the permit names no group — a 1:1 sender is then built exactly as before, and
+   * `group:<id>` is refused by `SignalSender` for want of this.
+   */
+  private groupSendFor(
+    lib: SignalLib,
+    account: DeviceAccount,
+    members: GroupMembers,
+  ): SignalGroupSendSession | null {
+    if (!members.groups) return null;
+    const membership: GroupMembershipSource =
+      this.options.membership?.(account, lib) ?? this.groupSource(lib, account).membershipOf;
+    const openMultiRecipient =
+      this.options.multiRecipientChannel ?? (() => multiRecipientChannel(createNet(lib)));
+    return {
+      membership,
+      members,
+      openMultiRecipient,
+      ...(this.options.serverPublicParams ? { serverPublicParams: this.options.serverPublicParams } : {}),
+    };
+  }
+
+  /** The real group service on its own chat connection, behind the groups gate. */
+  private groupSource(lib: SignalLib, account: DeviceAccount): GroupNames {
+    const net = createNet(lib);
+    return new GroupNames({
+      lib,
+      account,
+      openChannel: () => groupsChannel(net, account),
+      ...(this.options.serverPublicParams ? { serverPublicParams: this.options.serverPublicParams } : {}),
+    });
   }
 
   /**
@@ -242,19 +319,21 @@ export class SignalBackend implements DeliveryBackend, SendBackend {
     parseSettings(this.context.settings);
     const lib = await this.lib();
     const { file, store, account } = await this.openSession(accountId, lib);
-    let channel: { fetch: ChatFetch; close(): Promise<void> };
+    let channel: { fetch: ChatFetch; close(): Promise<void>; members: GroupMembers };
     try {
       channel = await this.sendChannelFor(lib, account, permit);
     } catch (err) {
       file.close();
       throw err;
     }
+    const groups = this.groupSendFor(lib, account, channel.members);
     return new SignalSender(
       {
         lib,
         store,
         account,
         fetch: channel.fetch,
+        ...(groups ? { groups } : {}),
         ...(this.options.upload ? { upload: this.options.upload } : {}),
         onClose: async () => {
           try {
@@ -293,15 +372,20 @@ export class SignalBackend implements DeliveryBackend, SendBackend {
       account.aci,
       (masterKey) =>
         lib.zk.GroupSecretParams.deriveFromMasterKey(
-        new lib.zk.GroupMasterKey(masterKey as Uint8Array<ArrayBuffer>),
-      )
-        .getPublicParams()
-        .getGroupIdentifier()
-        .serialize(),
+          new lib.zk.GroupMasterKey(masterKey as Uint8Array<ArrayBuffer>),
+        )
+          .getPublicParams()
+          .getGroupIdentifier()
+          .serialize(),
       // Null on a session linked before the number was kept; the mapper then cannot recognise
       // our own number in a sent transcript, which is why it is stored at link time.
       store.pni(),
-      (chatId, masterKey, revision) => titles?.seen(chatId, masterKey, revision),
+      (chatId, masterKey, revision) => {
+        // Remembered whatever `groupNames` says: the key is what a SEND needs (ADR 0024), and it
+        // is written inside the receiver's own processing, so the next commit carries it.
+        rememberGroupKey(store, chatId, masterKey);
+        titles?.seen(chatId, masterKey, revision);
+      },
     );
     const connector = this.options.connector?.(account) ?? liveConnector(createNet(lib), account);
     const receiver = new SignalReceiver(connector, decryptor, mapper, store, {
@@ -313,11 +397,7 @@ export class SignalBackend implements DeliveryBackend, SendBackend {
     });
     if (settings.groupNames) {
       const source: GroupNameSource =
-        this.options.groupNames?.(account, lib) ??
-        (() => {
-          const net = createNet(lib);
-          return new GroupNames({ lib, account, openChannel: () => groupsChannel(net, account) }).nameOf;
-        })();
+        this.options.groupNames?.(account, lib) ?? this.groupSource(lib, account).nameOf;
       titles = new GroupTitles(store, source, (work) => receiver.exclusive(work));
     }
     await receiver.start();
@@ -377,12 +457,14 @@ export class SignalBackend implements DeliveryBackend, SendBackend {
        */
       openSender: async (permit: SendPermit): Promise<MessageSender> => {
         const channel = await this.sendChannelFor(lib, account, permit);
+        const groups = this.groupSendFor(lib, account, channel.members);
         return new SignalSender(
           {
             lib,
             store,
             account,
             fetch: channel.fetch,
+            ...(groups ? { groups } : {}),
             ...(this.options.upload ? { upload: this.options.upload } : {}),
             onClose: () => channel.close(),
             exclusive: (send) =>

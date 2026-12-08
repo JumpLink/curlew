@@ -51,3 +51,17 @@ Off switch: `backends.signal.settings.groupNames: false`.
    with a locally derived key).
 3. Title decrypt, cache and refresh rule; the mapper keeps a group's title when a message has none.
 4. Live check against a real group from the self-account, counts and one title only (open until run).
+
+## The same read, for sending
+
+[ADR 0024](../adr/0024-signal-group-sending-uses-a-sender-key.md) added sending into a group, and
+it needs no second request: `GET /v2/groups` answers a `GroupResponse`, whose field 1 is the
+`Group` this page decrypts the title out of and whose field 2 is the group-send endorsements. So
+the one read above now yields three things — the title, the member list (`Group.members`, each
+member's id a `UuidCiphertext` only a member can decrypt), and the proof this account may write to
+those members. `GroupNames.membershipOf` is that read asked for all three; `nameOf` is unchanged.
+
+What the send half added on top: the group's master key is now remembered in the session file
+(`signal.groupkey`), because it is the one thing about a group that cannot be derived back from the
+chat id and every one of these reads is authenticated with it. The gates are unchanged — a send
+reaches the group service through this same `groups` phase.

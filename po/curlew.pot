@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-08 00:36+0100\n"
+"POT-Creation-Date: 2026-12-08 01:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2275,7 +2275,7 @@ msgid "Could not fetch the attachment: {error}"
 msgstr ""
 
 #: app/src/window/attachment-view.ts:184 app/src/window/attachment-view.ts:193
-#: app/src/window/conversation-list-model.ts:549
+#: app/src/window/conversation-list-model.ts:552
 #: app/src/window/conversation-model.ts:324
 #: app/src/window/conversation-model.ts:329
 msgid "Attachment"
@@ -2395,7 +2395,7 @@ msgid "The newest chat decides"
 msgstr ""
 
 #: app/src/window/contact-page.ts:264 app/src/window/contact-page.ts:279
-#: app/src/window/conversation-list-model.ts:490
+#: app/src/window/conversation-list-model.ts:493
 msgid "Automatic"
 msgstr ""
 
@@ -2510,8 +2510,8 @@ msgid "Yesterday"
 msgstr ""
 
 #: app/src/window/conversation-list-model.ts:277
-#: app/src/window/conversation-list-model.ts:759
-#: app/src/window/conversation-list-model.ts:1045
+#: app/src/window/conversation-list-model.ts:762
+#: app/src/window/conversation-list-model.ts:1048
 msgid "Note to self"
 msgstr ""
 
@@ -2525,86 +2525,82 @@ msgstr[1] ""
 msgid "Unnamed conversation"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:403
+#: app/src/window/conversation-list-model.ts:408
 msgid "Only via {protocol}, which has no address for this person"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:410
+#: app/src/window/conversation-list-model.ts:415
 msgid "Encrypted rooms are not supported yet"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:420
-msgid "Sending to Signal groups is not supported yet"
-msgstr ""
-
-#: app/src/window/conversation-list-model.ts:422
+#: app/src/window/conversation-list-model.ts:425
 msgid "This WhatsApp group is not ready to send to yet"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:424
+#: app/src/window/conversation-list-model.ts:427
 msgid "This Telegram chat is not ready to send to yet"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:428
+#: app/src/window/conversation-list-model.ts:431
 msgid "This XMPP room is not ready to send to yet"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:486
-#: app/src/window/conversation-list-model.ts:505
+#: app/src/window/conversation-list-model.ts:489
+#: app/src/window/conversation-list-model.ts:508
 msgid "Only via {protocol}"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:552
+#: app/src/window/conversation-list-model.ts:555
 msgid "You: {text}"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:554
+#: app/src/window/conversation-list-model.ts:557
 msgid "{name}: {text}"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:584
+#: app/src/window/conversation-list-model.ts:587
 msgid "Public room · {count} member"
 msgid_plural "Public room · {count} members"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/src/window/conversation-list-model.ts:585
+#: app/src/window/conversation-list-model.ts:588
 msgid "Room · {count} member"
 msgid_plural "Room · {count} members"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/src/window/conversation-list-model.ts:922
+#: app/src/window/conversation-list-model.ts:925
 msgid "Favourites"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:923
+#: app/src/window/conversation-list-model.ts:926
 #: app/src/window/conversation-list.ts:780
 msgid "Unread"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:924
+#: app/src/window/conversation-list-model.ts:927
 msgid "People"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:925
+#: app/src/window/conversation-list-model.ts:928
 msgid "Groups"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:965
+#: app/src/window/conversation-list-model.ts:968
 msgid "Muted"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:966
+#: app/src/window/conversation-list-model.ts:969
 msgid "Muted on {networks}"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:971
+#: app/src/window/conversation-list-model.ts:974
 #: app/src/window/conversation-list.ts:776
 msgid "Favourite"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:976
+#: app/src/window/conversation-list-model.ts:979
 msgid "{count} unread message"
 msgid_plural "{count} unread messages"
 msgstr[0] ""
@@ -3691,8 +3687,8 @@ msgid "marking mail as read is not available here"
 msgstr ""
 
 #: packages/imap/src/send.ts:86 packages/matrix/src/send.ts:442
-#: packages/signal/src/send.ts:536 packages/telegram/src/sender.ts:87
-#: packages/whatsapp/src/send.ts:451
+#: packages/signal/src/send.ts:642 packages/signal/src/send.ts:696
+#: packages/telegram/src/sender.ts:87 packages/whatsapp/src/send.ts:451
 msgid "sending to {address} is not granted for account {account}"
 msgstr ""
 
@@ -3912,7 +3908,7 @@ msgid ""
 "shorten it"
 msgstr ""
 
-#: packages/matrix/src/send.ts:600 packages/signal/src/send.ts:310
+#: packages/matrix/src/send.ts:600 packages/signal/src/send.ts:373
 #: packages/telegram/src/sender.ts:148 packages/whatsapp/src/send.ts:168
 #: packages/xmpp/src/messages.ts:53
 msgid "only your own messages can be changed — nothing was sent"
@@ -3945,12 +3941,70 @@ msgid ""
 "{announced}"
 msgstr ""
 
-#: packages/signal/src/backend.ts:141 packages/signal/src/backend.ts:198
+#: packages/signal/src/backend.ts:170 packages/signal/src/backend.ts:230
 msgid "no Signal session for {account} — {hint}"
 msgstr ""
 
-#: packages/signal/src/backend.ts:205
+#: packages/signal/src/backend.ts:238
 msgid "the Signal session {account} was never linked — {hint}"
+msgstr ""
+
+#: packages/signal/src/group-send.ts:164
+msgid "this Signal group lists nobody but you — nothing was sent"
+msgstr ""
+
+#: packages/signal/src/group-send.ts:183
+msgid ""
+"Signal kept disagreeing about the group members' devices — nothing was sent; "
+"try again, or send it from a Signal client"
+msgstr ""
+
+#: packages/signal/src/group-send.ts:196
+msgid ""
+"Signal refused the group send: this account may no longer be a member of the "
+"group — nothing was sent"
+msgstr ""
+
+#: packages/signal/src/group-send.ts:201
+msgid "Signal refused the group message ({status}) — nothing was sent"
+msgstr ""
+
+#: packages/signal/src/group-send.ts:310
+msgid "Signal lists no device for anyone in this group — nothing was sent"
+msgstr ""
+
+#: packages/signal/src/group-send.ts:331
+msgid ""
+"Signal reported a device mismatch ({status}) in a form curlew cannot read — "
+"nothing was sent"
+msgstr ""
+
+#: packages/signal/src/group-send.ts:349 packages/signal/src/send.ts:967
+msgid ""
+"Signal reported a device mismatch ({status}) without naming a device — "
+"nothing was sent"
+msgstr ""
+
+#: packages/signal/src/group-send.ts:433
+msgid ""
+"Signal issued no send authorisation for this group, so curlew cannot send "
+"into it — send it from a Signal client"
+msgstr ""
+
+#: packages/signal/src/group-send.ts:443
+msgid ""
+"a device of this group belongs to nobody the group lists — nothing was sent"
+msgstr ""
+
+#: packages/signal/src/group-send.ts:484
+msgid ""
+"Signal did not hand over a sending certificate ({status}) — nothing was sent"
+msgstr ""
+
+#: packages/signal/src/group-send.ts:499
+msgid ""
+"Signal answered the certificate request with something curlew cannot read — "
+"nothing was sent"
 msgstr ""
 
 #: packages/signal/src/lib.ts:33
@@ -4036,98 +4090,101 @@ msgstr ""
 msgid "Signal no longer knows this device (it was unlinked) — {hint}"
 msgstr ""
 
-#: packages/signal/src/send.ts:202
+#: packages/signal/src/send.ts:260
 msgid ""
 "a Signal message holds at most {max} bytes of text, this one has {bytes} — "
 "shorten it"
 msgstr ""
 
-#: packages/signal/src/send.ts:219
+#: packages/signal/src/send.ts:277
 msgid "Signal answered {what} with something that is not JSON"
 msgstr ""
 
-#: packages/signal/src/send.ts:290
+#: packages/signal/src/send.ts:353
 msgid "this account has no other Signal device to tell — nothing was sent"
 msgstr ""
 
-#: packages/signal/src/send.ts:340
+#: packages/signal/src/send.ts:403
 msgid "Signal needs the emoji being taken back — nothing was sent"
 msgstr ""
 
-#: packages/signal/src/send.ts:495
+#: packages/signal/src/send.ts:571
 msgid ""
 "the message was delivered, but this account's other devices were not told "
 "about it ({reason}) — it will not appear on the phone"
 msgstr ""
 
-#: packages/signal/src/send.ts:503
+#: packages/signal/src/send.ts:579
 msgid ""
 "a note to self is stored on this account's other devices, and this account "
 "has none — nothing was sent"
 msgstr ""
 
-#: packages/signal/src/send.ts:519
+#: packages/signal/src/send.ts:605
 msgid ""
-"curlew cannot send to a Signal group: a group message needs the member list "
-"and credentials from Signal's storage service, which curlew does not sync — "
-"send it from a Signal client"
+"curlew has no key for this Signal group: it only learns one from a message "
+"received in the group — nothing was sent"
 msgstr ""
 
-#: packages/signal/src/send.ts:528
+#: packages/signal/src/send.ts:613
+msgid ""
+"Signal lists nobody in this group, which is what it answers for a group this "
+"account has left — nothing was sent"
+msgstr ""
+
+#: packages/signal/src/send.ts:649
+msgid "this Signal connection cannot send into groups — nothing was sent"
+msgstr ""
+
+#: packages/signal/src/send.ts:688
 msgid ""
 "{address} is not a Signal account id — use the id `conversations_list` shows "
 "for the chat, not a phone number"
 msgstr ""
 
-#: packages/signal/src/send.ts:587
+#: packages/signal/src/send.ts:747
 msgid ""
 "Signal kept disagreeing about the recipient's devices — nothing was sent; "
 "try again, or send it from a Signal client"
 msgstr ""
 
-#: packages/signal/src/send.ts:596
+#: packages/signal/src/send.ts:756
 msgid ""
 "Signal refused this device (unauthorized) — nothing was sent; the device may "
 "be unlinked"
 msgstr ""
 
-#: packages/signal/src/send.ts:600
+#: packages/signal/src/send.ts:760
 msgid "Signal wants a rate-limit challenge answered — nothing was sent"
 msgstr ""
 
-#: packages/signal/src/send.ts:603
+#: packages/signal/src/send.ts:763
 msgid "Signal refused the message ({status}) — nothing was sent"
 msgstr ""
 
-#: packages/signal/src/send.ts:695
+#: packages/signal/src/send.ts:854
 msgid "Signal has no account {address} — nothing was sent"
 msgstr ""
 
-#: packages/signal/src/send.ts:700
+#: packages/signal/src/send.ts:858
 msgid ""
 "Signal did not hand over the keys for {address} ({status}) — nothing was sent"
 msgstr ""
 
-#: packages/signal/src/send.ts:718
+#: packages/signal/src/send.ts:876
 msgid "Signal lists no device for {address} — nothing was sent"
 msgstr ""
 
-#: packages/signal/src/send.ts:738
+#: packages/signal/src/send.ts:896
 msgid ""
 "a device of {address} publishes no usable keys, so curlew cannot start a "
 "session with it — nothing was sent"
 msgstr ""
 
-#: packages/signal/src/send.ts:784
+#: packages/signal/src/send.ts:942
 msgid ""
 "the safety number of {address} changed — nothing was sent; check it with "
 "them, then send again to accept the new one"
-msgstr ""
-
-#: packages/signal/src/send.ts:810
-msgid ""
-"Signal reported a device mismatch ({status}) without naming a device — "
-"nothing was sent"
 msgstr ""
 
 #: packages/signal/src/upload.ts:83

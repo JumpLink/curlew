@@ -19,8 +19,15 @@ import { SIGNAL_ROOT_CA_PEM, SIGNAL_SERVER_PUBLIC_PARAMS_BASE64, SIGNAL_STORAGE_
 import { type ChatFetch, GroupsViolation, storageRefusal } from './guard.ts';
 import type { SignalLib } from './lib.ts';
 import { basicAuth, USER_AGENT } from './net.ts';
-import { bytesField, decodeFields, numberField, stringField } from './proto.ts';
-import { type DeviceAccount, fromBase64, NS, type SignalProtocolStore } from './protocol-store.ts';
+import {
+  bytesField,
+  decodeFields,
+  type Fields,
+  numberField,
+  repeatedMessages,
+  stringField,
+} from './proto.ts';
+import { type DeviceAccount, fromBase64, NS, type SignalProtocolStore, toBase64 } from './protocol-store.ts';
 
 const DAY_SECONDS = 86_400;
 const MAX_TITLE_CHARS = 256;
@@ -31,6 +38,55 @@ export interface GroupName {
   title: string | null;
   /** The group's revision (`Group.version`). */
   revision: number | null;
+}
+
+/**
+ * The same read, as a SEND needs it: who is in the group and the proof this account may write to
+ * them (ADR 0024). It is one request — `GET /v2/groups` answers a `GroupResponse` whose second
+ * field is the endorsements — so sending costs the group service nothing a name does not.
+ */
+export interface GroupMembership extends GroupName {
+  /**
+   * Every full member's ACI, in the ORDER the group listed them. The order is load-bearing: the
+   * endorsements are issued in it, and reading them in another order fails verification.
+   *
+   * Empty for a group this account is not (or no longer) a member of — there is nothing it may
+   * read and nobody it may write to.
+   */
+  members: string[];
+  /**
+   * `GroupSendEndorsementsResponse` exactly as the group service issued it; null when it issued
+   * none (an older server). Without it a group send has no authorisation and is refused.
+   */
+  endorsements: Uint8Array | null;
+}
+
+/** Reads everything a send needs about one group from its master key — the seam a test replaces. */
+export type GroupMembershipSource = (masterKey: Uint8Array) => Promise<GroupMembership>;
+
+/**
+ * Remember the master key of a group a message named (ADR 0024).
+ *
+ * It is the one thing about a group that cannot be derived back from the chat id, and every read
+ * the group service answers — the name, the member list, the send endorsements — is authenticated
+ * by a presentation built from it. Without it stored, a group curlew has received in could still
+ * not be sent into after a restart. Written on every group message, which is why an unchanged key
+ * is not written again: a dirty key costs a disk write at the next commit.
+ */
+export function rememberGroupKey(store: SignalProtocolStore, chatId: string, masterKey: Uint8Array): void {
+  const value = toBase64(masterKey);
+  if (store.get(NS.groupKey, chatId) !== value) store.set(NS.groupKey, chatId, value);
+}
+
+/** The master key of a group curlew has seen a message in; null when it has seen none. */
+export function groupKeyOf(store: SignalProtocolStore, chatId: string): Uint8Array | null {
+  const stored = store.get(NS.groupKey, chatId);
+  if (!stored) return null;
+  try {
+    return fromBase64(stored);
+  } catch {
+    return null;
+  }
 }
 
 /** The storage host's answer. */
@@ -108,7 +164,9 @@ export interface GroupNamesOptions {
 
 interface DayCredential {
   day: number;
-  credential: ReturnType<InstanceType<SignalLib['zk']['ClientZkAuthOperations']>['receiveAuthCredentialWithPniAsServiceId']>;
+  credential: ReturnType<
+    InstanceType<SignalLib['zk']['ClientZkAuthOperations']>['receiveAuthCredentialWithPniAsServiceId']
+  >;
 }
 
 export class GroupNames {
@@ -163,8 +221,18 @@ export class GroupNames {
     return credential;
   }
 
-  /** The name of the group `masterKey` belongs to. */
-  readonly nameOf: GroupNameSource = async (masterKey) => {
+  /**
+   * One `GET /v2/groups` for the group `masterKey` belongs to: the group's own fields and, when
+   * the server issued them, the send endorsements next to them.
+   *
+   * Null for a group this account is not (or no longer) a member of — the server answers 403 and
+   * there is nothing it may read.
+   */
+  private async read(masterKey: Uint8Array): Promise<{
+    secret: InstanceType<SignalLib['zk']['GroupSecretParams']>;
+    group: Fields;
+    endorsements: Uint8Array | null;
+  } | null> {
     const { lib } = this.options;
     const credential = await this.credential();
     const secret = lib.zk.GroupSecretParams.deriveFromMasterKey(
@@ -182,35 +250,90 @@ export class GroupNames {
       ],
     });
     // 403: the account is not (or no longer) a member, so there is no name it may read.
-    if (response.status === 403) return { title: null, revision: null };
+    if (response.status === 403) return null;
     if (response.status === 401) {
       this.cached = null;
       throw new Error('the group service refused the credential');
     }
     if (response.status !== 200) throw new Error(`the group service answered ${response.status}`);
-    const group = groupOf(response.body);
+    return { secret, ...groupOf(response.body) };
+  }
+
+  /** The name of the group `masterKey` belongs to. */
+  readonly nameOf: GroupNameSource = async (masterKey) => {
+    const read = await this.read(masterKey);
+    if (!read) return { title: null, revision: null };
+    return this.titleOf(read.secret, read.group);
+  };
+
+  /**
+   * Who is in the group and the proof this account may write to them (ADR 0024) — the same read as
+   * `nameOf`, with the member list and the endorsements it also answers.
+   *
+   * A member's id is a `UuidCiphertext` encrypted to the group, so the list is readable only to a
+   * member: the ACIs come out of `decryptServiceId`, in the order the group listed them, because
+   * that is the order the endorsements were issued in. A PNI member (invited by phone number
+   * only, never accepted) is skipped — there is no ACI to start a session with.
+   */
+  readonly membershipOf: GroupMembershipSource = async (masterKey) => {
+    const { lib } = this.options;
+    const read = await this.read(masterKey);
+    if (!read) return { title: null, revision: null, members: [], endorsements: null };
+    const cipher = new lib.zk.ClientZkGroupCipher(read.secret);
+    const members: string[] = [];
+    for (const member of repeatedMessages(read.group, GROUP_MEMBERS_FIELD)) {
+      const id = bytesField(member, 1);
+      if (!id || id.length === 0) continue;
+      let serviceId;
+      try {
+        serviceId = cipher.decryptServiceId(new lib.zk.UuidCiphertext(id as Uint8Array<ArrayBuffer>));
+      } catch {
+        // A member this account cannot decrypt is one it cannot write to either; the send refuses
+        // below rather than going out to a list that is quietly short.
+        throw new Error("the group service listed a member this account's key cannot read");
+      }
+      if (!(serviceId instanceof lib.core.Aci)) continue;
+      members.push(serviceId.getRawUuid());
+    }
+    return { ...this.titleOf(read.secret, read.group), members, endorsements: read.endorsements };
+  };
+
+  /** The decrypted title and the revision of one `Group` message. */
+  private titleOf(secret: InstanceType<SignalLib['zk']['GroupSecretParams']>, group: Fields): GroupName {
+    const { lib } = this.options;
     const sealed = bytesField(group, 2);
     const revision = numberField(group, 6);
     if (!sealed || sealed.length === 0) return { title: null, revision };
-    const blob = decodeFields(new lib.zk.ClientZkGroupCipher(secret).decryptBlob(sealed as Uint8Array<ArrayBuffer>));
+    const blob = decodeFields(
+      new lib.zk.ClientZkGroupCipher(secret).decryptBlob(sealed as Uint8Array<ArrayBuffer>),
+    );
     const title = stringField(blob, 1)?.trim().slice(0, MAX_TITLE_CHARS) || null;
     return { title, revision };
-  };
+  }
 }
 
-/** `GroupResponse` wraps the `Group` in field 1; a bare `Group` carries its public key there. */
-function groupOf(body: Uint8Array): ReturnType<typeof decodeFields> {
+/** `Group.members` — the full members, each with an encrypted user id in its own field 1. */
+const GROUP_MEMBERS_FIELD = 7;
+
+/**
+ * `GroupResponse` wraps the `Group` in field 1 and the send endorsements in field 2; a bare
+ * `Group` carries its public key in field 1 and has no endorsements at all.
+ */
+function groupOf(body: Uint8Array): { group: Fields; endorsements: Uint8Array | null } {
   const outer = decodeFields(body);
   const inner = bytesField(outer, 1);
   if (inner) {
     try {
       const fields = decodeFields(inner);
-      if (fields.has(2) || fields.has(6)) return fields;
+      if (fields.has(2) || fields.has(6)) {
+        const endorsements = bytesField(outer, 2);
+        return { group: fields, endorsements: endorsements?.length ? endorsements : null };
+      }
     } catch {
       // A public key is not a message: this is a bare `Group`.
     }
   }
-  return outer;
+  return { group: outer, endorsements: null };
 }
 
 function withDeadline<T>(work: Promise<T>, ms: number): Promise<T> {
