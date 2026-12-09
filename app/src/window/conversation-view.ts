@@ -2,6 +2,7 @@
 
 import Adw from 'gi://Adw?version=1';
 import Gdk from 'gi://Gdk?version=4.0';
+import Gio from 'gi://Gio?version=2.0';
 import GLib from 'gi://GLib?version=2.0';
 import GObject from 'gi://GObject?version=2.0';
 import Gtk from 'gi://Gtk?version=4.0';
@@ -77,7 +78,8 @@ import { isStickerOnly, leadsWithMedia, shownAttachments, type AttachmentKind } 
 import { hasRichText, richMarkup } from './rich-text-model.ts';
 import type { AttachmentSource } from './attachment-store.ts';
 import { fadedOverlay } from './fade-bin.ts';
-import { bubbleMenuEntries } from './bubble-menu-model.ts';
+import { bubbleMenuEntries, type BubbleMenuEntry } from './bubble-menu-model.ts';
+import { prielKit } from './priel.ts';
 import {
   pendingClientId,
   pendingRow,
@@ -1097,8 +1099,16 @@ export function createConversationView(
     return transcriptBlock(job);
   };
 
-  const attachBubbleActions = (card: Gtk.Box, message: ShownMessage, showReactions: () => void): void => {
-    const open = (gesture: Gtk.Gesture | null, x: number, y: number): void => {
+  interface BubbleChoices {
+    handle: MessageHandle<ProtocolChoice> | null;
+    entries: (BubbleMenuEntry & { label: string; action: () => void })[];
+  }
+
+  // Returns the widget that goes into the column: the card itself, or Priel's context bin around it.
+  const attachBubbleActions = (card: Gtk.Box, message: ShownMessage, showReactions: () => void): Gtk.Widget => {
+    // What this bubble offers right now; null when nothing applies. Read at every opening, never
+    // cached, because the composer, the pending sends and the edit window change under a bubble.
+    const choices = (): BubbleChoices | null => {
       const usable = composer.get_visible() && !composerBlocked;
       // A send of this window's own: there is no message on any network to reply to, react to or
       // edit, so the menu offers only what applies to a send that failed (ADR 0021 §5). While it
@@ -1115,26 +1125,7 @@ export function createConversationView(
       const retry = ownSend?.state === 'failed' ? ownSend.clientId : null;
       const text = message.bodyText?.trim() ?? '';
       if (!draft && !handle && !editHandle && !deleteHandle && !retry && !text && !canTranscribe(message))
-        return;
-      gesture?.set_state(Gtk.EventSequenceState.CLAIMED);
-      const box = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
-      const popover = new Gtk.Popover({ autohide: true, hasArrow: false, child: box });
-      if (handle) {
-        const emojis = new Gtk.Box({ spacing: 2, halign: Gtk.Align.CENTER });
-        const own = message.reactions?.find((r) => r.own)?.emoji;
-        for (const emoji of QUICK_REACTIONS) {
-          const button = new Gtk.Button({ label: emoji });
-          button.add_css_class('flat');
-          if (emoji === own) button.add_css_class('accent');
-          button.update_property([Gtk.AccessibleProperty.LABEL], [emoji]);
-          button.connect('clicked', () => {
-            popover.popdown();
-            react(message, handle, emoji, showReactions);
-          });
-          emojis.append(button);
-        }
-        box.append(emojis);
-      }
+        return null;
       const run: Record<string, [string, () => void]> = {
         reply: [_('Reply'), () => draft && startReply(draft)],
         edit: [_('Edit'), () => editHandle && startEdit(message, editHandle)],
@@ -1155,15 +1146,111 @@ export function createConversationView(
         transcribe: canTranscribe(message),
       }).map((entry) => {
         const [label, action] = run[entry.id]!;
-        return {
-          ...entry,
-          label,
-          run: () => {
-            popover.popdown();
-            action();
-          },
-        };
+        return { ...entry, label, action };
       });
+      return { handle, entries };
+    };
+
+    // With Priel the bin owns the gestures and the keys; the menu is a GMenuModel whose actions
+    // find their data in `current`, which `setup-menu` refreshes before every opening.
+    const newBin = prielKit()?.newContextBin ?? null;
+    const first = newBin ? choices() : null;
+    if (newBin && first) {
+      let current: BubbleChoices | null = first;
+      const group = new Gio.SimpleActionGroup();
+      const addAction = (
+        name: string,
+        activate: (parameter: GLib.Variant | null) => void,
+        parameterType: GLib.VariantType | null = null,
+      ): void => {
+        const action = new Gio.SimpleAction({ name, parameterType });
+        action.connect('activate', (_action: Gio.SimpleAction, parameter: GLib.Variant | null) =>
+          activate(parameter),
+        );
+        group.add_action(action);
+      };
+      addAction(
+        'react',
+        (parameter) => {
+          const handle = current?.handle;
+          if (handle && parameter) react(message, handle, String(parameter.deepUnpack()), showReactions);
+        },
+        GLib.VariantType.new('s'),
+      );
+      const sync = (found: BubbleChoices): void => {
+        for (const { id } of found.entries) {
+          if (!group.lookup_action(id)) {
+            addAction(id, () => current?.entries.find((entry) => entry.id === id)?.action());
+          }
+        }
+      };
+      const menuOf = (found: BubbleChoices): Gio.Menu => {
+        const menu = new Gio.Menu();
+        if (found.handle) {
+          const emojis = new Gio.Menu();
+          for (const emoji of QUICK_REACTIONS) {
+            const item = Gio.MenuItem.new(emoji, null);
+            item.set_action_and_target_value('bubble.react', GLib.Variant.new_string(emoji));
+            emojis.append_item(item);
+          }
+          const section = Gio.MenuItem.new_section(null, emojis);
+          section.set_attribute_value('display-hint', GLib.Variant.new_string('horizontal-buttons'));
+          menu.append_item(section);
+        }
+        if (found.entries.length > 0) {
+          const list = new Gio.Menu();
+          for (const entry of found.entries) {
+            const item = Gio.MenuItem.new(entry.label, `bubble.${entry.id}`);
+            item.set_icon(Gio.ThemedIcon.new(entry.icon));
+            list.append_item(item);
+          }
+          menu.append_section(null, list);
+        }
+        return menu;
+      };
+      sync(first);
+      const bin = newBin(card, menuOf(first));
+      bin.insert_action_group('bubble', group);
+      bin.onSetupMenu(() => {
+        current = choices();
+        if (current) sync(current);
+        bin.menuModel = current ? menuOf(current) : new Gio.Menu();
+      });
+      openNewestBubble = () => timed('open bubble menu', () => bin.popup());
+      guardTouchSelection(card);
+      return bin;
+    }
+
+    const open = (gesture: Gtk.Gesture | null, x: number, y: number): void => {
+      const found = choices();
+      if (!found) return;
+      gesture?.set_state(Gtk.EventSequenceState.CLAIMED);
+      const box = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
+      const popover = new Gtk.Popover({ autohide: true, hasArrow: false, child: box });
+      const handle = found.handle;
+      if (handle) {
+        const emojis = new Gtk.Box({ spacing: 2, halign: Gtk.Align.CENTER });
+        const own = message.reactions?.find((r) => r.own)?.emoji;
+        for (const emoji of QUICK_REACTIONS) {
+          const button = new Gtk.Button({ label: emoji });
+          button.add_css_class('flat');
+          if (emoji === own) button.add_css_class('accent');
+          button.update_property([Gtk.AccessibleProperty.LABEL], [emoji]);
+          button.connect('clicked', () => {
+            popover.popdown();
+            react(message, handle, emoji, showReactions);
+          });
+          emojis.append(button);
+        }
+        box.append(emojis);
+      }
+      const entries = found.entries.map((entry) => ({
+        ...entry,
+        run: () => {
+          popover.popdown();
+          entry.action();
+        },
+      }));
       if (entries.length > 0) box.append(bubbleActionRow(entries));
       popover.set_parent(card);
       const spot = new Gdk.Rectangle({ x: Math.round(x), y: Math.round(y), width: 1, height: 1 });
@@ -1195,6 +1282,7 @@ export function createConversationView(
     card.add_controller(longPress);
     card.add_controller(click);
     guardTouchSelection(card);
+    return card;
   };
 
   // The emoji under a bubble, wrapping; the person's own is tinted with the accent colour.
@@ -1273,7 +1361,7 @@ export function createConversationView(
       reactions.set_visible(chips.length > 0);
       if (chips.length > 0) reactions.append(reactionRow(message, chips, showReactions));
     };
-    attachBubbleActions(card, message, showReactions);
+    const holder = attachBubbleActions(card, message, showReactions);
     const senderBox = sender !== undefined ? senderHeading(sender, message) : null;
     if (senderBox) bubble.append(senderBox);
     const heading = subject ? subjectHeading(subject) : null;
@@ -1388,10 +1476,11 @@ export function createConversationView(
     // people know, so the bubble holds only the message and its time.
     const column = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 2 });
     card.set_halign(side);
+    holder.set_halign(side);
     reactions.set_halign(side);
     reactions.set_margin_start(8);
     reactions.set_margin_end(8);
-    column.append(card);
+    column.append(holder);
     column.append(reactions);
     const clamp = new Adw.Clamp({ maximumSize: 560, tighteningThreshold: 560, child: column });
     row.set_child(clamp);
