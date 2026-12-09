@@ -104,6 +104,14 @@
           "prebuilds/priel-linux-arm64"
         ]
       },
+      "depends": {
+        "deb": [
+          "gir1.2-adw-1"
+        ],
+        "rpm": [
+          "libadwaita"
+        ]
+      },
       "typelibPackages": {
         "Xdp-1.0": {
           "deb": "gir1.2-xdp-1.0",
