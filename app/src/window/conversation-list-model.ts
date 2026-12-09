@@ -1083,3 +1083,19 @@ export function entryRowKey(
 export function sectionRowKey(section: Section, collapsed: boolean): string {
   return [section.id, section.title, String(section.unread), collapsed ? 'shut' : ''].join('\u0000');
 }
+
+export type RowAction = 'select' | 'read' | 'unread' | 'favourite' | 'unfavourite' | 'mute' | 'unmute';
+
+/** What the row's context menu offers, in order; a label and the action it runs on the conversation. */
+export function rowMenuItems(entry: ListEntry): Array<{ action: RowAction; label: string }> {
+  return [
+    { action: 'select', label: _('Select') },
+    entry.unread > 0
+      ? { action: 'read', label: _('Mark as Read') }
+      : { action: 'unread', label: _('Mark as Unread') },
+    entry.favourite === true
+      ? { action: 'unfavourite', label: _('Remove from Favourites') }
+      : { action: 'favourite', label: _('Add to Favourites') },
+    muteView(entry).all ? { action: 'unmute', label: _('Unmute') } : { action: 'mute', label: _('Mute') },
+  ];
+}

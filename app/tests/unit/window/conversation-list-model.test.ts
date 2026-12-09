@@ -46,6 +46,7 @@ import {
   shellBadgeCount,
   entryRowKey,
   sectionRowKey,
+  rowMenuItems,
 } from '../../../src/window/conversation-list-model.ts';
 
 // Synthetic conversations only.
@@ -1223,5 +1224,26 @@ export default async () => {
         expect(sectionRowKey({ ...section, unread: 3 }, false)).not.toBe(sectionRowKey(section, false));
       });
     });
+
+  describe('row menu', () => {
+    const actions = (over: Partial<ListEntry>) =>
+      rowMenuItems(entry({ id: 'a', ...over })).map((item) => item.action);
+
+    it('offers read for an unread chat and unread for a read one', () => {
+      expect(actions({ unread: 2 })).toContain('read');
+      expect(actions({ unread: 0 })).toContain('unread');
+    });
+
+    it('offers the opposite of the favourite and mute state', () => {
+      expect(actions({ favourite: true })).toContain('unfavourite');
+      expect(actions({})).toContain('favourite');
+      expect(actions({ muted: true })).toContain('unmute');
+      expect(actions({})).toContain('mute');
+    });
+
+    it('always starts with select', () => {
+      expect(actions({})[0]).toBe('select');
+    });
+  });
   });
 };
