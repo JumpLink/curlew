@@ -13,7 +13,7 @@
 
 import GLib from 'gi://GLib?version=2.0';
 import Gio from 'gi://Gio?version=2.0';
-import { _, fmt } from '@curlew/protocol';
+import { _, _n, fmt } from '@curlew/protocol';
 import type { PromptChoice, PromptUi } from '../access-broker.ts';
 import { ACCESS_PROMPT_TIMEOUT_MS, type AccessAsk } from '../access.ts';
 import { sanitizeName } from './contact-name.ts';
@@ -35,6 +35,33 @@ const ACTION_CHOICES: Record<string, PromptChoice> = {
 
 /** What the notification says, in the person's language. Exported for the tests. */
 export function promptText(ask: AccessAsk, name?: string): { summary: string; body: string } {
+  if (ask.contacts !== undefined && ask.kind === 'read') {
+    const count = ask.contacts.length;
+    const title = sanitizeName(ask.title);
+    const values = { count: String(count), account: ask.account, title: title ?? '' };
+    const head =
+      title === undefined
+        ? fmt(
+            _n(
+              'Messages of a group with {count} member without a rule ({account}).',
+              'Messages of a group with {count} members without a rule ({account}).',
+              count,
+            ),
+            values,
+          )
+        : fmt(
+            _n(
+              'Messages of the group “{title}” — {count} member without a rule ({account}).',
+              'Messages of the group “{title}” — {count} members without a rule ({account}).',
+              count,
+            ),
+            values,
+          );
+    return {
+      summary: _('An agent wants to read a group'),
+      body: `${head}\n${_('One answer applies to all of them.')}`,
+    };
+  }
   const address = ask.contact === undefined ? ask.account : ask.contact;
   // `name` is the daemon's own lookup, never a field of the request (an agent could mislead).
   const shown = sanitizeName(name);

@@ -48,8 +48,21 @@ interface Pending {
   reply: Promise<AccessReply>;
 }
 
-function scopeKey(session: string, ask: Pick<AccessAsk, 'account' | 'contact' | 'kind'>): string {
-  return JSON.stringify([session, ask.account, ask.contact ?? null, ask.kind]);
+function scopeKey(
+  session: string,
+  ask: Pick<AccessAsk, 'account' | 'contact' | 'contacts' | 'kind'>,
+): string {
+  return JSON.stringify([
+    session,
+    ask.account,
+    ask.contacts ? [...ask.contacts].sort() : (ask.contact ?? null),
+    ask.kind,
+  ]);
+}
+
+/** The scopes a request names: its members, or the one contact (absent = the account). */
+function scopesOf(ask: AccessAsk): Array<string | undefined> {
+  return ask.contacts ?? [ask.contact];
 }
 
 export class AccessBroker {
@@ -78,12 +91,19 @@ export class AccessBroker {
   /** Answer one request: from the policy and session grants, or by asking. */
   async request(ask: AccessAsk): Promise<AccessReply> {
     this.grants = expireTemporaryGrants(this.grants, this.now());
-    const resolution = resolve(this.options.policy(), {
-      account: ask.account,
-      contact: ask.contact,
-      kind: ask.kind,
-      temporary: { grants: this.grants, session: ask.session, now: this.now() },
-    });
+    // A group request is settled per member: one `deny` refuses all, and it asks only while one still asks.
+    const resolutions = scopesOf(ask).map((contact) =>
+      resolve(this.options.policy(), {
+        account: ask.account,
+        contact,
+        kind: ask.kind,
+        temporary: { grants: this.grants, session: ask.session, now: this.now() },
+      }),
+    );
+    const resolution =
+      resolutions.find((r) => r.mode === 'deny') ??
+      resolutions.find((r) => r.mode === 'ask') ??
+      resolutions[0];
     // A request with files reaches here only when the caller found no reason to skip the question
     // (`confirmFiles`), so a session grant must not skip it either, unless the person allowed files
     // unasked.
@@ -156,12 +176,14 @@ export class AccessBroker {
       case 'session':
         // A one-shot caller has no session to remember: its grant would end with the call.
         if (!ask.oneShot) {
-          this.grants = addTemporaryGrant(this.grants, {
-            account: ask.account,
-            ...(ask.contact === undefined ? {} : { contact: ask.contact }),
-            kind: ask.kind,
-            session: ask.session,
-          });
+          for (const contact of scopesOf(ask)) {
+            this.grants = addTemporaryGrant(this.grants, {
+              account: ask.account,
+              ...(contact === undefined ? {} : { contact }),
+              kind: ask.kind,
+              session: ask.session,
+            });
+          }
         }
         outcome('allowed for the session');
         return { allowed: true, reason: ask.oneShot ? 'once' : 'session' };

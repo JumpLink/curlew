@@ -119,6 +119,7 @@ export async function conversationsShow(params: ConversationShowParams): Promise
         params.agent,
         conversation.accountId,
         conversation.participants.map((p) => p.addresses.map((a) => a.value)),
+        { title: conversation.title },
       );
     }
     const messages: ShownConversationMessage[] = found.messages.map((message) => {

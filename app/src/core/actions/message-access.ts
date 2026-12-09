@@ -60,7 +60,7 @@ export async function mailContacts(
 
 /**
  * Require read access to the bodies of a chat or room, for every participant but the account
- * itself. A room id may not be among the participants, so a rule written for a room's address may
+ * itself, asking ONCE for the whole set (`title` names the conversation in the prompt). A room id may not be among the participants, so a rule written for a room's address may
  * not match here — the rules of its members do.
  *
  * A participant is one person with several addresses (the same human on Telegram and Signal).
@@ -72,6 +72,7 @@ export async function requireParticipantsRead(
   agent: AgentAccess,
   account: string,
   participants: readonly (string | readonly string[])[],
+  options: { title?: string | null } = {},
 ): Promise<void> {
   const isSelfAddress = selfChecker(config, agent);
   const others: string[] = [];
@@ -82,7 +83,7 @@ export async function requireParticipantsRead(
   }
   // Only the account owner is in it (Saved Messages, a room of one): nobody else's words to guard.
   if (participants.length > 0 && others.length === 0) return;
-  await requireAgentAccess(config, agent, account, others, 'read');
+  await requireAgentAccess(config, agent, account, others, 'read', { title: options.title || undefined });
 }
 
 /** Require read access to a fetched mail message: to its sender, or to all its recipients when the account sent it. */

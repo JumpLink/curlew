@@ -71,6 +71,62 @@ const tick = (): Promise<void> => new Promise((done) => setTimeout(done, 0));
 
 export default async () => {
   await describe('AccessBroker', async () => {
+    await it('answers a group request with one prompt, and a session grant covers every member', async () => {
+      const members = ['m1@example.org', 'm2@example.org', 'm3@example.org'];
+      const { broker, shown } = rig(['session']);
+      const group = ask({ kind: 'read', contact: undefined, contacts: members, title: 'Book club' });
+      expect((await broker.request(group)).allowed).toBe(true);
+      expect(shown.length).toBe(1);
+      expect(broker.temporaryGrants.length).toBe(3);
+      expect((await broker.request(group)).allowed).toBe(true);
+      expect((await broker.request(ask({ kind: 'read', contact: members[1] }))).allowed).toBe(true);
+      expect(shown.length).toBe(1);
+    });
+
+    await it('writes a rule per member for Always on a group', async () => {
+      const members = ['m1@example.org', 'm2@example.org'];
+      const { broker, rulesAdded } = rig(['always']);
+      const reply = await broker.request(ask({ kind: 'read', contact: undefined, contacts: members }));
+      expect(reply.allowed).toBe(true);
+      expect(rulesAdded.length).toBe(1);
+      expect(rulesAdded[0].contacts).toEqualArray(members);
+    });
+
+    await it('remembers a Deny of a group for the session', async () => {
+      const members = ['m1@example.org', 'm2@example.org'];
+      const { broker, shown } = rig(['deny']);
+      const group = ask({ kind: 'read', contact: undefined, contacts: members });
+      expect((await broker.request(group)).allowed).toBe(false);
+      expect((await broker.request(group)).allowed).toBe(false);
+      expect(shown.length).toBe(1);
+    });
+
+    await it('names the group and its size in the prompt, never a member', () => {
+      const members = ['m1@example.org', 'm2@example.org', 'm3@example.org'];
+      const { summary, body } = promptText(
+        ask({ kind: 'read', contact: undefined, contacts: members, title: 'Book club' }),
+      );
+      expect(summary.length > 0).toBe(true);
+      expect(body.includes('Book club')).toBe(true);
+      expect(body.includes('3')).toBe(true);
+      expect(members.some((m) => body.includes(m))).toBe(false);
+    });
+
+    await it('reads a group request off the wire and refuses a malformed one', () => {
+      const wire = (extra: object) =>
+        JSON.stringify({ v: DAEMON_WIRE_VERSION, account: ACC, session: 's', kind: 'read', ...extra });
+      expect(parseDaemonAccessRequest(wire({ contacts: ['a', 'b'], title: 'T' })).contacts?.length).toBe(2);
+      for (const bad of [{ contacts: ['a'] }, { contacts: 'ab' }, { contacts: ['a', 'b'], contact: 'a' }]) {
+        let failed = false;
+        try {
+          parseDaemonAccessRequest(wire(bad));
+        } catch {
+          failed = true;
+        }
+        expect(failed).toBe(true);
+      }
+    });
+
     await it('answers from the policy without a prompt', async () => {
       const { broker, shown } = rig([], [{ account: ACC, contact: FRIEND, write: 'allow' }]);
       const reply = await broker.request(ask());

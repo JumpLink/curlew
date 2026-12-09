@@ -159,6 +159,61 @@ export default async () => {
     });
   });
 
+  await describe('requireAccessAll for a group', async () => {
+    const MEMBERS = ['m1@example.org', 'm2@example.org', 'm3@example.org'];
+
+    await it('asks once for three unknown members and names the group', async () => {
+      const { gate, asked } = rig([], { allowed: true, reason: 'once' });
+      await requireAccessAll(gate, ACC, MEMBERS, 'read', { title: 'Book club' });
+      expect(asked.length).toBe(1);
+      expect(asked[0].contacts).toEqualArray(MEMBERS);
+      expect(asked[0].title).toBe('Book club');
+    });
+
+    await it('asks only for the members without a rule', async () => {
+      const { gate, asked } = rig([{ account: ACC, contact: MEMBERS[0], read: 'allow' }], {
+        allowed: true,
+        reason: 'once',
+      });
+      await requireAccessAll(gate, ACC, MEMBERS, 'read');
+      expect(asked.length).toBe(1);
+      expect(asked[0].contacts).toEqualArray([MEMBERS[1], MEMBERS[2]]);
+    });
+
+    await it('does not ask when every member is allowed', async () => {
+      const { gate, asked } = rig([{ account: ACC, read: 'allow' }]);
+      await requireAccessAll(gate, ACC, MEMBERS, 'read');
+      expect(asked.length).toBe(0);
+    });
+
+    await it('refuses a denied member before any prompt, without leaking an address', async () => {
+      const { gate, asked } = rig([{ account: ACC, contact: MEMBERS[2], read: 'deny' }]);
+      const error = await refusal(requireAccessAll(gate, ACC, MEMBERS, 'read', { title: 'Book club' }));
+      expect(asked.length).toBe(0);
+      expect(error.message.includes('Book club')).toBe(true);
+      expect(error.message.includes('m3@example.org')).toBe(false);
+    });
+
+    await it('refuses once on a Deny, naming the group and no member', async () => {
+      const { gate, asked } = rig([], { allowed: false, reason: 'denied' });
+      const error = await refusal(requireAccessAll(gate, ACC, MEMBERS, 'read', { title: 'Book club' }));
+      expect(asked.length).toBe(1);
+      expect(error.reason).toBe('denied');
+      expect(error.message.includes('Book club')).toBe(true);
+      expect(MEMBERS.some((m) => error.message.includes(m))).toBe(false);
+    });
+
+    await it('keeps the timeout semantics', async () => {
+      const { gate } = rig([], { allowed: false, reason: 'timeout' });
+      expect((await refusal(requireAccessAll(gate, ACC, MEMBERS, 'read'))).reason).toBe('timeout');
+    });
+
+    await it('writes one rule per member for Always', async () => {
+      const config = withAllowRule(defaultConfig(), { account: ACC, contacts: MEMBERS, kind: 'read' });
+      expect(config.agentAccess.rules.map((r) => r.contact)).toEqualArray(MEMBERS);
+    });
+  });
+
   await describe('filterByAccess', async () => {
     const hits = [
       { id: 1, account: ACC, contacts: [FRIEND] },

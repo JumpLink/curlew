@@ -13,6 +13,7 @@ import {
   type AccessGate,
   type AccessPort,
   type AgentFrontend,
+  type RequireAllOptions,
   filterByAccess,
   requireAccess,
   requireAccessAll,
@@ -59,8 +60,9 @@ export async function requireAgentAccess(
   account: string,
   contacts: readonly string[],
   kind: Kind,
+  options?: RequireAllOptions,
 ): Promise<void> {
-  await requireAccessAll(agentGate(config, agent), account, contacts, kind);
+  await requireAccessAll(agentGate(config, agent), account, contacts, kind, options);
 }
 
 export { filterByAccess, requireAccess };
