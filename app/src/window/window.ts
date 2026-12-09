@@ -665,6 +665,7 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
       }
     },
     review: () => review(),
+    refresh: () => refresh(),
     compose: () => startConversation(),
     searchText: (text) => searchConversationText(text),
     searchChanged: (text) => {

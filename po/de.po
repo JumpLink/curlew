@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-09 22:32+0100\n"
+"POT-Creation-Date: 2026-12-10 00:02+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -2088,8 +2088,8 @@ msgstr "Dieses Konto pausieren?"
 #: app/src/window/account-remove-model.ts:37
 #: app/src/window/account-remove-model.ts:71
 #: app/src/window/agent-access-page.ts:233
-#: app/src/window/conversation-list.ts:710
-#: app/src/window/conversation-list.ts:875
+#: app/src/window/conversation-list.ts:742
+#: app/src/window/conversation-list.ts:933
 #: app/src/window/conversation-view.ts:1016 app/src/window/protocols-page.ts:66
 #: app/src/window/protocols-page.ts:142 app/src/window/transcribe-ui.ts:23
 msgid "Cancel"
@@ -2321,7 +2321,7 @@ msgstr ""
 msgid "Start"
 msgstr "Starten"
 
-#: app/src/window/accounts-page.ts:199 app/src/window/conversation-list.ts:462
+#: app/src/window/accounts-page.ts:199 app/src/window/conversation-list.ts:477
 #: app/src/window/protocols-page.ts:248 app/src/window/welcome-model.ts:102
 #: app/src/window/welcome.ts:153
 msgid "Protocols"
@@ -2766,7 +2766,7 @@ msgstr "Automatisch"
 msgid "Picture"
 msgstr "Bild"
 
-#: app/src/window/contact-page.ts:315 app/src/window/conversation-list.ts:737
+#: app/src/window/contact-page.ts:315 app/src/window/conversation-list.ts:769
 msgid "Separate"
 msgstr "Trennen"
 
@@ -2934,7 +2934,7 @@ msgid "Favourites"
 msgstr "Favoriten"
 
 #: app/src/window/conversation-list-model.ts:922
-#: app/src/window/conversation-list.ts:780
+#: app/src/window/conversation-list.ts:812
 msgid "Unread"
 msgstr "Ungelesen"
 
@@ -2955,7 +2955,7 @@ msgid "Muted on {networks}"
 msgstr "Stummgeschaltet auf {networks}"
 
 #: app/src/window/conversation-list-model.ts:970
-#: app/src/window/conversation-list.ts:776
+#: app/src/window/conversation-list.ts:808
 msgid "Favourite"
 msgstr "Favorit"
 
@@ -2965,53 +2965,89 @@ msgid_plural "{count} unread messages"
 msgstr[0] "{count} ungelesene Nachricht"
 msgstr[1] "{count} ungelesene Nachrichten"
 
-#: app/src/window/conversation-list.ts:322
+#: app/src/window/conversation-list-model.ts:1092
+msgid "Select"
+msgstr "Auswählen"
+
+#: app/src/window/conversation-list-model.ts:1094
+#: app/src/window/conversation-list.ts:811
+msgid "Mark as Read"
+msgstr "Als gelesen markieren"
+
+#: app/src/window/conversation-list-model.ts:1095
+#: app/src/window/conversation-list.ts:812
+msgid "Mark as Unread"
+msgstr "Als ungelesen markieren"
+
+#: app/src/window/conversation-list-model.ts:1097
+#: app/src/window/conversation-list.ts:809
+msgid "Remove from Favourites"
+msgstr "Aus Favoriten entfernen"
+
+#: app/src/window/conversation-list-model.ts:1098
+#: app/src/window/conversation-list.ts:808
+msgid "Add to Favourites"
+msgstr "Zu Favoriten hinzufügen"
+
+#: app/src/window/conversation-list-model.ts:1099
+#: app/src/window/conversation-list.ts:806
+msgid "Unmute"
+msgstr "Stummschaltung aufheben"
+
+#: app/src/window/conversation-list-model.ts:1099
+#: app/src/window/conversation-list.ts:776
+#: app/src/window/conversation-list.ts:781
+#: app/src/window/conversation-list.ts:786
+msgid "Mute"
+msgstr "Stummschalten"
+
+#: app/src/window/conversation-list.ts:334
 msgid "Add an account"
 msgstr "Konto hinzufügen"
 
-#: app/src/window/conversation-list.ts:334
+#: app/src/window/conversation-list.ts:349
 msgid "Loading conversations"
 msgstr "Unterhaltungen werden geladen"
 
-#: app/src/window/conversation-list.ts:336
-#: app/src/window/conversation-list.ts:337
+#: app/src/window/conversation-list.ts:351
+#: app/src/window/conversation-list.ts:352
 msgid "Search conversations"
 msgstr "Unterhaltungen durchsuchen"
 
-#: app/src/window/conversation-list.ts:341
+#: app/src/window/conversation-list.ts:356
 msgid "Everything"
 msgstr "Alles"
 
-#: app/src/window/conversation-list.ts:342
+#: app/src/window/conversation-list.ts:357
 msgid "Names and numbers"
 msgstr "Namen und Nummern"
 
-#: app/src/window/conversation-list.ts:343
+#: app/src/window/conversation-list.ts:358
 msgid "Messages"
 msgstr "Nachrichten"
 
-#: app/src/window/conversation-list.ts:347
-#: app/src/window/conversation-list.ts:351
+#: app/src/window/conversation-list.ts:362
+#: app/src/window/conversation-list.ts:366
 msgid "Search in"
 msgstr "Suchen in"
 
-#: app/src/window/conversation-list.ts:372
+#: app/src/window/conversation-list.ts:387
 msgid "Filter conversations"
 msgstr "Unterhaltungen filtern"
 
-#: app/src/window/conversation-list.ts:485
+#: app/src/window/conversation-list.ts:500
 msgid "Clear filters"
 msgstr "Filter zurücksetzen"
 
-#: app/src/window/conversation-list.ts:527
+#: app/src/window/conversation-list.ts:542
 msgid "No conversations yet"
 msgstr "Noch keine Unterhaltungen"
 
-#: app/src/window/conversation-list.ts:527
+#: app/src/window/conversation-list.ts:542
 msgid "No matches"
 msgstr "Keine Treffer"
 
-#: app/src/window/conversation-list.ts:529
+#: app/src/window/conversation-list.ts:544
 msgid ""
 "Conversations appear here once an account is added and its messages have "
 "arrived."
@@ -3019,86 +3055,60 @@ msgstr ""
 "Unterhaltungen erscheinen hier, sobald ein Konto hinzugefügt wurde und seine "
 "Nachrichten angekommen sind."
 
-#: app/src/window/conversation-list.ts:535
+#: app/src/window/conversation-list.ts:550
 msgid "Nothing fits the search and filters."
 msgstr "Nichts passt zur Suche und den Filtern."
 
-#: app/src/window/conversation-list.ts:687
+#: app/src/window/conversation-list.ts:719
 msgid "Search"
 msgstr "Suchen"
 
-#: app/src/window/conversation-list.ts:693
+#: app/src/window/conversation-list.ts:725
 #: app/src/window/new-conversation.ts:26
 msgid "New conversation"
 msgstr "Neue Unterhaltung"
 
-#: app/src/window/conversation-list.ts:704
+#: app/src/window/conversation-list.ts:736
 msgid "Refreshing conversations"
 msgstr "Unterhaltungen werden aktualisiert"
 
-#: app/src/window/conversation-list.ts:734
-#: app/src/window/conversation-list.ts:876
+#: app/src/window/conversation-list.ts:766
+#: app/src/window/conversation-list.ts:934
 #: app/src/window/merge-assistant.ts:116
 msgid "Merge"
 msgstr "Zusammenführen"
 
-#: app/src/window/conversation-list.ts:744
-#: app/src/window/conversation-list.ts:749
-#: app/src/window/conversation-list.ts:754
-msgid "Mute"
-msgstr "Stummschalten"
-
-#: app/src/window/conversation-list.ts:758
+#: app/src/window/conversation-list.ts:790
 msgid "For 1 hour"
 msgstr "Für 1 Stunde"
 
-#: app/src/window/conversation-list.ts:759
+#: app/src/window/conversation-list.ts:791
 msgid "For 1 day"
 msgstr "Für 1 Tag"
 
-#: app/src/window/conversation-list.ts:760
+#: app/src/window/conversation-list.ts:792
 msgid "For 1 week"
 msgstr "Für 1 Woche"
 
-#: app/src/window/conversation-list.ts:761
+#: app/src/window/conversation-list.ts:793
 msgid "Until I unmute"
 msgstr "Bis ich es aufhebe"
 
-#: app/src/window/conversation-list.ts:774
-msgid "Unmute"
-msgstr "Stummschaltung aufheben"
-
-#: app/src/window/conversation-list.ts:776
-msgid "Add to Favourites"
-msgstr "Zu Favoriten hinzufügen"
-
-#: app/src/window/conversation-list.ts:777
+#: app/src/window/conversation-list.ts:809
 msgid "Unfavourite"
 msgstr "Kein Favorit"
 
-#: app/src/window/conversation-list.ts:777
-msgid "Remove from Favourites"
-msgstr "Aus Favoriten entfernen"
-
-#: app/src/window/conversation-list.ts:779
+#: app/src/window/conversation-list.ts:811
 #: app/src/window/conversation-view.ts:1457
 #: app/src/window/conversation-view.ts:1458
 msgid "Read"
 msgstr "Gelesen"
 
-#: app/src/window/conversation-list.ts:779
-msgid "Mark as Read"
-msgstr "Als gelesen markieren"
-
-#: app/src/window/conversation-list.ts:780
-msgid "Mark as Unread"
-msgstr "Als ungelesen markieren"
-
-#: app/src/window/conversation-list.ts:872
+#: app/src/window/conversation-list.ts:930
 msgid "Merge these people?"
 msgstr "Diese Personen zusammenführen?"
 
-#: app/src/window/conversation-list.ts:873
+#: app/src/window/conversation-list.ts:931
 msgid ""
 "Their chats become one conversation. Nothing is deleted, and you can "
 "separate them again."
@@ -3106,16 +3116,16 @@ msgstr ""
 "Ihre Chats werden zu einer Unterhaltung. Nichts wird gelöscht, und du kannst "
 "sie wieder trennen."
 
-#: app/src/window/conversation-list.ts:919
+#: app/src/window/conversation-list.ts:977
 msgid "Review"
 msgstr "Prüfen"
 
-#: app/src/window/conversation-list.ts:926
+#: app/src/window/conversation-list.ts:984
 #: app/src/window/preferences-dialog.ts:61
 msgid "Conversations"
 msgstr "Unterhaltungen"
 
-#: app/src/window/conversation-list.ts:962
+#: app/src/window/conversation-list.ts:1022
 msgid "{count} possible duplicate"
 msgid_plural "{count} possible duplicates"
 msgstr[0] "{count} mögliches Duplikat"
@@ -4009,15 +4019,15 @@ msgstr[1] ""
 "Dieses Netzwerk erlaubt {count} angeheftete Unterhaltungen, der Favorit "
 "bleibt nur in Curlew."
 
-#: app/src/window/window.ts:712
+#: app/src/window/window.ts:713
 msgid "Curlew (demo)"
 msgstr "Curlew (Demo)"
 
-#: app/src/window/window.ts:715
+#: app/src/window/window.ts:716
 msgid "Demo data — nothing here is real"
 msgstr "Demo-Daten – nichts hier ist echt"
 
-#: app/src/window/window.ts:874
+#: app/src/window/window.ts:875
 msgid "No contacts to merge"
 msgstr "Keine Kontakte zum Zusammenführen"
 

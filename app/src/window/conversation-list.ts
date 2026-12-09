@@ -10,7 +10,7 @@ import Adw from 'gi://Adw?version=1';
 import Gdk from 'gi://Gdk?version=4.0';
 import GLib from 'gi://GLib?version=2.0';
 import GObject from 'gi://GObject?version=2.0';
-import type Gio from 'gi://Gio?version=2.0';
+import Gio from 'gi://Gio?version=2.0';
 import Gtk from 'gi://Gtk?version=4.0';
 import { _, _n, fmt } from '@curlew/protocol';
 
@@ -45,11 +45,14 @@ import {
   unreadLabel,
   unreadText,
   unreadTier,
+  rowMenuItems,
+  type RowAction,
 } from './conversation-list-model.ts';
 import { mergeSummary, prunePicks, selectionTitle, selectionTools, togglePick } from './selection-model.ts';
 import { runChunked, type CancelWork } from './idle-work.ts';
 import { diffKeys } from './list-diff-model.ts';
 import { createSkeletonRows } from './skeleton-rows.ts';
+import { prielKit, type PrielContextBin, type PrielRefreshView } from './priel.ts';
 import { timed } from './stall-probe.ts';
 
 /** What the selection mode's bottom bar does; the window writes the config and refreshes. */
@@ -74,6 +77,8 @@ export interface PeopleTools {
   searchScope(): SearchScope;
   /** The person picked another scope; the window saves it. */
   setSearchScope(scope: SearchScope): void;
+  /** Read the index again, as the refresh of the header does; a pull to refresh asks for it. */
+  refresh(): void;
 }
 
 export interface ConversationList {
@@ -115,6 +120,10 @@ interface RowSlot {
   /** The conversation the row stands for; null for a section header. */
   id: string | null;
   check: Gtk.CheckButton | null;
+  /** The conversation entry of the row; null for a section header. */
+  entry: ListEntry | null;
+  /** The row's Priel context bin, when Priel is there; its menu is off in the selection mode. */
+  bin: PrielContextBin | null;
 }
 
 /**
@@ -177,6 +186,7 @@ interface EntryRow {
   row: Gtk.ListBoxRow;
   /** The check circle of the selection mode; hidden outside it. */
   check: Gtk.CheckButton;
+  bin: PrielContextBin | null;
 }
 
 function entryRow(
@@ -184,6 +194,7 @@ function entryRow(
   accountLabels: Map<string, string>,
   picking: boolean,
   picked: boolean,
+  menu: Gio.MenuModel | null,
 ): EntryRow {
   const title = new Gtk.Label({ label: entry.title, xalign: 0, ellipsize: 3, hexpand: true });
   // Bold while unread; the HIG's own style class, so dark mode and accents stay Adwaita's.
@@ -256,9 +267,10 @@ function entryRow(
   box.append(badgedAvatar(entry));
   box.append(text);
   const row = new Gtk.ListBoxRow();
-  row.set_child(box);
+  const bin = menu === null ? null : (prielKit()?.newContextBin?.(box, menu) ?? null);
+  row.set_child(bin ?? box);
   if (entry.preview !== undefined) row.set_tooltip_text(account);
-  return { row, check };
+  return { row, check, bin };
 }
 
 function sectionRow(section: Section, collapsed: boolean): Gtk.ListBoxRow {
@@ -324,7 +336,10 @@ export function createConversationList(
   addButton.connect('clicked', () => onAddAccount());
   empty.set_child(addButton);
   const stack = new Gtk.Stack();
-  stack.add_named(scroller, 'list');
+  // Priel's pull to refresh wraps the scroller where Priel is installed; without it the list is as before.
+  const refreshView: PrielRefreshView | null = prielKit()?.newRefreshView?.(scroller) ?? null;
+  refreshView?.onRefreshRequested(() => people.refresh());
+  stack.add_named(refreshView ?? scroller, 'list');
   stack.add_named(empty, 'empty');
   stack.add_named(createSkeletonRows(), 'loading');
   // Until the first read comes back the list showed "No conversations yet", which on a large index
@@ -560,19 +575,36 @@ export function createConversationList(
       : entryRowKey(planned.entry, labels, picking, picked.has(planned.entry.id), now);
   }
 
+  /** The row's own menu, for Priel's context bin; null where Priel is not there. */
+  function rowMenu(entry: ListEntry): Gio.MenuModel | null {
+    if (!prielKit()?.newContextBin) return null;
+    const menu = new Gio.Menu();
+    for (const item of rowMenuItems(entry)) {
+      const menuItem = Gio.MenuItem.new(item.label, null);
+      menuItem.set_action_and_target_value(`row.${item.action}`, GLib.Variant.new_string(entry.id));
+      menu.append_item(menuItem);
+    }
+    return menu;
+  }
+  /** A row with a Priel bin (outside the selection mode) takes its menu from the bin, not from the gestures below. */
+  const binAt = (y: number): boolean => {
+    const row = list.get_row_at_y(Math.round(y));
+    return !picking && row !== null && live.some((slot) => slot.row === row && slot.bin !== null);
+  };
+
   function buildRow(planned: PlannedRow): RowSlot {
     if (planned.kind === 'section') {
       const header = sectionRow(planned.section, planned.collapsed);
       refs.set(header, { kind: 'section', id: planned.section.id });
-      return { key: '', row: header, id: null, check: null };
+      return { key: '', row: header, id: null, check: null, bin: null, entry: null };
     }
     const { entry } = planned;
-    const { row, check } = entryRow(entry, labels, picking, picked.has(entry.id));
+    const { row, check, bin } = entryRow(entry, labels, picking, picked.has(entry.id), rowMenu(entry));
     refs.set(row, { kind: 'entry', entry });
     // The open conversation is marked on its first row, and only while no row holds the mark
     // already: a kept row brings its selection with it.
     if (!picking && entry.id === selectedId && list.get_selected_row() === null) list.select_row(row);
-    return { key: '', row, id: entry.id, check };
+    return { key: '', row, id: entry.id, check, bin, entry };
   }
 
   /** Put the first {@link shown} planned rows on screen, keeping the ones that already fit. */
@@ -811,6 +843,9 @@ export function createConversationList(
     if (!on) picked.clear();
     // Single selection marks the open conversation; a selection mode has no such mark.
     list.set_selection_mode(on ? Gtk.SelectionMode.NONE : Gtk.SelectionMode.SINGLE);
+    // A selection mode has no context menu: a tap picks, and the menu would cover the rows.
+    for (const slot of live)
+      if (slot.bin) slot.bin.menuModel = on || !slot.entry ? null : rowMenu(slot.entry);
     for (const slot of live) {
       if (slot.check === null || slot.id === null) continue;
       slot.check.set_visible(on);
@@ -834,12 +869,35 @@ export function createConversationList(
   };
   cancel.connect('clicked', () => setPicking(false));
 
+  // The actions of the row menu that Priel's context bin shows; the bin finds them up the tree.
+  const rowActions = new Gio.SimpleActionGroup();
+  const rowAction = (name: RowAction, run: (entry: ListEntry) => void): void => {
+    const action = new Gio.SimpleAction({ name, parameterType: GLib.VariantType.new('s') });
+    action.connect('activate', (_a: Gio.SimpleAction, target: GLib.Variant | null) => {
+      const id = target?.get_string()[0];
+      const found = live.find((slot) => slot.id === id)?.entry;
+      if (found) run(found);
+    });
+    rowActions.add_action(action);
+  };
+  rowAction('select', (entry) => {
+    setPicking(true);
+    pick(entry);
+  });
+  rowAction('read', (entry) => people.setRead([entry], true));
+  rowAction('unread', (entry) => people.setRead([entry], false));
+  rowAction('favourite', (entry) => people.setFavourite([entry], true));
+  rowAction('unfavourite', (entry) => people.setFavourite([entry], false));
+  rowAction('mute', (entry) => people.setMute([entry], { muted: true, until: muteUntil('always') }));
+  rowAction('unmute', (entry) => people.setMute([entry], { muted: false, until: null }));
+  list.insert_action_group('row', rowActions);
+
   // Long press (touch), right click and Ctrl+click (pointer) start the mode on the row they hit.
   // Claiming the sequence keeps the list's own click from activating the same row afterwards.
   const longPress = new Gtk.GestureLongPress({ propagationPhase: Gtk.PropagationPhase.CAPTURE });
   longPress.connect('pressed', (gesture: Gtk.GestureLongPress, _x: number, y: number) => {
     const entry = rowAt(y);
-    if (!entry || picking) return;
+    if (!entry || picking || binAt(y)) return;
     gesture.set_state(Gtk.EventSequenceState.CLAIMED);
     setPicking(true);
     pick(entry);
@@ -847,7 +905,7 @@ export function createConversationList(
   const click = new Gtk.GestureClick({ button: 0, propagationPhase: Gtk.PropagationPhase.CAPTURE });
   click.connect('pressed', (gesture: Gtk.GestureClick, _n: number, _x: number, y: number) => {
     const entry = rowAt(y);
-    if (!entry) return;
+    if (!entry || binAt(y)) return;
     const ctrl = (gesture.get_current_event_state() & Gdk.ModifierType.CONTROL_MASK) !== 0;
     const button = gesture.get_current_button();
     if (button !== Gdk.BUTTON_SECONDARY && !(button === Gdk.BUTTON_PRIMARY && ctrl)) return;
@@ -948,6 +1006,8 @@ export function createConversationList(
       if (picking) refreshTools();
     },
     setLoading(on) {
+      // The read a pull asked for is over: the view closes its gap (a no-op for any other read).
+      if (!on && refreshView) refreshView.refreshing = false;
       // A first read that ends without entries -- an unreadable or empty index -- still ends the
       // placeholder: it is replaced by the empty state, which says what happened.
       if (!on && !read) {
