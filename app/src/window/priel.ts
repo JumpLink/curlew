@@ -48,6 +48,8 @@ export interface PrielContextBin extends Gtk.Widget {
   menuModel: Gio.MenuModel | null;
   popup(): void;
   popdown(): void;
+  /** Runs before every opening, from every input; set the menu for this row here. */
+  onSetupMenu(handler: () => void): number;
 }
 
 export interface PrielKit {
@@ -103,7 +105,15 @@ function refreshViewOf(namespace: PrielNamespace): PrielKit['newRefreshView'] {
 function contextBinOf(namespace: PrielNamespace): PrielKit['newContextBin'] {
   const { ContextBin } = namespace;
   if (!ContextBin) return null;
-  return (child, menu) => new ContextBin({ child, menuModel: menu });
+  return (child, menu) => {
+    const bin = new ContextBin({ child, menuModel: menu });
+    bin.onSetupMenu = (handler) =>
+      (bin as unknown as { connect(signal: string, handler: () => void): number }).connect(
+        'setup-menu',
+        handler,
+      );
+    return bin;
+  };
 }
 
 export function kitOf(namespace: PrielNamespace): PrielKit {
