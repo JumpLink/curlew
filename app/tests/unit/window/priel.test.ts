@@ -1,0 +1,57 @@
+import { describe, expect, it } from '@gjsify/unit';
+
+import { kitOf, loadPriel, prielKit, usePriel, type PrielNamespace } from '../../../src/window/priel.ts';
+
+const full: PrielNamespace = {
+  RefreshView: class {} as unknown as PrielNamespace['RefreshView'],
+  SwipeBin: class {} as unknown as PrielNamespace['SwipeBin'],
+  SwipeAction: class {} as unknown as PrielNamespace['SwipeAction'],
+  ContextBin: class {} as unknown as PrielNamespace['ContextBin'],
+};
+
+export default async () => {
+  await describe('priel seam', async () => {
+    await it('offers each widget the namespace has', async () => {
+      const kit = kitOf(full);
+      expect(kit.newSwipeBin).toBeDefined();
+      expect(kit.newRefreshView).toBeDefined();
+      expect(kit.newContextBin).toBeDefined();
+    });
+
+    await it('leaves out a widget the library lacks', async () => {
+      const kit = kitOf({});
+      expect(kit.newSwipeBin).toBeNull();
+      expect(kit.newRefreshView).toBeNull();
+      expect(kit.newContextBin).toBeNull();
+    });
+
+    await it('is off with CURLEW_PRIEL=0, even when installed', async () => {
+      let imported = false;
+      const result = loadPriel({
+        env: { CURLEW_PRIEL: '0' },
+        importNamespace: () => ((imported = true), full),
+      });
+      expect(result.kit).toBeNull();
+      expect(imported).toBe(false);
+    });
+
+    await it('reports why it is absent and never throws', async () => {
+      const result = loadPriel({
+        env: {},
+        importNamespace: () => {
+          throw new Error('Typelib file for namespace Priel not found\nmore');
+        },
+      });
+      expect(result.kit).toBeNull();
+      expect(result.note).toBe('priel: absent (Typelib file for namespace Priel not found)');
+    });
+
+    await it('hands the loaded kit to the views', async () => {
+      const result = loadPriel({ env: {}, importNamespace: () => full });
+      usePriel(result.kit);
+      expect(prielKit()).toBe(result.kit);
+      usePriel(null);
+      expect(prielKit()).toBeNull();
+    });
+  });
+};
