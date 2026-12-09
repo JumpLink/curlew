@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-09 22:30+0100\n"
+"POT-Creation-Date: 2026-12-09 22:32+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -23,19 +23,19 @@ msgstr "Curlew"
 msgid "IMAP over TLS probe"
 msgstr "IMAP-über-TLS-Test"
 
-#: app/src/core/access.ts:118
+#: app/src/core/access.ts:127
 msgid "a group of {count} member"
 msgid_plural "a group of {count} members"
 msgstr[0] "eine Gruppe mit {count} Mitglied"
 msgstr[1] "eine Gruppe mit {count} Mitgliedern"
 
-#: app/src/core/access.ts:119
+#: app/src/core/access.ts:128
 msgid "the group “{title}” ({count} member)"
 msgid_plural "the group “{title}” ({count} members)"
 msgstr[0] "die Gruppe „{title}“ ({count} Mitglied)"
 msgstr[1] "die Gruppe „{title}“ ({count} Mitglieder)"
 
-#: app/src/core/access.ts:144
+#: app/src/core/access.ts:153
 msgid ""
 "access to {target} is refused — AI access is off: switch it on in "
 "Preferences → AI (or set ui.ai to true in the config)"
@@ -43,7 +43,7 @@ msgstr ""
 "Zugriff auf {target} wird verweigert — KI-Zugriff ist aus: schalte ihn in "
 "Einstellungen → KI ein (oder setze ui.ai in der Konfiguration auf true)"
 
-#: app/src/core/access.ts:160
+#: app/src/core/access.ts:169
 msgid ""
 "sending to {target} is refused — no agentAccess rule covers it and "
 "config.agentAccess.askWithoutRule is false; add a rule like {rule} to "
@@ -53,7 +53,7 @@ msgstr ""
 "config.agentAccess.askWithoutRule ist false; füge eine Regel wie {rule} zu "
 "config.agentAccess.rules hinzu"
 
-#: app/src/core/access.ts:166
+#: app/src/core/access.ts:175
 msgid ""
 "reading messages of {target} is refused — no agentAccess rule covers it and "
 "config.agentAccess.askWithoutRule is false; add a rule like {rule} to "
@@ -63,7 +63,7 @@ msgstr ""
 "Regel deckt es ab und config.agentAccess.askWithoutRule ist false; füge eine "
 "Regel wie {rule} zu config.agentAccess.rules hinzu"
 
-#: app/src/core/access.ts:177
+#: app/src/core/access.ts:186
 msgid ""
 "sending to {target} is denied by config.agentAccess.rules — change the rule "
 "to allow it, for example {rule}"
@@ -71,7 +71,7 @@ msgstr ""
 "Senden an {target} wird von config.agentAccess.rules verweigert — ändere die "
 "Regel, um es zu erlauben, zum Beispiel {rule}"
 
-#: app/src/core/access.ts:183
+#: app/src/core/access.ts:192
 msgid ""
 "reading messages of {target} is denied by config.agentAccess.rules — change "
 "the rule to allow it, for example {rule}"
@@ -79,16 +79,16 @@ msgstr ""
 "Das Lesen von Nachrichten von {target} wird von config.agentAccess.rules "
 "verweigert — ändere die Regel, um es zu erlauben, zum Beispiel {rule}"
 
-#: app/src/core/access.ts:198
+#: app/src/core/access.ts:207
 msgid "sending to {target} was declined in the prompt"
 msgstr "Senden an {target} wurde in der Rückfrage abgelehnt"
 
-#: app/src/core/access.ts:199
+#: app/src/core/access.ts:208
 msgid "reading messages of {target} was declined in the prompt"
 msgstr ""
 "Das Lesen von Nachrichten von {target} wurde in der Rückfrage abgelehnt"
 
-#: app/src/core/access.ts:207
+#: app/src/core/access.ts:216
 msgid ""
 "sending to {target} was declined earlier in this session — it is not asked "
 "again; add a rule like {rule} to allow it"
@@ -96,7 +96,7 @@ msgstr ""
 "Senden an {target} wurde früher in dieser Sitzung abgelehnt — es wird nicht "
 "erneut gefragt; füge eine Regel wie {rule} hinzu, um es zu erlauben"
 
-#: app/src/core/access.ts:213
+#: app/src/core/access.ts:222
 msgid ""
 "reading messages of {target} was declined earlier in this session — it is "
 "not asked again; add a rule like {rule} to allow it"
@@ -105,14 +105,14 @@ msgstr ""
 "abgelehnt — es wird nicht erneut gefragt; füge eine Regel wie {rule} hinzu, "
 "um es zu erlauben"
 
-#: app/src/core/access.ts:222
+#: app/src/core/access.ts:231
 msgid ""
 "sending to {target} was refused — nobody answered the prompt within 2 minutes"
 msgstr ""
 "Senden an {target} wurde abgelehnt — niemand hat die Rückfrage innerhalb von "
 "2 Minuten beantwortet"
 
-#: app/src/core/access.ts:224
+#: app/src/core/access.ts:233
 msgid ""
 "reading messages of {target} was refused — nobody answered the prompt within "
 "2 minutes"
@@ -120,17 +120,17 @@ msgstr ""
 "Das Lesen von Nachrichten von {target} wurde abgelehnt — niemand hat die "
 "Rückfrage innerhalb von 2 Minuten beantwortet"
 
-#: app/src/core/access.ts:232
+#: app/src/core/access.ts:241
 msgid "sending to {target} was refused — the prompt was dismissed"
 msgstr "Senden an {target} wurde abgelehnt — die Rückfrage wurde verworfen"
 
-#: app/src/core/access.ts:233
+#: app/src/core/access.ts:242
 msgid "reading messages of {target} was refused — the prompt was dismissed"
 msgstr ""
 "Das Lesen von Nachrichten von {target} wurde abgelehnt — die Rückfrage wurde "
 "verworfen"
 
-#: app/src/core/access.ts:241
+#: app/src/core/access.ts:250
 msgid ""
 "sending to {target} was refused — the prompt could not be shown (no "
 "notification service); add a rule like {rule} to config.agentAccess.rules"
@@ -139,7 +139,7 @@ msgstr ""
 "werden (kein Benachrichtigungsdienst); füge eine Regel wie {rule} zu "
 "config.agentAccess.rules hinzu"
 
-#: app/src/core/access.ts:247
+#: app/src/core/access.ts:256
 msgid ""
 "reading messages of {target} was refused — the prompt could not be shown (no "
 "notification service); add a rule like {rule} to config.agentAccess.rules"
@@ -148,7 +148,7 @@ msgstr ""
 "konnte nicht angezeigt werden (kein Benachrichtigungsdienst); füge eine "
 "Regel wie {rule} zu config.agentAccess.rules hinzu"
 
-#: app/src/core/access.ts:264
+#: app/src/core/access.ts:273
 msgid ""
 "sending to {target} needs approval, but `curlew daemon` is not running, so "
 "nobody can be asked — start it, or add a rule like {rule} to "
@@ -158,7 +158,7 @@ msgstr ""
 "also kann niemand gefragt werden — starte ihn oder füge eine Regel wie "
 "{rule} zu config.agentAccess.rules hinzu"
 
-#: app/src/core/access.ts:270
+#: app/src/core/access.ts:279
 msgid ""
 "reading messages of {target} needs approval, but `curlew daemon` is not "
 "running, so nobody can be asked — start it, or add a rule like {rule} to "
@@ -942,7 +942,7 @@ msgstr ""
 "Das Backend {name} ist nicht aktiviert — `curlew backends enable {name}` "
 "schaltet es ein (und zeigt seine Bedingungen)"
 
-#: app/src/core/lib/access-notifications.ts:46
+#: app/src/core/lib/access-notifications.ts:47
 msgid "Messages of a group with {count} member without a rule ({account})."
 msgid_plural ""
 "Messages of a group with {count} members without a rule ({account})."
@@ -951,7 +951,7 @@ msgstr[0] ""
 msgstr[1] ""
 "Nachrichten einer Gruppe mit {count} Mitgliedern ohne Regel ({account})."
 
-#: app/src/core/lib/access-notifications.ts:54
+#: app/src/core/lib/access-notifications.ts:55
 msgid ""
 "Messages of the group “{title}” — {count} member without a rule ({account})."
 msgid_plural ""
@@ -961,55 +961,67 @@ msgstr[0] ""
 msgstr[1] ""
 "Nachrichten der Gruppe „{title}“ — {count} Mitglieder ohne Regel ({account})."
 
-#: app/src/core/lib/access-notifications.ts:61
+#: app/src/core/lib/access-notifications.ts:62
 msgid "An agent wants to read a group"
 msgstr "Ein Agent möchte eine Gruppe lesen"
 
-#: app/src/core/lib/access-notifications.ts:62
+#: app/src/core/lib/access-notifications.ts:63
 msgid "One answer applies to all of them."
 msgstr "Eine Antwort gilt für alle."
 
-#: app/src/core/lib/access-notifications.ts:68
+#: app/src/core/lib/access-notifications.ts:66
+msgid ""
+"“Always for this group” also covers members who join later, but not their "
+"one-to-one chats."
+msgstr ""
+"„Immer für diese Gruppe“ gilt auch für Mitglieder, die später beitreten, "
+"aber nicht für ihre Einzelchats."
+
+#: app/src/core/lib/access-notifications.ts:73
 msgid "{name} ({address})"
 msgstr "{name} ({address})"
 
-#: app/src/core/lib/access-notifications.ts:73
+#: app/src/core/lib/access-notifications.ts:78
 msgid "To {contact} ({account})."
 msgstr "An {contact} ({account})."
 
-#: app/src/core/lib/access-notifications.ts:74
+#: app/src/core/lib/access-notifications.ts:79
 msgid "To {contact} ({account}): “{preview}”"
 msgstr "An {contact} ({account}): „{preview}“"
 
-#: app/src/core/lib/access-notifications.ts:77
+#: app/src/core/lib/access-notifications.ts:82
 msgid "An agent wants to send a message"
 msgstr "Ein Agent möchte eine Nachricht senden"
 
-#: app/src/core/lib/access-notifications.ts:78
+#: app/src/core/lib/access-notifications.ts:83
 msgid "Attachments: {files}"
 msgstr "Anhänge: {files}"
 
-#: app/src/core/lib/access-notifications.ts:82
+#: app/src/core/lib/access-notifications.ts:87
 msgid "An agent wants to read messages"
 msgstr "Ein Agent möchte Nachrichten lesen"
 
-#: app/src/core/lib/access-notifications.ts:83
+#: app/src/core/lib/access-notifications.ts:88
 msgid "Messages of {contact} ({account})."
 msgstr "Nachrichten von {contact} ({account})."
 
-#: app/src/core/lib/access-notifications.ts:90
+#: app/src/core/lib/access-notifications.ts:95
 msgid "Allow once"
 msgstr "Einmal erlauben"
 
-#: app/src/core/lib/access-notifications.ts:91
+#: app/src/core/lib/access-notifications.ts:96
 msgid "For this session"
 msgstr "Für diese Sitzung"
 
-#: app/src/core/lib/access-notifications.ts:93
+#: app/src/core/lib/access-notifications.ts:98
 msgid "Always"
 msgstr "Immer"
 
-#: app/src/core/lib/access-notifications.ts:95
+#: app/src/core/lib/access-notifications.ts:101
+msgid "Always for this group"
+msgstr "Immer für diese Gruppe"
+
+#: app/src/core/lib/access-notifications.ts:103
 #: app/src/window/agent-access-page.ts:58
 msgid "Deny"
 msgstr "Verweigern"
@@ -1078,7 +1090,7 @@ msgstr ""
 "Der Aufrufer spricht Zugriffsprotokoll {theirs}, dieser curlew-Daemon "
 "spricht {ours} — starte ihn mit `systemctl --user restart curlew-daemon` neu"
 
-#: app/src/core/lib/daemon-bus.ts:906
+#: app/src/core/lib/daemon-bus.ts:908
 msgid ""
 "the running curlew daemon speaks access protocol {theirs} and this curlew "
 "speaks {ours} — restart it with `systemctl --user restart curlew-daemon`"
@@ -2315,7 +2327,7 @@ msgstr "Starten"
 msgid "Protocols"
 msgstr "Protokolle"
 
-#: app/src/window/agent-access-dialog.ts:120 app/src/window/window.ts:304
+#: app/src/window/agent-access-dialog.ts:132 app/src/window/window.ts:304
 msgid "Agent access"
 msgstr "Agentenzugriff"
 
@@ -2373,6 +2385,10 @@ msgstr "Lesen: {read} · Schreiben: {write}"
 #: app/src/window/agent-access-page.ts:168
 msgid "Whole account"
 msgstr "Ganzes Konto"
+
+#: app/src/window/agent-access-page.ts:168
+msgid "Group: {title}"
+msgstr "Gruppe: {title}"
 
 #: app/src/window/agent-access-page.ts:181
 msgid "Remove this rule"
@@ -2451,11 +2467,11 @@ msgstr ""
 "Aus: Ein Agent, der Dateien sendet, wird immer zuerst gefragt, auch wenn "
 "eine Regel das Senden erlaubt"
 
-#: app/src/window/agent-access-page.ts:331
+#: app/src/window/agent-access-page.ts:332
 msgid "No rules yet"
 msgstr "Noch keine Regeln"
 
-#: app/src/window/agent-access-page.ts:336
+#: app/src/window/agent-access-page.ts:337
 msgid "Add rule"
 msgstr "Regel hinzufügen"
 

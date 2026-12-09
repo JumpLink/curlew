@@ -30,6 +30,7 @@ const ACTION_CHOICES: Record<string, PromptChoice> = {
   once: 'once',
   session: 'session',
   always: 'always',
+  'always-group': 'always-group',
   deny: 'deny',
 };
 
@@ -59,7 +60,11 @@ export function promptText(ask: AccessAsk, name?: string): { summary: string; bo
           );
     return {
       summary: _('An agent wants to read a group'),
-      body: `${head}\n${_('One answer applies to all of them.')}`,
+      body: `${head}\n${_('One answer applies to all of them.')}${
+        ask.conversation === undefined
+          ? ''
+          : `\n${_('“Always for this group” also covers members who join later, but not their one-to-one chats.')}`
+      }`,
     };
   }
   const address = ask.contact === undefined ? ask.account : ask.contact;
@@ -91,6 +96,9 @@ function actionsFor(ask: AccessAsk): string[] {
     ...(ask.oneShot ? [] : ['session', _('For this session')]),
     'always',
     _('Always'),
+    ...(ask.conversation === undefined || ask.contacts === undefined
+      ? []
+      : ['always-group', _('Always for this group')]),
     'deny',
     _('Deny'),
   ];

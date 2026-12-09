@@ -1035,7 +1035,16 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
         params.accessPrompt ??
         gioNotificationPrompt({ nameOf: (ask) => contactNameFromIndex(db, ask.account, ask.contact) }),
       policy: () => effectiveAgentAccess(loadConfig(accessConfigPath)),
-      addRule: (ask) => saveConfig(withAllowRule(loadConfig(accessConfigPath), ask), accessConfigPath),
+      addRule: (ask, scope) =>
+        saveConfig(
+          withAllowRule(
+            loadConfig(accessConfigPath),
+            scope === 'conversation' && ask.conversation !== undefined
+              ? { account: ask.account, conversation: ask.conversation, kind: ask.kind }
+              : ask,
+          ),
+          accessConfigPath,
+        ),
       log,
       timeoutMs: params.accessTimeoutMs,
     });

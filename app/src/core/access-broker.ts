@@ -23,7 +23,15 @@ import {
 import { ACCESS_PROMPT_TIMEOUT_MS, type AccessAsk, type AccessReply } from './access.ts';
 
 /** What the person (or the lack of one) answered. */
-export type PromptChoice = 'once' | 'session' | 'always' | 'deny' | 'dismissed' | 'timeout' | 'unavailable';
+export type PromptChoice =
+  | 'once'
+  | 'session'
+  | 'always'
+  | 'always-group'
+  | 'deny'
+  | 'dismissed'
+  | 'timeout'
+  | 'unavailable';
 
 /** Shows the prompt. It must settle when `signal` aborts (the broker has given up on it). */
 export interface PromptUi {
@@ -35,7 +43,7 @@ export interface AccessBrokerOptions {
   /** The policy as it is NOW: re-read per request, so a rule added by hand applies at once. */
   policy: () => AgentAccessPolicy;
   /** Persist an "Always" rule. A throw is reported and the request still goes through once. */
-  addRule: (ask: AccessAsk) => void | Promise<void>;
+  addRule: (ask: AccessAsk, scope: 'members' | 'conversation') => void | Promise<void>;
   now?: () => number;
   timeoutMs?: number;
   /** One line about what happened, for the daemon log. Never carries text or preview. */
@@ -188,8 +196,9 @@ export class AccessBroker {
         outcome('allowed for the session');
         return { allowed: true, reason: ask.oneShot ? 'once' : 'session' };
       case 'always':
+      case 'always-group':
         try {
-          await this.options.addRule(ask);
+          await this.options.addRule(ask, choice === 'always-group' ? 'conversation' : 'members');
           outcome('allowed, rule added');
         } catch (error) {
           outcome(`allowed once, rule not saved (${error instanceof Error ? error.message : String(error)})`);

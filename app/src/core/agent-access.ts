@@ -24,6 +24,11 @@ export interface AccessRule {
   account: string;
   /** A conversation address exactly as the backend spells it. Absent = the whole account. */
   contact?: string;
+  /**
+   * A conversation id (a group or room). Covers the bodies of that conversation for every current
+   * and future member, never their 1:1 chats. Excludes `contact`; read only, writing stays per contact.
+   */
+  conversation?: string;
   read?: Mode;
   write?: Mode;
 }
@@ -92,11 +97,13 @@ export function defaultAgentAccess(): AgentAccessPolicy {
 }
 
 const WILDCARD = /[*?]/;
-const RULE_KEYS = ['account', 'contact', 'read', 'write'];
+const RULE_KEYS = ['account', 'contact', 'conversation', 'read', 'write'];
 const POLICY_KEYS = ['askWithoutRule', 'sendFilesUnasked', 'rules'];
 
-function scopeKey(account: string, contact: string | undefined): string {
-  return JSON.stringify([account, contact ?? null]);
+function scopeKey(account: string, contact: string | undefined, conversation?: string): string {
+  return JSON.stringify(
+    conversation === undefined ? [account, contact ?? null] : [account, null, conversation],
+  );
 }
 
 function stringProblem(value: unknown): string | undefined {
@@ -145,7 +152,7 @@ export function parseAgentAccess(raw: unknown, legacyGrants: readonly Grant[] = 
         policy.rules.forEach((entry: unknown, index) => {
           const rule = parseRule(entry, index, errors);
           if (!rule) return;
-          const key = scopeKey(rule.account, rule.contact);
+          const key = scopeKey(rule.account, rule.contact, rule.conversation);
           const first = seen.get(key);
           if (first !== undefined) {
             errors.push(
@@ -162,7 +169,7 @@ export function parseAgentAccess(raw: unknown, legacyGrants: readonly Grant[] = 
 
   if (errors.length > 0) return { ok: false, errors };
 
-  const taken = new Set(explicit.map((rule) => scopeKey(rule.account, rule.contact)));
+  const taken = new Set(explicit.map((rule) => scopeKey(rule.account, rule.contact, rule.conversation)));
   const migrated: PolicyRule[] = [];
   for (const grant of legacyGrants) {
     if (!isSendCapability(grant.capability)) continue;
@@ -206,6 +213,14 @@ function parseRule(entry: unknown, index: number, errors: string[]): PolicyRule 
     const contactProblem = stringProblem(fields.contact);
     if (contactProblem) errors.push(`${where}.contact ${contactProblem}`);
   }
+  if (fields.conversation !== undefined) {
+    const conversationProblem = stringProblem(fields.conversation);
+    if (conversationProblem) errors.push(`${where}.conversation ${conversationProblem}`);
+    if (fields.contact !== undefined)
+      errors.push(`${where} names a contact and a conversation; pick one scope`);
+    if (fields.write !== undefined)
+      errors.push(`${where}.write is not allowed on a conversation rule; sending stays per contact`);
+  }
 
   const modes: { read?: Mode; write?: Mode } = {};
   for (const kind of ['read', 'write'] as const) {
@@ -228,6 +243,7 @@ function parseRule(entry: unknown, index: number, errors: string[]): PolicyRule 
   return {
     account: fields.account as string,
     ...(fields.contact !== undefined ? { contact: fields.contact as string } : {}),
+    ...(fields.conversation !== undefined ? { conversation: fields.conversation as string } : {}),
     ...modes,
   };
 }
@@ -237,13 +253,41 @@ function ruleMode(policy: AgentAccessPolicy, request: AccessRequest, kind: Kind)
   const specific =
     request.contact === undefined
       ? undefined
-      : policy.rules.find((rule) => rule.account === request.account && rule.contact === request.contact);
-  const broad = policy.rules.find((rule) => rule.account === request.account && rule.contact === undefined);
+      : policy.rules.find(
+          (rule) =>
+            rule.account === request.account &&
+            rule.conversation === undefined &&
+            rule.contact === request.contact,
+        );
+  const broad = policy.rules.find(
+    (rule) =>
+      rule.account === request.account && rule.conversation === undefined && rule.contact === undefined,
+  );
   for (const rule of [specific, broad]) {
     const mode = rule?.[kind];
     if (rule && mode !== undefined) return { mode, reason: rule.migrated ? 'migrated' : 'rule' };
   }
   return undefined;
+}
+
+/** The read mode a conversation rule gives, or `undefined` when none names this conversation. */
+export function conversationReadMode(
+  policy: AgentAccessPolicy,
+  account: string,
+  conversation: string,
+): Mode | undefined {
+  return policy.rules.find((rule) => rule.account === account && rule.conversation === conversation)?.read;
+}
+
+/** Does this member carry an explicit `read: deny` rule of their own? It beats a conversation rule. */
+export function memberReadDenied(policy: AgentAccessPolicy, account: string, contact: string): boolean {
+  return policy.rules.some(
+    (rule) =>
+      rule.account === account &&
+      rule.conversation === undefined &&
+      rule.contact === contact &&
+      rule.read === 'deny',
+  );
 }
 
 /** Does a live grant of this session cover this account, contact and kind? */

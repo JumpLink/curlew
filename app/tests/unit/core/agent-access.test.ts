@@ -500,4 +500,63 @@ export default async () => {
       ).toThrow(/config\.agentAccess\.rules\[0\]\.read/);
     });
   });
+
+  await describe('conversation rules', async () => {
+    const GROUP = 'group-1';
+
+    await it('parses a conversation read rule and keeps older rules unchanged', async () => {
+      const older = [
+        { account: ACC, read: 'ask' },
+        { account: ACC, contact: FRIEND, read: 'allow', write: 'allow' },
+      ];
+      const policy = parsed({ rules: [...older, { account: ACC, conversation: GROUP, read: 'allow' }] });
+      expect(policy.rules.length).toBe(3);
+      expect(policy.rules[2].conversation).toBe(GROUP);
+      expect(JSON.stringify(parsed({ rules: older }).rules)).toBe(JSON.stringify(older));
+    });
+
+    await it('refuses a conversation rule with a contact, a write mode or a wildcard', async () => {
+      expect(
+        errorsOf({ rules: [{ account: ACC, conversation: GROUP, contact: FRIEND, read: 'allow' }] }).length,
+      ).toBe(1);
+      expect(
+        errorsOf({ rules: [{ account: ACC, conversation: GROUP, read: 'allow', write: 'ask' }] }).length,
+      ).toBe(1);
+      expect(errorsOf({ rules: [{ account: ACC, conversation: 'a*', read: 'allow' }] }).length).toBe(1);
+    });
+
+    await it('does not take a conversation rule for an account or contact rule', async () => {
+      const policy = parsed({ rules: [{ account: ACC, conversation: GROUP, read: 'allow' }] });
+      expect(resolve(policy, { account: ACC, kind: 'read' }).reason).toBe('default');
+      expect(resolve(policy, { account: ACC, contact: FRIEND, kind: 'read' }).mode).toBe('ask');
+    });
+
+    await it('one rule per conversation, and it may share an account with a contact rule', async () => {
+      expect(
+        errorsOf({
+          rules: [
+            { account: ACC, conversation: GROUP, read: 'allow' },
+            { account: ACC, conversation: GROUP, read: 'deny' },
+          ],
+        }).length,
+      ).toBe(1);
+      parsed({
+        rules: [
+          { account: ACC, conversation: GROUP, read: 'allow' },
+          { account: ACC, read: 'allow' },
+        ],
+      });
+    });
+
+    await it('round-trips through the config file', async () => {
+      const text = JSON.stringify({
+        agentAccess: { rules: [{ account: ACC, conversation: GROUP, read: 'allow' }] },
+      });
+      const config = parseConfig(text);
+      expect(config.agentAccess.rules[0].conversation).toBe(GROUP);
+      const dir = mkdtempSync(join(tmpdir(), 'curlew-conv-'));
+      saveConfig(config, join(dir, 'config.json'));
+      expect(readFileSync(join(dir, 'config.json'), 'utf8').includes('"conversation"')).toBe(true);
+    });
+  });
 };

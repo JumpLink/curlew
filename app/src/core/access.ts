@@ -15,7 +15,14 @@
  */
 
 import { _, _n, fmt } from '@curlew/protocol';
-import { type AgentAccessPolicy, type Kind, type PolicyRule, resolve } from './agent-access.ts';
+import {
+  type AgentAccessPolicy,
+  conversationReadMode,
+  type Kind,
+  memberReadDenied,
+  type PolicyRule,
+  resolve,
+} from './agent-access.ts';
 import type { CurlewConfig } from './config.ts';
 import { sanitizeName } from './lib/contact-name.ts';
 
@@ -44,6 +51,8 @@ export interface AccessAsk {
   contacts?: string[];
   /** With `contacts`: the conversation's title, shown in the prompt and never logged. */
   title?: string;
+  /** With `contacts`: the group's id, so the prompt can offer a rule for the whole group. */
+  conversation?: string;
   kind: Kind;
   /** The MCP process's stable id, or a CLI call's own: one process, one session. */
   session: string;
@@ -318,6 +327,7 @@ async function askPort(
       ...(fields.contact === undefined ? {} : { contact: fields.contact }),
       ...(fields.contacts === undefined ? {} : { contacts: fields.contacts }),
       ...(fields.title === undefined ? {} : { title: fields.title }),
+      ...(fields.conversation === undefined ? {} : { conversation: fields.conversation }),
       kind: target.kind,
       session: gate.session,
       oneShot: gate.oneShot,
@@ -335,6 +345,8 @@ async function askPort(
 export interface RequireAllOptions {
   /** The conversation's title: a group prompt and its refusals name it instead of a member. */
   title?: string;
+  /** A group's id: a `read` rule for it covers every member, and the prompt offers to write one. */
+  conversation?: string;
 }
 
 /**
@@ -351,6 +363,15 @@ export async function requireAccessAll(
   kind: Kind,
   options: RequireAllOptions = {},
 ): Promise<void> {
+  if (kind === 'read' && options.conversation !== undefined && !gate.policy.off) {
+    // A member's own `deny` beats the group rule; without one the group rule decides (ADR 0026).
+    const vetoed = contacts.some((contact) => memberReadDenied(gate.policy, account, contact));
+    const mode = vetoed ? undefined : conversationReadMode(gate.policy, account, options.conversation);
+    if (mode === 'allow') return;
+    if (mode === 'deny') {
+      throw deniedByPolicy({ account, contacts: [...new Set(contacts)], title: options.title, kind }, false);
+    }
+  }
   // No contact known: the account-level rule is all there is to ask about.
   const list: Array<string | undefined> = contacts.length === 0 ? [undefined] : [...new Set(contacts)];
   if (list.length < 2 || kind !== 'read') {
@@ -374,7 +395,11 @@ export async function requireAccessAll(
     target,
     asking.length === 1
       ? { contact: asking[0] }
-      : { contacts: asking, ...(options.title === undefined ? {} : { title: options.title }) },
+      : {
+          contacts: asking,
+          ...(options.title === undefined ? {} : { title: options.title }),
+          ...(options.conversation === undefined ? {} : { conversation: options.conversation }),
+        },
   );
 }
 
@@ -437,7 +462,10 @@ export async function filterByAccess<T>(
  */
 export function withAllowRule(
   config: CurlewConfig,
-  target: Pick<AccessTarget, 'account' | 'contact' | 'kind'> & { contacts?: readonly string[] },
+  target: Pick<AccessTarget, 'account' | 'contact' | 'kind'> & {
+    contacts?: readonly string[];
+    conversation?: string;
+  },
 ): CurlewConfig {
   if (target.contacts !== undefined) {
     return target.contacts.reduce(
@@ -446,7 +474,10 @@ export function withAllowRule(
     );
   }
   const same = (rule: PolicyRule): boolean =>
-    !rule.migrated && rule.account === target.account && rule.contact === target.contact;
+    !rule.migrated &&
+    rule.account === target.account &&
+    rule.contact === target.contact &&
+    rule.conversation === target.conversation;
   const existing = config.agentAccess.rules.find(same);
   const rules = existing
     ? config.agentAccess.rules.map((rule) => (rule === existing ? { ...rule, [target.kind]: 'allow' } : rule))
@@ -455,6 +486,7 @@ export function withAllowRule(
         {
           account: target.account,
           ...(target.contact === undefined ? {} : { contact: target.contact }),
+          ...(target.conversation === undefined ? {} : { conversation: target.conversation }),
           [target.kind]: 'allow',
         } as PolicyRule,
       ];

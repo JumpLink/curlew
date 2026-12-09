@@ -11,7 +11,7 @@ import { configPath, indexDbPath, openIndexDb } from '@curlew/store';
 import { existsSync } from 'node:fs';
 
 import { indexAccountLabels, loadAccountLabels } from './account-labels.ts';
-import { contactNameFromIndex } from '../core/lib/contact-name.ts';
+import { contactNameFromIndex, sanitizeName } from '../core/lib/contact-name.ts';
 import { groupByAccount, type EditResult, type PolicyEdit } from './agent-access-model.ts';
 import { createAgentAccessPage } from './agent-access-page.ts';
 import { loadAgentAccess, updateAgentAccess } from './agent-access-store.ts';
@@ -27,7 +27,19 @@ function nameLookup(): {
   try {
     const db = openIndexDb(path, { busyTimeoutMs: 300 });
     return {
-      nameOf: (account, contact) => contactNameFromIndex(db, account, contact),
+      nameOf: (account, contact) => {
+        // A conversation rule names a group by id: its title comes from the index.
+        try {
+          const row = db
+            .prepare('SELECT title FROM conversations WHERE id = ? AND account_id = ?')
+            .all(contact, account) as Array<Record<string, unknown>>;
+          const title = sanitizeName(row[0]?.title as string | null | undefined);
+          if (title !== undefined) return title;
+        } catch {
+          // No title: the id is shown.
+        }
+        return contactNameFromIndex(db, account, contact);
+      },
       close: () => db.close(),
     };
   } catch {

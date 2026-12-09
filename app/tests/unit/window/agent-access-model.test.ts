@@ -48,6 +48,23 @@ function tempConfig(): string {
 
 export default async () => {
   await describe('agent access page — grouping', async () => {
+    await it('lists a conversation rule apart, by its title, and can revoke it', async () => {
+      const rules: PolicyRule[] = [
+        { account: A, conversation: 'group-1', read: 'allow' },
+        { account: A, contact: ANNA, read: 'ask' },
+      ];
+      const groups = groupByAccount(policy(rules), new Map(), (_account, id) =>
+        id === 'group-1' ? 'Book club' : undefined,
+      );
+      expect(groups[0].conversations.length).toBe(1);
+      expect(groups[0].contacts.length).toBe(1);
+      expect(ruleTitle(groups[0].conversations[0], 'Whole', (t) => `Group: ${t}`)).toBe('Group: Book club');
+      const removed = removeRule({ account: A, conversation: 'group-1' })(policy(rules));
+      if (!removed.ok) throw new Error('expected ok');
+      expect(removed.policy.rules.length).toBe(1);
+      expect(removed.policy.rules[0].contact).toBe(ANNA);
+    });
+
     await it('groups by account, whole-account rule apart from contact rules', async () => {
       const groups = groupByAccount(
         policy([
