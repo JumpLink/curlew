@@ -67,3 +67,4 @@ modem would race for deletion).
 - SMS appears in the conversation list with the existing chat window; reply uses the `phone` address.
 - No MMS, no group texts, no delivery state in the UI (reports are consumed only).
 - Atoll's messaging app and Curlew must not both delete texts. Which one owns the modem is open.
+- Enabling the `sms` backend on a phone where another app (VibeOS/Atoll messaging, mmsd-tng) reads the modem makes Curlew take the texts away from it, because delivered texts are deleted from the modem. Enable it only where Curlew is the SMS app.
