@@ -2078,7 +2078,7 @@ msgstr "Dieses Konto pausieren?"
 #: app/src/window/agent-access-page.ts:233
 #: app/src/window/conversation-list.ts:710
 #: app/src/window/conversation-list.ts:875
-#: app/src/window/conversation-view.ts:1021 app/src/window/protocols-page.ts:66
+#: app/src/window/conversation-view.ts:1016 app/src/window/protocols-page.ts:66
 #: app/src/window/protocols-page.ts:142 app/src/window/transcribe-ui.ts:23
 msgid "Cancel"
 msgstr "Abbrechen"
@@ -3065,8 +3065,8 @@ msgid "Remove from Favourites"
 msgstr "Aus Favoriten entfernen"
 
 #: app/src/window/conversation-list.ts:779
-#: app/src/window/conversation-view.ts:1462
-#: app/src/window/conversation-view.ts:1463
+#: app/src/window/conversation-view.ts:1457
+#: app/src/window/conversation-view.ts:1458
 msgid "Read"
 msgstr "Gelesen"
 
@@ -3106,7 +3106,7 @@ msgstr[0] "{count} mögliches Duplikat"
 msgstr[1] "{count} mögliche Duplikate"
 
 #: app/src/window/conversation-model.ts:144
-#: app/src/window/conversation-view.ts:1827
+#: app/src/window/conversation-view.ts:1822
 msgid "Continuing via {protocol}"
 msgstr "Weiter über {protocol}"
 
@@ -3142,7 +3142,7 @@ msgstr[1] "Du und {count} weitere Personen"
 
 #: app/src/window/conversation-model.ts:365
 #: app/src/window/conversation-model.ts:378
-#: app/src/window/conversation-view.ts:1005
+#: app/src/window/conversation-view.ts:1000
 msgid "You"
 msgstr "Du"
 
@@ -3151,7 +3151,7 @@ msgid "Choose how to reach this person"
 msgstr "Erreichbarkeit dieser Person wählen"
 
 #: app/src/window/conversation-view.ts:305
-#: app/src/window/conversation-view.ts:2087
+#: app/src/window/conversation-view.ts:2082
 msgid "Contact details"
 msgstr "Kontaktdetails"
 
@@ -3161,7 +3161,7 @@ msgstr "Noch keine Nachrichten"
 
 #: app/src/window/conversation-view.ts:335
 #: app/src/window/conversation-view.ts:336
-#: app/src/window/conversation-view.ts:681
+#: app/src/window/conversation-view.ts:676
 msgid "Write a message"
 msgstr "Nachricht schreiben"
 
@@ -3181,141 +3181,141 @@ msgstr "Bearbeiten abbrechen"
 msgid "Got It"
 msgstr "Verstanden"
 
-#: app/src/window/conversation-view.ts:468
-#: app/src/window/conversation-view.ts:472
+#: app/src/window/conversation-view.ts:467
+#: app/src/window/conversation-view.ts:471
 msgid "Next match"
 msgstr "Nächster Treffer"
 
-#: app/src/window/conversation-view.ts:475
-#: app/src/window/conversation-view.ts:479
+#: app/src/window/conversation-view.ts:474
+#: app/src/window/conversation-view.ts:478
 msgid "Previous match"
 msgstr "Vorheriger Treffer"
 
-#: app/src/window/conversation-view.ts:482
-#: app/src/window/conversation-view.ts:486
+#: app/src/window/conversation-view.ts:481
+#: app/src/window/conversation-view.ts:485
 msgid "Stop stepping through matches"
 msgstr "Trefferliste beenden"
 
-#: app/src/window/conversation-view.ts:498
+#: app/src/window/conversation-view.ts:493
 msgid "Conversation"
 msgstr "Unterhaltung"
 
-#: app/src/window/conversation-view.ts:647
+#: app/src/window/conversation-view.ts:642
 msgid "{protocol} cannot send files; the attached files were removed"
 msgstr ""
 "{protocol} kann keine Dateien senden; die angehängten Dateien wurden entfernt"
 
-#: app/src/window/conversation-view.ts:699
+#: app/src/window/conversation-view.ts:694
 msgid "Send via {protocol}"
 msgstr "Senden über {protocol}"
 
-#: app/src/window/conversation-view.ts:804
+#: app/src/window/conversation-view.ts:799
 msgid "Show the quoted message"
 msgstr "Zitierte Nachricht anzeigen"
 
-#: app/src/window/conversation-view.ts:811
-#: app/src/window/conversation-view.ts:951
+#: app/src/window/conversation-view.ts:806
+#: app/src/window/conversation-view.ts:946
 msgid "Reply to {author}: {excerpt}"
 msgstr "Antwort auf {author}: {excerpt}"
 
-#: app/src/window/conversation-view.ts:826
+#: app/src/window/conversation-view.ts:821
 msgid "The quoted message is no longer in the history"
 msgstr "Die zitierte Nachricht ist nicht mehr im Verlauf"
 
-#: app/src/window/conversation-view.ts:890
+#: app/src/window/conversation-view.ts:885
 msgid "{current} of {total}"
 msgstr "{current} von {total}"
 
-#: app/src/window/conversation-view.ts:976
+#: app/src/window/conversation-view.ts:971
 msgid "Reaction not sent: {error}"
 msgstr "Reaktion nicht gesendet: {error}"
 
-#: app/src/window/conversation-view.ts:1004
+#: app/src/window/conversation-view.ts:999
 msgid "Edit message"
 msgstr "Nachricht bearbeiten"
 
-#: app/src/window/conversation-view.ts:1008
+#: app/src/window/conversation-view.ts:1003
 msgid "Editing your message: {excerpt}"
 msgstr "Eigene Nachricht bearbeiten: {excerpt}"
 
-#: app/src/window/conversation-view.ts:1016
+#: app/src/window/conversation-view.ts:1011
 msgid "Delete message?"
 msgstr "Nachricht löschen?"
 
-#: app/src/window/conversation-view.ts:1017
+#: app/src/window/conversation-view.ts:1012
 msgid "This will remove the message for everyone in the chat."
 msgstr "Dadurch wird die Nachricht für alle im Chat entfernt."
 
-#: app/src/window/conversation-view.ts:1022
+#: app/src/window/conversation-view.ts:1017
 msgid "Delete for everyone"
 msgstr "Für alle löschen"
 
-#: app/src/window/conversation-view.ts:1039
+#: app/src/window/conversation-view.ts:1034
 msgid "Message not deleted: {error}"
 msgstr "Nachricht nicht gelöscht: {error}"
 
-#: app/src/window/conversation-view.ts:1135
+#: app/src/window/conversation-view.ts:1130
 msgid "Reply"
 msgstr "Antworten"
 
-#: app/src/window/conversation-view.ts:1136
+#: app/src/window/conversation-view.ts:1131
 msgid "Edit"
 msgstr "Bearbeiten"
 
-#: app/src/window/conversation-view.ts:1137
+#: app/src/window/conversation-view.ts:1132
 msgid "Copy"
 msgstr "Kopieren"
 
-#: app/src/window/conversation-view.ts:1138
+#: app/src/window/conversation-view.ts:1133
 msgid "Delete"
 msgstr "Löschen"
 
-#: app/src/window/conversation-view.ts:1139
+#: app/src/window/conversation-view.ts:1134
 msgid "Retry"
 msgstr "Erneut versuchen"
 
-#: app/src/window/conversation-view.ts:1141
+#: app/src/window/conversation-view.ts:1136
 msgid "Discard"
 msgstr "Verwerfen"
 
-#: app/src/window/conversation-view.ts:1142
+#: app/src/window/conversation-view.ts:1137
 msgid "Transcribe"
 msgstr "Transkribieren"
 
-#: app/src/window/conversation-view.ts:1381
+#: app/src/window/conversation-view.ts:1376
 msgid "Forwarded from {sender}"
 msgstr "Weitergeleitet von {sender}"
 
-#: app/src/window/conversation-view.ts:1382
+#: app/src/window/conversation-view.ts:1377
 msgid "Forwarded"
 msgstr "Weitergeleitet"
 
-#: app/src/window/conversation-view.ts:1396
+#: app/src/window/conversation-view.ts:1391
 msgid "Encrypted message: it cannot be shown here"
 msgstr "Verschlüsselte Nachricht: Sie kann hier nicht angezeigt werden"
 
-#: app/src/window/conversation-view.ts:1397
+#: app/src/window/conversation-view.ts:1392
 msgid "No text body"
 msgstr "Kein Textinhalt"
 
-#: app/src/window/conversation-view.ts:1452
-#: app/src/window/conversation-view.ts:1618
+#: app/src/window/conversation-view.ts:1447
+#: app/src/window/conversation-view.ts:1613
 msgid "edited"
 msgstr "bearbeitet"
 
-#: app/src/window/conversation-view.ts:1716
+#: app/src/window/conversation-view.ts:1711
 msgid "Could not load older messages: {error}"
 msgstr "Ältere Nachrichten konnten nicht geladen werden: {error}"
 
-#: app/src/window/conversation-view.ts:1874
+#: app/src/window/conversation-view.ts:1869
 msgid "Message not sent: {error}"
 msgstr "Nachricht nicht gesendet: {error}"
 
-#: app/src/window/conversation-view.ts:1942
+#: app/src/window/conversation-view.ts:1937
 msgid "Message not edited: {error}"
 msgstr "Nachricht nicht bearbeitet: {error}"
 
-#: app/src/window/conversation-view.ts:2087
+#: app/src/window/conversation-view.ts:2082
 msgid "Group details"
 msgstr "Gruppendetails"
 
