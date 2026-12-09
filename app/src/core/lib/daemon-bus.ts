@@ -83,7 +83,7 @@ export const DAEMON_FETCH_TIMEOUT_MS = 120_000;
 export const DAEMON_SEND_TIMEOUT_MS = 120_000;
 
 /** The wire version. Bump it when a field stops being optional or changes meaning. */
-export const DAEMON_WIRE_VERSION = 10;
+export const DAEMON_WIRE_VERSION = 11;
 
 /**
  * The two sides of the bus speak different wire versions: a window that outlived an update talks
@@ -868,6 +868,17 @@ export function parseDaemonAccessRequest(json: string): DaemonAccessRequest {
   if (request.kind !== 'read' && request.kind !== 'write') throw new Error('the access request has no kind');
   if (request.contact !== undefined && typeof request.contact !== 'string')
     throw new Error('the access request has a contact that is not a string');
+  if (
+    request.contacts !== undefined &&
+    (!Array.isArray(request.contacts) ||
+      request.contacts.length < 2 ||
+      request.contacts.some((c) => typeof c !== 'string' || c === ''))
+  )
+    throw new Error('the access request has contacts that are not a list of two or more addresses');
+  if (request.contacts !== undefined && (request.contact !== undefined || request.kind !== 'read'))
+    throw new Error('the access request has contacts together with a contact, or for a write');
+  if (request.title !== undefined && typeof request.title !== 'string')
+    throw new Error('the access request has a title that is not a string');
   if (request.preview !== undefined && typeof request.preview !== 'string')
     throw new Error('the access request has a preview that is not a string');
   if (

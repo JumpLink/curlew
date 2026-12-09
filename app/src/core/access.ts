@@ -14,9 +14,10 @@
  * daemon's side of the prompt is `access-broker.ts`; the Gio port is `lib/daemon-access-client.ts`.
  */
 
-import { _, fmt } from '@curlew/protocol';
+import { _, _n, fmt } from '@curlew/protocol';
 import { type AgentAccessPolicy, type Kind, type PolicyRule, resolve } from './agent-access.ts';
 import type { CurlewConfig } from './config.ts';
+import { sanitizeName } from './lib/contact-name.ts';
 
 /** How long the daemon waits for the person before the request is refused. */
 export const ACCESS_PROMPT_TIMEOUT_MS = 120_000;
@@ -35,6 +36,14 @@ export interface AccessAsk {
   account: string;
   /** Absent = the whole account. */
   contact?: string;
+  /**
+   * Read only: the members of ONE conversation that all lack a rule (two or more). One answer
+   * covers every one of them; `contact` is absent then. A daemon that does not know this field
+   * would read the request as the whole account, so the wire version moved with it.
+   */
+  contacts?: string[];
+  /** With `contacts`: the conversation's title, shown in the prompt and never logged. */
+  title?: string;
   kind: Kind;
   /** The MCP process's stable id, or a CLI call's own: one process, one session. */
   session: string;
@@ -76,6 +85,10 @@ export class AccessDeniedError extends Error {
 export interface AccessTarget {
   account: string;
   contact?: string;
+  /** Every member of the conversation a refusal speaks about (two or more), instead of one `contact`. */
+  contacts?: readonly string[];
+  /** The conversation's title, for refusals about `contacts`. */
+  title?: string;
   kind: Kind;
   /** `SendBackend.isSelfAddress` answered yes. */
   self?: boolean;
@@ -98,14 +111,28 @@ export function previewOf(text: string | undefined): string | undefined {
   return flat.length <= PREVIEW_CHARS ? flat : `${flat.slice(0, PREVIEW_CHARS - 1)}…`;
 }
 
-function describeTarget(target: Pick<AccessTarget, 'account' | 'contact'>): string {
+/** A conversation by its title and size, never by a member's address. */
+export function describeGroup(title: string | undefined, count: number): string {
+  const shown = sanitizeName(title);
+  return shown === undefined
+    ? fmt(_n('a group of {count} member', 'a group of {count} members', count), { count: String(count) })
+    : fmt(_n('the group “{title}” ({count} member)', 'the group “{title}” ({count} members)', count), {
+        title: shown,
+        count: String(count),
+      });
+}
+
+function describeTarget(target: Pick<AccessTarget, 'account' | 'contact' | 'contacts' | 'title'>): string {
+  if (target.contacts !== undefined)
+    return `${target.account}/${describeGroup(target.title, target.contacts.length)}`;
   return target.contact === undefined ? target.account : `${target.account}/${target.contact}`;
 }
 
 function exampleRule(target: AccessTarget): string {
+  const contact = target.contacts === undefined ? target.contact : '<member address>';
   return JSON.stringify({
     account: target.account,
-    ...(target.contact === undefined ? {} : { contact: target.contact }),
+    ...(contact === undefined ? {} : { contact }),
     [target.kind]: 'allow',
   });
 }
@@ -271,16 +298,31 @@ export async function requireAccess(gate: AccessGate, target: AccessTarget): Pro
     throw deniedByPolicy(target, resolution.reason === 'default');
   }
 
+  return askPort(gate, target, {
+    ...(target.contact === undefined ? {} : { contact: target.contact }),
+    ...(target.preview === undefined ? {} : { preview: target.preview }),
+    ...(target.attachments === undefined ? {} : { attachments: target.attachments }),
+  });
+}
+
+/** Put one request to the daemon; its answer is the reason to go on, or a refusal that names the target. */
+async function askPort(
+  gate: AccessGate,
+  target: AccessTarget,
+  fields: Partial<AccessAsk>,
+): Promise<AllowReason> {
   let reply: AccessReply | null;
   try {
     reply = await gate.port.request({
       account: target.account,
-      ...(target.contact === undefined ? {} : { contact: target.contact }),
+      ...(fields.contact === undefined ? {} : { contact: fields.contact }),
+      ...(fields.contacts === undefined ? {} : { contacts: fields.contacts }),
+      ...(fields.title === undefined ? {} : { title: fields.title }),
       kind: target.kind,
       session: gate.session,
       oneShot: gate.oneShot,
-      ...(target.preview === undefined ? {} : { preview: target.preview }),
-      ...(target.attachments === undefined ? {} : { attachments: target.attachments }),
+      ...(fields.preview === undefined ? {} : { preview: fields.preview }),
+      ...(fields.attachments === undefined ? {} : { attachments: fields.attachments }),
     });
   } catch (error) {
     throw noDaemon(target, error);
@@ -290,16 +332,50 @@ export async function requireAccess(gate: AccessGate, target: AccessTarget): Pro
   throw refusedAfterAsking(target, reply.reason);
 }
 
-/** `requireAccess` for every contact of one message or conversation; all of them must pass. */
+export interface RequireAllOptions {
+  /** The conversation's title: a group prompt and its refusals name it instead of a member. */
+  title?: string;
+}
+
+/**
+ * `requireAccess` for every contact of one message or conversation; all of them must pass.
+ *
+ * A read of several contacts asks ONCE: the policy settles every contact first (a `deny` refuses
+ * before anything is shown), the ones that still `ask` go to the daemon as one request, and its
+ * one answer applies to all of them. Refusals name the conversation, never one member.
+ */
 export async function requireAccessAll(
   gate: AccessGate,
   account: string,
   contacts: readonly string[],
   kind: Kind,
+  options: RequireAllOptions = {},
 ): Promise<void> {
   // No contact known: the account-level rule is all there is to ask about.
   const list: Array<string | undefined> = contacts.length === 0 ? [undefined] : [...new Set(contacts)];
-  for (const contact of list) await requireAccess(gate, { account, contact, kind });
+  if (list.length < 2 || kind !== 'read') {
+    for (const contact of list) await requireAccess(gate, { account, contact, kind });
+    return;
+  }
+  const members = list as string[];
+  const target: AccessTarget = { account, contacts: members, title: options.title, kind };
+  const asking: string[] = [];
+  for (const contact of members) {
+    const resolution = resolve(gate.policy, { account, contact, kind });
+    if (resolution.mode === 'deny') {
+      if (resolution.reason === 'off') throw deniedBySwitch(target);
+      throw deniedByPolicy(target, resolution.reason === 'default');
+    }
+    if (resolution.mode === 'ask') asking.push(contact);
+  }
+  if (asking.length === 0) return;
+  await askPort(
+    gate,
+    target,
+    asking.length === 1
+      ? { contact: asking[0] }
+      : { contacts: asking, ...(options.title === undefined ? {} : { title: options.title }) },
+  );
 }
 
 /**
@@ -361,8 +437,14 @@ export async function filterByAccess<T>(
  */
 export function withAllowRule(
   config: CurlewConfig,
-  target: Pick<AccessTarget, 'account' | 'contact' | 'kind'>,
+  target: Pick<AccessTarget, 'account' | 'contact' | 'kind'> & { contacts?: readonly string[] },
 ): CurlewConfig {
+  if (target.contacts !== undefined) {
+    return target.contacts.reduce(
+      (current, contact) => withAllowRule(current, { account: target.account, contact, kind: target.kind }),
+      config,
+    );
+  }
   const same = (rule: PolicyRule): boolean =>
     !rule.migrated && rule.account === target.account && rule.contact === target.contact;
   const existing = config.agentAccess.rules.find(same);
