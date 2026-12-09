@@ -63,7 +63,15 @@ async function main(): Promise<void> {
     conn.register_object(
       path,
       smsInfo,
-      ((_c: unknown, _s: string, p: string, _i: string, method: string, _params: GLib.Variant, inv: Gio.DBusMethodInvocation) => {
+      ((
+        _c: unknown,
+        _s: string,
+        p: string,
+        _i: string,
+        method: string,
+        _params: GLib.Variant,
+        inv: Gio.DBusMethodInvocation,
+      ) => {
         if (method === 'Send') {
           const m2 = messages.get(p)!;
           sentTexts.push({ number: m2.number, text: m2.text });
@@ -74,12 +82,18 @@ async function main(): Promise<void> {
         const m2 = messages.get(p);
         if (!m2) return null;
         switch (prop) {
-          case 'State': return new GLib.Variant('u', m2.state);
-          case 'PduType': return new GLib.Variant('u', m2.pduType);
-          case 'Number': return new GLib.Variant('s', m2.number);
-          case 'Text': return new GLib.Variant('s', m2.text);
-          case 'Data': return new GLib.Variant('ay', Uint8Array.from(m2.data));
-          case 'Timestamp': return new GLib.Variant('s', m2.timestamp);
+          case 'State':
+            return new GLib.Variant('u', m2.state);
+          case 'PduType':
+            return new GLib.Variant('u', m2.pduType);
+          case 'Number':
+            return new GLib.Variant('s', m2.number);
+          case 'Text':
+            return new GLib.Variant('s', m2.text);
+          case 'Data':
+            return new GLib.Variant('ay', Uint8Array.from(m2.data));
+          case 'Timestamp':
+            return new GLib.Variant('s', m2.timestamp);
         }
         return null;
       }) as never,
@@ -92,10 +106,16 @@ async function main(): Promise<void> {
   conn.register_object(
     ROOT,
     node.lookup_interface('org.freedesktop.DBus.ObjectManager')!,
-    ((_c: unknown, _s: string, _p: string, _i: string, _m: string, _params: GLib.Variant, inv: Gio.DBusMethodInvocation) => {
-      inv.return_value(
-        new GLib.Variant('(a{oa{sa{sv}}})', [{ [MODEM]: { [MESSAGING]: {} } }]),
-      );
+    ((
+      _c: unknown,
+      _s: string,
+      _p: string,
+      _i: string,
+      _m: string,
+      _params: GLib.Variant,
+      inv: Gio.DBusMethodInvocation,
+    ) => {
+      inv.return_value(new GLib.Variant('(a{oa{sa{sv}}})', [{ [MODEM]: { [MESSAGING]: {} } }]));
     }) as never,
     null,
     null,
@@ -103,7 +123,15 @@ async function main(): Promise<void> {
   conn.register_object(
     MODEM,
     node.lookup_interface(MESSAGING)!,
-    ((_c: unknown, _s: string, _p: string, _i: string, method: string, params: GLib.Variant, inv: Gio.DBusMethodInvocation) => {
+    ((
+      _c: unknown,
+      _s: string,
+      _p: string,
+      _i: string,
+      method: string,
+      params: GLib.Variant,
+      inv: Gio.DBusMethodInvocation,
+    ) => {
       if (method === 'List') {
         inv.return_value(new GLib.Variant('(ao)', [[...messages.keys()]]));
       } else if (method === 'Create') {
@@ -129,11 +157,27 @@ async function main(): Promise<void> {
   );
   Gio.bus_own_name_on_connection(conn, NAME, Gio.BusNameOwnerFlags.NONE, null, null);
 
-  const held = add({ state: 3, pduType: 1, number: '+49 000 0000001', text: 'hello', data: [], timestamp: '2026-11-08T01:02:03+01' });
-  const partial = add({ state: 2, pduType: 1, number: '+49 000 0000001', text: 'half', data: [], timestamp: '' });
+  const held = add({
+    state: 3,
+    pduType: 1,
+    number: '+49 000 0000001',
+    text: 'hello',
+    data: [],
+    timestamp: '2026-11-08T01:02:03+01',
+  });
+  const partial = add({
+    state: 2,
+    pduType: 1,
+    number: '+49 000 0000001',
+    text: 'half',
+    data: [],
+    timestamp: '',
+  });
   const mms = add({ state: 3, pduType: 1, number: '+49 000 0000002', text: '', data: [1, 2], timestamp: '' });
 
-  const backend = new SmsBackend({ settings: {}, env: {}, secretsDir: '/nonexistent' }, () => openModemManager(conn));
+  const backend = new SmsBackend({ settings: {}, env: {}, secretsDir: '/nonexistent' }, () =>
+    openModemManager(conn),
+  );
 
   check('one account is listed', (await backend.listAccounts()).map((a) => a.id).join() === SMS_ACCOUNT_ID);
 
@@ -141,15 +185,28 @@ async function main(): Promise<void> {
   const first = (await session.nextBatch()) ?? [];
   const msg = first.find((e) => e.type === 'message');
   check('the stored text arrives', msg?.type === 'message' && msg.message.text === 'hello');
-  check('its time is read from the short offset', msg?.type === 'message' && msg.message.sentAt === '2026-11-08T00:02:03.000Z');
+  check(
+    'its time is read from the short offset',
+    msg?.type === 'message' && msg.message.sentAt === '2026-11-08T00:02:03.000Z',
+  );
   check('nothing is deleted before the next batch', deleted.length === 0);
 
   const second = session.nextBatch();
   // The Added signal of a text arriving over the air.
-  const live = add({ state: 3, pduType: 1, number: '+49 000 0000001', text: 'later', data: [], timestamp: '2026-11-08T01:05:00+01' });
+  const live = add({
+    state: 3,
+    pduType: 1,
+    number: '+49 000 0000001',
+    text: 'later',
+    data: [],
+    timestamp: '2026-11-08T01:05:00+01',
+  });
   conn.emit_signal(null, MODEM, MESSAGING, 'Added', new GLib.Variant('(ob)', [live, true]));
   const batch = (await second) ?? [];
-  check('a live text arrives through the Added signal', batch.some((e) => e.type === 'message' && e.message.text === 'later'));
+  check(
+    'a live text arrives through the Added signal',
+    batch.some((e) => e.type === 'message' && e.message.text === 'later'),
+  );
 
   const third = session.nextBatch();
   await session.close();
@@ -157,9 +214,15 @@ async function main(): Promise<void> {
   check('delivered texts were deleted', deleted.includes(held) && deleted.includes(live));
   check('a partial text and an MMS notification stay', !deleted.includes(partial) && !deleted.includes(mms));
 
-  const sender = await backend.openSender(SMS_ACCOUNT_ID, { account: SMS_ACCOUNT_ID, addresses: ['+490000000001'] });
+  const sender = await backend.openSender(SMS_ACCOUNT_ID, {
+    account: SMS_ACCOUNT_ID,
+    addresses: ['+490000000001'],
+  });
   await sender.send({ to: '+49 000 0000001', text: 'on my way' });
-  check('a send hands the text to the modem', sentTexts.length === 1 && sentTexts[0].number === '+490000000001' && sentTexts[0].text === 'on my way');
+  check(
+    'a send hands the text to the modem',
+    sentTexts.length === 1 && sentTexts[0].number === '+490000000001' && sentTexts[0].text === 'on my way',
+  );
   // Two stay from before (partial, MMS notification); the sent copy is created and deleted again.
   check('the sent copy is deleted afterwards', messages.size === 2);
   await sender.close();

@@ -71,8 +71,7 @@ class FakeModem implements ModemPort {
 const backendOf = (modem: ModemPort | null) =>
   new SmsBackend({ settings: {}, env: {}, secretsDir: '/nonexistent' }, async () => modem);
 
-const messagesOf = (events: DeliveryEvent[]) =>
-  events.flatMap((e) => (e.type === 'message' ? [e] : []));
+const messagesOf = (events: DeliveryEvent[]) => events.flatMap((e) => (e.type === 'message' ? [e] : []));
 
 export default async () => {
   await describe('sms manifest and ports', async () => {
@@ -131,8 +130,12 @@ export default async () => {
     });
 
     await it('gives the same text the same remote id when it comes again', async () => {
-      const first = await backendOf(new FakeModem([sms('/s/1')])).connect(SMS_ACCOUNT_ID, { mode: 'catch-up' });
-      const second = await backendOf(new FakeModem([sms('/s/9')])).connect(SMS_ACCOUNT_ID, { mode: 'catch-up' });
+      const first = await backendOf(new FakeModem([sms('/s/1')])).connect(SMS_ACCOUNT_ID, {
+        mode: 'catch-up',
+      });
+      const second = await backendOf(new FakeModem([sms('/s/9')])).connect(SMS_ACCOUNT_ID, {
+        mode: 'catch-up',
+      });
       const a = messagesOf((await first.nextBatch()) ?? [])[0].message.remoteId;
       const b = messagesOf((await second.nextBatch()) ?? [])[0].message.remoteId;
       expect(a).toBe(b);
@@ -212,7 +215,10 @@ export default async () => {
       const sender = await open(modem);
       expect((await failure(() => sender.send({ to: '0151 0000000', text: 'x' }))).length > 0).toBe(true);
       expect((await failure(() => sender.send({ to: ANNA, text: '  ' }))).length > 0).toBe(true);
-      expect((await failure(() => sender.send({ to: ANNA, text: 'a'.repeat(SMS_MAX_MESSAGE_CHARS + 1) }))).length > 0).toBe(true);
+      expect(
+        (await failure(() => sender.send({ to: ANNA, text: 'a'.repeat(SMS_MAX_MESSAGE_CHARS + 1) }))).length >
+          0,
+      ).toBe(true);
       expect(modem.sent.length).toBe(0);
     });
   });
