@@ -18,6 +18,20 @@ export default async () => {
       expect(kit.newContextBin).toBeDefined();
     });
 
+    await it('wires the context bin\'s setup-menu signal to onSetupMenu', async () => {
+      const seen: string[] = [];
+      class FakeBin {
+        connect(signal: string, _handler: () => void): number {
+          seen.push(signal);
+          return 7;
+        }
+      }
+      const kit = kitOf({ ContextBin: FakeBin as unknown as PrielNamespace['ContextBin'] });
+      const bin = kit.newContextBin!({} as never, {} as never);
+      expect(bin.onSetupMenu(() => {})).toBe(7);
+      expect(seen[0]).toBe('setup-menu');
+    });
+
     await it('leaves out a widget the library lacks', async () => {
       const kit = kitOf({});
       expect(kit.newSwipeBin).toBeNull();
