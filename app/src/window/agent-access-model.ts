@@ -30,6 +30,8 @@ export interface Scope {
   account: string;
   /** Absent = the whole account. */
   contact?: string;
+  /** A conversation id: the rule covers that group's bodies for every member, not their 1:1 chats. */
+  conversation?: string;
 }
 
 export interface RuleView extends Scope {
@@ -48,6 +50,8 @@ export interface AccountView {
   whole?: RuleView;
   /** Contact rules, sorted by name (when known) then address. */
   contacts: RuleView[];
+  /** Conversation (group) rules, sorted by title (when known) then id. */
+  conversations: RuleView[];
 }
 
 export type EditError = 'write-needs-read' | 'needs-mode' | 'duplicate' | 'invalid' | 'missing' | 'migrated';
@@ -65,13 +69,17 @@ export interface NewRule extends Scope {
 }
 
 const sameScope = (rule: Scope, scope: Scope): boolean =>
-  rule.account === scope.account && rule.contact === scope.contact;
+  rule.account === scope.account &&
+  rule.contact === scope.contact &&
+  rule.conversation === scope.conversation;
 
 function view(rule: PolicyRule, nameOf?: (account: string, contact: string) => string | undefined): RuleView {
-  const name = rule.contact === undefined ? undefined : sanitizeName(nameOf?.(rule.account, rule.contact));
+  const named = rule.contact ?? rule.conversation;
+  const name = named === undefined ? undefined : sanitizeName(nameOf?.(rule.account, named));
   return {
     account: rule.account,
     ...(rule.contact !== undefined ? { contact: rule.contact } : {}),
+    ...(rule.conversation !== undefined ? { conversation: rule.conversation } : {}),
     read: rule.read ?? 'unset',
     write: rule.write ?? 'unset',
     migrated: rule.migrated === true,
@@ -96,11 +104,13 @@ export function groupByAccount(
         account: rule.account,
         label: sanitizeName(labels.get(rule.account)) ?? rule.account,
         contacts: [],
+        conversations: [],
       };
       groups.set(rule.account, group);
     }
     const row = view(rule, nameOf);
-    if (rule.contact === undefined) group.whole = row;
+    if (rule.conversation !== undefined) group.conversations.push(row);
+    else if (rule.contact === undefined) group.whole = row;
     else group.contacts.push(row);
   }
   for (const group of groups.values()) {
@@ -109,12 +119,25 @@ export function groupByAccount(
         (a.name ?? a.contact ?? '').localeCompare(b.name ?? b.contact ?? '') ||
         (a.contact ?? '').localeCompare(b.contact ?? ''),
     );
+    group.conversations.sort(
+      (a, b) =>
+        (a.name ?? a.conversation ?? '').localeCompare(b.name ?? b.conversation ?? '') ||
+        (a.conversation ?? '').localeCompare(b.conversation ?? ''),
+    );
   }
   return [...groups.values()];
 }
 
-/** The title of a rule row: `Name (address)`, the bare address without a name, or the whole account. */
-export function ruleTitle(rule: RuleView, wholeAccountLabel: string): string {
+/** The title of a rule row: `Name (address)`, the bare address without a name, a group by its title, or the whole account. */
+export function ruleTitle(
+  rule: RuleView,
+  wholeAccountLabel: string,
+  groupLabel?: (title: string) => string,
+): string {
+  if (rule.conversation !== undefined) {
+    const shown = rule.name ?? rule.conversation;
+    return groupLabel ? groupLabel(shown) : shown;
+  }
   if (rule.contact === undefined) return wholeAccountLabel;
   return rule.name === undefined || rule.name === rule.contact
     ? rule.contact
@@ -170,8 +193,13 @@ export function addRule(rule: NewRule): PolicyEdit {
   return (policy) => {
     const account = rule.account.trim();
     const contact = rule.contact === undefined ? undefined : rule.contact.trim();
+    const conversation = rule.conversation === undefined ? undefined : rule.conversation.trim();
     if (account === '') return { ok: false, error: 'invalid', detail: 'account' };
-    const scope: Scope = { account, ...(contact ? { contact } : {}) };
+    const scope: Scope = {
+      account,
+      ...(contact ? { contact } : {}),
+      ...(conversation ? { conversation } : {}),
+    };
     if (rule.read === undefined && rule.write === undefined) return { ok: false, error: 'needs-mode' };
     if (rule.read === 'deny' && (rule.write === 'allow' || rule.write === 'ask')) {
       return { ok: false, error: 'write-needs-read' };

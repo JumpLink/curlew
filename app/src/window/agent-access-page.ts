@@ -120,8 +120,8 @@ function choiceRow(title: string, selected: Choice): ChoiceRow {
   };
 }
 
-const keyOf = (rule: { account: string; contact?: string }): string =>
-  JSON.stringify([rule.account, rule.contact ?? null]);
+const keyOf = (rule: { account: string; contact?: string; conversation?: string }): string =>
+  JSON.stringify([rule.account, rule.contact ?? null, rule.conversation ?? null]);
 
 export function createAgentAccessPage(
   onEdit: (edit: PolicyEdit) => EditResult,
@@ -165,7 +165,7 @@ export function createAgentAccessPage(
   const ruleRow = (rule: RuleView): Adw.ExpanderRow => {
     const key = keyOf(rule);
     const row = new Adw.ExpanderRow({
-      title: ruleTitle(rule, _('Whole account')),
+      title: ruleTitle(rule, _('Whole account'), (title) => fmt(_('Group: {title}'), { title })),
       subtitle: modeLine(rule),
       expanded: expanded.has(key),
     });
@@ -195,7 +195,7 @@ export function createAgentAccessPage(
         }),
       );
     }
-    for (const kind of ['read', 'write'] as const) {
+    for (const kind of rule.conversation === undefined ? (['read', 'write'] as const) : (['read'] as const)) {
       const combo = choiceRow(kind === 'read' ? _('Read messages') : _('Send messages'), rule[kind]);
       combo.onChange(() => {
         if (filling) return;
@@ -325,6 +325,7 @@ export function createAgentAccessPage(
         if (account.label !== account.account) group.set_description(account.account);
         if (account.whole) group.add(ruleRow(account.whole));
         for (const contact of account.contacts) group.add(ruleRow(contact));
+        for (const conversation of account.conversations) group.add(ruleRow(conversation));
         add(group);
       }
       if (state.groups.length === 0) {

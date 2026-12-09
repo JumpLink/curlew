@@ -214,6 +214,65 @@ export default async () => {
     });
   });
 
+  await describe('requireAccessAll with a conversation rule', async () => {
+    const MEMBERS = ['m1@example.org', 'm2@example.org', 'm3@example.org'];
+    const GROUP = 'group-1';
+    const opts = { title: 'Book club', conversation: GROUP };
+
+    await it('a group rule allows unknown members without a prompt', async () => {
+      const { gate, asked } = rig([{ account: ACC, conversation: GROUP, read: 'allow' }]);
+      await requireAccessAll(gate, ACC, MEMBERS, 'read', opts);
+      expect(asked.length).toBe(0);
+    });
+
+    await it('a group rule covers members who join later', async () => {
+      const { gate, asked } = rig([{ account: ACC, conversation: GROUP, read: 'allow' }]);
+      await requireAccessAll(gate, ACC, [...MEMBERS, 'new@example.org'], 'read', opts);
+      expect(asked.length).toBe(0);
+    });
+
+    await it('a member deny beats the group rule', async () => {
+      const { gate, asked } = rig([
+        { account: ACC, conversation: GROUP, read: 'allow' },
+        { account: ACC, contact: MEMBERS[1], read: 'deny' },
+      ]);
+      await refusal(requireAccessAll(gate, ACC, MEMBERS, 'read', opts));
+      expect(asked.length).toBe(0);
+    });
+
+    await it('a group deny refuses without a prompt', async () => {
+      const { gate, asked } = rig([{ account: ACC, conversation: GROUP, read: 'deny' }]);
+      await refusal(requireAccessAll(gate, ACC, MEMBERS, 'read', opts));
+      expect(asked.length).toBe(0);
+    });
+
+    await it('does not reach the 1:1 chat with a member', async () => {
+      const { gate, asked } = rig([{ account: ACC, conversation: GROUP, read: 'allow' }], {
+        allowed: false,
+        reason: 'denied',
+      });
+      await refusal(requireAccess(gate, { account: ACC, contact: MEMBERS[0], kind: 'read' }));
+      expect(asked.length).toBe(1);
+    });
+
+    await it('another group is not covered', async () => {
+      const { gate, asked } = rig([{ account: ACC, conversation: GROUP, read: 'allow' }], {
+        allowed: false,
+        reason: 'denied',
+      });
+      await refusal(requireAccessAll(gate, ACC, MEMBERS, 'read', { conversation: 'group-2' }));
+      expect(asked.length).toBe(1);
+      expect(asked[0].conversation).toBe('group-2');
+    });
+
+    await it('Always for the group writes one conversation rule', async () => {
+      const config = withAllowRule(defaultConfig(), { account: ACC, conversation: GROUP, kind: 'read' });
+      expect(config.agentAccess.rules.length).toBe(1);
+      expect(config.agentAccess.rules[0].conversation).toBe(GROUP);
+      expect(config.agentAccess.rules[0].contact).toBe(undefined);
+    });
+  });
+
   await describe('filterByAccess', async () => {
     const hits = [
       { id: 1, account: ACC, contacts: [FRIEND] },

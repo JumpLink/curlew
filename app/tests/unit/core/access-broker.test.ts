@@ -92,6 +92,34 @@ export default async () => {
       expect(rulesAdded[0].contacts).toEqualArray(members);
     });
 
+    await it('Always for this group writes one conversation rule', async () => {
+      const { broker, rulesAdded, shown } = rig(['always-group']);
+      const group = ask({
+        kind: 'read',
+        contact: undefined,
+        contacts: ['m1@example.org', 'm2@example.org'],
+        conversation: 'group-1',
+      });
+      expect((await broker.request(group)).allowed).toBe(true);
+      expect(rulesAdded.length).toBe(1);
+      expect(shown[0].conversation).toBe('group-1');
+    });
+
+    await it('offers the group scope only for a group request', () => {
+      const group = ask({ kind: 'read', contact: undefined, contacts: ['a', 'b'], conversation: 'g' });
+      expect(
+        portalButtons(group)
+          .map((b) => b.action)
+          .includes('always-group'),
+      ).toBe(true);
+      expect(
+        portalButtons(ask({ kind: 'read' }))
+          .map((b) => b.action)
+          .includes('always-group'),
+      ).toBe(false);
+      expect(promptText(group).body.includes('join later')).toBe(true);
+    });
+
     await it('remembers a Deny of a group for the session', async () => {
       const members = ['m1@example.org', 'm2@example.org'];
       const { broker, shown } = rig(['deny']);

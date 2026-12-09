@@ -877,6 +877,8 @@ export function parseDaemonAccessRequest(json: string): DaemonAccessRequest {
     throw new Error('the access request has contacts that are not a list of two or more addresses');
   if (request.contacts !== undefined && (request.contact !== undefined || request.kind !== 'read'))
     throw new Error('the access request has contacts together with a contact, or for a write');
+  if (request.conversation !== undefined && (typeof request.conversation !== 'string' || request.contacts === undefined))
+    throw new Error('the access request has a conversation without contacts, or one that is not a string');
   if (request.title !== undefined && typeof request.title !== 'string')
     throw new Error('the access request has a title that is not a string');
   if (request.preview !== undefined && typeof request.preview !== 'string')

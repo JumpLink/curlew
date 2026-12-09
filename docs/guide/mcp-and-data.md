@@ -110,11 +110,16 @@ an account, add `{ "account": "<id>", "read": "allow" }`.
     "rules": [
       { "account": "xmpp-abc123", "read": "allow", "write": "ask" },
       { "account": "xmpp-abc123", "contact": "friend@example.org", "read": "allow", "write": "allow" },
-      { "account": "mail-def456", "read": "deny", "write": "deny" }
+      { "account": "mail-def456", "read": "deny", "write": "deny" },
+      { "account": "xmpp-abc123", "conversation": "<conversation id>", "read": "allow" }
     ]
   }
 }
 ```
+
+A `conversation` rule (read only, [ADR 0026](../adr/0026-read-access-for-a-whole-group.md)) allows the
+bodies of one group for every current and future member, not their one-to-one chats; a member's own
+`deny` still wins.
 
 **The window.** `curlew window` opens a GTK 4 / libadwaita window (needs GJS and a desktop
 session; only this explicit command opens it, so a bare `curlew`, and an agent running one, never

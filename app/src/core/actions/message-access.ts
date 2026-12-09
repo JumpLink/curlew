@@ -72,7 +72,7 @@ export async function requireParticipantsRead(
   agent: AgentAccess,
   account: string,
   participants: readonly (string | readonly string[])[],
-  options: { title?: string | null } = {},
+  options: { title?: string | null; conversation?: string } = {},
 ): Promise<void> {
   const isSelfAddress = selfChecker(config, agent);
   const others: string[] = [];
@@ -83,7 +83,10 @@ export async function requireParticipantsRead(
   }
   // Only the account owner is in it (Saved Messages, a room of one): nobody else's words to guard.
   if (participants.length > 0 && others.length === 0) return;
-  await requireAgentAccess(config, agent, account, others, 'read', { title: options.title || undefined });
+  await requireAgentAccess(config, agent, account, others, 'read', {
+    title: options.title || undefined,
+    conversation: options.conversation,
+  });
 }
 
 /** Require read access to a fetched mail message: to its sender, or to all its recipients when the account sent it. */
