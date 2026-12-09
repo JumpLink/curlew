@@ -61,6 +61,7 @@ jobs:
           gettext
           glib2-devel
           gtk4 libadwaita gstreamer1
+          meson gcc git gobject-introspection-devel gtk4-devel libadwaita-devel
           mutter mesa-dri-drivers dbus-daemon
 
       - uses: actions/checkout@v4
@@ -199,6 +200,11 @@ jobs:
       # app runs is kept.
       - name: Keep only the app bundles in dist
         run: find app/dist -maxdepth 1 -type f ! -name curlew.gjs.mjs ! -name window.gjs.mjs -delete
+
+      # Priel is a C library, not an npm prebuild, so CI builds it from the SHA pinned in the script
+      # (a tag can move) into the directory `gjsify.ship.bundledTypelibs` names for this arch.
+      - name: Build Priel
+        run: app/scripts/build-priel.sh
 
       # `linux-tar-flatpak` is the tarball a FlatPark package downloads: FlatPark pins it by
       # checksum and wraps it as extra-data, so the user's machine fetches it from the release.
@@ -370,6 +376,7 @@ jobs:
           libgda libgda-sqlite
           openssl gettext glib2-devel
           gtk4 libadwaita gstreamer1
+          meson gcc gobject-introspection-devel gtk4-devel libadwaita-devel
 
       - uses: actions/checkout@v4
 
@@ -398,6 +405,11 @@ jobs:
 
       - name: Keep only the app bundles in dist
         run: find app/dist -maxdepth 1 -type f ! -name curlew.gjs.mjs ! -name window.gjs.mjs -delete
+
+      # Priel is a C library, not an npm prebuild, so CI builds it from the SHA pinned in the script
+      # (a tag can move) into the directory `gjsify.ship.bundledTypelibs` names for this arch.
+      - name: Build Priel
+        run: app/scripts/build-priel.sh
 
       - name: Package (.deb + .rpm, arm64)
         working-directory: app
@@ -842,6 +854,19 @@ jobs:
           curlew --version
           curlew conversations list
 
+      # Priel rides in the package as a bundled typelib (`gjsify.ship.bundledTypelibs`), which the
+      # launcher puts on GI_TYPELIB_PATH and LD_LIBRARY_PATH. Starting the window needs a
+      # compositor this image lacks, so load the namespace the way the window's seam does and
+      # assert the same words it logs.
+      - name: Priel loads from the package
+        run: |
+          set -eu
+          gi=$(dirname "$(find /usr -name Priel-0.typelib | head -1)")
+          echo "priel dir: $gi"
+          out=$(GI_TYPELIB_PATH="$gi" LD_LIBRARY_PATH="$gi" gjs -c "imports.gi.versions.Priel='0'; imports.gi.Priel; print('priel: present')")
+          echo "$out"
+          [ "$out" = "priel: present" ]
+
   start-linux-packages-arm64:
     needs: linux-arm64
     strategy:
@@ -879,3 +904,16 @@ jobs:
           export HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share" XDG_CACHE_HOME="$home/.cache"
           curlew --version
           curlew conversations list
+
+      # Priel rides in the package as a bundled typelib (`gjsify.ship.bundledTypelibs`), which the
+      # launcher puts on GI_TYPELIB_PATH and LD_LIBRARY_PATH. Starting the window needs a
+      # compositor this image lacks, so load the namespace the way the window's seam does and
+      # assert the same words it logs.
+      - name: Priel loads from the package
+        run: |
+          set -eu
+          gi=$(dirname "$(find /usr -name Priel-0.typelib | head -1)")
+          echo "priel dir: $gi"
+          out=$(GI_TYPELIB_PATH="$gi" LD_LIBRARY_PATH="$gi" gjs -c "imports.gi.versions.Priel='0'; imports.gi.Priel; print('priel: present')")
+          echo "$out"
+          [ "$out" = "priel: present" ]

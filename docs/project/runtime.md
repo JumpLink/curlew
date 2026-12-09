@@ -38,3 +38,12 @@ package beside it, and asserts the addon loads and no build path is in the bundl
 is `curlew addon-canary` (`CURLEW_CLI_ADDON_CANARY=1`), which prints typeofs — no server,
 no account, nothing of a user's. gjsify's `<bundle dir>/addons/` layout is not read yet
 (measured on 0.53.0).
+
+## Priel in the Linux packages
+
+`gjsify.ship.bundledTypelibs` names `app/prebuilds/priel-linux-<x64|arm64>`, which
+`app/scripts/build-priel.sh` fills from a pinned commit of JumpLink/priel (CI runs it before
+`gjsify ship linux`). **`gjsify ship linux` refuses a missing bundled directory**, so packing
+locally needs that script run first (meson, gcc, gobject-introspection-devel, gtk4-devel,
+libadwaita-devel). Running, building and testing the app need none of it: Priel is optional at
+runtime and the window logs `priel: absent`.
