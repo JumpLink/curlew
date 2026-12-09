@@ -24,6 +24,7 @@ import type { IndexDatabase } from './db.ts';
 import { placeholders, seqColumn } from './db.ts';
 import { type ChatFlags, isMutedAt, loadAllChatFlags } from './chat-flags.ts';
 import { fillSearchKeys } from './search-key-fill.ts';
+import { SEARCH_FTS_MIN_CHARS, SEARCH_FTS_TABLE, searchFtsPhrase, searchIndexReady } from './search-index.ts';
 import { findSearchMatches, normaliseSearchText } from './search-key.ts';
 import { messageBody } from './index-store.ts';
 import { pruneTranscripts } from './transcripts.ts';
@@ -394,6 +395,33 @@ const HIT_SCAN_LIMIT = 1000;
  */
 const KEY_MATCH = `search_key LIKE ? OR (search_key IS NULL AND (body LIKE ? ESCAPE '\\' OR subject LIKE ? ESCAPE '\\'))`;
 
+/**
+ * How `searchMessageText` reaches its rows. A selective needle (at most `HIT_SCAN_LIMIT` matches)
+ * goes through the trigram table, which reads only the matches. A common one would hydrate and
+ * sort thousands of rows, so it walks `conversation_messages_sent` newest first and stops at the
+ * limit — fast exactly because it is common. Needles under three characters have no trigram and
+ * take the ordered walk too. Rows without a key stay found literally on both paths.
+ */
+function matchClause(db: IndexDatabase, needle: string, text: string): { from: string; where: string; params: string[] } {
+  const raw = rawPattern(text);
+  if (needle.length >= SEARCH_FTS_MIN_CHARS && searchIndexReady(db)) {
+    const phrase = searchFtsPhrase(needle);
+    const row = db
+      .prepare(`SELECT COUNT(*) AS n FROM (SELECT 1 FROM ${SEARCH_FTS_TABLE} WHERE ${SEARCH_FTS_TABLE} MATCH ? LIMIT ${HIT_SCAN_LIMIT + 1})`)
+      .get(phrase) as { n: number };
+    if (Number(row.n) <= HIT_SCAN_LIMIT) {
+      return {
+        from: 'conversation_messages',
+        where: `rowid IN (SELECT rowid FROM ${SEARCH_FTS_TABLE} WHERE ${SEARCH_FTS_TABLE} MATCH ?
+              UNION ALL SELECT rowid FROM conversation_messages
+               WHERE search_key IS NULL AND (body LIKE ? ESCAPE '\\' OR subject LIKE ? ESCAPE '\\'))`,
+        params: [phrase, raw, raw],
+      };
+    }
+  }
+  return { from: 'conversation_messages INDEXED BY conversation_messages_sent', where: KEY_MATCH, params: [`%${needle}%`, raw, raw] };
+}
+
 function rawPattern(text: string): string {
   return `%${text.trim().replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 }
@@ -408,16 +436,15 @@ function rawPattern(text: string): string {
 export function searchMessageText(db: IndexDatabase, text: string): TextHit[] {
   const needle = normaliseSearchText(text);
   if (needle === '') return [];
-  const pattern = `%${needle}%`;
-  const raw = rawPattern(text);
+  const match = matchClause(db, needle, text);
   const rows = db
     .prepare(
       `SELECT conversation_id, sent_at, subject, body
-         FROM conversation_messages
-        WHERE ${KEY_MATCH}
+         FROM ${match.from}
+        WHERE ${match.where}
         ORDER BY sent_at DESC, id DESC LIMIT ${HIT_SCAN_LIMIT}`,
     )
-    .all(pattern, raw, raw) as Array<Record<string, unknown>>;
+    .all(...match.params) as Array<Record<string, unknown>>;
   const hits = new Map<string, TextHit>();
   for (const r of rows) {
     const id = String(r.conversation_id);
@@ -469,6 +496,15 @@ export function searchConversationMessageIds(
  * match is made in code with the same normaliser.
  */
 function searchDraftBodies(db: IndexDatabase, needle: string): TextHit[] {
+  // Most indexes have no draft at all; the join below starts from the message table and would
+  // walk every row to find that out (#548), so ask the small side first.
+  const anyDraft = db
+    .prepare(
+      `SELECT 1 AS x FROM folders fo JOIN messages m ON m.account_id = fo.account_id AND m.folder_path = fo.path
+        WHERE fo.role = 'drafts' LIMIT 1`,
+    )
+    .get();
+  if (!anyDraft) return [];
   const rows = db
     .prepare(
       `SELECT cm.conversation_id, cm.sent_at, cm.subject, f.body AS body

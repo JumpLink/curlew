@@ -120,8 +120,6 @@ number — **a scenario is never silently excused**, and the goal is an empty ta
 
 - `switch` → #547, GTK realizing the chat page the first time it enters the split view (~54 ms of
   a 62 ms block; only the first chat opened pays it)
-- `search` → #548, one `LIKE '%needle%'` over every message row (60 ms, and it grows with the
-  message count)
 
 ## Why the list is built the way it is
 

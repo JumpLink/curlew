@@ -22,8 +22,9 @@
 import { type IndexDatabase, withTransaction } from './db.ts';
 import { LOCAL_ECHO_PREFIX } from './local-echo.ts';
 import { SEARCH_KEY_MISSING_INDEX } from './search-key-fill.ts';
+import { SEARCH_FTS_STATEMENTS, startSearchIndexBackfill } from './search-index.ts';
 
-export const SCHEMA_VERSION = 31;
+export const SCHEMA_VERSION = 32;
 
 /**
  * The FTS5 DDL. Defined once so the baseline and any future rebuild cannot drift.
@@ -545,6 +546,10 @@ const UPGRADES: Record<number, readonly UpgradeStep[]> = {
        created_at TEXT NOT NULL,
        PRIMARY KEY (message_id, idx))`,
   ],
+  // v32: a trigram full-text table over `search_key` (#548) and the triggers that keep it current.
+  // The existing keys are indexed in slices by `fillSearchIndex`, not here; until then search
+  // falls back to LIKE (`startSearchIndexBackfill` below).
+  32: SEARCH_FTS_STATEMENTS,
 };
 
 function columnsOf(db: IndexDatabase, table: string): Set<string> {
@@ -613,6 +618,7 @@ export function migrate(db: IndexDatabase): void {
     for (const statement of STATEMENTS) db.exec(statement);
     for (let v = from + 1; v <= SCHEMA_VERSION; v++) {
       for (const step of UPGRADES[v] ?? []) applyStep(db, step);
+      if (v === 32) startSearchIndexBackfill(db);
     }
     // Partial index: the NULL-key rows are what `fillSearchKeys` looks for after every write;
     // without it each write scans the whole table. Created here, not in STATEMENTS, because an

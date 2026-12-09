@@ -1,5 +1,6 @@
 import type { IndexDatabase } from './db.ts';
 import { searchKey } from './search-key.ts';
+import { fillSearchIndex } from './search-index.ts';
 
 const FILL_CHUNK = 100;
 /** How many rows one call fills by default: a write's own rows plus a slice of any backlog. */
@@ -31,5 +32,6 @@ export function fillSearchKeys(db: IndexDatabase, limit = FILL_DEFAULT_LIMIT): n
     ).run(...params, ...rows.map((r) => r.id));
     filled += rows.length;
   }
+  fillSearchIndex(db);
   return filled;
 }
