@@ -413,6 +413,16 @@ jobs:
             [ -s "$f" ] || { echo "::error::missing or empty artifact: $f"; exit 1; }
           done
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ship-linux-arm64
+          path: |
+            app/ship/out/*.deb
+            app/ship/out/*.rpm
+            app/ship/out/*.deb.gjsify-release.json
+            app/ship/out/*.rpm.gjsify-release.json
+          compression-level: 0
+
   flatpak:
     needs: build-and-test
     runs-on: ubuntu-latest
@@ -815,6 +825,44 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: ship-deb-rpm
+          path: pkg
+
+      - name: Install the package
+        working-directory: pkg
+        run: |
+          set -eu
+          ls -la
+          ${{ matrix.install }}
+
+      - name: Start the installed binary (--version, empty index)
+        run: |
+          set -eu
+          home=$(mktemp -d)
+          export HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share" XDG_CACHE_HOME="$home/.cache"
+          curlew --version
+          curlew conversations list
+
+  start-linux-packages-arm64:
+    needs: linux-arm64
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: debian:testing
+            install: apt-get update -qq && apt-get install -y ./curlew_*.deb
+          - image: ubuntu:26.04
+            install: apt-get update -qq && apt-get install -y ./curlew_*.deb
+          - image: fedora:latest
+            install: dnf install -y ./curlew-*.rpm
+    runs-on: ubuntu-24.04-arm
+    # The packages need gjs >= 1.86 (GNOME 49), so the oldest images that can install them are
+    # Debian testing and Ubuntu 26.04; Debian stable and Ubuntu 24.04 cannot.
+    container:
+      image: ${{ matrix.image }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ship-linux-arm64
           path: pkg
 
       - name: Install the package
