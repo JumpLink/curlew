@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-10 00:45+0100\n"
+"POT-Creation-Date: 2026-12-10 01:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2324,7 +2324,7 @@ msgid "Could not fetch the attachment: {error}"
 msgstr ""
 
 #: app/src/window/attachment-view.ts:184 app/src/window/attachment-view.ts:193
-#: app/src/window/conversation-list-model.ts:548
+#: app/src/window/conversation-list-model.ts:549
 #: app/src/window/conversation-model.ts:324
 #: app/src/window/conversation-model.ts:329
 msgid "Attachment"
@@ -2444,7 +2444,7 @@ msgid "The newest chat decides"
 msgstr ""
 
 #: app/src/window/contact-page.ts:264 app/src/window/contact-page.ts:279
-#: app/src/window/conversation-list-model.ts:489
+#: app/src/window/conversation-list-model.ts:490
 msgid "Automatic"
 msgstr ""
 
@@ -2559,8 +2559,8 @@ msgid "Yesterday"
 msgstr ""
 
 #: app/src/window/conversation-list-model.ts:277
-#: app/src/window/conversation-list-model.ts:758
-#: app/src/window/conversation-list-model.ts:1044
+#: app/src/window/conversation-list-model.ts:759
+#: app/src/window/conversation-list-model.ts:1045
 msgid "Note to self"
 msgstr ""
 
@@ -2574,113 +2574,113 @@ msgstr[1] ""
 msgid "Unnamed conversation"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:409
+#: app/src/window/conversation-list-model.ts:410
 msgid "Only via {protocol}, which has no address for this person"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:421
+#: app/src/window/conversation-list-model.ts:422
 msgid "This WhatsApp group is not ready to send to yet"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:423
+#: app/src/window/conversation-list-model.ts:424
 msgid "This Telegram chat is not ready to send to yet"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:427
+#: app/src/window/conversation-list-model.ts:428
 msgid "This XMPP room is not ready to send to yet"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:485
-#: app/src/window/conversation-list-model.ts:504
+#: app/src/window/conversation-list-model.ts:486
+#: app/src/window/conversation-list-model.ts:505
 msgid "Only via {protocol}"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:551
+#: app/src/window/conversation-list-model.ts:552
 msgid "You: {text}"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:553
+#: app/src/window/conversation-list-model.ts:554
 msgid "{name}: {text}"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:583
+#: app/src/window/conversation-list-model.ts:584
 msgid "Public room · {count} member"
 msgid_plural "Public room · {count} members"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/src/window/conversation-list-model.ts:584
+#: app/src/window/conversation-list-model.ts:585
 msgid "Room · {count} member"
 msgid_plural "Room · {count} members"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/src/window/conversation-list-model.ts:921
+#: app/src/window/conversation-list-model.ts:922
 msgid "Favourites"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:922
+#: app/src/window/conversation-list-model.ts:923
 #: app/src/window/conversation-list.ts:812
 msgid "Unread"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:923
+#: app/src/window/conversation-list-model.ts:924
 msgid "People"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:924
+#: app/src/window/conversation-list-model.ts:925
 msgid "Groups"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:964
+#: app/src/window/conversation-list-model.ts:965
 msgid "Muted"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:965
+#: app/src/window/conversation-list-model.ts:966
 msgid "Muted on {networks}"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:970
+#: app/src/window/conversation-list-model.ts:971
 #: app/src/window/conversation-list.ts:808
 msgid "Favourite"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:975
+#: app/src/window/conversation-list-model.ts:976
 msgid "{count} unread message"
 msgid_plural "{count} unread messages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/src/window/conversation-list-model.ts:1092
+#: app/src/window/conversation-list-model.ts:1093
 msgid "Select"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:1094
+#: app/src/window/conversation-list-model.ts:1095
 #: app/src/window/conversation-list.ts:811
 msgid "Mark as Read"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:1095
+#: app/src/window/conversation-list-model.ts:1096
 #: app/src/window/conversation-list.ts:812
 msgid "Mark as Unread"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:1097
+#: app/src/window/conversation-list-model.ts:1098
 #: app/src/window/conversation-list.ts:809
 msgid "Remove from Favourites"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:1098
+#: app/src/window/conversation-list-model.ts:1099
 #: app/src/window/conversation-list.ts:808
 msgid "Add to Favourites"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:1099
+#: app/src/window/conversation-list-model.ts:1100
 #: app/src/window/conversation-list.ts:806
 msgid "Unmute"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:1099
+#: app/src/window/conversation-list-model.ts:1100
 #: app/src/window/conversation-list.ts:776
 #: app/src/window/conversation-list.ts:781
 #: app/src/window/conversation-list.ts:786
@@ -4295,6 +4295,30 @@ msgstr ""
 
 #: packages/signal/src/upload.ts:166
 msgid "the file server named no place to upload to — nothing was sent"
+msgstr ""
+
+#: packages/sms/src/backend.ts:59
+msgid "there is no such SMS account"
+msgstr ""
+
+#: packages/sms/src/backend.ts:61
+msgid "no modem found — is ModemManager running and a SIM inserted?"
+msgstr ""
+
+#: packages/sms/src/send.ts:40
+msgid "{to} is not a phone number with a country code — nothing was sent"
+msgstr ""
+
+#: packages/sms/src/send.ts:45
+msgid "{to} is not an address the {account} grant names — nothing was sent"
+msgstr ""
+
+#: packages/sms/src/send.ts:51
+msgid "an SMS needs a text — nothing was sent"
+msgstr ""
+
+#: packages/sms/src/send.ts:54
+msgid "the text is longer than {max} characters — nothing was sent"
 msgstr ""
 
 #: packages/store/src/send-files.ts:78
