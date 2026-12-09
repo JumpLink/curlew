@@ -404,8 +404,7 @@ export function createConversationView(
   });
   content.append(chatBanner);
   content.append(backdrop);
-  // Toasts sit over the whole page, bottom bar included: inside the content they would slide in
-  // beneath the floating composer, which covers the content's bottom edge.
+  // Toasts sit over the whole page, bottom bar included.
   const overlay = new Adw.ToastOverlay();
   const files = createComposerFiles({
     parent: () => (page.get_root() as Gtk.Window | null) ?? null,
@@ -427,9 +426,9 @@ export function createConversationView(
   composer.addStart(microphone.widget);
   // The buttons stay at the bottom edge while the field grows upward.
   files.button.set_valign(Gtk.Align.END);
-  // Everything the person types into rides in one bottom bar, so the history can run beneath it.
+  // Everything the person types into rides in one opaque bottom bar.
   const compose = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
-  // Each part is a card of its own, so it stays legible over the messages scrolling beneath it.
+  // Each part is a card of its own inside the bar.
   composer.set_margin_start(12);
   composer.set_margin_end(12);
   composer.set_margin_top(6);
@@ -447,7 +446,7 @@ export function createConversationView(
   hint.set_margin_bottom(4);
   for (const part of [hint, microphone.bar, files.strip, replyBar, editBar]) compose.append(floating(part));
   compose.append(composer);
-  const toolbar = new Adw.ToolbarView({ extendContentToBottomEdge: true });
+  const toolbar = new Adw.ToolbarView();
   toolbar.add_top_bar(header);
 
   // Stepping through the matches of the sidebar's search. The counter ellipsizes, so the bar never
@@ -490,11 +489,7 @@ export function createConversationView(
   toolbar.add_top_bar(hitBar);
   toolbar.add_bottom_bar(compose);
   toolbar.set_content(content);
-  // The header stays solid, as in Telegram, so a message never runs under its title. The composer
-  // floats, so the last message must be able to scroll clear of it (ADR 0013).
-  toolbar.connect('notify::bottom-bar-height', () =>
-    history.set_margin_bottom(toolbar.get_bottom_bar_height()),
-  );
+  // Header and composer both stay solid, so a message never runs under either (ADR 0013).
   const page = new Adw.NavigationPage({ title: _('Conversation'), tag: 'content' });
   overlay.set_child(toolbar);
   page.set_child(overlay);

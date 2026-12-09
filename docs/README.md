@@ -56,7 +56,7 @@ Agent- and contributor-facing docs for the curlew repo. The hard rules that load
 - [`adr/0010-attachments-across-protocols.md`](adr/0010-attachments-across-protocols.md) — attachments across protocols (accepted)
 - [`adr/0011-same-app-inside-and-outside-a-sandbox.md`](adr/0011-same-app-inside-and-outside-a-sandbox.md) — one app, inside and outside a sandbox (accepted)
 - [`adr/0012-voice-note-transcripts.md`](adr/0012-voice-note-transcripts.md) — transcripts of received voice notes (proposed)
-- [`adr/0013-appearance.md`](adr/0013-appearance.md) — accent, chat background, floating bars (proposed)
+- [`adr/0013-appearance.md`](adr/0013-appearance.md) — accent, chat background, opaque bars (proposed)
 - [`adr/0014-delta-chat-is-a-protocol.md`](adr/0014-delta-chat-is-a-protocol.md) — Delta Chat is a protocol, opt-in per mail account (proposed)
 - [`adr/0015-capabilities-per-thread.md`](adr/0015-capabilities-per-thread.md) — capabilities are per thread and person (proposed)
 - [`adr/0016-the-window-stays-in-the-background.md`](adr/0016-the-window-stays-in-the-background.md) — hold and hide the window only where the person can get it back (proposed)

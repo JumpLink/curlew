@@ -1,4 +1,4 @@
-# ADR 0013 — appearance: accent, chat background, floating bars
+# ADR 0013 — appearance: accent, chat background, opaque bars
 
 - **Status:** Proposed (2026-11-11). Decided by Pascal in chat; the choices below are the agreed shape.
 - **Scope:** `app` (window only). No store, protocol or daemon change.
@@ -27,12 +27,12 @@ screen, where Telegram lets the history scroll under them.
    The motifs are our own line drawings (a curlew, an envelope, a paper plane, a gear, a terminal,
    a speech bubble). Real mascots are not used: Tux and Wilber ask for attribution or share-alike,
    Blender, KDE and others are marks, and Telegram's `pattern.svg` is not ours to copy.
-3. **Floating composer.** In the conversation view only, the composer floats over the history
-   (`AdwToolbarView` with `extend_content_to_bottom_edge`, the history keeps a bottom margin equal to
-   the bar's height so the last message scrolls clear). The input row, the reply and edit bars, the
-   file strip and the hint are cards, so they stay legible over the messages beneath. The header
-   stays solid, as in Telegram: libadwaita draws a transparent bar over extended content, and a
-   title running over message text is unreadable. The contact list keeps its plain bars.
+3. **Opaque composer.** In the conversation view the composer is an ordinary `AdwToolbarView` bottom
+   bar: opaque, the content ends above it, so no message (or its timestamp) shows through. It first
+   floated over the history (`extend_content_to_bottom_edge`); that was dropped because the
+   translucent bar let scrolled text bleed through (#533). The input row, the reply and edit bars,
+   the file strip and the hint stay cards inside the bar. The header is solid too. The contact
+   list keeps its plain bars.
 4. **Where it lives.** One Appearance group in the preferences dialog (accent row, background row);
    a `ThemeService` in `app/src/window/` owns the provider, as in Learn6502. German strings from the
    first commit.
@@ -63,7 +63,7 @@ screen, where Telegram lets the history scroll under them.
 
 ## Consequences
 
-- Three small PRs: accent and settings, background, floating bars. Each leaves the window working.
+- Three small PRs: accent and settings, background, composer bar. Each leaves the window working.
 - Verified at 360 px and in dark mode before merging each.
 - The tile is generated art we own; adding mascots later needs a licence and source line per motif.
 
