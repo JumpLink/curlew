@@ -482,35 +482,48 @@ export default async () => {
       const logs: string[] = [];
       let rebuilds = 0;
       const backend = new ScriptedBackend(['a-1', 'a-2']);
+      const until = async (ready: () => boolean, label: string): Promise<void> => {
+        const deadline = Date.now() + 2_000;
+        while (!ready()) {
+          if (Date.now() >= deadline) throw new Error(`timed out waiting for ${label}`);
+          await new Promise<void>((resolve) => setTimeout(resolve, 2));
+        }
+      };
       try {
         const running = runDeliveryDaemon({
           dbPath: ':memory:',
           configPath: NO_CONFIG,
           backends: [backend],
           signal: controller.signal,
-          rebuildDebounceMs: 10,
+          rebuildDebounceMs: 50,
           log: (line) => logs.push(line),
           rebuild: async () => {
             rebuilds++;
             return REBUILD;
           },
         });
-        await settle();
-        // Both accounts at once, and both report in.
-        expect([...backend.sessions.keys()].sort().join(',')).toBe('a-1,a-2');
-        // A burst: three batches inside one debounce window.
+        await until(
+          () =>
+            [...backend.sessions.keys()].sort().join(',') === 'a-1,a-2' &&
+            logs.filter((l) => l.endsWith('connected')).length === 2,
+          'both accounts to connect',
+        );
+        // A burst: three batches land back to back. Wait for the observable write of each batch
+        // before pushing the next, so the test asserts the debounce (one rebuild for the burst),
+        // not the delivery pipeline's scheduling under CI load.
+        const written = () => logs.filter((l) => l.includes('written')).length;
         backend.sessions.get('a-1')?.push(incoming(message('a1/1', 1, ANNA_TEXT)));
-        await tick();
+        await until(() => written() === 1, 'first batch to be written');
         backend.sessions.get('a-1')?.push(incoming(message('a1/2', 2, 'zwei')));
-        await tick();
+        await until(() => written() === 2, 'second batch to be written');
         backend.sessions.get('a-2')?.push(incoming(message('a2/1', 1, 'drei')));
-        await new Promise<void>((resolve) => setTimeout(resolve, 40));
-        // One rebuild for the whole burst, not one per batch.
-        expect(rebuilds).toBe(1);
+        await until(() => written() === 3, 'third batch to be written');
+        // The debounce window is 50 ms and no write follows, so the burst collapses into one rebuild.
+        await until(() => rebuilds === 1, 'the burst to be rebuilt once');
         // One log line per state change, and not a word of what was received.
-        const written = logs.filter((l) => l.includes('written'));
-        expect(written.length).toBe(3);
-        expect(written.every((l) => l.startsWith(`curlew-daemon: ${BACKEND}/`))).toBe(true);
+        const writtenLines = logs.filter((l) => l.includes('written'));
+        expect(writtenLines.length).toBe(3);
+        expect(writtenLines.every((l) => l.startsWith(`curlew-daemon: ${BACKEND}/`))).toBe(true);
         expect(logs.some((l) => l.includes(ANNA_TEXT))).toBe(false);
         expect(logs.some((l) => l.includes('Anna'))).toBe(false);
         expect(logs.some((l) => l.includes('+49151'))).toBe(false);
@@ -520,7 +533,7 @@ export default async () => {
         // after the debounced rebuild, so the stop rebuilds once more — a written batch is never
         // left out of the conversations.
         backend.sessions.get('a-2')?.push(incoming(message('a2/2', 2, 'vier')));
-        await tick();
+        await until(() => written() === 4, 'final batch to be written');
         controller.abort();
         const result = await running;
         expect(rebuilds).toBe(2);
