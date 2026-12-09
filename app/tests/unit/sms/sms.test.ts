@@ -1,0 +1,219 @@
+import { describe, expect, it } from '@gjsify/unit';
+
+import type { DeliveryEvent, SendPermit } from '@curlew/protocol';
+import { isDeliveryBackend, isSendBackend, validateManifest } from '@curlew/protocol';
+import {
+  classify,
+  type ModemPort,
+  type ModemSms,
+  parseTimestamp,
+  SMS_ACCOUNT_ID,
+  SMS_MANIFEST,
+  SMS_MAX_MESSAGE_CHARS,
+  SmsBackend,
+  SmsPduType,
+  SmsState,
+} from '@curlew/sms';
+import { SMS_MAX_MESSAGE_CHARS as CORE_LIMIT } from '../../../src/core/actions/messaging.ts';
+
+// A fake modem in memory. All numbers and texts are synthetic.
+
+const ANNA = '+49 000 0000001';
+const ANNA_CANON = '+490000000001';
+
+function sms(path: string, over: Partial<ModemSms> = {}): ModemSms {
+  return {
+    path,
+    state: SmsState.RECEIVED,
+    pduType: SmsPduType.DELIVER,
+    number: ANNA,
+    text: 'hello',
+    data: new Uint8Array(),
+    timestamp: '2026-11-08T01:02:03+01',
+    ...over,
+  };
+}
+
+class FakeModem implements ModemPort {
+  held: ModemSms[];
+  removed: string[] = [];
+  sent: Array<{ number: string; text: string }> = [];
+  closed = false;
+  private listener: ((s: ModemSms) => void) | null = null;
+  constructor(held: ModemSms[] = []) {
+    this.held = held;
+  }
+  async list() {
+    return [...this.held];
+  }
+  onAdded(listener: (s: ModemSms) => void) {
+    this.listener = listener;
+    return () => {
+      this.listener = null;
+    };
+  }
+  async send(number: string, text: string) {
+    this.sent.push({ number, text });
+  }
+  async remove(path: string) {
+    this.removed.push(path);
+    this.held = this.held.filter((s) => s.path !== path);
+  }
+  async close() {
+    this.closed = true;
+  }
+  arrive(s: ModemSms) {
+    this.held.push(s);
+    this.listener?.(s);
+  }
+}
+
+const backendOf = (modem: ModemPort | null) =>
+  new SmsBackend({ settings: {}, env: {}, secretsDir: '/nonexistent' }, async () => modem);
+
+const messagesOf = (events: DeliveryEvent[]) =>
+  events.flatMap((e) => (e.type === 'message' ? [e] : []));
+
+export default async () => {
+  await describe('sms manifest and ports', async () => {
+    await it('is a valid delivery-only manifest and the backend has both ports', async () => {
+      expect(validateManifest(SMS_MANIFEST).length).toBe(0);
+      expect(SMS_MANIFEST.syncModel).toBe('delivery-only');
+      const backend = backendOf(new FakeModem());
+      expect(isDeliveryBackend(backend)).toBe(true);
+      expect(isSendBackend(backend)).toBe(true);
+    });
+
+    await it('keeps the core limit and the package limit together', async () => {
+      expect(CORE_LIMIT).toBe(SMS_MAX_MESSAGE_CHARS);
+    });
+  });
+
+  await describe('sms mapping', async () => {
+    await it('parses ModemManager timestamps with a short offset', async () => {
+      expect(parseTimestamp('2026-11-08T01:02:03+01')).toBe(Date.parse('2026-11-08T00:02:03Z'));
+      expect(parseTimestamp('2026-11-08T01:02:03+0530')).toBe(Date.parse('2026-11-07T19:32:03Z'));
+      expect(parseTimestamp('')).toBe(null);
+    });
+
+    await it('classifies what the modem holds', async () => {
+      expect(classify(sms('a'))).toBe('incoming');
+      expect(classify(sms('a', { state: SmsState.RECEIVING }))).toBe('partial');
+      expect(classify(sms('a', { pduType: SmsPduType.STATUS_REPORT }))).toBe('status-report');
+      expect(classify(sms('a', { text: '', data: new Uint8Array([1]) }))).toBe('binary');
+      expect(classify(sms('a', { pduType: SmsPduType.SUBMIT, state: SmsState.SENT }))).toBe('other');
+    });
+  });
+
+  await describe('sms receiving', async () => {
+    await it('hands over the stored texts and deletes them only at the next batch', async () => {
+      const modem = new FakeModem([
+        sms('/s/1'),
+        sms('/s/2', { state: SmsState.RECEIVING, text: 'half' }),
+        sms('/s/3', { text: '', data: new Uint8Array([1, 2]) }),
+        sms('/s/4', { pduType: SmsPduType.STATUS_REPORT }),
+      ]);
+      const session = await backendOf(modem).connect(SMS_ACCOUNT_ID, { mode: 'catch-up' });
+      const batch = (await session.nextBatch()) ?? [];
+      const messages = messagesOf(batch);
+      expect(messages.length).toBe(1);
+      expect(messages[0].chatRemoteId).toBe(ANNA_CANON);
+      expect(messages[0].message.text).toBe('hello');
+      expect(messages[0].message.sentAt).toBe('2026-11-08T00:02:03.000Z');
+      expect(modem.removed.length).toBe(0);
+      expect(await session.nextBatch()).toBe(null);
+      expect(modem.removed).toStrictEqual(['/s/1', '/s/4']);
+      // The partial one and the MMS notification stay on the modem.
+      expect(modem.held.map((s) => s.path)).toStrictEqual(['/s/2', '/s/3']);
+      expect(session.outcome().caughtUp).toBe(true);
+      await session.close();
+      expect(modem.closed).toBe(true);
+    });
+
+    await it('gives the same text the same remote id when it comes again', async () => {
+      const first = await backendOf(new FakeModem([sms('/s/1')])).connect(SMS_ACCOUNT_ID, { mode: 'catch-up' });
+      const second = await backendOf(new FakeModem([sms('/s/9')])).connect(SMS_ACCOUNT_ID, { mode: 'catch-up' });
+      const a = messagesOf((await first.nextBatch()) ?? [])[0].message.remoteId;
+      const b = messagesOf((await second.nextBatch()) ?? [])[0].message.remoteId;
+      expect(a).toBe(b);
+    });
+
+    await it('files a sender that is a name under a name that is not a number', async () => {
+      const modem = new FakeModem([sms('/s/1', { number: 'ExampleShop' })]);
+      const session = await backendOf(modem).connect(SMS_ACCOUNT_ID, { mode: 'catch-up' });
+      const [m] = messagesOf((await session.nextBatch()) ?? []);
+      expect(m.chatRemoteId).toBe('name:ExampleShop');
+      expect(m.message.sender?.addresses.length).toBe(0);
+    });
+
+    await it('follows: delivers a text that arrives later, then ends on close', async () => {
+      const modem = new FakeModem();
+      const session = await backendOf(modem).connect(SMS_ACCOUNT_ID, { mode: 'follow' });
+      const pending = session.nextBatch();
+      modem.arrive(sms('/s/5', { text: 'later' }));
+      const batch = (await pending) ?? [];
+      expect(messagesOf(batch)[0].message.text).toBe('later');
+      const last = session.nextBatch();
+      await session.close();
+      expect(await last).toBe(null);
+      expect(modem.removed).toStrictEqual(['/s/5']);
+    });
+  });
+
+  await describe('sms accounts', async () => {
+    await it('lists one account when a modem exists and none otherwise', async () => {
+      const some = await backendOf(new FakeModem()).listAccounts();
+      expect(some.map((a) => a.id)).toStrictEqual([SMS_ACCOUNT_ID]);
+      expect((await backendOf(null).listAccounts()).length).toBe(0);
+    });
+
+    await it('refuses another account id', async () => {
+      let message = '';
+      try {
+        await backendOf(new FakeModem()).connect('other', { mode: 'catch-up' });
+      } catch (err) {
+        message = String(err);
+      }
+      expect(message.length > 0).toBe(true);
+    });
+  });
+
+  await describe('sms sending', async () => {
+    const permit: SendPermit = { account: SMS_ACCOUNT_ID, addresses: [ANNA_CANON] };
+    const open = async (modem: FakeModem) => backendOf(modem).openSender(SMS_ACCOUNT_ID, permit);
+    const failure = async (run: () => Promise<unknown>) => {
+      try {
+        await run();
+      } catch (err) {
+        return String(err);
+      }
+      return '';
+    };
+
+    await it('sends one text to a granted number in canonical form', async () => {
+      const modem = new FakeModem();
+      const sender = await open(modem);
+      const sent = await sender.send({ to: ANNA, text: 'on my way' });
+      expect(modem.sent).toStrictEqual([{ number: ANNA_CANON, text: 'on my way' }]);
+      expect(sent.chatRemoteId).toBe(ANNA_CANON);
+      await sender.close();
+      expect(modem.closed).toBe(true);
+    });
+
+    await it('refuses a number the permit does not name, without sending', async () => {
+      const modem = new FakeModem();
+      const sender = await open(modem);
+      expect((await failure(() => sender.send({ to: '+49 000 0000002', text: 'x' }))).length > 0).toBe(true);
+      expect(modem.sent.length).toBe(0);
+    });
+
+    await it('refuses a national number, an empty text and a text over the cap', async () => {
+      const modem = new FakeModem();
+      const sender = await open(modem);
+      expect((await failure(() => sender.send({ to: '0151 0000000', text: 'x' }))).length > 0).toBe(true);
+      expect((await failure(() => sender.send({ to: ANNA, text: '  ' }))).length > 0).toBe(true);
+      expect((await failure(() => sender.send({ to: ANNA, text: 'a'.repeat(SMS_MAX_MESSAGE_CHARS + 1) }))).length > 0).toBe(true);
+      expect(modem.sent.length).toBe(0);
+    });
+  });
+};

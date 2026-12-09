@@ -30,6 +30,11 @@ const DELIVERED_CAPABILITIES: ReadonlyArray<{
     trueFlags: 'edits,reactions,editsOwn,deletesOwn,groups,e2ee,attachments,attachmentsRead,replies',
   },
   {
+    backend: 'sms',
+    manifest: BUILTIN_PLUGINS.find((p) => p.manifest.name === 'sms')!.manifest,
+    trueFlags: '',
+  },
+  {
     backend: 'whatsapp',
     manifest: BUILTIN_PLUGINS.find((p) => p.manifest.name === 'whatsapp')!.manifest,
     trueFlags: 'edits,reactions,editsOwn,deletesOwn,groups,e2ee,attachments,attachmentsRead,replies',

@@ -26,6 +26,7 @@
     "test": "DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent XDG_RUNTIME_DIR=/nonexistent LC_ALL=C LANGUAGE= sh -c 'gjsify test --runtime gjs; g=$?; gjsify test --runtime node; n=$?; [ $g -eq 0 ] && [ $n -eq 0 ]'",
     "test:mcp": "node tests/integration/mcp-gjs-smoke.mjs",
     "test:send-fd-dbus": "gjsify build tests/integration/daemon-send-fd-dbus.ts --app gjs --outfile dist/daemon-send-fd-dbus.gjs.mjs && dbus-run-session -- gjsify run dist/daemon-send-fd-dbus.gjs.mjs",
+    "test:sms-dbus": "gjsify build tests/integration/sms-modemmanager-dbus.ts --app gjs --outfile dist/sms-modemmanager-dbus.gjs.mjs && dbus-run-session -- gjsify run dist/sms-modemmanager-dbus.gjs.mjs",
     "test:notifications-dbus": "gjsify build tests/integration/message-notifications-dbus.ts --app gjs --outfile dist/message-notifications-dbus.gjs.mjs && dbus-run-session -- gjsify run dist/message-notifications-dbus.gjs.mjs",
     "test:access-dbus": "gjsify build tests/integration/daemon-access-dbus.ts --app gjs --outfile dist/daemon-access-dbus.gjs.mjs && dbus-run-session -- gjsify run dist/daemon-access-dbus.gjs.mjs",
     "test:voice-pipeline": "gjsify build tests/integration/voice-pipeline.ts --app gjs --outfile dist/voice-pipeline.gjs.mjs && gjsify run dist/voice-pipeline.gjs.mjs",
@@ -183,7 +184,8 @@
           "--socket=fallback-x11",
           "--socket=pulseaudio",
           "--device=dri",
-          "--talk-name=org.gnome.OnlineAccounts"
+          "--talk-name=org.gnome.OnlineAccounts",
+          "--system-talk-name=org.freedesktop.ModemManager1"
         ]
       }
     },
@@ -231,6 +233,7 @@
     "@curlew/signal": "*",
     "@curlew/store": "*",
     "@curlew/telegram": "*",
+    "@curlew/sms": "*",
     "@curlew/whatsapp": "*",
     "@curlew/xmpp": "*",
     "dotenv": "^17.4.2",

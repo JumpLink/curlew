@@ -40,6 +40,9 @@ export const SIGNAL_MAX_MESSAGE_BYTES = 2_048;
  */
 export const WHATSAPP_MAX_MESSAGE_BYTES = 65_536;
 
+/** SMS's cap, as `SMS_MAX_MESSAGE_CHARS` in `@curlew/sms`; a unit test pins them together. */
+export const SMS_MAX_MESSAGE_CHARS = 1000;
+
 export interface MessagingCapabilities {
   protocol: string;
   /** Account ids with a send grant; empty when none is granted. */
@@ -128,6 +131,17 @@ export function messagingCapabilities(path = configPath()): { protocols: Messagi
         formats: ['plain'],
         // WhatsApp's own clients render `*bold*` and `_italic_`, which is not chat Markdown and
         // not translated here: whatever is given goes out as the body, verbatim.
+        markdownRendering: 'none: the text goes out exactly as given',
+        splitsLongText: false,
+        images: { supported: false, how: 'not supported' },
+        waitTimeoutS: { ...WAIT_TIMEOUT_S },
+      },
+      {
+        protocol: 'sms',
+        accounts: accountsOf('sms.send'),
+        maxMessageChars: SMS_MAX_MESSAGE_CHARS,
+        splitAtChars: SMS_MAX_MESSAGE_CHARS,
+        formats: ['plain'],
         markdownRendering: 'none: the text goes out exactly as given',
         splitsLongText: false,
         images: { supported: false, how: 'not supported' },

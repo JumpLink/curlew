@@ -1,0 +1,72 @@
+/**
+ * The SMS backend — a `delivery` driver over ModemManager, plus the send port.
+ *
+ * One account at most: the modem. Its id is fixed (`SMS_ACCOUNT_ID`), never the number or IMEI.
+ * The modem is opened through an injected `ModemOpener`, so everything here runs on Node against
+ * an in-memory modem; the real one is `modem.gjs.ts`, loaded on first use.
+ */
+
+import { _, visibleAccounts } from '@curlew/protocol';
+import type {
+  BackendAccount,
+  BackendContext,
+  DeliveryBackend,
+  DeliveryConnectOptions,
+  DeliverySession,
+  ListAccountsOptions,
+  MessageSender,
+  SendBackend,
+  SendPermit,
+} from '@curlew/protocol';
+import { SMS_ACCOUNT_ID, SMS_MANIFEST } from './manifest.ts';
+import type { ModemOpener, ModemPort } from './port.ts';
+import { SmsSender } from './send.ts';
+import { SmsSession } from './session.ts';
+
+const openSystemModem: ModemOpener = async () => {
+  const { openModemManager } = await import('./modem.gjs.ts');
+  return openModemManager();
+};
+
+export class SmsBackend implements DeliveryBackend, SendBackend {
+  readonly manifest = SMS_MANIFEST;
+  readonly kind = 'delivery' as const;
+  private readonly context: BackendContext;
+  private readonly open: ModemOpener;
+
+  constructor(context: BackendContext, open: ModemOpener = openSystemModem) {
+    this.context = context;
+    this.open = open;
+  }
+
+  async listAccounts(options?: ListAccountsOptions): Promise<BackendAccount[]> {
+    let port: ModemPort | null = null;
+    try {
+      port = await this.open();
+    } catch {
+      port = null;
+    }
+    if (port === null) return [];
+    await port.close();
+    return visibleAccounts(
+      this.context,
+      [{ id: SMS_ACCOUNT_ID, identity: 'SMS', provider: 'ModemManager' }],
+      options,
+    );
+  }
+
+  private async modem(accountId: string): Promise<ModemPort> {
+    if (accountId !== SMS_ACCOUNT_ID) throw new Error(_('there is no such SMS account'));
+    const port = await this.open();
+    if (port === null) throw new Error(_('no modem found — is ModemManager running and a SIM inserted?'));
+    return port;
+  }
+
+  async connect(accountId: string, options: DeliveryConnectOptions): Promise<DeliverySession> {
+    return new SmsSession(await this.modem(accountId), options.mode);
+  }
+
+  async openSender(accountId: string, permit: SendPermit): Promise<MessageSender> {
+    return new SmsSender(await this.modem(accountId), permit);
+  }
+}

@@ -112,7 +112,7 @@ export default async () => {
   await describe('messaging_capabilities', async () => {
     await it('reports the XMPP limits without any address', async () => {
       const caps = messagingCapabilities('/nonexistent/curlew-config.json').protocols;
-      expect(caps.length).toBe(5);
+      expect(caps.length).toBe(6);
       const xmpp = caps[0];
       expect(xmpp.protocol).toBe('xmpp');
       expect(xmpp.maxMessageChars).toBe(8000);

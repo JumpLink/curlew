@@ -17,6 +17,7 @@ export type Capability =
   | 'matrix.send'
   | 'signal.send'
   | 'whatsapp.send'
+  | 'sms.send'
   | 'canary.write';
 
 export interface Grant {
@@ -33,6 +34,7 @@ export const CAPABILITIES = [
   'matrix.send',
   'signal.send',
   'whatsapp.send',
+  'sms.send',
 ] as const;
 
 /**

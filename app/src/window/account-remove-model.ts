@@ -40,7 +40,7 @@ export function removeAccountCopy(backend: string, accountLabel: string): Remove
 }
 
 /** Networks that push each message once: the index here is the only copy there will ever be. */
-const DELIVERY_ONLY = new Set(['signal', 'whatsapp']);
+const DELIVERY_ONLY = new Set(['signal', 'whatsapp', 'sms']);
 
 export interface DeleteDataCopy {
   /** The check button in the first confirmation. */

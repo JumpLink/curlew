@@ -1,0 +1,20 @@
+{
+  "name": "@curlew/sms",
+  "version": "0.2.2",
+  "license": "LGPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "description": "SMS backend: the delivery sync driver and the sender over ModemManager's D-Bus API (Messaging.List/Create, Sms.Send). The D-Bus part sits behind a port, so the rest runs on Node with a fake modem. Linux only.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit --project tsconfig.json"
+  },
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "@curlew/protocol": "*"
+  }
+}
