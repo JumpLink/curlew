@@ -18,6 +18,7 @@ import { applyAccent, applyColorScheme, applyPrimary, installSurfaces } from './
 import { applyChatBackground } from './chat-background.ts';
 import { demoActive, prepareDemo } from '../core/demo/index.ts';
 import { sinceStart, startStallProbe, timed } from './stall-probe.ts';
+import { loadPriel, usePriel } from './priel.ts';
 import { createWindow } from './window.ts';
 
 // This bundle carries its own copy of the gettext runtime, so the CLI bundle's catalogue is not
@@ -28,6 +29,11 @@ initI18n();
 // the config.
 if (demoActive()) prepareDemo();
 startStallProbe();
+
+// Priel is optional: where it is not installed the window keeps its own touch handling.
+const priel = loadPriel();
+usePriel(priel.kit);
+console.log(`curlew window: ${priel.note}`);
 
 // Wayland matches the window to its icon through the application id, but X11 and anything that
 // cannot read it need the name spelled out.

@@ -167,6 +167,7 @@ import daemonAccounts from './unit/core/daemon-accounts.test.ts';
 import watch from './unit/core/watch.test.ts';
 import daemonSend from './unit/core/daemon-send.test.ts';
 import accountPrompter from './unit/window/account-prompter.test.ts';
+import windowPriel from './unit/window/priel.test.ts';
 import accountAddModel from './unit/window/account-add-model.test.ts';
 import protocolsModel from './unit/window/protocols-model.test.ts';
 import qrImage from './unit/window/qr-image.test.ts';
@@ -367,6 +368,7 @@ run({
   muteTest,
   favouriteTest,
   accountPrompter,
+  windowPriel,
   accountAddModel,
   protocolsModel,
   qrImage,
