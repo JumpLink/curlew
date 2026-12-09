@@ -13,10 +13,12 @@ import {
   migrate,
   openIndexDb,
   participantIdsOfTarget,
+  fillSearchIndex,
   fillSearchKeys,
   rebuildConversations,
   SCHEMA_VERSION,
   searchConversationMessageIds,
+  searchIndexReady,
   searchMessageText,
   setMessageText,
   syncIndex,
@@ -1135,6 +1137,58 @@ export default async () => {
         const queryMs = Date.now() - t1;
         expect(hits.map((h) => h.conversationId)).toStrictEqual(['c7']);
         console.log(`# search-key backfill of 150001 rows: ${fillMs} ms; query: ${queryMs} ms`);
+      } finally {
+        db.close();
+      }
+    });
+
+    await it('keeps the trigram index consistent through delete, edit and replace', async () => {
+      const db = freshDb();
+      try {
+        expect(searchIndexReady(db)).toBe(true);
+        put(db, 'a1', 'c1', '2026-01-01T10:00:00Z', 'Lighthouse keeper');
+        put(db, 'a2', 'c2', '2026-01-02T10:00:00Z', 'lighthouse again');
+        expect(searchMessageText(db, 'lighthouse').map((h) => h.conversationId)).toStrictEqual(['c2', 'c1']);
+        db.prepare('DELETE FROM conversation_messages WHERE id = ?').run('a2');
+        expect(searchMessageText(db, 'lighthouse').map((h) => h.conversationId)).toStrictEqual(['c1']);
+        db.prepare('UPDATE conversation_messages SET remote_seq = 1 WHERE id = ?').run('a1');
+        setMessageText(db, 'a1', 'Leuchtturm');
+        expect(searchMessageText(db, 'lighthouse')).toStrictEqual([]);
+        expect(searchMessageText(db, 'LEUCHT').map((h) => h.conversationId)).toStrictEqual(['c1']);
+        db.prepare(
+          `INSERT OR REPLACE INTO conversation_messages (
+             id, conversation_id, backend, account_id, presentation,
+             from_self, sent_at, seen, has_attachments, classification, classification_reason, body)
+           VALUES ('a1', 'c1', 'signal', 'signal-1', 'bubble', 0, '2026-01-03T10:00:00Z', 1, 0, 'conversational', 'known-contact', 'Grüße vom Hafen')`,
+        ).run();
+        fillSearchKeys(db);
+        expect(searchMessageText(db, 'leuchtturm')).toStrictEqual([]);
+        expect(searchMessageText(db, 'GRUSSE').map((h) => h.conversationId)).toStrictEqual(['c1']);
+        expect(searchMessageText(db, 'grüße').map((h) => h.conversationId)).toStrictEqual(['c1']);
+        const rows = db.prepare('SELECT COUNT(*) AS n FROM conversation_messages_fts').get() as { n: number };
+        expect(Number(rows.n)).toBe(1);
+      } finally {
+        db.close();
+      }
+    });
+
+    await it('answers by LIKE while the index is backfilled, then switches to the trigram table', async () => {
+      const db = freshDb();
+      try {
+        put(db, 'a1', 'c1', '2026-01-01T10:00:00Z', 'the harbour lights');
+        put(db, 'a2', 'c2', '2026-01-02T10:00:00Z', 'harbour again');
+        db.prepare(`INSERT OR REPLACE INTO schema_meta (key, value) VALUES ('search_fts_ready', '0')`).run();
+        db.prepare(`INSERT OR REPLACE INTO schema_meta (key, value) VALUES ('search_fts_cursor', '0')`).run();
+        db.exec('DELETE FROM conversation_messages_fts');
+        expect(searchIndexReady(db)).toBe(false);
+        expect(searchMessageText(db, 'harbour').map((h) => h.conversationId)).toStrictEqual(['c2', 'c1']);
+        expect(fillSearchIndex(db, 1)).toBe(1);
+        expect(searchIndexReady(db)).toBe(false);
+        expect(fillSearchIndex(db, 1)).toBe(1);
+        expect(fillSearchIndex(db, 1)).toBe(0);
+        expect(searchIndexReady(db)).toBe(true);
+        expect(searchMessageText(db, 'harbour').map((h) => h.conversationId)).toStrictEqual(['c2', 'c1']);
+        expect(searchMessageText(db, 'ha').map((h) => h.conversationId)).toStrictEqual(['c2', 'c1']);
       } finally {
         db.close();
       }

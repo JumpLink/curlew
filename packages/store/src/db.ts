@@ -47,6 +47,8 @@ export function openIndexDb(path: string, options: OpenIndexOptions = {}): Datab
   // splitter is not a SQL parser. WAL is a no-op for in-memory databases.
   if (path !== ':memory:' && !isWal(db)) db.exec('PRAGMA journal_mode = WAL');
   db.exec('PRAGMA foreign_keys = ON');
+  // INSERT OR REPLACE fires the delete trigger only with this on; the search index relies on it.
+  db.exec('PRAGMA recursive_triggers = ON');
   return db;
 }
 

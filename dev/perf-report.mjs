@@ -51,9 +51,6 @@ const EXCEPTIONS = {
   // GTK realizing the chat page the first time it enters the split view: 62 ms, of which the app's
   // own share is 9. Only the FIRST chat opened pays it; every later switch is inside the budget.
   switch: { ms: 100, issue: 'JumpLink/curlew#547' },
-  // One `LIKE '%needle%'` over every message row: 60 ms on the fixture, and it grows with the
-  // message count. Typing is debounced, so this is once per pause, not once per keystroke.
-  search: { ms: 100, issue: 'JumpLink/curlew#548' },
 };
 
 /** The empty-window probe (dev/perf-floor.js): the environment, not the app. */
