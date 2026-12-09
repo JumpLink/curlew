@@ -18,7 +18,7 @@ export default async () => {
       expect(kit.newContextBin).toBeDefined();
     });
 
-    await it('wires the context bin\'s setup-menu signal to onSetupMenu', async () => {
+    await it("wires the context bin's setup-menu signal to onSetupMenu", async () => {
       const seen: string[] = [];
       class FakeBin {
         connect(signal: string, _handler: () => void): number {

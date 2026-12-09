@@ -1105,7 +1105,11 @@ export function createConversationView(
   }
 
   // Returns the widget that goes into the column: the card itself, or Priel's context bin around it.
-  const attachBubbleActions = (card: Gtk.Box, message: ShownMessage, showReactions: () => void): Gtk.Widget => {
+  const attachBubbleActions = (
+    card: Gtk.Box,
+    message: ShownMessage,
+    showReactions: () => void,
+  ): Gtk.Widget => {
     // What this bubble offers right now; null when nothing applies. Read at every opening, never
     // cached, because the composer, the pending sends and the edit window change under a bubble.
     const choices = (): BubbleChoices | null => {
