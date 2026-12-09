@@ -68,6 +68,7 @@ Agent- and contributor-facing docs for the curlew repo. The hard rules that load
 - [`adr/0024-signal-group-sending-uses-a-sender-key.md`](adr/0024-signal-group-sending-uses-a-sender-key.md) — a Signal group send is one sealed envelope on a sender key (accepted)
 - [`adr/0025-online-status-and-last-seen.md`](adr/0025-online-status-and-last-seen.md) — online status and last seen are ephemeral, per thread, and offered only where the protocol has them (proposed)
 - [`adr/0026-read-access-for-a-whole-group.md`](adr/0026-read-access-for-a-whole-group.md) — read access can be granted for a whole group chat with one conversation rule (accepted)
+- [`adr/0027-sms-over-modemmanager.md`](adr/0027-sms-over-modemmanager.md) — SMS is a delivery backend over ModemManager, one thread per number (proposed)
 
 ## Design and references
 
