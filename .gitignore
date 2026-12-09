@@ -43,3 +43,4 @@ curlew-data/
 # Editor / OS
 .DS_Store
 *.log
+app/prebuilds/

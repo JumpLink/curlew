@@ -91,7 +91,8 @@
           "../node_modules/@gjsify/sab-native-linux-x64/prebuilds/linux-x64",
           "../node_modules/@gjsify/sqlite-native-linux-x64/prebuilds/linux-x64",
           "../node_modules/@gjsify/tls-native-linux-x64/prebuilds/linux-x64",
-          "../node_modules/@gjsify/http2-native-linux-x64/prebuilds/linux-x64"
+          "../node_modules/@gjsify/http2-native-linux-x64/prebuilds/linux-x64",
+          "prebuilds/priel-linux-x64"
         ],
         "linux-arm64": [
           "../node_modules/@gjsify/http-soup-bridge-linux-arm64/prebuilds/linux-arm64",
@@ -99,7 +100,8 @@
           "../node_modules/@gjsify/sab-native-linux-arm64/prebuilds/linux-arm64",
           "../node_modules/@gjsify/sqlite-native-linux-arm64/prebuilds/linux-arm64",
           "../node_modules/@gjsify/tls-native-linux-arm64/prebuilds/linux-arm64",
-          "../node_modules/@gjsify/http2-native-linux-arm64/prebuilds/linux-arm64"
+          "../node_modules/@gjsify/http2-native-linux-arm64/prebuilds/linux-arm64",
+          "prebuilds/priel-linux-arm64"
         ]
       },
       "typelibPackages": {
