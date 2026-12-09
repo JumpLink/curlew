@@ -20,6 +20,7 @@ import type {
   SyncStatus,
 } from '@curlew/store';
 import {
+  backfillSearchIndex,
   configPath,
   ensurePrivateDir,
   indexDbPath,
@@ -218,7 +219,11 @@ export async function rebuildWithAddressBook(
   const contacts = await addressBook();
   // Sync and rebuild write in multi-row batches — one wide statement per few rows rather than
   // one per row (see `insertMany` in `@curlew/store`).
-  return { ...rebuildConversations(db, { contacts: contacts ?? [] }), contacts: contacts?.length ?? null };
+  const result = rebuildConversations(db, { contacts: contacts ?? [] });
+  // The trigram index is built in short slices with a yield between each, not one slice per
+  // rebuild: that took days on a 163k-message index (#581). Search uses LIKE until it is done.
+  await backfillSearchIndex(db);
+  return { ...result, contacts: contacts?.length ?? null };
 }
 
 export type SyncPhase = 'mail' | 'chat' | 'delivery' | 'rebuild';
