@@ -844,7 +844,8 @@ export function createConversationList(
     // Single selection marks the open conversation; a selection mode has no such mark.
     list.set_selection_mode(on ? Gtk.SelectionMode.NONE : Gtk.SelectionMode.SINGLE);
     // A selection mode has no context menu: a tap picks, and the menu would cover the rows.
-    for (const slot of live) if (slot.bin) slot.bin.menuModel = on || !slot.entry ? null : rowMenu(slot.entry);
+    for (const slot of live)
+      if (slot.bin) slot.bin.menuModel = on || !slot.entry ? null : rowMenu(slot.entry);
     for (const slot of live) {
       if (slot.check === null || slot.id === null) continue;
       slot.check.set_visible(on);
