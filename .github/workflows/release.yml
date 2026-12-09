@@ -113,7 +113,8 @@ jobs:
             "cli/curlew-${version}-1.x86_64.dmg" \
             "cli/curlew-${version}-1.windows.x64.zip" \
             "cli/curlew-${version}-1.x64.msi" \
-            "cli/eu.jumplink.curlew-${version}-1.x86_64.flatpak"; do
+            "cli/eu.jumplink.curlew-${version}-1.x86_64.flatpak" \
+            "cli/eu.jumplink.curlew-${version}-1.aarch64.flatpak"; do
             if [ ! -s "$f" ] || [ ! -s "$f.gjsify-release.json" ]; then
               echo "::error::missing or empty artifact or release record: $f"
               missing=1
