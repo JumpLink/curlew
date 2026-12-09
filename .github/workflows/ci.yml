@@ -423,6 +423,22 @@ jobs:
             app/ship/out/*.rpm.gjsify-release.json
           compression-level: 0
 
+      # The arm64 Flatpak's first half, as in build-and-test: assembled here (it needs `gjs`), packed
+      # in the Flatpak container below.
+      - name: Stage the Flatpak payload (arm64)
+        working-directory: app
+        run: gjsify ship linux --arch arm64 --skip-build --stage --target flatpak
+
+      - name: Tar the Flatpak stage
+        run: tar -C app/ship -cf flatpak-stage-arm64.tar stage
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flatpak-stage-arm64
+          path: flatpak-stage-arm64.tar
+          retention-days: 1
+          compression-level: 0
+
   flatpak:
     needs: build-and-test
     runs-on: ubuntu-latest
@@ -506,6 +522,94 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ship-flatpak
+          path: |
+            app/ship/out/*.flatpak
+            app/ship/out/*.flatpak.gjsify-release.json
+          compression-level: 0
+
+  flatpak-arm64:
+    needs: linux-arm64
+    runs-on: ubuntu-24.04-arm
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: flatpak-stage-arm64
+
+      - name: Unpack the stage
+        run: mkdir -p app/ship && tar -C app/ship -xf flatpak-stage-arm64.tar
+
+      # `--from-stage` needs the CLI and nothing of the project: no install, no node_modules.
+      - name: Bootstrap the gjsify CLI
+        run: |
+          VERSION=$(node -p "require('./app/package.json').devDependencies['@gjsify/cli']")
+          npm install -g "@gjsify/cli@$VERSION"
+
+      - name: Package the Flatpak
+        working-directory: app
+        run: gjsify ship --from-stage ship/stage --expect-target linux-arm64 --target flatpak
+
+      - name: Assert the bundle arrived
+        working-directory: app/ship/out
+        run: |
+          set -eu
+          ls -la
+          version=$(node -p "require('$GITHUB_WORKSPACE/app/package.json').version")
+          f="eu.jumplink.curlew-${version}-1.aarch64.flatpak"
+          if [ ! -s "$f" ]; then
+            echo "::error::missing or empty artifact: $f"
+            exit 1
+          fi
+
+      # What the build cannot show: the natives the bundle loads at run time are inside the
+      # sandbox. `conversations list` opens the index (SQLite) and starts the bridge stack; a
+      # missing typelib in the bundle fails here and nowhere earlier.
+      - name: Smoke test inside the sandbox
+        working-directory: app/ship/out
+        run: |
+          set -eu
+          flatpak install --system -y --noninteractive --bundle eu.jumplink.curlew-*.flatpak
+          flatpak run --command=curlew eu.jumplink.curlew --version
+          flatpak run --command=curlew eu.jumplink.curlew conversations list
+          # ADR 0016 needs libportal: prove the GNOME runtime ships the Xdp typelib.
+          flatpak run --command=gjs eu.jumplink.curlew -c "imports.gi.versions.Xdp='1.0'; imports.gi.Xdp; print('Xdp ok')"
+
+      # Findings go to the job log; they do not fail the job yet (Flathub readiness, B1).
+      - name: Find the generated manifest
+        id: manifest
+        run: |
+          set -eu
+          m=$(find app/ship -name 'eu.jumplink.curlew*.json' -o -name 'eu.jumplink.curlew*.y*ml' | grep -v '/stage/' | head -1)
+          echo "manifest: ${m:-none}"
+          echo "path=$m" >> "$GITHUB_OUTPUT"
+          r=$(find app/ship -type d -name repo | head -1)
+          echo "repo: ${r:-none}"
+          echo "repo=$r" >> "$GITHUB_OUTPUT"
+
+      - name: Lint the manifest and the repo (informational)
+        continue-on-error: true
+        run: |
+          command -v flatpak-builder-lint || echo "flatpak-builder-lint missing"
+          if [ -n "${{ steps.manifest.outputs.path }}" ]; then
+            flatpak-builder-lint manifest "${{ steps.manifest.outputs.path }}" || true
+          fi
+          if [ -n "${{ steps.manifest.outputs.repo }}" ]; then
+            flatpak-builder-lint repo "${{ steps.manifest.outputs.repo }}" || true
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ steps.manifest.outputs.path != '' }}
+        with:
+          name: flatpak-manifest-arm64
+          path: ${{ steps.manifest.outputs.path }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ship-flatpak-arm64
           path: |
             app/ship/out/*.flatpak
             app/ship/out/*.flatpak.gjsify-release.json
