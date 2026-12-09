@@ -74,6 +74,7 @@ import { type Look, lookClasses } from '../core/lib/appearance.ts';
 import { ChatBackground } from './chat-background.ts';
 import type { AlbumItem } from './media-viewer.ts';
 import { createSilentVideoHost } from './video-preview.ts';
+import { anchoredValue, isAtEnd } from './scroll-anchor-model.ts';
 import { isStickerOnly, leadsWithMedia, shownAttachments, type AttachmentKind } from './attachment-model.ts';
 import { hasRichText, richMarkup } from './rich-text-model.ts';
 import type { AttachmentSource } from './attachment-store.ts';
@@ -1783,11 +1784,24 @@ export function createConversationView(
     schedulePass();
   });
   adjustment.connect('value-changed', () => {
-    if (ready) atEnd = adjustment.get_value() + adjustment.get_page_size() >= adjustment.get_upper() - 8;
+    if (ready) atEnd = isAtEnd(geometry());
     if (ready && nearTop()) loadPage();
     schedulePass();
   });
-  adjustment.connect('notify::page-size', () => schedulePass());
+  // The window got taller or shorter (the on-screen keyboard, #558): `atEnd` still holds the answer
+  // from before the resize, because a page-size change alone does not move the value.
+  const geometry = () => ({
+    value: adjustment.get_value(),
+    upper: adjustment.get_upper(),
+    pageSize: adjustment.get_page_size(),
+  });
+  adjustment.connect('notify::page-size', () => {
+    if (ready && !prepending) {
+      const target = anchoredValue(atEnd, geometry());
+      if (target !== adjustment.get_value()) adjustment.set_value(target);
+    }
+    schedulePass();
+  });
 
   /** True when this send's bubble belongs in the conversation `shown` stands for. */
   const belongsTo = (send: PendingSend<ProtocolChoice>, shown: ListEntry): boolean =>
