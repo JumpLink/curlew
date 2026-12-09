@@ -146,8 +146,7 @@ function realDeps(): PrielDeps {
 /** Try Priel once. Never throws: absent, half installed or the wrong architecture is `kit: null`. */
 export function loadPriel(deps: PrielDeps = realDeps()): PrielResult {
   const switchValue = deps.env.CURLEW_PRIEL?.trim().toLowerCase();
-  if (switchValue === '0' || switchValue === 'false')
-    return { kit: null, note: 'priel: off (CURLEW_PRIEL)' };
+  if (switchValue === '0' || switchValue === 'false') return { kit: null, note: 'priel: off (CURLEW_PRIEL)' };
   try {
     return { kit: kitOf(deps.importNamespace()), note: 'priel: present' };
   } catch (error) {
