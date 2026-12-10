@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-10 00:02+0100\n"
+"POT-Creation-Date: 2026-12-10 00:45+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -240,7 +240,7 @@ msgstr "{backend} kann keine Nachricht bearbeiten"
 msgid "only your own messages can be edited"
 msgstr "nur eigene Nachrichten können bearbeitet werden"
 
-#: app/src/core/actions/index-sync.ts:239
+#: app/src/core/actions/index-sync.ts:244
 msgid ""
 "the index stayed locked by another process during the {phase} phase "
 "({message})"
@@ -248,7 +248,7 @@ msgstr ""
 "der Download ist hängen geblieben – versuche es noch einmalDer Index blieb "
 "während der Phase „{phase}“ von einem anderen Prozess gesperrt ({message})"
 
-#: app/src/core/actions/index-sync.ts:258
+#: app/src/core/actions/index-sync.ts:263
 msgid ""
 "no backend is enabled — `curlew backends list` shows them, `backends enable "
 "<name>` turns one on"
@@ -256,7 +256,7 @@ msgstr ""
 "Kein Backend ist aktiviert — `curlew backends list` zeigt sie an, `backends "
 "enable <name>` schaltet eines ein"
 
-#: app/src/core/actions/index-sync.ts:322
+#: app/src/core/actions/index-sync.ts:327
 msgid ""
 "backend {name} uses the {kind} driver, which this curlew cannot sync yet"
 msgstr ""

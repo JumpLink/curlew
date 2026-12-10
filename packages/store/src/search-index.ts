@@ -1,4 +1,4 @@
-import { type IndexDatabase, placeholders } from './db.ts';
+import { type IndexDatabase, placeholders, withTransaction } from './db.ts';
 
 /**
  * A trigram full-text table over `conversation_messages.search_key` (#548).
@@ -45,7 +45,9 @@ export const SEARCH_FTS_STATEMENTS: readonly string[] = [
 ];
 
 function meta(db: IndexDatabase, key: string): string | null {
-  const row = db.prepare('SELECT value FROM schema_meta WHERE key = ?').get(key) as { value?: string } | undefined;
+  const row = db.prepare('SELECT value FROM schema_meta WHERE key = ?').get(key) as
+    | { value?: string }
+    | undefined;
   return row?.value ?? null;
 }
 
@@ -60,7 +62,9 @@ export function searchIndexReady(db: IndexDatabase): boolean {
 
 /** Called by `migrate` when the table is created: ready at once if there is nothing to index. */
 export function startSearchIndexBackfill(db: IndexDatabase): void {
-  const any = db.prepare('SELECT 1 AS x FROM conversation_messages WHERE search_key IS NOT NULL LIMIT 1').get();
+  const any = db
+    .prepare('SELECT 1 AS x FROM conversation_messages WHERE search_key IS NOT NULL LIMIT 1')
+    .get();
   setMeta(db, CURSOR_KEY, '0');
   setMeta(db, READY_KEY, any ? '0' : '1');
 }
@@ -90,6 +94,33 @@ export function fillSearchIndex(db: IndexDatabase, limit = BACKFILL_SLICE): numb
   for (const r of rows) insert.run(Number(r.rid), r.k);
   setMeta(db, CURSOR_KEY, String(rows[rows.length - 1]!.rid));
   return rows.length;
+}
+
+export interface BackfillOptions {
+  /** Rows per transaction. */
+  slice?: number;
+  /** Awaited between two slices, with no transaction open: lets the daemon and the window run. */
+  yieldTo?: () => Promise<void>;
+  /** Stop after this many slices (a caller that wants to resume on its next tick). */
+  maxSlices?: number;
+}
+
+const macrotask = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+
+/**
+ * Drive the index backfill to the end: one short transaction per slice, a yield in between, so
+ * neither the write lock nor the event loop is held for more than a slice (#549, #581). Search
+ * stays on `LIKE` until the last slice flips the ready flag. Returns how many rows it indexed.
+ */
+export async function backfillSearchIndex(db: IndexDatabase, options: BackfillOptions = {}): Promise<number> {
+  const yieldTo = options.yieldTo ?? macrotask;
+  const max = options.maxSlices ?? Number.POSITIVE_INFINITY;
+  let total = 0;
+  for (let i = 0; i < max && !searchIndexReady(db); i++) {
+    total += withTransaction(db, () => fillSearchIndex(db, options.slice ?? BACKFILL_SLICE));
+    await yieldTo();
+  }
+  return total;
 }
 
 /** The FTS5 phrase for a normalised needle (letters and digits only, but quoted all the same). */

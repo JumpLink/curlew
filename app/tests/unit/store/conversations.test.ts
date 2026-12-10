@@ -13,6 +13,7 @@ import {
   migrate,
   openIndexDb,
   participantIdsOfTarget,
+  backfillSearchIndex,
   fillSearchIndex,
   fillSearchKeys,
   rebuildConversations,
@@ -1189,6 +1190,43 @@ export default async () => {
         expect(searchIndexReady(db)).toBe(true);
         expect(searchMessageText(db, 'harbour').map((h) => h.conversationId)).toStrictEqual(['c2', 'c1']);
         expect(searchMessageText(db, 'ha').map((h) => h.conversationId)).toStrictEqual(['c2', 'c1']);
+      } finally {
+        db.close();
+      }
+    });
+
+    await it('finishes the backfill from repeated driver calls with identical answers', async () => {
+      const db = freshDb();
+      try {
+        for (let i = 0; i < 2500; i++) {
+          put(
+            db,
+            `b${i}`,
+            `c${i % 7}`,
+            new Date(1_700_000_000_000 + i * 1000).toISOString(),
+            `lunch plan ${i} harbour`,
+          );
+        }
+        db.prepare(`INSERT OR REPLACE INTO schema_meta (key, value) VALUES ('search_fts_ready', '0')`).run();
+        db.prepare(`INSERT OR REPLACE INTO schema_meta (key, value) VALUES ('search_fts_cursor', '0')`).run();
+        db.exec('DELETE FROM conversation_messages_fts');
+        const ids = () => searchMessageText(db, 'plan 1234').map((h) => h.conversationId);
+        const before = ids();
+        expect(before.length).toBeGreaterThan(0);
+        const slow: number[] = [];
+        let last = Date.now();
+        const yieldTo = async () => {
+          slow.push(Date.now() - last);
+          expect(searchIndexReady(db)).toBe(false);
+          expect(ids()).toStrictEqual(before);
+          last = Date.now();
+        };
+        expect(await backfillSearchIndex(db, { slice: 500, yieldTo, maxSlices: 3 })).toBe(1500);
+        expect(searchIndexReady(db)).toBe(false);
+        expect(await backfillSearchIndex(db, { slice: 500, yieldTo: async () => {} })).toBe(1000);
+        expect(searchIndexReady(db)).toBe(true);
+        expect(ids()).toStrictEqual(before);
+        console.log(`# fts slice worst: ${Math.max(...slow)} ms`);
       } finally {
         db.close();
       }

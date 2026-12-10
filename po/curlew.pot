@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-10 00:02+0100\n"
+"POT-Creation-Date: 2026-12-10 00:45+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -205,19 +205,19 @@ msgstr ""
 msgid "only your own messages can be edited"
 msgstr ""
 
-#: app/src/core/actions/index-sync.ts:239
+#: app/src/core/actions/index-sync.ts:244
 msgid ""
 "the index stayed locked by another process during the {phase} phase "
 "({message})"
 msgstr ""
 
-#: app/src/core/actions/index-sync.ts:258
+#: app/src/core/actions/index-sync.ts:263
 msgid ""
 "no backend is enabled — `curlew backends list` shows them, `backends enable "
 "<name>` turns one on"
 msgstr ""
 
-#: app/src/core/actions/index-sync.ts:322
+#: app/src/core/actions/index-sync.ts:327
 msgid ""
 "backend {name} uses the {kind} driver, which this curlew cannot sync yet"
 msgstr ""
