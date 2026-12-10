@@ -32,6 +32,21 @@ export default async () => {
       expect(seen[0]).toBe('setup-menu');
     });
 
+    await it('hands the window, bottom bar and scroller to the keyboard inset', async () => {
+      let seen: Record<string, unknown> = {};
+      class FakeInset {
+        constructor(properties: Record<string, unknown>) {
+          seen = properties;
+        }
+      }
+      const kit = kitOf({ KeyboardInset: FakeInset as unknown as PrielNamespace['KeyboardInset'] });
+      kit.newKeyboardInset!('w' as never, 'b' as never, 's' as never);
+      expect(seen.window).toBe('w');
+      expect(seen.bottomWidget).toBe('b');
+      expect(seen.scroller).toBe('s');
+      expect(kitOf({}).newKeyboardInset).toBeNull();
+    });
+
     await it('leaves out a widget the library lacks', async () => {
       const kit = kitOf({});
       expect(kit.newSwipeBin).toBeNull();
