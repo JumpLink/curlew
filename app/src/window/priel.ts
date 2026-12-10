@@ -52,7 +52,17 @@ export interface PrielContextBin extends Gtk.Widget {
   onSetupMenu(handler: () => void): number;
 }
 
+/** Moves the bottom bar with the on-screen keyboard where the shell says how the keys move. */
+export interface PrielKeyboardInsetHandle {
+  bottomWidget: Gtk.Widget | null;
+  scroller: Gtk.Widget | null;
+}
+
 export interface PrielKit {
+  /** One helper per window; keep the returned handle alive for the window's life. */
+  readonly newKeyboardInset:
+    | ((window: Gtk.Window, bottom: Gtk.Widget, scroller: Gtk.Widget) => PrielKeyboardInsetHandle)
+    | null;
   readonly newSwipeBin: ((child: Gtk.Widget, sides: PrielSwipeSides) => Gtk.Widget) | null;
   readonly newRefreshView: ((child: Gtk.Widget) => PrielRefreshView) | null;
   readonly newContextBin: ((child: Gtk.Widget, menu: Gio.MenuModel) => PrielContextBin) | null;
@@ -65,6 +75,7 @@ export interface PrielNamespace {
   SwipeAction?: new (properties?: Record<string, unknown>) => object;
   SwipeRole?: Readonly<Record<'ACCENT' | 'DESTRUCTIVE' | 'SUCCESS' | 'WARNING', number>>;
   ContextBin?: new (properties?: Record<string, unknown>) => PrielContextBin;
+  KeyboardInset?: new (properties?: Record<string, unknown>) => PrielKeyboardInsetHandle;
 }
 
 /** `PrielSwipeRole`'s values in C order, for a namespace whose enum GJS did not expose. */
@@ -116,8 +127,15 @@ function contextBinOf(namespace: PrielNamespace): PrielKit['newContextBin'] {
   };
 }
 
+function keyboardInsetOf(namespace: PrielNamespace): PrielKit['newKeyboardInset'] {
+  const { KeyboardInset } = namespace;
+  if (!KeyboardInset) return null;
+  return (window, bottom, scroller) => new KeyboardInset({ window, bottomWidget: bottom, scroller });
+}
+
 export function kitOf(namespace: PrielNamespace): PrielKit {
   return {
+    newKeyboardInset: keyboardInsetOf(namespace),
     newSwipeBin: swipeBinOf(namespace),
     newRefreshView: refreshViewOf(namespace),
     newContextBin: contextBinOf(namespace),

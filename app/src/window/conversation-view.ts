@@ -496,6 +496,23 @@ export function createConversationView(
 
   const adjustment = scroller.get_vadjustment();
 
+  // The keys cover the bottom of the window on a phone shell that announces them (#558): Priel lifts
+  // the composer by the overlap and keeps the history where it was. Without Priel, or without that
+  // shell, nothing is attached and the window behaves as before.
+  let keyboardInset: unknown = null;
+  page.connect('notify::root', () => {
+    const window = page.get_root() as Gtk.Window | null;
+    const make = prielKit()?.newKeyboardInset ?? null;
+    if (!window || !make || keyboardInset) return;
+    try {
+      keyboardInset = make(window, compose, scroller);
+    } catch (error) {
+      console.log(
+        `curlew window: keyboard inset unavailable (${error instanceof Error ? error.message : error})`,
+      );
+    }
+  });
+
   // Pictures are fetched from the mailbox, so they wait until the bubble is near the screen, a
   // couple per pass: a conversation of fifty photos must not open fifty connections at once.
   const waiting: Array<{ widget: Gtk.Widget; load: () => void }> = [];
