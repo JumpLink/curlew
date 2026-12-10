@@ -111,7 +111,7 @@ export function mismatchMessage(side: 'daemon-older' | 'window-older'): string {
     : _('The background service is out of date. Restart it to continue.');
 }
 
-const PROTOCOL_ORDER = ['mail', 'xmpp', 'signal', 'matrix', 'telegram', 'whatsapp'];
+const PROTOCOL_ORDER = ['mail', 'xmpp', 'signal', 'matrix', 'telegram', 'whatsapp', 'sms'];
 
 function groupSortKey(backend: string): number {
   const index = PROTOCOL_ORDER.indexOf(backend);

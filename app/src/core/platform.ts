@@ -17,9 +17,9 @@ export function chatOnly(platform: PlatformName = currentPlatform()): boolean {
   return platform === 'win32' || platform === 'darwin';
 }
 
-/** Can the backend `name` run here? Mail is the only one that cannot on a chat-only platform. */
+/** Can the backend `name` run here? Mail needs GOA/EDS and SMS needs ModemManager: both Linux only. */
 export function backendAvailable(name: string, platform: PlatformName = currentPlatform()): boolean {
-  return name !== 'mail' || !chatOnly(platform);
+  return (name !== 'mail' && name !== 'sms') || !chatOnly(platform);
 }
 
 /**

@@ -7,6 +7,7 @@ import { MAIL_MANIFEST, openTlsStream } from '@curlew/imap';
 import { ImapSendBackend } from '@curlew/imap/send';
 import { MATRIX_MANIFEST, MatrixBackend } from '@curlew/matrix';
 import { SIGNAL_MANIFEST, SignalBackend, loadSignalLib } from '@curlew/signal';
+import { SMS_MANIFEST, SmsBackend } from '@curlew/sms';
 import { TELEGRAM_MANIFEST, TelegramBackend } from '@curlew/telegram';
 import { WHATSAPP_MANIFEST, WhatsAppBackend } from '@curlew/whatsapp';
 import { XMPP_MANIFEST, XmppBackend } from '@curlew/xmpp';
@@ -17,6 +18,7 @@ export const BUILTIN_PLUGINS: readonly BackendPlugin[] = [
   { manifest: MAIL_MANIFEST, create: (context) => new ImapSendBackend(openTlsStream, context) },
   { manifest: TELEGRAM_MANIFEST, create: (context) => new TelegramBackend(context) },
   { manifest: WHATSAPP_MANIFEST, create: (context) => new WhatsAppBackend(context) },
+  { manifest: SMS_MANIFEST, create: (context) => new SmsBackend(context) },
   { manifest: XMPP_MANIFEST, create: (context) => new XmppBackend(context) },
   { manifest: MATRIX_MANIFEST, create: (context) => new MatrixBackend(context) },
   {

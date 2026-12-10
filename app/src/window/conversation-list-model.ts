@@ -308,6 +308,7 @@ const SEND_KIND: Readonly<Record<string, AddressKind>> = {
   whatsapp: 'whatsapp',
   matrix: 'matrix',
   xmpp: 'jid',
+  sms: 'phone',
 };
 
 /**

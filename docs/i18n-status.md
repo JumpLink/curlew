@@ -9,7 +9,7 @@ output is correct English rather than blank.
 
 ## Status
 
-As of 2026-11-13: 867 msgids, all translated into German, 0 fuzzy, 0 untranslated. Every msgid is
+As of 2026-12-10: 1072 msgids, all translated into German, 0 fuzzy, 0 untranslated. Every msgid is
 English. Every `{placeholder}` of a msgid appears in its German text (checked by script, then held by
 a test). German uses informal "du" throughout; the terms are fixed: *Konto* (never "Account"),
 *Unterhaltung* for a conversation and *Chat* for one chat on a network, *Nachricht*, *Anhang*,
