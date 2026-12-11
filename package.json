@@ -22,7 +22,7 @@
   },
   "homepage": "https://jumplink.eu/curlew/",
   "devDependencies": {
-    "@gjsify/cli": "0.64.65"
+    "@gjsify/cli": "0.64.71"
   },
   "gjsify": {
     "site": {
