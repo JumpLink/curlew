@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-11 19:42+0100\n"
+"POT-Creation-Date: 2026-12-11 20:37+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -1159,7 +1159,7 @@ msgid_plural "{n} more chats have new messages"
 msgstr[0] "{n} weiterer Chat hat neue Nachrichten"
 msgstr[1] "{n} weitere Chats haben neue Nachrichten"
 
-#: app/src/core/lib/message-notifications.ts:198
+#: app/src/core/lib/message-notifications.ts:231
 #: app/src/window/attachment-view.ts:131
 msgid "Open"
 msgstr "Öffnen"

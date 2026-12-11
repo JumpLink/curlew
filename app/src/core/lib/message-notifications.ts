@@ -31,16 +31,32 @@ export interface NoticeSink {
 }
 
 /**
+ * What lets the window take focus: the shell hands the daemon an activation token for the click
+ * (`ActivationToken`, notification spec 1.3), and the application only raises itself when it gets
+ * one back. Without it a Wayland compositor treats the call as a background app asking for focus
+ * and leaves the window where it is.
+ */
+function platformData(token: string | undefined): Record<string, GLib.Variant> {
+  return token
+    ? { 'activation-token': new GLib.Variant('s', token), 'desktop-startup-id': new GLib.Variant('s', token) }
+    : {};
+}
+
+/**
  * Open the window at a chat: a running window takes the `app.open-conversation` action over the
  * bus; with none running the desktop entry starts one, told by its environment which chat to open.
  */
-function openChat(connection: Gio.DBusConnection, conversationId: string): void {
+function openChat(connection: Gio.DBusConnection, conversationId: string, token?: string): void {
   connection.call(
     APP_ID,
     APP_PATH,
     'org.freedesktop.Application',
     'ActivateAction',
-    new GLib.Variant('(sava{sv})', [OPEN_ACTION, [new GLib.Variant('s', conversationId)], {}]),
+    new GLib.Variant('(sava{sv})', [
+      OPEN_ACTION,
+      [new GLib.Variant('s', conversationId)],
+      platformData(token),
+    ]),
     null,
     Gio.DBusCallFlags.NO_AUTO_START,
     5_000,
@@ -49,19 +65,23 @@ function openChat(connection: Gio.DBusConnection, conversationId: string): void 
       try {
         connection.call_finish(result!);
       } catch {
-        launchWindow(conversationId);
+        launchWindow(conversationId, token);
       }
     },
   );
 }
 
-function launchWindow(conversationId: string): void {
+function launchWindow(conversationId: string, token?: string): void {
   try {
     const entry = Gio.AppInfo.get_all().find((app) => app.get_id() === `${APP_ID}.desktop`);
     if (!entry) return;
-    if (launchScoped(entry, conversationId)) return;
+    if (launchScoped(entry, conversationId, token)) return;
     const context = new Gio.AppLaunchContext();
     context.setenv('CURLEW_WINDOW_OPEN', conversationId);
+    if (token) {
+      context.setenv('XDG_ACTIVATION_TOKEN', token);
+      context.setenv('DESKTOP_STARTUP_ID', token);
+    }
     entry.launch([], context);
   } catch {
     // No desktop entry installed: the notification still did its job.
@@ -69,7 +89,7 @@ function launchWindow(conversationId: string): void {
 }
 
 /** Starts the window in a scope of its own when the daemon runs as a systemd unit; see `window-launch.ts`. */
-function launchScoped(entry: Gio.AppInfo, conversationId: string): boolean {
+function launchScoped(entry: Gio.AppInfo, conversationId: string, token?: string): boolean {
   const systemdRun = GLib.find_program_in_path('systemd-run');
   const commandline = entry.get_commandline();
   if (!GLib.getenv('INVOCATION_ID') || !systemdRun || !commandline) return false;
@@ -77,6 +97,10 @@ function launchScoped(entry: Gio.AppInfo, conversationId: string): boolean {
     const [, argv] = GLib.shell_parse_argv(commandline);
     const launcher = new Gio.SubprocessLauncher({ flags: Gio.SubprocessFlags.NONE });
     launcher.setenv('CURLEW_WINDOW_OPEN', conversationId, true);
+    if (token) {
+      launcher.setenv('XDG_ACTIVATION_TOKEN', token, true);
+      launcher.setenv('DESKTOP_STARTUP_ID', token, true);
+    }
     launcher.unsetenv('INVOCATION_ID');
     launcher.unsetenv('JOURNAL_STREAM');
     launcher.spawnv(scopedArgv(systemdRun, APP_ID, `${GLib.get_monotonic_time()}`, argv ?? []));
@@ -150,6 +174,8 @@ function fdoNoticeSink(): NoticeSink {
   }
   const shownByChat = new Map<string, number>();
   const chatOfId = new Map<number, string>();
+  // The token for a click arrives before its `ActionInvoked`, so it waits here until that comes.
+  const tokenOfId = new Map<number, string>();
   const subscriptions: number[] = [];
 
   const listen = (name: string, handler: (params: GLib.Variant) => void): void => {
@@ -167,13 +193,20 @@ function fdoNoticeSink(): NoticeSink {
       ),
     );
   };
+  listen('ActivationToken', (params) => {
+    const [id, token] = params.recursiveUnpack() as [number, string];
+    if (chatOfId.has(id) && token) tokenOfId.set(id, token);
+  });
   listen('ActionInvoked', (params) => {
     const [id, key] = params.recursiveUnpack() as [number, string];
     const chat = chatOfId.get(id);
-    if (chat !== undefined && key === 'default' && connection) openChat(connection, chat);
+    const token = tokenOfId.get(id);
+    tokenOfId.delete(id);
+    if (chat !== undefined && key === 'default' && connection) openChat(connection, chat, token);
   });
   listen('NotificationClosed', (params) => {
     const [id] = params.recursiveUnpack() as [number, number];
+    tokenOfId.delete(id);
     const chat = chatOfId.get(id);
     if (chat === undefined) return;
     chatOfId.delete(id);
