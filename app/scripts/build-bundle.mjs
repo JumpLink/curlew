@@ -58,6 +58,9 @@ const result = spawnSync(
 );
 if (result.status !== 0) process.exit(result.status ?? 1);
 
+// Baileys loads jimp or sharp with a dynamic import and falls back when neither is there, so both
+// stay external in the window bundle too: bundled, sharp drags in its own build-time requires and
+// the gjs build refuses the unresolved `@img/sharp-libvips-dev/*` specifiers.
 // The window is a second bundle next to the CLI (`curlew window` imports it): GTK stays out of the
 // CLI bundle, and the catalogue directory above is shared because both sit in dist/. `gjs` for
 // Linux; `node` for macOS and Windows, whose package runs `curlew.node.mjs` and reaches GTK through
@@ -70,7 +73,8 @@ const windowBuild = spawnSync(
     'src/window/main.ts',
     '--app',
     target,
-    ...(target === 'node' ? ['--external', 'jimp,sharp'] : []),
+    '--external',
+    'jimp,sharp',
     '--outfile',
     `dist/window${suffix}.${target}.mjs`,
     '--channel',
