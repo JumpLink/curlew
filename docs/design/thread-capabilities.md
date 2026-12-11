@@ -35,7 +35,7 @@ the sync), so nothing is computed per bubble and no message is read.
 - Ask `threadCan(feature)` before showing an entry or control; never offer what the thread cannot do.
 - `PINNED_FEATURES` (reaction, edit, delete for everyone, read receipt) address one existing message
   in its own network and are **never redirected** to another protocol; they are absent instead.
-- Only new content (message, file) may go through the next protocol, and only when the person chose it.
+- Only new content (message, file, location, voice note, story) may go through another protocol of the person, and only when the person chose it. A new-content feature is offered when any reachable network of the person supports it, and the entry names the carrier ([ADR 0028](../adr/0028-features-of-new-content-are-per-person.md)).
 - A backend that can narrow further (XMPP per JID, `XmppApi.features`) adds a `ThreadNarrowing` and
   extends `ThreadFacts`; new facts stay optional.
 
