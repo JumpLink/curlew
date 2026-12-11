@@ -57,6 +57,7 @@ const EXPECTED_TOOLS = [
   'mail_search',
   'mail_search_local',
   'mail_sync_status',
+  'message_react',
   'message_save_attachment',
   'messaging_capabilities',
   'omemo_devices',
@@ -91,11 +92,11 @@ assert.deepEqual(
 // The read-only promise, asserted ON THE WIRE rather than in the source: this is what an MCP
 // client actually sees. A tool that lost its annotation would have been dropped by the gate and
 // failed the catalogue check above; one that gained `readOnlyHint: false` fails here.
-// `send_message` is the one exception, deliberately (ADR 0008): it is listed with no grant and
+// `send_message` and `message_react` are the exceptions, deliberately (ADR 0008): each is listed with no grant and
 // the action refuses everything but the person's own address — unless the policy allows it or the
 // person answers the daemon's prompt (ADR 0009).
 for (const tool of tools) {
-  const writes = tool.name === 'send_message';
+  const writes = tool.name === 'send_message' || tool.name === 'message_react';
   assert.equal(tool.annotations?.readOnlyHint, !writes, `tool ${tool.name} has the wrong read-only mark`);
 }
 const refused = await client.callTool({
@@ -207,10 +208,11 @@ assert(!gated.includes('setup_run'), `GATE IS OPEN: setup_run was served — ${g
 // send_message is registered outside the gate: with no grant it is still listed, and sendAsAgent
 // refuses everything but the person's own address (ADR 0008).
 assert(gated.includes('send_message'), `send_message must be served with no grant — ${gated.join(', ')}`);
+assert(gated.includes('message_react'), `message_react must be served with no grant — ${gated.join(', ')}`);
 assert(gated.includes('setup_status'), 'setup_status must be served: it declares itself read-only');
 assert.deepEqual(gated, EXPECTED_TOOLS, 'gated catalogue drifted');
 console.log(
-  `OK: without a grant the gate DROPS all canaries and setup_run, and serves send_message (${gated.length} tools)`,
+  `OK: without a grant the gate DROPS all canaries and setup_run, and serves send_message and message_react (${gated.length} tools)`,
 );
 
 // With grants: the positive control appears, the other three still do not.

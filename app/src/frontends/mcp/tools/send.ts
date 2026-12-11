@@ -2,6 +2,9 @@
  * `send_message` — the send tool (ADR 0004 §3/§4, ADR 0008).
  *
  * Registered outside the grant gate and always served: access is per account and contact (ADR 0009).
+ * `message_react` is its sibling: a reaction is a write into the chat, so it goes through the same
+ * access decision (`reactAsAgent`).
+ *
  * `sendAsAgent` is the decision on every call — a rule, an address the backend recognises as the
  * person's own, or the daemon's prompt — so the CLI and this tool cannot drift.
  */
@@ -11,11 +14,16 @@ import { mcpSuccess } from '@gjsify/mcp';
 import { z } from 'zod';
 
 import { sendAsAgent } from '../../../core/actions/index.ts';
+import { reactAsAgent } from '../../../core/actions/react.ts';
 import { MESSAGE_FORMATS } from '../../../core/markdown.ts';
 import { mcpErrorFrom } from '../types.ts';
 
 /** `send` is the seam the tests use to hand the action an injected backend; the server passes none. */
-export function registerSendTools(server: McpServer, send: typeof sendAsAgent = sendAsAgent): void {
+export function registerSendTools(
+  server: McpServer,
+  send: typeof sendAsAgent = sendAsAgent,
+  react: typeof reactAsAgent = reactAsAgent,
+): void {
   server.registerTool(
     'send_message',
     {
@@ -61,6 +69,40 @@ export function registerSendTools(server: McpServer, send: typeof sendAsAgent = 
             imageUrl: params.image_url,
             attachments: params.attachments,
             format: params.format,
+            frontend: 'mcp',
+          }),
+        );
+      } catch (err) {
+        return mcpErrorFrom(err);
+      }
+    },
+  );
+
+  server.registerTool(
+    'message_react',
+    {
+      title: 'React to a Chat Message',
+      description:
+        "Put an emoji reaction on one chat message (Signal, Telegram, WhatsApp, Matrix, XMPP), or take your own reaction back by omitting `emoji`. A reaction is a write into the chat, so it follows the same access rules as send_message: allowed without asking only in the person's own chat and where config.agentAccess has a rule allowing `write` for that account/chat; a `deny` rule refuses, and otherwise the person is asked through a notification from `curlew daemon`. The message is named by the ids conversations_get returns (conversation id and message `id`, not `ref.remoteId`); mail messages are not supported. One emoji per message: a new one replaces the previous one.",
+      inputSchema: {
+        conversation_id: z.string().min(1).describe('Conversation id from conversations_list'),
+        message_id: z.string().min(1).describe('The message `id` from conversations_get'),
+        emoji: z
+          .string()
+          .min(1)
+          .max(32)
+          .optional()
+          .describe('The emoji to react with, e.g. 👍. Omit to take your reaction back'),
+      },
+      annotations: { readOnlyHint: false, openWorldHint: true },
+    },
+    async (params) => {
+      try {
+        return mcpSuccess(
+          await react({
+            conversationId: params.conversation_id,
+            messageId: params.message_id,
+            emoji: params.emoji ?? null,
             frontend: 'mcp',
           }),
         );

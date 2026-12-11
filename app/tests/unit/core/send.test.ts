@@ -684,7 +684,7 @@ export default async () => {
           }),
         );
         applyGrantGate(rec.server, []);
-        expect(rec.names().join()).toBe('send_message');
+        expect(rec.names().join()).toBe('send_message,message_react');
         expect(rec.find('send_message')?.description?.includes("person's own address")).toBe(true);
         const call = (to: string) =>
           rec.handler('send_message')({ account: ACCOUNT, to, text: 'hi' }) as Promise<{ isError?: boolean }>;

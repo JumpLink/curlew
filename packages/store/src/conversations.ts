@@ -561,6 +561,58 @@ export function getConversation(
   return { conversation, messages };
 }
 
+/** One conversation without its messages; null when the id is unknown. */
+export function getConversationHeader(
+  db: IndexDatabase,
+  id: string,
+  overrides: SenderOverrides = {},
+): Conversation | null {
+  const row = db.prepare(`SELECT ${CONVERSATION_COLUMNS} FROM conversations WHERE id = ?`).get(id) as
+    | Record<string, unknown>
+    | undefined;
+  return row ? hydrate(db, [row], overrides)[0] : null;
+}
+
+/** What a write aimed at one chat message needs to name it on the network. */
+export interface ChatMessageFacts {
+  conversationId: string;
+  backend: string;
+  accountId: string;
+  remoteId: string;
+  clientId: string | null;
+  fromSelf: boolean;
+  /** The message text, for a network whose reply or reaction carries it. */
+  body: string | null;
+  /** The emoji the person reacted with, if any. */
+  ownReaction: string | null;
+  /** The network's id of the chat, when the index holds one. */
+  chatId: string | null;
+}
+
+/** A chat message by its index id; null for an unknown id, a mail message, or one with no network id. */
+export function chatMessageFacts(db: IndexDatabase, messageId: string): ChatMessageFacts | null {
+  const row = db
+    .prepare(
+      `SELECT m.conversation_id, m.backend, m.account_id, m.remote_id, m.client_id, m.from_self, m.body,
+              (SELECT c.chat_id FROM chat_cursors c WHERE c.conversation_id = m.conversation_id) AS chat_id,
+              (SELECT r.emoji FROM message_reactions r WHERE r.message_id = m.id AND r.reactor = '') AS own_reaction
+         FROM conversation_messages m WHERE m.id = ? AND m.backend <> ? AND m.remote_id IS NOT NULL`,
+    )
+    .get(messageId, MAIL_BACKEND) as Record<string, unknown> | undefined;
+  if (!row) return null;
+  return {
+    conversationId: String(row.conversation_id),
+    backend: String(row.backend),
+    accountId: String(row.account_id),
+    remoteId: String(row.remote_id),
+    clientId: row.client_id === null || row.client_id === undefined ? null : String(row.client_id),
+    fromSelf: Number(row.from_self) === 1,
+    body: row.body === null || row.body === undefined ? null : String(row.body),
+    ownReaction: row.own_reaction === null || row.own_reaction === undefined ? null : String(row.own_reaction),
+    chatId: row.chat_id === null || row.chat_id === undefined ? null : String(row.chat_id),
+  };
+}
+
 /** Where a page of history ends: the oldest message already shown. */
 export interface MessageCursor {
   sentAt: string | null;

@@ -59,6 +59,7 @@ app/src/core/lib/appearance.ts
 app/src/core/lib/autostart-portal-model.ts
 app/src/core/lib/autostart-portal.ts
 app/src/core/lib/avatar-cache.ts
+app/src/core/lib/chat-target.ts
 app/src/core/lib/contact-name.ts
 app/src/core/lib/daemon-access-client.ts
 app/src/core/lib/daemon-accounts.ts

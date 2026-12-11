@@ -162,6 +162,7 @@ import windowMicrophone from './unit/window/microphone-model.test.ts';
 import encryption from './unit/core/encryption.test.ts';
 import capabilities from './unit/core/capabilities.test.ts';
 import send from './unit/core/send.test.ts';
+import reactAsAgent from './unit/core/react.test.ts';
 import selfAddress from './unit/core/self-address.test.ts';
 import markdown from './unit/core/markdown.test.ts';
 import daemon from './unit/core/daemon.test.ts';
@@ -360,6 +361,7 @@ run({
   windowVideoPreview,
   encryption,
   send,
+  reactAsAgent,
   selfAddress,
   markdown,
   daemon,

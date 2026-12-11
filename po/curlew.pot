@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-11 19:42+0100\n"
+"POT-Creation-Date: 2026-12-11 20:37+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -226,12 +226,32 @@ msgstr ""
 msgid "no xmpp account {account} — `curlew accounts list` shows them"
 msgstr ""
 
-#: app/src/core/actions/react.ts:42 app/src/core/actions/react.ts:65
+#: app/src/core/actions/react.ts:59 app/src/core/actions/react.ts:82
 msgid "{backend} cannot send a reaction"
 msgstr ""
 
-#: app/src/core/actions/read-receipt.ts:49 app/src/core/actions/send.ts:495
-#: app/src/core/actions/send.ts:555 app/src/core/actions/sender-write.ts:52
+#: app/src/core/actions/react.ts:129 app/src/core/actions/send.ts:553
+#: app/src/core/actions/sender-write.ts:47
+msgid "Demo mode: nothing is sent."
+msgstr ""
+
+#: app/src/core/actions/react.ts:143
+msgid ""
+"no chat message {message} in conversation {conversation} — "
+"`conversations_get` lists them"
+msgstr ""
+
+#: app/src/core/actions/react.ts:150
+msgid "there is no reaction of yours on this message to take back"
+msgstr ""
+
+#: app/src/core/actions/react.ts:154
+msgid "curlew does not know where this chat is written to — nothing was sent"
+msgstr ""
+
+#: app/src/core/actions/react.ts:160 app/src/core/actions/read-receipt.ts:49
+#: app/src/core/actions/send.ts:495 app/src/core/actions/send.ts:559
+#: app/src/core/actions/sender-write.ts:52
 msgid "no account {account} — `curlew accounts list` shows them"
 msgstr ""
 
@@ -269,7 +289,7 @@ msgstr ""
 msgid "nothing to send: the text is empty after rendering"
 msgstr ""
 
-#: app/src/core/actions/send.ts:390 app/src/core/actions/send.ts:587
+#: app/src/core/actions/send.ts:390 app/src/core/actions/send.ts:591
 msgid "{backend} cannot send attachments"
 msgstr ""
 
@@ -277,35 +297,31 @@ msgstr ""
 msgid "{backend} cannot send a reply"
 msgstr ""
 
-#: app/src/core/actions/send.ts:539
+#: app/src/core/actions/send.ts:543
 msgid ""
 "this person is pinned to {pinned}: a message through {backend} is refused"
 msgstr ""
 
-#: app/src/core/actions/send.ts:549 app/src/core/actions/sender-write.ts:47
-msgid "Demo mode: nothing is sent."
-msgstr ""
-
-#: app/src/core/actions/send.ts:562 app/src/core/actions/sender-write.ts:57
+#: app/src/core/actions/send.ts:566 app/src/core/actions/sender-write.ts:57
 msgid "{backend} cannot send"
 msgstr ""
 
-#: app/src/core/actions/send.ts:568
+#: app/src/core/actions/send.ts:572
 msgid ""
 "account {account} is not opted into Delta Chat — switch on \"Use for Delta "
 "Chat\" on its page in Accounts (or set mailAccounts.{account}.deltaChat to "
 "true in the config) to send an email chat message"
 msgstr ""
 
-#: app/src/core/actions/send.ts:577
+#: app/src/core/actions/send.ts:581
 msgid "nothing to send: give text, an image URL or an attachment"
 msgstr ""
 
-#: app/src/core/actions/send.ts:579
+#: app/src/core/actions/send.ts:583
 msgid "{backend} messages carry no subject"
 msgstr ""
 
-#: app/src/core/actions/send.ts:582
+#: app/src/core/actions/send.ts:586
 msgid "{backend} cannot send email chat headers"
 msgstr ""
 
@@ -1756,7 +1772,7 @@ msgid ""
 msgstr ""
 
 #: app/src/window/account-add.ts:368 app/src/window/accounts-model.ts:132
-#: app/src/window/conversation-list-model.ts:143
+#: app/src/window/conversation-list-model.ts:146
 msgid "Mail"
 msgstr ""
 
@@ -2324,7 +2340,7 @@ msgid "Could not fetch the attachment: {error}"
 msgstr ""
 
 #: app/src/window/attachment-view.ts:184 app/src/window/attachment-view.ts:193
-#: app/src/window/conversation-list-model.ts:549
+#: app/src/window/conversation-list-model.ts:513
 #: app/src/window/conversation-model.ts:324
 #: app/src/window/conversation-model.ts:329
 msgid "Attachment"
@@ -2444,7 +2460,7 @@ msgid "The newest chat decides"
 msgstr ""
 
 #: app/src/window/contact-page.ts:264 app/src/window/contact-page.ts:279
-#: app/src/window/conversation-list-model.ts:490
+#: app/src/window/conversation-list-model.ts:454
 msgid "Automatic"
 msgstr ""
 
@@ -2528,159 +2544,159 @@ msgstr[1] ""
 msgid "Your own picture is shown instead"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:145
+#: app/src/window/conversation-list-model.ts:148
 #: app/src/window/welcome-model.ts:111 app/src/window/welcome.ts:189
 #: app/src/window/welcome.ts:208
 msgid "Delta Chat"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:146
+#: app/src/window/conversation-list-model.ts:149
 msgid "XMPP"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:147
+#: app/src/window/conversation-list-model.ts:150
 msgid "Signal"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:148
+#: app/src/window/conversation-list-model.ts:151
 msgid "Matrix"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:149
+#: app/src/window/conversation-list-model.ts:152
 msgid "Telegram"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:150
+#: app/src/window/conversation-list-model.ts:153
 msgid "WhatsApp"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:201
+#: app/src/window/conversation-list-model.ts:204
 msgid "Yesterday"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:277
-#: app/src/window/conversation-list-model.ts:759
-#: app/src/window/conversation-list-model.ts:1045
+#: app/src/window/conversation-list-model.ts:280
+#: app/src/window/conversation-list-model.ts:723
+#: app/src/window/conversation-list-model.ts:1009
 msgid "Note to self"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:295
+#: app/src/window/conversation-list-model.ts:298
 msgid "Unnamed group · {count} member"
 msgid_plural "Unnamed group · {count} members"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/src/window/conversation-list-model.ts:299
+#: app/src/window/conversation-list-model.ts:302
 msgid "Unnamed conversation"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:410
+#: app/src/window/conversation-list-model.ts:374
 msgid "Only via {protocol}, which has no address for this person"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:422
+#: app/src/window/conversation-list-model.ts:386
 msgid "This WhatsApp group is not ready to send to yet"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:424
+#: app/src/window/conversation-list-model.ts:388
 msgid "This Telegram chat is not ready to send to yet"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:428
+#: app/src/window/conversation-list-model.ts:392
 msgid "This XMPP room is not ready to send to yet"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:486
-#: app/src/window/conversation-list-model.ts:505
+#: app/src/window/conversation-list-model.ts:450
+#: app/src/window/conversation-list-model.ts:469
 msgid "Only via {protocol}"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:552
+#: app/src/window/conversation-list-model.ts:516
 msgid "You: {text}"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:554
+#: app/src/window/conversation-list-model.ts:518
 msgid "{name}: {text}"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:584
+#: app/src/window/conversation-list-model.ts:548
 msgid "Public room · {count} member"
 msgid_plural "Public room · {count} members"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/src/window/conversation-list-model.ts:585
+#: app/src/window/conversation-list-model.ts:549
 msgid "Room · {count} member"
 msgid_plural "Room · {count} members"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/src/window/conversation-list-model.ts:922
+#: app/src/window/conversation-list-model.ts:886
 msgid "Favourites"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:923
+#: app/src/window/conversation-list-model.ts:887
 #: app/src/window/conversation-list.ts:812
 msgid "Unread"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:924
+#: app/src/window/conversation-list-model.ts:888
 msgid "People"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:925
+#: app/src/window/conversation-list-model.ts:889
 msgid "Groups"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:965
+#: app/src/window/conversation-list-model.ts:929
 msgid "Muted"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:966
+#: app/src/window/conversation-list-model.ts:930
 msgid "Muted on {networks}"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:971
+#: app/src/window/conversation-list-model.ts:935
 #: app/src/window/conversation-list.ts:808
 msgid "Favourite"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:976
+#: app/src/window/conversation-list-model.ts:940
 msgid "{count} unread message"
 msgid_plural "{count} unread messages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/src/window/conversation-list-model.ts:1093
+#: app/src/window/conversation-list-model.ts:1057
 msgid "Select"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:1095
+#: app/src/window/conversation-list-model.ts:1059
 #: app/src/window/conversation-list.ts:811
 msgid "Mark as Read"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:1096
+#: app/src/window/conversation-list-model.ts:1060
 #: app/src/window/conversation-list.ts:812
 msgid "Mark as Unread"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:1098
+#: app/src/window/conversation-list-model.ts:1062
 #: app/src/window/conversation-list.ts:809
 msgid "Remove from Favourites"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:1099
+#: app/src/window/conversation-list-model.ts:1063
 #: app/src/window/conversation-list.ts:808
 msgid "Add to Favourites"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:1100
+#: app/src/window/conversation-list-model.ts:1064
 #: app/src/window/conversation-list.ts:806
 msgid "Unmute"
 msgstr ""
 
-#: app/src/window/conversation-list-model.ts:1100
+#: app/src/window/conversation-list-model.ts:1064
 #: app/src/window/conversation-list.ts:776
 #: app/src/window/conversation-list.ts:781
 #: app/src/window/conversation-list.ts:786
