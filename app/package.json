@@ -91,6 +91,36 @@
       "homepageUrl": "https://jumplink.eu/curlew/",
       "bugtrackerUrl": "https://github.com/JumpLink/curlew/issues",
       "vcsBrowserUrl": "https://github.com/JumpLink/curlew",
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/JumpLink/curlew/main/docs/screenshots/conversations.en.light.png",
+          "localizedUrls": {
+            "de": "https://raw.githubusercontent.com/JumpLink/curlew/main/docs/screenshots/conversations.de.light.png"
+          },
+          "caption": "One chat per person, across every messenger"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/JumpLink/curlew/main/docs/screenshots/conversation.en.light.png",
+          "localizedUrls": {
+            "de": "https://raw.githubusercontent.com/JumpLink/curlew/main/docs/screenshots/conversation.de.light.png"
+          },
+          "caption": "Messages from several messengers in one conversation"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/JumpLink/curlew/main/docs/screenshots/contact.en.light.png",
+          "localizedUrls": {
+            "de": "https://raw.githubusercontent.com/JumpLink/curlew/main/docs/screenshots/contact.de.light.png"
+          },
+          "caption": "One person, every way to reach them"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/JumpLink/curlew/main/docs/screenshots/accounts.en.light.png",
+          "localizedUrls": {
+            "de": "https://raw.githubusercontent.com/JumpLink/curlew/main/docs/screenshots/accounts.de.light.png"
+          },
+          "caption": "Your accounts and protocols"
+        }
+      ],
       "bundledTypelibs": {
         "linux-x64": [
           "../node_modules/@gjsify/http-soup-bridge-linux-x64/prebuilds/linux-x64",
