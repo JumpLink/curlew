@@ -484,7 +484,7 @@ export function createDaemonSendHandler(options: DaemonSendHandlerOptions): Daem
         steps: outcome.steps.map((step) => ({ ...step, clientId: request.clientId! })),
       };
     } catch (error) {
-      log(`curlew-daemon: a send for ${who} did not complete`);
+      log(`curlew-daemon: a send for ${who} did not complete: ${errText(error)}`);
       return { v: DAEMON_WIRE_VERSION, kind: 'failed', message: errText(error) } satisfies DaemonSendReply;
     } finally {
       // Only what this send opened: the session's own connection stays up and receiving.
@@ -527,7 +527,7 @@ export function createDaemonSetChatFlagsHandler(
       log(`curlew-daemon: chat flags written for ${who} on its open connection`);
       return { v: DAEMON_WIRE_VERSION, kind: 'set' };
     } catch (error) {
-      log(`curlew-daemon: a chat-flags write for ${who} did not complete`);
+      log(`curlew-daemon: a chat-flags write for ${who} did not complete: ${errText(error)}`);
       return { v: DAEMON_WIRE_VERSION, kind: 'failed', message: errText(error) };
     } finally {
       await sender.close().catch(() => {});
@@ -567,7 +567,7 @@ export function createDaemonSyncReadHandler(options: DaemonSendHandlerOptions): 
       log(`curlew-daemon: read position synced for ${who} on its open connection`);
       return { v: DAEMON_WIRE_VERSION, kind: 'synced' };
     } catch (error) {
-      log(`curlew-daemon: a read sync for ${who} did not complete`);
+      log(`curlew-daemon: a read sync for ${who} did not complete: ${errText(error)}`);
       return { v: DAEMON_WIRE_VERSION, kind: 'failed', message: errText(error) };
     } finally {
       await sender.close().catch(() => {});

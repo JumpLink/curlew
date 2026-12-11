@@ -264,6 +264,10 @@ class MultiRecipientServer {
   status: number | null = null;
   /** Set to answer a 409 whose body names no device at all. */
   emptyMismatch = false;
+  /** Accounts the server no longer knows: a PUT addressing one is a 404 that names it. */
+  unregistered: string[] = [];
+  /** Answer the next PUT 404 with no body at all, once. */
+  bareNotFound = false;
 
   constructor(
     private readonly service: GroupService,
@@ -293,6 +297,12 @@ class MultiRecipientServer {
       this.status = null;
       return { status };
     }
+    if (this.bareNotFound) {
+      this.bareNotFound = false;
+      return { status: 404 };
+    }
+    const gone = Object.keys(recipients).filter((id) => this.unregistered.includes(id));
+    if (gone.length > 0) return json(404, { uuids404: gone });
     if (this.emptyMismatch) {
       this.emptyMismatch = false;
       return json(409, [{ uuid: ALICE_ACI, devices: {} }]);
@@ -764,6 +774,44 @@ export default async () => {
         const reason = await reasonOf(sender.send({ to: rig.chatId, text: 'nie' }));
         await sender.close();
         expect(reason.includes('without naming a device')).toBe(true);
+      });
+    });
+
+    await it('sends around a member whose account is gone, and tells the server so in the token', async () => {
+      await withGroupRig({}, async (rig) => {
+        rig.mrm.unregistered = [CAROL_ACI];
+        const sender = await openGroup(rig);
+        await sender.send({ to: rig.chatId, text: 'ohne Carol' });
+        await sender.close();
+
+        // The refused PUT, then one without Carol; the server verified the second token against
+        // exactly Alice's devices, so the endorsement of Carol was taken out of it.
+        expect(rig.mrm.requests.length).toBe(2);
+        expect(rig.mrm.requests[1].recipients.includes(CAROL_ACI)).toBe(false);
+        const read = rig.mrm.delivered.filter((d) => d.content.dataMessage?.body === 'ohne Carol');
+        expect(read.map((d) => d.to).sort()).toStrictEqual(['alice.1', 'alice.4']);
+      });
+    });
+
+    await it('refuses a 404 that names nobody curlew addressed', async () => {
+      await withGroupRig({}, async (rig) => {
+        const sender = await openGroup(rig);
+        rig.mrm.bareNotFound = true;
+        const reason = await reasonOf(sender.send({ to: rig.chatId, text: 'nie' }));
+        await sender.close();
+        expect(reason.includes('404')).toBe(true);
+        expect(rig.mrm.delivered.length).toBe(0);
+      });
+    });
+
+    await it('stops when nobody else in the group has an account', async () => {
+      await withGroupRig({}, async (rig) => {
+        rig.mrm.unregistered = [ALICE_ACI, CAROL_ACI];
+        const sender = await openGroup(rig);
+        const reason = await reasonOf(sender.send({ to: rig.chatId, text: 'nie' }));
+        await sender.close();
+        expect(reason.includes('account any more')).toBe(true);
+        expect(rig.mrm.delivered.length).toBe(0);
       });
     });
 

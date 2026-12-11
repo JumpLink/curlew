@@ -166,12 +166,14 @@ export class GroupSendPath {
     const chain = this.chainFor(chatId, state);
     let devices = await this.devicesFor(members, false);
     this.deps.checkIdentities();
+    // Members the server says have no account any more: sent around, never to.
+    const unregistered = new Set<string>();
 
     for (let correction = 0; ; correction++) {
       await this.distribute(chatId, chain, devices, timestamp);
       const ciphertext = await this.encrypt(chain.d, content);
       const envelope = await this.seal(state, ciphertext, devices);
-      const response = await this.put(state, devices, envelope, timestamp);
+      const response = await this.put(state, devices, envelope, timestamp, unregistered);
       if (response.status >= 200 && response.status < 300) {
         this.deps.store.flush();
         return devices.length;
@@ -186,9 +188,25 @@ export class GroupSendPath {
         }
         // A device that appeared since the chain was handed out holds no sender key yet; the next
         // turn of the loop distributes to it before it encrypts.
-        devices = await this.correct(members, response);
+        devices = (await this.correct(members, response)).filter(
+          (device) => !unregistered.has(device.aci.toLowerCase()),
+        );
         this.deps.checkIdentities();
         continue;
+      }
+      if (response.status === 404) {
+        // A member whose account is gone (a number that was deleted or re-registered elsewhere):
+        // Signal answers 404 and names them. They cannot receive anything, so the message goes to
+        // everybody else, as Signal-Desktop does; a 404 that names nobody new is a plain refusal.
+        const gone = this.unregisteredIn(response, members).filter((aci) => !unregistered.has(aci));
+        if (gone.length > 0 && correction < MAX_CORRECTIONS + members.length) {
+          for (const aci of gone) unregistered.add(aci);
+          devices = devices.filter((device) => !unregistered.has(device.aci.toLowerCase()));
+          if (devices.length === 0) {
+            throw new Error(_('nobody else in this Signal group has an account any more — nothing was sent'));
+          }
+          continue;
+        }
       }
       if (response.status === 401 || response.status === 403) {
         throw new Error(
@@ -203,6 +221,20 @@ export class GroupSendPath {
         }),
       );
     }
+  }
+
+  /** The members (lower-case ACIs) a 404 names as unregistered, limited to ones this send addressed. */
+  private unregisteredIn(response: ChatResponseLike, members: readonly string[]): string[] {
+    let named: unknown;
+    try {
+      named = (JSON.parse(new TextDecoder().decode(response.body ?? new Uint8Array())) as { uuids404?: unknown })
+        .uuids404;
+    } catch {
+      return [];
+    }
+    if (!Array.isArray(named)) return [];
+    const ours = new Set(members.map((aci) => aci.toLowerCase()));
+    return named.map((id) => String(id).toLowerCase()).filter((id) => ours.has(id));
   }
 
   /** The group's members except this account — who a message actually goes to. */
@@ -401,8 +433,9 @@ export class GroupSendPath {
     devices: readonly DeviceAddress[],
     envelope: Uint8Array,
     timestamp: number,
+    unregistered: ReadonlySet<string>,
   ): Promise<ChatResponseLike> {
-    const token = this.token(state, devices);
+    const token = this.token(state, devices, unregistered);
     const channel = await this.deps.openMultiRecipient();
     try {
       return await channel.fetch({
@@ -425,7 +458,11 @@ export class GroupSendPath {
    * set of a group send by construction. A recipient the endorsements do not cover would make the
    * token invalid at the server, so the mismatch is caught here instead.
    */
-  private token(state: GroupSendState, devices: readonly DeviceAddress[]): string {
+  private token(
+    state: GroupSendState,
+    devices: readonly DeviceAddress[],
+    unregistered: ReadonlySet<string>,
+  ): string {
     const { lib, account } = this.deps;
     if (!state.endorsements) {
       throw new Error(
@@ -451,7 +488,13 @@ export class GroupSendPath {
       new lib.zk.ServerPublicParams(this.serverParams as Uint8Array<ArrayBuffer>),
       new Date(this.now),
     );
-    const full = received.combinedEndorsement.toFullToken(secret, response.getExpiration());
+    // The combined endorsement covers everyone but this account; a member left out of the send is
+    // taken out of it, or the server would reject a token for people the envelope does not name.
+    let combined = received.combinedEndorsement;
+    state.members.forEach((aci, at) => {
+      if (unregistered.has(aci.toLowerCase())) combined = combined.byRemoving(received.endorsements[at]);
+    });
+    const full = combined.toFullToken(secret, response.getExpiration());
     return toBase64(full.serialize());
   }
 
