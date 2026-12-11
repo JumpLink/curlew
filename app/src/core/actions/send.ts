@@ -519,7 +519,11 @@ export async function sendAsAgent(params: SendParams): Promise<SendResult> {
  * A person pinned to one protocol is reachable by an agent through that protocol only. The target
  * is resolved through the index; one it does not know counts as unpinned (see docs/design/contacts.md).
  */
-async function refuseOutsidePin(config: CurlewConfig, backend: string, params: SendParams): Promise<void> {
+export async function refuseOutsidePin(
+  config: CurlewConfig,
+  backend: string,
+  params: Pick<SendParams, 'accountId' | 'to' | 'dbPath'>,
+): Promise<void> {
   if (Object.keys(config.pins).length === 0) return;
   const dbPath = params.dbPath ?? indexDbPath();
   if (!existsSync(dbPath)) return;
