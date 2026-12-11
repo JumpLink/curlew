@@ -38,6 +38,12 @@
     "test:matrix-e2ee": "gjsify build tests/integration/matrix-e2ee-gjs.ts --app gjs --outfile dist/matrix-e2ee.gjs.mjs && node tests/integration/matrix-e2ee.mjs"
   },
   "gjsify": {
+    "bundler": {
+      "external": [
+        "jimp",
+        "sharp"
+      ]
+    },
     "ship": {
       "appId": "eu.jumplink.curlew",
       "binaryName": "curlew",
