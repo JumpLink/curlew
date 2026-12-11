@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-10 01:50+0100\n"
+"POT-Creation-Date: 2026-12-11 19:42+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -4469,7 +4469,7 @@ msgid "this Signal group lists nobody but you — nothing was sent"
 msgstr ""
 "Diese Signal-Gruppe führt niemanden außer dir — es wurde nichts gesendet"
 
-#: packages/signal/src/group-send.ts:183
+#: packages/signal/src/group-send.ts:185
 msgid ""
 "Signal kept disagreeing about the group members' devices — nothing was sent; "
 "try again, or send it from a Signal client"
@@ -4477,7 +4477,14 @@ msgstr ""
 "Signal war sich über die Geräte der Gruppenmitglieder dauerhaft uneinig — es "
 "wurde nichts gesendet; versuche es erneut oder sende aus einem Signal-Client"
 
-#: packages/signal/src/group-send.ts:196
+#: packages/signal/src/group-send.ts:206
+msgid ""
+"nobody else in this Signal group has an account any more — nothing was sent"
+msgstr ""
+"In dieser Signal-Gruppe hat sonst niemand mehr ein Konto — es wurde nichts "
+"gesendet"
+
+#: packages/signal/src/group-send.ts:214
 msgid ""
 "Signal refused the group send: this account may no longer be a member of the "
 "group — nothing was sent"
@@ -4485,19 +4492,19 @@ msgstr ""
 "Signal hat das Senden in die Gruppe abgelehnt: Dieses Konto ist "
 "möglicherweise kein Mitglied der Gruppe mehr — es wurde nichts gesendet"
 
-#: packages/signal/src/group-send.ts:201
+#: packages/signal/src/group-send.ts:219
 msgid "Signal refused the group message ({status}) — nothing was sent"
 msgstr ""
 "Signal hat die Gruppennachricht abgelehnt ({status}) — es wurde nichts "
 "gesendet"
 
-#: packages/signal/src/group-send.ts:310
+#: packages/signal/src/group-send.ts:342
 msgid "Signal lists no device for anyone in this group — nothing was sent"
 msgstr ""
 "Signal führt für niemanden in dieser Gruppe ein Gerät — es wurde nichts "
 "gesendet"
 
-#: packages/signal/src/group-send.ts:331
+#: packages/signal/src/group-send.ts:363
 msgid ""
 "Signal reported a device mismatch ({status}) in a form curlew cannot read — "
 "nothing was sent"
@@ -4505,7 +4512,7 @@ msgstr ""
 "Signal hat eine Geräteabweichung gemeldet ({status}), in einer Form, die "
 "Curlew nicht lesen kann — es wurde nichts gesendet"
 
-#: packages/signal/src/group-send.ts:349 packages/signal/src/send.ts:967
+#: packages/signal/src/group-send.ts:381 packages/signal/src/send.ts:967
 msgid ""
 "Signal reported a device mismatch ({status}) without naming a device — "
 "nothing was sent"
@@ -4513,7 +4520,7 @@ msgstr ""
 "Signal hat eine Geräteabweichung gemeldet ({status}), ohne ein Gerät zu "
 "nennen — es wurde nichts gesendet"
 
-#: packages/signal/src/group-send.ts:433
+#: packages/signal/src/group-send.ts:470
 msgid ""
 "Signal issued no send authorisation for this group, so curlew cannot send "
 "into it — send it from a Signal client"
@@ -4521,21 +4528,21 @@ msgstr ""
 "Signal hat für diese Gruppe keine Sendeberechtigung ausgestellt, daher kann "
 "Curlew nicht hineinsenden — sende aus einem Signal-Client"
 
-#: packages/signal/src/group-send.ts:443
+#: packages/signal/src/group-send.ts:480
 msgid ""
 "a device of this group belongs to nobody the group lists — nothing was sent"
 msgstr ""
 "Ein Gerät dieser Gruppe gehört zu niemandem, den die Gruppe führt — es wurde "
 "nichts gesendet"
 
-#: packages/signal/src/group-send.ts:484
+#: packages/signal/src/group-send.ts:527
 msgid ""
 "Signal did not hand over a sending certificate ({status}) — nothing was sent"
 msgstr ""
 "Signal hat kein Sendezertifikat herausgegeben ({status}) — es wurde nichts "
 "gesendet"
 
-#: packages/signal/src/group-send.ts:499
+#: packages/signal/src/group-send.ts:542
 msgid ""
 "Signal answered the certificate request with something curlew cannot read — "
 "nothing was sent"
