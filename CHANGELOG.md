@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.3.0 — 2026-12-11
+
+Group chats, voice, search and a faster window.
+
+**New**
+
+- Send into group chats on WhatsApp, Signal and XMPP (#553, #554, #555), and into encrypted Matrix
+  rooms (#521). Group sending is new on every protocol and has had little use on real accounts yet;
+  Matrix encryption is untested against a real homeserver, so treat it as experimental.
+- Record and send voice messages (#543), and transcribe voice notes and dictate into the composer
+  on your own machine (#545). One microphone button picks the mode (#551).
+- Sends are pending, confirmed or failed, and a failed one can be retried (#544).
+- Mute and favourite conversations (#534, #537), and an Unread group in the list (#503).
+- Search matches across punctuation and case, runs on an FTS5 index (#517, #574) and steps through
+  the matches in a chat (#518). Mentions are clickable names (#504).
+- Reactions show under every bubble (#520).
+- Read access for agents can be granted for a whole group chat with one rule (#577).
+- The new MCP tool `message_react` puts an emoji reaction on a chat message, or takes it back. It
+  needs the same write access as `send_message` (#589).
+- SMS over ModemManager on phones that have a modem, Linux only (#578).
+- Linux arm64 packages: `.deb`, `.rpm` and a Flatpak (#561, #562, #563).
+- Touch: the composer lifts above the on-screen keyboard (#583), rows have a context menu and the
+  list pulls to refresh (#571), bubbles have a context bin (#570).
+- The IMAP account password can live in the keyring (#539).
+- A development build profile (#559).
+
+**Faster**
+
+- Switching between the list and a chat stays responsive under load (#549).
+- Contact search no longer waits 15 seconds (#552).
+- The search index backfill finishes quickly (#582).
+
+**Fixed**
+
+- A Signal group message goes out even when some members have no Signal account (#586).
+- Clicking a notification brings the window to the front (#588).
+- The window builds again with `sharp` kept external (#587).
+- Edited text stays in the bubble (#540), unread rows keep their section (#512), the selection bar
+  stays narrow (#514) and the composer is opaque (#573).
+
 ## 0.2.2 — 2026-11-20
 
 Fixes from the first days of use.
