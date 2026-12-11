@@ -132,7 +132,10 @@ What stays per-protocol, always:
    the entry. Nothing falls back to another protocol on its own: which network carries a
    message is a privacy statement (whose servers see it, which metadata trail it leaves),
    and the encrypted-room refusal is the precedent — Curlew does not "fall back to
-   sending". Actions on an EXISTING message (reaction, edit, delete for everyone, read
+   sending". A feature that creates NEW content (location, file, voice note, story) belongs
+   to the person: it is offered when any network of theirs supports it, the entry names the
+   network that carries it, and the person chooses
+   ([ADR 0028](../adr/0028-features-of-new-content-are-per-person.md)). Actions on an EXISTING message (reaction, edit, delete for everyone, read
    receipt) address it in its own network and are never redirected; the thread's protocol
    either offers them or they are absent
    ([ADR 0015](../adr/0015-capabilities-per-thread.md)).

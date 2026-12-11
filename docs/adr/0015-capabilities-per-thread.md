@@ -1,6 +1,6 @@
 # ADR 0015 — capabilities are per thread and person, not per backend
 
-- **Status:** Proposed (2026-11-12). Decided by Pascal in chat; the choices below are the agreed shape.
+- **Status:** Proposed (2026-11-12). §2, §3 and §4 are amended by [ADR 0028](0028-features-of-new-content-are-per-person.md) (2026-12-11). Decided by Pascal in chat; the choices below are the agreed shape.
 - **Scope:** `@curlew/protocol` (capability types, a per-thread query), the backends that can answer
   it (`@curlew/imap`, `@curlew/xmpp`, the chat backends), `app` (window actions), and the design
   note `docs/design/contacts.md`.
