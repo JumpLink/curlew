@@ -19,6 +19,7 @@ const NOTIFICATIONS_XML = `<node>
       <arg type="s" direction="out"/><arg type="s" direction="out"/><arg type="s" direction="out"/><arg type="s" direction="out"/>
     </method>
     <signal name="ActionInvoked"><arg type="u"/><arg type="s"/></signal>
+    <signal name="ActivationToken"><arg type="u"/><arg type="s"/></signal>
   </interface>
 </node>`;
 
@@ -105,11 +106,15 @@ async function main(): Promise<void> {
     },
   );
 
-  const activated: Array<{ action: string; target: string }> = [];
+  const activated: Array<{ action: string; target: string; platform: Record<string, unknown> }> = [];
   serve(conn, '/eu/jumplink/curlew', APPLICATION_XML, 'eu.jumplink.curlew', (method, params, inv) => {
     if (method === 'ActivateAction') {
-      const [action, args] = params.recursiveUnpack() as [string, string[]];
-      activated.push({ action, target: args[0] });
+      const [action, args, platform] = params.recursiveUnpack() as [
+        string,
+        string[],
+        Record<string, unknown>,
+      ];
+      activated.push({ action, target: args[0], platform });
     }
     inv.return_value(null);
   });
@@ -137,6 +142,14 @@ async function main(): Promise<void> {
   await wait(300);
   check('another chat is another notification', shown.length === 3 && shown[2].replaces === 0);
 
+  // A shell that follows notification spec 1.3 sends the click's activation token first.
+  conn.emit_signal(
+    null,
+    '/org/freedesktop/Notifications',
+    'org.freedesktop.Notifications',
+    'ActivationToken',
+    new GLib.Variant('(us)', [10, 'token-one']),
+  );
   conn.emit_signal(
     null,
     '/org/freedesktop/Notifications',
@@ -148,6 +161,27 @@ async function main(): Promise<void> {
   check(
     'a click opens that chat in the window',
     activated.length === 1 && activated[0].action === 'open-conversation' && activated[0].target === 'c-one',
+  );
+  check(
+    'the click hands the window its activation token, so it may take focus',
+    activated[0]?.platform['activation-token'] === 'token-one' &&
+      activated[0]?.platform['desktop-startup-id'] === 'token-one',
+  );
+
+  // A shell without the signal still opens the chat, with no token to pass on.
+  conn.emit_signal(
+    null,
+    '/org/freedesktop/Notifications',
+    'org.freedesktop.Notifications',
+    'ActionInvoked',
+    new GLib.Variant('(us)', [11, 'default']),
+  );
+  await wait(500);
+  check(
+    'a click without a token still opens the chat, and carries none',
+    activated.length === 2 &&
+      activated[1].target === 'c-two' &&
+      activated[1].platform['activation-token'] === undefined,
   );
 
   sink.close();
