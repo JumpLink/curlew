@@ -8,6 +8,7 @@
 
 import Gio from 'gi://Gio?version=2.0';
 import GLib from 'gi://GLib?version=2.0';
+import { dialingCodeOfOperator } from './number.ts';
 import type { ModemPort, ModemSms } from './port.ts';
 
 const NAME = 'org.freedesktop.ModemManager1';
@@ -95,6 +96,23 @@ export async function openModemManager(
       } finally {
         // Sent or failed, the stored copy is not kept: a failed one would otherwise sit on the modem.
         await call(bus, modem, MESSAGING, 'Delete', new GLib.Variant('(o)', [path])).catch(() => {});
+      }
+    },
+    // The SIM's home network, not Modem3gpp's OperatorCode: that one is the network the phone is
+    // on, and while roaming it would give a contact saved as a national number the visited country.
+    async dialingCode() {
+      const get = async (path: string, iface: string, prop: string) => {
+        const args = new GLib.Variant('(ss)', [iface, prop]);
+        const reply = await call(bus, path, 'org.freedesktop.DBus.Properties', 'Get', args);
+        const [value] = reply.recursiveUnpack() as [unknown];
+        return String(value ?? '');
+      };
+      try {
+        const sim = await get(modem, 'org.freedesktop.ModemManager1.Modem', 'Sim');
+        if (sim === '' || sim === '/') return null;
+        return dialingCodeOfOperator(await get(sim, 'org.freedesktop.ModemManager1.Sim', 'OperatorIdentifier'));
+      } catch {
+        return null;
       }
     },
     async remove(path) {

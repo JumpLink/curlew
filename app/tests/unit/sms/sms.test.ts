@@ -4,6 +4,8 @@ import type { DeliveryEvent, SendPermit } from '@curlew/protocol';
 import { isDeliveryBackend, isSendBackend, validateManifest } from '@curlew/protocol';
 import {
   classify,
+  dialingCodeOfOperator,
+  isShortCode,
   type ModemPort,
   type ModemSms,
   parseTimestamp,
@@ -12,6 +14,7 @@ import {
   SMS_MAX_MESSAGE_CHARS,
   SmsBackend,
   SmsPduType,
+  smsNumber,
   SmsState,
 } from '@curlew/sms';
 import { SMS_MAX_MESSAGE_CHARS as CORE_LIMIT } from '../../../src/core/actions/messaging.ts';
@@ -39,6 +42,7 @@ class FakeModem implements ModemPort {
   removed: string[] = [];
   sent: Array<{ number: string; text: string }> = [];
   closed = false;
+  country: string | null = null;
   private listener: ((s: ModemSms) => void) | null = null;
   constructor(held: ModemSms[] = []) {
     this.held = held;
@@ -54,6 +58,9 @@ class FakeModem implements ModemPort {
   }
   async send(number: string, text: string) {
     this.sent.push({ number, text });
+  }
+  async dialingCode() {
+    return this.country;
   }
   async remove(path: string) {
     this.removed.push(path);
@@ -104,6 +111,37 @@ export default async () => {
     });
   });
 
+  await describe('sms numbers', async () => {
+    await it('recognizes short codes and nothing longer or national', async () => {
+      expect(isShortCode('55555')).toBe(true);
+      expect(isShortCode('123')).toBe(true);
+      expect(isShortCode('1234567')).toBe(false);
+      expect(isShortCode('0151')).toBe(false);
+      expect(isShortCode('+490000000001')).toBe(false);
+    });
+
+    await it('keeps a short code and an international number whatever the country', async () => {
+      expect(smsNumber('55 555', null)).toBe('55555');
+      expect(smsNumber('55555', '+49')).toBe('55555');
+      expect(smsNumber('+49 000 0000001', null)).toBe('+490000000001');
+      expect(smsNumber('0049 000 0000001', '+43')).toBe('+490000000001');
+    });
+
+    await it('gives a national number the modem country, or refuses it without one', async () => {
+      expect(smsNumber('030 1234567', '+49')).toBe('+49301234567');
+      expect(smsNumber('030 1234567', null)).toBe(null);
+      expect(smsNumber('030 1234567', 'DE')).toBe(null);
+      expect(smsNumber('ExampleShop', '+49')).toBe(null);
+      expect(smsNumber('', '+49')).toBe(null);
+    });
+
+    await it('reads a calling code from an operator code, null when unknown', async () => {
+      expect(dialingCodeOfOperator('26201')).toBe('+49');
+      expect(dialingCodeOfOperator('')).toBe(null);
+      expect(dialingCodeOfOperator('99999')).toBe(null);
+    });
+  });
+
   await describe('sms receiving', async () => {
     await it('hands over the stored texts and deletes them only at the next batch', async () => {
       const modem = new FakeModem([
@@ -147,6 +185,14 @@ export default async () => {
       const [m] = messagesOf((await session.nextBatch()) ?? []);
       expect(m.chatRemoteId).toBe('name:ExampleShop');
       expect(m.message.sender?.addresses.length).toBe(0);
+    });
+
+    await it('files a short-code sender under its number, which can be answered', async () => {
+      const modem = new FakeModem([sms('/s/1', { number: '55555' })]);
+      const session = await backendOf(modem).connect(SMS_ACCOUNT_ID, { mode: 'catch-up' });
+      const [m] = messagesOf((await session.nextBatch()) ?? []);
+      expect(m.chatRemoteId).toBe('55555');
+      expect(m.message.sender?.addresses.length).toBe(1);
     });
 
     await it('follows: delivers a text that arrives later, then ends on close', async () => {
@@ -208,6 +254,28 @@ export default async () => {
       const sender = await open(modem);
       expect((await failure(() => sender.send({ to: '+49 000 0000002', text: 'x' }))).length > 0).toBe(true);
       expect(modem.sent.length).toBe(0);
+    });
+
+    await it('sends to a short code as it is, when the permit names it', async () => {
+      const modem = new FakeModem();
+      const sender = await backendOf(modem).openSender(SMS_ACCOUNT_ID, {
+        account: SMS_ACCOUNT_ID,
+        addresses: ['55555'],
+      });
+      const sent = await sender.send({ to: '55 555', text: 'STOP' });
+      expect(modem.sent).toStrictEqual([{ number: '55555', text: 'STOP' }]);
+      expect(sent.chatRemoteId).toBe('55555');
+    });
+
+    await it('takes the modem country for a national number the permit names in full', async () => {
+      const modem = new FakeModem();
+      modem.country = '+49';
+      const sender = await backendOf(modem).openSender(SMS_ACCOUNT_ID, {
+        account: SMS_ACCOUNT_ID,
+        addresses: ['+49 30 1234567'],
+      });
+      await sender.send({ to: '030 1234567', text: 'hi' });
+      expect(modem.sent).toStrictEqual([{ number: '+49301234567', text: 'hi' }]);
     });
 
     await it('refuses a national number, an empty text and a text over the cap', async () => {

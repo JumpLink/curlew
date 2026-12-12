@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-11 20:37+0100\n"
+"POT-Creation-Date: 2026-12-11 21:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4326,19 +4326,21 @@ msgstr ""
 msgid "no modem found — is ModemManager running and a SIM inserted?"
 msgstr ""
 
-#: packages/sms/src/send.ts:40
-msgid "{to} is not a phone number with a country code — nothing was sent"
+#: packages/sms/src/send.ts:42
+msgid ""
+"{to} is not a number Curlew can send to — use a country code or a short code "
+"— nothing was sent"
 msgstr ""
 
-#: packages/sms/src/send.ts:45
+#: packages/sms/src/send.ts:50
 msgid "{to} is not an address the {account} grant names — nothing was sent"
 msgstr ""
 
-#: packages/sms/src/send.ts:51
+#: packages/sms/src/send.ts:56
 msgid "an SMS needs a text — nothing was sent"
 msgstr ""
 
-#: packages/sms/src/send.ts:54
+#: packages/sms/src/send.ts:59
 msgid "the text is longer than {max} characters — nothing was sent"
 msgstr ""
 

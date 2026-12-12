@@ -451,6 +451,20 @@ export default async () => {
       expect(composerBlock(unknown)).toBe(null);
     });
 
+    it('shows an SMS name sender as the title and hides the composer', () => {
+      const name = conversation({
+        id: 'n1',
+        backend: 'sms',
+        accountId: 'modem',
+        participants: [{ id: 'p', displayName: 'ExampleShop', addresses: [], contactUid: null }],
+      });
+      const e = toEntry(name);
+      expect(e.title).toBe('ExampleShop');
+      expect(e.target).toBe(null);
+      expect(canSend(e)).toBe(false);
+      expect(composerBlock(e)).toBe(null);
+    });
+
     it('keeps the composer, blocked with a reason, in a group nothing can send to', () => {
       const wa = toEntry(
         conversation({ id: 'w1', backend: 'whatsapp', accountId: 'whatsapp-1', kind: 'group' }),
