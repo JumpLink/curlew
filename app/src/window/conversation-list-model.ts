@@ -33,6 +33,8 @@ export interface ListEntry {
   muted?: boolean;
   /** Starred by the person (a merged row: any of its threads). Absent = not starred. */
   favourite?: boolean;
+  /** The person blocked this sender (a merged row: every SMS thread of it). Absent = not blocked. */
+  blocked?: boolean;
   lastMessageAt: string | null;
   /** Address the composer answers: the other person, or for a Matrix room its room id. */
   target: string | null;
@@ -319,6 +321,7 @@ export function toEntry(
     unread: Math.max(0, conversation.unreadCount),
     ...(conversation.muted ? { muted: true } : {}),
     ...(conversation.favourite ? { favourite: true } : {}),
+    ...(conversation.blocked ? { blocked: true } : {}),
     lastMessageAt: conversation.lastMessageAt,
     target:
       conversation.backend === 'matrix'
@@ -576,6 +579,9 @@ function mergeEntries(
     unread: members.reduce((sum, m) => sum + m.unread, 0),
     ...(members.every((m) => m.muted === true) ? { muted: true } : {}),
     ...(members.some((m) => m.favourite === true) ? { favourite: true } : {}),
+    ...(blockable(members).length > 0 && blockable(members).every((m) => m.blocked === true)
+      ? { blocked: true }
+      : {}),
     lastMessageAt: newest.lastMessageAt,
     target: null,
     emailChat: members.some((m) => m.emailChat),
@@ -1049,7 +1055,21 @@ export function sectionRowKey(section: Section, collapsed: boolean): string {
   return [section.id, section.title, String(section.unread), collapsed ? 'shut' : ''].join('\u0000');
 }
 
-export type RowAction = 'select' | 'read' | 'unread' | 'favourite' | 'unfavourite' | 'mute' | 'unmute';
+export type RowAction =
+  | 'select'
+  | 'read'
+  | 'unread'
+  | 'favourite'
+  | 'unfavourite'
+  | 'mute'
+  | 'unmute'
+  | 'block'
+  | 'unblock';
+
+/** The SMS threads of a row: the only ones a block applies to. */
+export function blockable(entries: readonly ListEntry[]): ListEntry[] {
+  return entries.flatMap((e) => (e.members.length > 0 ? e.members : [e])).filter((e) => e.backend === 'sms');
+}
 
 /** What the row's context menu offers, in order; a label and the action it runs on the conversation. */
 export function rowMenuItems(entry: ListEntry): Array<{ action: RowAction; label: string }> {
@@ -1062,5 +1082,12 @@ export function rowMenuItems(entry: ListEntry): Array<{ action: RowAction; label
       ? { action: 'unfavourite', label: _('Remove from Favourites') }
       : { action: 'favourite', label: _('Add to Favourites') },
     muteView(entry).all ? { action: 'unmute', label: _('Unmute') } : { action: 'mute', label: _('Mute') },
+    ...(blockable([entry]).length === 0
+      ? []
+      : [
+          entry.blocked === true
+            ? { action: 'unblock' as const, label: _('Unblock') }
+            : { action: 'block' as const, label: _('Block') },
+        ]),
   ];
 }

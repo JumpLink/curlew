@@ -251,6 +251,8 @@ export interface Conversation {
   mutedUntil?: string | null;
   /** The person starred it. Absent = false. */
   favourite?: boolean;
+  /** The person blocked its sender: new texts are stored read and never announced. Absent = false. */
+  blocked?: boolean;
 }
 
 /**

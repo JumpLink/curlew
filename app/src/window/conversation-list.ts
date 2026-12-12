@@ -65,6 +65,8 @@ export interface PeopleTools {
   setMute(entries: ListEntry[], mute: { muted: boolean; until: string | null }): void;
   /** Star or unstar the picked conversations (every thread of a merged contact). */
   setFavourite(entries: ListEntry[], favourite: boolean): void;
+  /** Block or unblock the senders of the picked SMS conversations; the daemon stops announcing their texts. */
+  setBlocked(entries: ListEntry[], blocked: boolean): void;
   /** Open the merge assistant, from the banner. */
   review(): void;
   /** Open the picker for a conversation with someone who has none yet. */
@@ -888,6 +890,8 @@ export function createConversationList(
   rowAction('unread', (entry) => people.setRead([entry], false));
   rowAction('favourite', (entry) => people.setFavourite([entry], true));
   rowAction('unfavourite', (entry) => people.setFavourite([entry], false));
+  rowAction('block', (entry) => people.setBlocked([entry], true));
+  rowAction('unblock', (entry) => people.setBlocked([entry], false));
   rowAction('mute', (entry) => people.setMute([entry], { muted: true, until: muteUntil('always') }));
   rowAction('unmute', (entry) => people.setMute([entry], { muted: false, until: null }));
   list.insert_action_group('row', rowActions);

@@ -152,6 +152,7 @@ app/src/window/attachment-store.ts
 app/src/window/attachment-view.ts
 app/src/window/audio-player.ts
 app/src/window/avatar-store.ts
+app/src/window/blocked-dialog.ts
 app/src/window/blur-hash.ts
 app/src/window/bubble-menu-model.ts
 app/src/window/bubble-menu.ts
@@ -360,6 +361,7 @@ packages/smtp/src/wire-send.ts
 packages/smtp/src/wire.ts
 packages/store/src/account-data.ts
 packages/store/src/attachments.ts
+packages/store/src/blocked.ts
 packages/store/src/build-profile.ts
 packages/store/src/changes.ts
 packages/store/src/chat-backfill.ts

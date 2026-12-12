@@ -34,7 +34,7 @@ import {
   searchConversationText,
 } from './conversation-list-store.ts';
 import { loadSearchMatchIds } from './conversation-store.ts';
-import { choiceOfEntry, type ListEntry } from './conversation-list-model.ts';
+import { blockable, choiceOfEntry, type ListEntry } from './conversation-list-model.ts';
 import { aiEnabled, deltaChatAccountIds, loadConfig, saveConfig } from '../core/config.ts';
 import { DEFAULT_SEARCH_SCOPE } from '../core/lib/search-scope.ts';
 import { candidateRow, candidateSets, setsOfRows, type CandidateRow } from './merge-candidates-model.ts';
@@ -72,6 +72,7 @@ import { createConversationView } from './conversation-view.ts';
 import { createMediaViewer } from './media-viewer.ts';
 import { presentNewConversation } from './new-conversation.ts';
 import { draftEntry, existingEntry, routeAccounts } from './new-conversation-model.ts';
+import { presentBlocked } from './blocked-dialog.ts';
 import { presentPreferences } from './preferences-dialog.ts';
 import { presentWelcome } from './welcome.ts';
 import { countOwnAccounts, shouldShowWelcome, welcomeStartPage } from './welcome-model.ts';
@@ -86,7 +87,14 @@ import { createReadSyncScheduler } from './read-sync-scheduler.ts';
 import { deltaChatEnabled } from '../core/actions/accounts.ts';
 import { editMessage } from '../core/actions/edit.ts';
 import { deleteMessage } from '../core/actions/delete.ts';
-import { configPath, indexDbPath, openIndexDb, setChatFavourite, setChatMuted } from '@curlew/store';
+import {
+  configPath,
+  indexDbPath,
+  openIndexDb,
+  setChatFavourite,
+  setChatMuted,
+  setConversationBlocked,
+} from '@curlew/store';
 import { setConversationFavourite } from '../core/actions/favourite.ts';
 import { setConversationMute } from '../core/actions/mute.ts';
 import { pollFiles, watchFiles } from './watch.ts';
@@ -299,6 +307,7 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
   const menu = new Gio.Menu();
   menu.append(_('Accounts'), 'win.accounts');
   menu.append(_('Merge contacts…'), 'win.merge-contacts');
+  menu.append(_('Blocked numbers'), 'win.blocked-numbers');
   menu.append(_('Preferences'), 'win.preferences');
   // Hidden while AI features are off: the item follows the action's enabled state.
   const agentItem = Gio.MenuItem.new(_('Agent access'), 'win.agent-access');
@@ -660,6 +669,18 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
         void muteConversation(e, mute).then(refresh);
       }
     },
+    setBlocked: (picked, blocked) => {
+      const db = openIndexDb(indexDbPath(), { busyTimeoutMs: 300 });
+      try {
+        for (const e of blockable(picked))
+          for (const id of e.conversationIds) setConversationBlocked(db, id, blocked);
+      } catch {
+        // A busy index must not break the list; the row keeps its menu entry for another try.
+      } finally {
+        db.close();
+      }
+      refresh();
+    },
     setFavourite: (picked, favourite) => {
       for (const e of picked.flatMap((p) => (p.members.length > 0 ? p.members : [p]))) {
         void favouriteConversation(e, favourite).then(refresh);
@@ -757,6 +778,9 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
     ),
   );
   window.add_action(preferences);
+  const blockedNumbers = new Gio.SimpleAction({ name: 'blocked-numbers' });
+  blockedNumbers.connect('activate', () => presentBlocked(window, () => refresh()));
+  window.add_action(blockedNumbers);
   const welcome = new Gio.SimpleAction({ name: 'welcome' });
   welcome.connect('activate', () => timed('present welcome', () => presentWelcome(window, () => refresh())));
   window.add_action(welcome);

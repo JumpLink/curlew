@@ -92,11 +92,14 @@ export class DeliveryBatch {
   readonly backend: string;
   readonly accountId: string;
   readonly state: AccountState;
+  /** Chat remote ids the person blocked, read for this batch. */
+  readonly blocked: ReadonlySet<string>;
 
-  constructor(backend: string, accountId: string, state: AccountState) {
+  constructor(backend: string, accountId: string, state: AccountState, blocked: ReadonlySet<string> = new Set()) {
     this.backend = backend;
     this.accountId = accountId;
     this.state = state;
+    this.blocked = blocked;
   }
 
   private conversationId(chatRemoteId: string): string {
@@ -186,7 +189,8 @@ export class DeliveryBatch {
           chatRemoteId,
           chatKind: known.kind,
           message,
-          seen: message.fromSelf || event.seen,
+          // A blocked sender's text is kept but never unread, so nothing announces it.
+          seen: message.fromSelf || event.seen || this.blocked.has(chatRemoteId),
           peerRead: false,
         });
         if (message.attachments) {

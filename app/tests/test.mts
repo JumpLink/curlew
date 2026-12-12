@@ -66,6 +66,7 @@ import signalContactsRequest from './unit/signal/contacts-request.test.ts';
 import signalGroups from './unit/signal/groups.test.ts';
 import signalGroupSend from './unit/signal/group-send.test.ts';
 import sms from './unit/sms/sms.test.ts';
+import smsBlocked from './unit/sms/blocked.test.ts';
 import coreOutbox from './unit/core/outbox.test.ts';
 import whatsapp from './unit/whatsapp/whatsapp.test.ts';
 import whatsappSend from './unit/whatsapp/send.test.ts';
@@ -268,6 +269,7 @@ run({
   signalGroups,
   signalGroupSend,
   sms,
+  smsBlocked,
   coreOutbox,
   whatsapp,
   whatsappSend,
