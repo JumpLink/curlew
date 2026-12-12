@@ -98,17 +98,19 @@ export async function openModemManager(
         await call(bus, modem, MESSAGING, 'Delete', new GLib.Variant('(o)', [path])).catch(() => {});
       }
     },
+    // The SIM's home network, not Modem3gpp's OperatorCode: that one is the network the phone is
+    // on, and while roaming it would give a contact saved as a national number the visited country.
     async dialingCode() {
+      const get = async (path: string, iface: string, prop: string) => {
+        const args = new GLib.Variant('(ss)', [iface, prop]);
+        const reply = await call(bus, path, 'org.freedesktop.DBus.Properties', 'Get', args);
+        const [value] = reply.recursiveUnpack() as [unknown];
+        return String(value ?? '');
+      };
       try {
-        const reply = await call(
-          bus,
-          modem,
-          'org.freedesktop.DBus.Properties',
-          'Get',
-          new GLib.Variant('(ss)', ['org.freedesktop.ModemManager1.Modem.Modem3gpp', 'OperatorCode']),
-        );
-        const [code] = reply.recursiveUnpack() as [string];
-        return dialingCodeOfOperator(String(code ?? ''));
+        const sim = await get(modem, 'org.freedesktop.ModemManager1.Modem', 'Sim');
+        if (sim === '' || sim === '/') return null;
+        return dialingCodeOfOperator(await get(sim, 'org.freedesktop.ModemManager1.Sim', 'OperatorIdentifier'));
       } catch {
         return null;
       }

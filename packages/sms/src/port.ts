@@ -31,7 +31,7 @@ export interface ModemPort {
   onAdded(listener: (sms: ModemSms) => void): () => void;
   /** Hand the text to the network. Resolves once the modem reports it sent; the stored copy is deleted. */
   send(number: string, text: string): Promise<void>;
-  /** The modem's country as a calling code (`+49`), or null when unknown. Absent on a port that cannot tell. */
+  /** The SIM's home country as a calling code (`+49`), or null when unknown. Absent on a port that cannot tell. */
   dialingCode?(): Promise<string | null>;
   /** Delete one SMS from the modem. */
   remove(path: string): Promise<void>;

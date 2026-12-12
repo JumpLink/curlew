@@ -48,7 +48,7 @@ const MCC_DIALING_CODE: Readonly<Record<string, string>> = {
   '316': '+1',
 };
 
-/** `26201` (MCC + MNC) to `+49`; null for an empty or unlisted code. */
+/** `26201` (the SIM's MCC + MNC) to `+49`; null for an empty or unlisted code. */
 export function dialingCodeOfOperator(operatorCode: string): string | null {
   return MCC_DIALING_CODE[operatorCode.trim().slice(0, 3)] ?? null;
 }
