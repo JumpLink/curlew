@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-12 22:14+0100\n"
+"POT-Creation-Date: 2026-12-12 22:26+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -2725,26 +2725,28 @@ msgstr "Melde dich erneut an, um dies abzuspielen"
 msgid "Could not play the attachment: {error}"
 msgstr "Der Anhang konnte nicht abgespielt werden: {error}"
 
-#: app/src/window/blocked-dialog.ts:25 app/src/window/blocked-dialog.ts:72
+#: app/src/window/blocked-dialog.ts:31 app/src/window/blocked-dialog.ts:78
 #: app/src/window/window.ts:310
 msgid "Blocked numbers"
 msgstr "Gesperrte Nummern"
 
-#: app/src/window/blocked-dialog.ts:26
+#: app/src/window/blocked-dialog.ts:32
 msgid ""
 "Texts from these senders are kept, but never announced and never counted as "
 "unread"
-msgstr "Nachrichten dieser Absender werden gespeichert, aber weder gemeldet noch als ungelesen gezählt"
+msgstr ""
+"Nachrichten dieser Absender werden gespeichert, aber weder gemeldet noch als "
+"ungelesen gezählt"
 
-#: app/src/window/blocked-dialog.ts:31
+#: app/src/window/blocked-dialog.ts:37
 msgid "No blocked numbers"
 msgstr "Keine gesperrten Nummern"
 
-#: app/src/window/blocked-dialog.ts:32
+#: app/src/window/blocked-dialog.ts:38
 msgid "Block a sender from its conversation in the list"
 msgstr "Sperre einen Absender in seiner Unterhaltung in der Liste"
 
-#: app/src/window/blocked-dialog.ts:49
+#: app/src/window/blocked-dialog.ts:55
 #: app/src/window/conversation-list-model.ts:1089
 msgid "Unblock"
 msgstr "Entsperren"
@@ -4085,15 +4087,15 @@ msgstr[1] ""
 "Dieses Netzwerk erlaubt {count} angeheftete Unterhaltungen, der Favorit "
 "bleibt nur in Curlew."
 
-#: app/src/window/window.ts:734
+#: app/src/window/window.ts:735
 msgid "Curlew (demo)"
 msgstr "Curlew (Demo)"
 
-#: app/src/window/window.ts:737
+#: app/src/window/window.ts:738
 msgid "Demo data — nothing here is real"
 msgstr "Demo-Daten – nichts hier ist echt"
 
-#: app/src/window/window.ts:899
+#: app/src/window/window.ts:900
 msgid "No contacts to merge"
 msgstr "Keine Kontakte zum Zusammenführen"
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-12 22:14+0100\n"
+"POT-Creation-Date: 2026-12-12 22:26+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2405,26 +2405,26 @@ msgstr ""
 msgid "Could not play the attachment: {error}"
 msgstr ""
 
-#: app/src/window/blocked-dialog.ts:25 app/src/window/blocked-dialog.ts:72
+#: app/src/window/blocked-dialog.ts:31 app/src/window/blocked-dialog.ts:78
 #: app/src/window/window.ts:310
 msgid "Blocked numbers"
 msgstr ""
 
-#: app/src/window/blocked-dialog.ts:26
+#: app/src/window/blocked-dialog.ts:32
 msgid ""
 "Texts from these senders are kept, but never announced and never counted as "
 "unread"
 msgstr ""
 
-#: app/src/window/blocked-dialog.ts:31
+#: app/src/window/blocked-dialog.ts:37
 msgid "No blocked numbers"
 msgstr ""
 
-#: app/src/window/blocked-dialog.ts:32
+#: app/src/window/blocked-dialog.ts:38
 msgid "Block a sender from its conversation in the list"
 msgstr ""
 
-#: app/src/window/blocked-dialog.ts:49
+#: app/src/window/blocked-dialog.ts:55
 #: app/src/window/conversation-list-model.ts:1089
 msgid "Unblock"
 msgstr ""
@@ -3699,15 +3699,15 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/src/window/window.ts:734
+#: app/src/window/window.ts:735
 msgid "Curlew (demo)"
 msgstr ""
 
-#: app/src/window/window.ts:737
+#: app/src/window/window.ts:738
 msgid "Demo data — nothing here is real"
 msgstr ""
 
-#: app/src/window/window.ts:899
+#: app/src/window/window.ts:900
 msgid "No contacts to merge"
 msgstr ""
 
