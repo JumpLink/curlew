@@ -29,7 +29,10 @@ export interface ModemPort {
   list(): Promise<ModemSms[]>;
   /** A new SMS appeared. `received` is true for one that arrived over the air. Returns an unsubscribe. */
   onAdded(listener: (sms: ModemSms) => void): () => void;
-  /** Hand the text to the network. Resolves once the modem reports it sent; the stored copy is deleted. */
+  /**
+   * Hand the text to the network. Resolves once the modem reports it sent; the stored copy is deleted.
+   * A rejection with `outcomeUnknown: true` means the modem never answered: the text may have gone out.
+   */
   send(number: string, text: string): Promise<void>;
   /** The SIM's home country as a calling code (`+49`), or null when unknown. Absent on a port that cannot tell. */
   dialingCode?(): Promise<string | null>;

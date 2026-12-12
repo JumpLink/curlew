@@ -75,7 +75,17 @@ export class SmsSender implements MessageSender {
     try {
       await this.port.send(target, message.text);
     } catch (error) {
-      // Only here is "not sent" known: the modem never reported the text sent.
+      // A send the modem never answered may have reached the network; another try could send it
+      // twice, so the person decides.
+      if ((error as { outcomeUnknown?: unknown } | null)?.outcomeUnknown === true) {
+        throw new Error(
+          fmt(_('the modem did not answer, so the text to {to} may or may not have gone out — not sent again'), {
+            to: message.to,
+          }),
+          { cause: error },
+        );
+      }
+      // Only here is "not sent" known: the modem reported the send failed.
       throw new SmsTransientError(error instanceof Error ? error.message : String(error), { cause: error });
     }
     const at = this.now();

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-12 21:34+0100\n"
+"POT-Creation-Date: 2026-12-12 21:47+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4358,6 +4358,12 @@ msgstr ""
 
 #: packages/sms/src/send.ts:72
 msgid "the text is longer than {max} characters — nothing was sent"
+msgstr ""
+
+#: packages/sms/src/send.ts:82
+msgid ""
+"the modem did not answer, so the text to {to} may or may not have gone out — "
+"not sent again"
 msgstr ""
 
 #: packages/store/src/send-files.ts:78

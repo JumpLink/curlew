@@ -92,7 +92,13 @@ export async function openModemManager(
       const created = await call(bus, modem, MESSAGING, 'Create', new GLib.Variant('(a{sv})', [props]));
       const [path] = created.recursiveUnpack() as [string];
       try {
-        await call(bus, path, SMS, 'Send', null, SEND_TIMEOUT_MS);
+        await call(bus, path, SMS, 'Send', null, SEND_TIMEOUT_MS).catch((error: unknown) => {
+          // No answer is not "not sent": the text may have left while the reply did not come.
+          if (error instanceof GLib.Error && error.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.TIMED_OUT)) {
+            throw Object.assign(new Error(error.message), { outcomeUnknown: true });
+          }
+          throw error;
+        });
       } finally {
         // Sent or failed, the stored copy is not kept: a failed one would otherwise sit on the modem.
         await call(bus, modem, MESSAGING, 'Delete', new GLib.Variant('(o)', [path])).catch(() => {});
