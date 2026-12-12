@@ -284,7 +284,7 @@
     "@gjsify/speech-recognition": "0.64.65"
   },
   "devDependencies": {
-    "@gjsify/cli": "0.64.65",
+    "@gjsify/cli": "0.64.71",
     "@gjsify/mcp": "0.64.65",
     "@gjsify/napi": "0.64.65",
     "@gjsify/node-globals": "0.64.65",
