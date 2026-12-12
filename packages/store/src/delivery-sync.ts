@@ -31,6 +31,7 @@ import type {
   ParticipantAddress,
 } from '@curlew/protocol';
 import { appendChanges, appendChangesTransaction } from './changes.ts';
+import { loadBlockedIds } from './blocked.ts';
 import { applyRemoteFavourite, applyRemoteMute } from './chat-flags.ts';
 import { chatConversationId, classifyChatMessage, LOCAL_ECHO_PREFIX } from './chat-sync.ts';
 import { adoptEchoAttachments } from './echo-attachments.ts';
@@ -686,13 +687,15 @@ function writeEvents(
 ): { added: number; edited: number; removed: number } {
   const totals = { added: 0, edited: 0, removed: 0 };
   withTransaction(db, () => {
-    let batch = new DeliveryBatch(backend, accountId, state);
+    // Read inside the write's transaction, so a block set a moment ago holds for this batch.
+    const blocked = loadBlockedIds(db, backend, accountId);
+    let batch = new DeliveryBatch(backend, accountId, state, blocked);
     const flush = () => {
       writeBatchRows(db, batch, syncedAt);
       totals.added += batch.added;
       totals.edited += batch.edited;
       totals.removed += batch.removed;
-      batch = new DeliveryBatch(backend, accountId, state);
+      batch = new DeliveryBatch(backend, accountId, state, blocked);
     };
     for (const event of events) {
       if (event.type === 'chat-merged') {

@@ -79,7 +79,7 @@ character counter; keep a hard refusal only past a sane safety cap. Depends on: 
 send arrive concatenated on the peer phone). Test: unit — the cap logic; live — a 300-char
 send to a second phone arrives as one text.
 
-**3. Reachable senders: short codes and names (S).** A number without `+` is refused today
+**3. Reachable senders: short codes and names (S) — built.** The number rules live in `packages/sms/src/number.ts`; the national form takes the SIM's home country from `Sim.OperatorIdentifier`. Not measured on a phone. A number without `+` is refused today
 (`send.ts:38–41`), which blocks short codes; take the modem's country for formatting instead
 of a hard requirement (`sms-service.c:44–45`). Make `name:<name>` chats (`map.ts:51–56`)
 readable: sender shown, composer hidden. Depends on: nothing; Q8 sharpens it. Test: unit —
@@ -113,7 +113,7 @@ mmsd needs" (`map.ts:25` pattern, `sms-modem.c:148–149`) as the invariant; mak
 race a documented policy instead of an accident. Depends on: Q5, Q6. Test: integration on the
 phone — both consumers running, no lost MMS notification, no duplicated text.
 
-**8. Blocked numbers (M).** A `blocked` flag in the store (`sms-store.c:37`), enforced by the
+**8. Blocked numbers (M) — built.** The set is `blocked_senders` (schema v34, `packages/store/src/blocked.ts`), keyed by the chat's normalized remote id, so `55 555` and `55555` are one sender; the delivery engine stores a blocked sender's text as read, which no notice planner announces (there is no archive yet, step 10). The row menu of an SMS conversation has Block/Unblock; the menu's "Blocked numbers" dialog lists senders with Unblock. A national and a `+` form of one number are separate chats today and so separate blocks. Not measured on a phone. A `blocked` flag in the store (`sms-store.c:37`), enforced by the
 daemon on receive — archived, not notified (`sms-service.c:94`) — plus a row action and a
 management page (`blocked-contacts.c:12–26`). Depends on: nothing. Test: unit — a blocked
 sender's text lands archived and produces no notification.

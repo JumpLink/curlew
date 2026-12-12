@@ -24,7 +24,7 @@ import { LOCAL_ECHO_PREFIX } from './local-echo.ts';
 import { SEARCH_KEY_MISSING_INDEX } from './search-key-fill.ts';
 import { SEARCH_FTS_STATEMENTS, startSearchIndexBackfill } from './search-index.ts';
 
-export const SCHEMA_VERSION = 33;
+export const SCHEMA_VERSION = 34;
 
 /**
  * The FTS5 DDL. Defined once so the baseline and any future rebuild cannot drift.
@@ -568,6 +568,16 @@ const UPGRADES: Record<number, readonly UpgradeStep[]> = {
        result_json TEXT,
        updated_at INTEGER NOT NULL)`,
     'CREATE INDEX IF NOT EXISTS send_outbox_due ON send_outbox (state, next_try_at)',
+  ],
+  // v34: blocked senders (SMS). Keyed by the chat's remote id, not by a conversation row, so a
+  // block survives a rebuild and can be set before the sender's first text.
+  34: [
+    `CREATE TABLE IF NOT EXISTS blocked_senders (
+       backend TEXT NOT NULL,
+       account_id TEXT NOT NULL,
+       remote_id TEXT NOT NULL,
+       blocked_at TEXT NOT NULL,
+       PRIMARY KEY (backend, account_id, remote_id))`,
   ],
 };
 

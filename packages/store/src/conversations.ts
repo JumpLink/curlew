@@ -22,6 +22,7 @@ import type {
 import { conversationVerdict, type MessageVerdict, type SenderOverrides } from './classify.ts';
 import type { IndexDatabase } from './db.ts';
 import { placeholders, seqColumn } from './db.ts';
+import { loadBlockedConversationIds } from './blocked.ts';
 import { type ChatFlags, isMutedAt, loadAllChatFlags } from './chat-flags.ts';
 import { fillSearchKeys } from './search-key-fill.ts';
 import { SEARCH_FTS_MIN_CHARS, SEARCH_FTS_TABLE, searchFtsPhrase, searchIndexReady } from './search-index.ts';
@@ -237,6 +238,7 @@ function rowToConversation(
   participants: Participant[],
   verdict: { classification: Classification; reason: ClassificationReason },
   flags?: ChatFlags,
+  blocked = false,
 ): Conversation {
   return {
     id: String(r.id),
@@ -256,6 +258,7 @@ function rowToConversation(
     muted: isMutedAt(flags),
     mutedUntil: flags !== undefined && isMutedAt(flags) ? flags.mutedUntil : null,
     favourite: flags?.favourite === true,
+    ...(blocked ? { blocked: true } : {}),
   };
 }
 
@@ -271,12 +274,14 @@ function hydrate(
   const participants = loadParticipants(db, ids);
   const verdicts = loadVerdicts(db, ids);
   const flags = loadAllChatFlags(db);
+  const blocked = loadBlockedConversationIds(db);
   return rows.map((r) =>
     rowToConversation(
       r,
       participants.get(String(r.id)) ?? [],
       conversationVerdict(verdicts.get(String(r.id)) ?? [], overrides),
       flags.get(String(r.id)),
+      blocked.has(String(r.id)),
     ),
   );
 }

@@ -1255,6 +1255,13 @@ export default async () => {
         expect(actions({})).toContain('mute');
       });
 
+      it('offers block only on SMS conversations, and unblock once blocked', () => {
+        expect(actions({ backend: 'sms' })).toContain('block');
+        expect(actions({ backend: 'sms', blocked: true })).toContain('unblock');
+        expect(actions({ backend: 'sms', blocked: true })).not.toContain('block');
+        expect(actions({ backend: 'signal' })).not.toContain('block');
+      });
+
       it('always starts with select', () => {
         expect(actions({})[0]).toBe('select');
       });
