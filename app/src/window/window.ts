@@ -387,6 +387,7 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
         frontend: 'window',
         // The name the pending bubble is keyed by (ADR 0021 §2), so the answer finds it again.
         clientId,
+        queue: true,
         ...(files.length > 0 ? { attachments: files.map((f) => f.path) } : {}),
         ...(replyTo && mail === null ? { replyTo } : {}),
         ...mail,

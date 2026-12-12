@@ -124,7 +124,8 @@ import {
 import { deleteThrough } from './delete.ts';
 import { editThrough } from './edit.ts';
 import { reactThrough } from './react.ts';
-import { sendThrough } from './send.ts';
+import { drainOutbox, systemOutboxDeps } from './outbox.ts';
+import { sendMessage, sendThrough } from './send.ts';
 import { chatFlagsThrough } from './chat-flags.ts';
 import { chatFlagsAllowed } from './mute.ts';
 import { readSyncThrough } from './read-sync.ts';
@@ -135,6 +136,8 @@ const CHANGE_POLL_MS = 2_000;
 
 /** How long the conversations wait for the last written batch before they are rebuilt. */
 export const REBUILD_DEBOUNCE_MS = 30_000;
+/** How often the daemon looks for sends nobody is waiting on. */
+export const OUTBOX_DRAIN_MS = 30_000;
 
 /**
  * How long an attachment fetch may go without a byte before the daemon gives up. A dead download
@@ -153,6 +156,8 @@ export interface DaemonParams {
   signal?: AbortSignal;
   /** Short only in tests. */
   rebuildDebounceMs?: number;
+  /** How often the outbox is looked at for sends whose sender is gone. */
+  outboxDrainMs?: number;
   /** One line per state change; defaults to stderr. */
   log?: (line: string) => void;
   /**
@@ -1004,6 +1009,22 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
   };
 
   const changeWatch = setInterval(announce, params.changePollMs ?? CHANGE_POLL_MS);
+  // Sends a closed window or a crashed process left in the outbox (SMS retry): the persisted ladder
+  // goes on here, after a restart too.
+  let outboxRun: Promise<unknown> | null = null;
+  const drainSends = (): void => {
+    if (outboxRun !== null) return;
+    outboxRun = drainOutbox({
+      ...systemOutboxDeps({ dbPath: params.dbPath, configPath: params.configPath }, sendMessage),
+      withDb: (fn) => fn(db),
+    })
+      .catch((err: unknown) => log(`curlew-daemon: the send outbox could not be worked: ${errText(err)}`))
+      .finally(() => {
+        outboxRun = null;
+      });
+  };
+  const outboxWatch = setInterval(drainSends, params.outboxDrainMs ?? OUTBOX_DRAIN_MS);
+  drainSends();
   try {
     log(
       nothingToReceive
@@ -1279,6 +1300,8 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
     // running here would write through a handle `db.close()` is about to take away.
     await stopPullSync();
     clearInterval(changeWatch);
+    clearInterval(outboxWatch);
+    await (outboxRun as Promise<unknown> | null);
     notices?.close();
     // Give the name up before the sessions are gone: a caller that arrives after this gets
     // "no daemon" and takes its own direct path, which is true from here on.

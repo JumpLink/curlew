@@ -24,7 +24,7 @@ import { LOCAL_ECHO_PREFIX } from './local-echo.ts';
 import { SEARCH_KEY_MISSING_INDEX } from './search-key-fill.ts';
 import { SEARCH_FTS_STATEMENTS, startSearchIndexBackfill } from './search-index.ts';
 
-export const SCHEMA_VERSION = 32;
+export const SCHEMA_VERSION = 33;
 
 /**
  * The FTS5 DDL. Defined once so the baseline and any future rebuild cannot drift.
@@ -550,6 +550,25 @@ const UPGRADES: Record<number, readonly UpgradeStep[]> = {
   // The existing keys are indexed in slices by `fillSearchIndex`, not here; until then search
   // falls back to LIKE (`startSearchIndexBackfill` below).
   32: SEARCH_FTS_STATEMENTS,
+  // v33: the send outbox (SMS retry). One row per send the person asked for that may still need
+  // another try. `first_try_at` is the persisted retry start the give-up deadline counts from.
+  33: [
+    `CREATE TABLE IF NOT EXISTS send_outbox (
+       client_id TEXT PRIMARY KEY,
+       backend TEXT NOT NULL,
+       account_id TEXT NOT NULL,
+       target TEXT NOT NULL,
+       request_json TEXT NOT NULL,
+       state TEXT NOT NULL,
+       first_try_at INTEGER NOT NULL,
+       attempts INTEGER NOT NULL DEFAULT 0,
+       next_try_at INTEGER NOT NULL,
+       claimed_until INTEGER,
+       error TEXT,
+       result_json TEXT,
+       updated_at INTEGER NOT NULL)`,
+    'CREATE INDEX IF NOT EXISTS send_outbox_due ON send_outbox (state, next_try_at)',
+  ],
 };
 
 function columnsOf(db: IndexDatabase, table: string): Set<string> {

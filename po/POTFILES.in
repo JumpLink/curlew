@@ -30,6 +30,7 @@ app/src/core/actions/message-access.ts
 app/src/core/actions/messaging.ts
 app/src/core/actions/mute.ts
 app/src/core/actions/omemo.ts
+app/src/core/actions/outbox.ts
 app/src/core/actions/people.ts
 app/src/core/actions/react.ts
 app/src/core/actions/read-receipt.ts
@@ -382,6 +383,7 @@ packages/store/src/index.ts
 packages/store/src/local-echo.ts
 packages/store/src/local-read.ts
 packages/store/src/mail-reply.ts
+packages/store/src/outbox.ts
 packages/store/src/paths.ts
 packages/store/src/read-receipts.ts
 packages/store/src/receive-lease.ts

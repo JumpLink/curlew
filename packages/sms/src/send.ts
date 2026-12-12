@@ -16,6 +16,19 @@ import type { ModemPort } from './port.ts';
 /** Curlew's own cap, not the network's: the modem splits a longer text into parts and each is billed. */
 export const SMS_MAX_MESSAGE_CHARS = 1000;
 
+/**
+ * The modem did not take the text. Marked `transient`: the one failure class a later try may fix
+ * (the modem busy, registering, restarting), as opposed to a refusal, which never will.
+ */
+export class SmsTransientError extends Error {
+  readonly transient = true;
+
+  constructor(message: string, options?: { cause?: unknown }) {
+    super(message, options);
+    this.name = 'SmsTransientError';
+  }
+}
+
 export class SmsSender implements MessageSender {
   readonly features: SenderFeatures = {
     markdown: false,
@@ -59,7 +72,12 @@ export class SmsSender implements MessageSender {
         fmt(_('the text is longer than {max} characters — nothing was sent'), { max: SMS_MAX_MESSAGE_CHARS }),
       );
     }
-    await this.port.send(target, message.text);
+    try {
+      await this.port.send(target, message.text);
+    } catch (error) {
+      // Only here is "not sent" known: the modem never reported the text sent.
+      throw new SmsTransientError(error instanceof Error ? error.message : String(error), { cause: error });
+    }
     const at = this.now();
     return {
       target: message.to,
