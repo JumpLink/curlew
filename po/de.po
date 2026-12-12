@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-11 20:37+0100\n"
+"POT-Creation-Date: 2026-12-11 21:38+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -286,11 +286,15 @@ msgstr ""
 
 #: app/src/core/actions/react.ts:150
 msgid "there is no reaction of yours on this message to take back"
-msgstr "Auf dieser Nachricht gibt es keine Reaktion von dir, die man zurücknehmen könnte"
+msgstr ""
+"Auf dieser Nachricht gibt es keine Reaktion von dir, die man zurücknehmen "
+"könnte"
 
 #: app/src/core/actions/react.ts:154
 msgid "curlew does not know where this chat is written to — nothing was sent"
-msgstr "Curlew weiß nicht, wohin in diesem Chat geschrieben wird — es wurde nichts gesendet"
+msgstr ""
+"Curlew weiß nicht, wohin in diesem Chat geschrieben wird — es wurde nichts "
+"gesendet"
 
 #: app/src/core/actions/react.ts:160 app/src/core/actions/read-receipt.ts:49
 #: app/src/core/actions/send.ts:495 app/src/core/actions/send.ts:559
@@ -4840,22 +4844,25 @@ msgstr "Es gibt kein solches SMS-Konto"
 msgid "no modem found — is ModemManager running and a SIM inserted?"
 msgstr "Kein Modem gefunden — läuft ModemManager und steckt eine SIM-Karte?"
 
-#: packages/sms/src/send.ts:40
-msgid "{to} is not a phone number with a country code — nothing was sent"
+#: packages/sms/src/send.ts:42
+msgid ""
+"{to} is not a number Curlew can send to — use a country code or a short code "
+"— nothing was sent"
 msgstr ""
-"{to} ist keine Telefonnummer mit Ländervorwahl — es wurde nichts gesendet"
+"An {to} kann Curlew nichts senden — nutze eine Ländervorwahl oder eine "
+"Kurzwahl — es wurde nichts gesendet"
 
-#: packages/sms/src/send.ts:45
+#: packages/sms/src/send.ts:50
 msgid "{to} is not an address the {account} grant names — nothing was sent"
 msgstr ""
 "{to} ist keine Adresse, die die Freigabe für {account} nennt — es wurde "
 "nichts gesendet"
 
-#: packages/sms/src/send.ts:51
+#: packages/sms/src/send.ts:56
 msgid "an SMS needs a text — nothing was sent"
 msgstr "Eine SMS braucht einen Text — es wurde nichts gesendet"
 
-#: packages/sms/src/send.ts:54
+#: packages/sms/src/send.ts:59
 msgid "the text is longer than {max} characters — nothing was sent"
 msgstr "Der Text ist länger als {max} Zeichen — es wurde nichts gesendet"
 

@@ -8,6 +8,7 @@
 export * from './manifest.ts';
 export * from './port.ts';
 export * from './map.ts';
+export * from './number.ts';
 export * from './send.ts';
 export * from './session.ts';
 export * from './backend.ts';

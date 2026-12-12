@@ -3,13 +3,14 @@
  *
  * The address is a phone number; the permit names it, and it is compared in the canonical form
  * (`normalizeAddress('phone', …)`), so `+49 000 0000000` and `+490000000000` are one grant.
- * A number without a country code is refused rather than guessed: which country it belongs to is
- * not known here, and a text to a wrong country costs money.
+ * A short code is sent as it is. A national number takes the modem's country; with none known it
+ * is refused rather than guessed, because a text to a wrong country costs money.
  */
 
 import { _, fmt, normalizeAddress } from '@curlew/protocol';
 import type { MessageSender, SendingMessage, SendPermit, SenderFeatures, SentMessage } from '@curlew/protocol';
 import { remoteIdOf } from './map.ts';
+import { smsNumber } from './number.ts';
 import type { ModemPort } from './port.ts';
 
 /** Curlew's own cap, not the network's: the modem splits a longer text into parts and each is billed. */
@@ -35,9 +36,13 @@ export class SmsSender implements MessageSender {
   }
 
   async send(message: SendingMessage): Promise<SentMessage> {
-    const target = normalizeAddress('phone', message.to);
-    if (target === null || !target.startsWith('+')) {
-      throw new Error(fmt(_('{to} is not a phone number with a country code — nothing was sent'), { to: message.to }));
+    const target = smsNumber(message.to, (await this.port.dialingCode?.()) ?? null);
+    if (target === null) {
+      throw new Error(
+        fmt(_('{to} is not a number Curlew can send to — use a country code or a short code — nothing was sent'), {
+          to: message.to,
+        }),
+      );
     }
     const granted = this.permit.addresses.some((a) => normalizeAddress('phone', a) === target);
     if (!granted) {
