@@ -258,7 +258,10 @@ export default async () => {
 
     await it('sends to a short code as it is, when the permit names it', async () => {
       const modem = new FakeModem();
-      const sender = await backendOf(modem).openSender(SMS_ACCOUNT_ID, { account: SMS_ACCOUNT_ID, addresses: ['55555'] });
+      const sender = await backendOf(modem).openSender(SMS_ACCOUNT_ID, {
+        account: SMS_ACCOUNT_ID,
+        addresses: ['55555'],
+      });
       const sent = await sender.send({ to: '55 555', text: 'STOP' });
       expect(modem.sent).toStrictEqual([{ number: '55555', text: 'STOP' }]);
       expect(sent.chatRemoteId).toBe('55555');
