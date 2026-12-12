@@ -80,6 +80,7 @@ import { pinFor } from './people.ts';
 import { appendWriteLog, type WriteFrontend } from '../write-log.ts';
 import { openIndex } from './index-sync.ts';
 import { requireEncryptionFor } from './omemo.ts';
+import { sendQueued, systemOutboxDeps } from './outbox.ts';
 import { _, fmt, type ReplyTarget } from '@curlew/protocol';
 import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
@@ -121,6 +122,12 @@ export interface SendParams {
    * when the caller has no use for it.
    */
   clientId?: string;
+  /**
+   * The person's own send, on a backend with an outbox (SMS): a try the modem did not take is
+   * retried on a ladder and the call settles when the text is sent or given up. Off for an agent
+   * (one try; the caller sees the failure) and for the single attempts the outbox itself makes.
+   */
+  queue?: boolean;
   frontend: WriteFrontend;
   /** Agent path only: which session asks and where the prompt goes. Defaults to this process's. */
   agent?: Pick<AgentAccess, 'session' | 'port'>;
@@ -564,6 +571,20 @@ export async function sendMessage(params: SendParams): Promise<SendResult> {
   const capability = `${backend.manifest.name}.send` as Capability;
   if (!isSendBackend(backend))
     throw new Error(fmt(_('{backend} cannot send'), { backend: backend.manifest.name }));
+
+  // Each try below runs this function again with `queue` off, so the paused check, the account
+  // lookup and the sender's permit check are made afresh every time: a retry never reaches an
+  // address the person has since stopped being allowed to send to.
+  if (params.queue === true && backend.manifest.name === 'sms') {
+    return sendQueued(systemOutboxDeps(params, sendMessage), {
+      accountId: params.accountId,
+      to: params.to,
+      frontend: params.frontend,
+      clientId: params.clientId ?? randomUUID(),
+      ...(params.text === undefined ? {} : { text: params.text }),
+      ...(params.format === undefined ? {} : { format: params.format }),
+    });
+  }
 
   if (params.emailChat && !deltaChatAccountIds(config).includes(params.accountId)) {
     throw new Error(

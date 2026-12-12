@@ -65,6 +65,7 @@ modem would race for deletion).
 ## Consequences
 
 - SMS appears in the conversation list with the existing chat window; reply uses the `phone` address.
+- A send the modem does not take is retried (outbox, schema v33): 5 s doubling to 2 h, the last try 20 minutes after the first, then a failed bubble with Retry. Only a failure the modem reported as "not sent" is retried, and every try re-checks the account and the permit.
 - No MMS, no group texts, no delivery state in the UI (reports are consumed only).
 - Atoll's messaging app and Curlew must not both delete texts. Which one owns the modem is open.
 - Enabling the `sms` backend on a phone where another app (VibeOS/Atoll messaging, mmsd-tng) reads the modem makes Curlew take the texts away from it, because delivered texts are deleted from the modem. Enable it only where Curlew is the SMS app.

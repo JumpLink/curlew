@@ -86,7 +86,7 @@ readable: sender shown, composer hidden. Depends on: nothing; Q8 sharpens it. Te
 short-code normalization; live — receive a bank's alphanumeric-sender text and read it in the
 window.
 
-**4. Failure retry (M).** An outbox in the store with a persisted retry start
+**4. Failure retry (M) — built.** The outbox is `send_outbox` (schema v33); the ladder is `packages/store/src/outbox.ts`, the loop `app/src/core/actions/outbox.ts`. The person's SMS send retries a modem that did not take the text (5 s doubling, last try at 20 minutes, then a failed bubble with Retry); the daemon finishes rows whose sender is gone. An agent's send is one try. Not measured on a phone. An outbox in the store with a persisted retry start
 (`sms-store.c:58` is VibeOS's column), the 5 s-to-2 h doubling ladder with a 20-minute give-up
 (`sms-service.c:29–33`), a failed send surfaced as a failed bubble with "try again"
 (`sms-service.c:52–53`). Depends on: nothing — builds on the existing pending-send model

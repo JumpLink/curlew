@@ -20,7 +20,7 @@ import type {
 } from '@curlew/protocol';
 import { SMS_ACCOUNT_ID, SMS_MANIFEST } from './manifest.ts';
 import type { ModemOpener, ModemPort } from './port.ts';
-import { SmsSender } from './send.ts';
+import { SmsSender, SmsTransientError } from './send.ts';
 import { SmsSession } from './session.ts';
 
 const openSystemModem: ModemOpener = async () => {
@@ -58,7 +58,9 @@ export class SmsBackend implements DeliveryBackend, SendBackend {
   private async modem(accountId: string): Promise<ModemPort> {
     if (accountId !== SMS_ACCOUNT_ID) throw new Error(_('there is no such SMS account'));
     const port = await this.open();
-    if (port === null) throw new Error(_('no modem found — is ModemManager running and a SIM inserted?'));
+    if (port === null) {
+      throw new SmsTransientError(_('no modem found — is ModemManager running and a SIM inserted?'));
+    }
     return port;
   }
 

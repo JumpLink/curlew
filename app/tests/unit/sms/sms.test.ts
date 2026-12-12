@@ -16,6 +16,7 @@ import {
   SmsPduType,
   smsNumber,
   SmsState,
+  SmsTransientError,
 } from '@curlew/sms';
 import { SMS_MAX_MESSAGE_CHARS as CORE_LIMIT } from '../../../src/core/actions/messaging.ts';
 
@@ -43,6 +44,7 @@ class FakeModem implements ModemPort {
   sent: Array<{ number: string; text: string }> = [];
   closed = false;
   country: string | null = null;
+  failWith: unknown = null;
   private listener: ((s: ModemSms) => void) | null = null;
   constructor(held: ModemSms[] = []) {
     this.held = held;
@@ -57,6 +59,7 @@ class FakeModem implements ModemPort {
     };
   }
   async send(number: string, text: string) {
+    if (this.failWith !== null) throw this.failWith;
     this.sent.push({ number, text });
   }
   async dialingCode() {
@@ -265,6 +268,29 @@ export default async () => {
       const sent = await sender.send({ to: '55 555', text: 'STOP' });
       expect(modem.sent).toStrictEqual([{ number: '55555', text: 'STOP' }]);
       expect(sent.chatRemoteId).toBe('55555');
+    });
+
+    await it('marks a send the modem refused as one a later try may fix', async () => {
+      const modem = new FakeModem();
+      modem.failWith = new Error('the modem is busy');
+      const sender = await backendOf(modem).openSender(SMS_ACCOUNT_ID, {
+        account: SMS_ACCOUNT_ID,
+        addresses: ['55555'],
+      });
+      const error = await sender.send({ to: '55555', text: 'STOP' }).catch((e: unknown) => e);
+      expect(error instanceof SmsTransientError).toBe(true);
+    });
+
+    await it('never marks a send the modem did not answer as retryable', async () => {
+      const modem = new FakeModem();
+      modem.failWith = Object.assign(new Error('timed out'), { outcomeUnknown: true });
+      const sender = await backendOf(modem).openSender(SMS_ACCOUNT_ID, {
+        account: SMS_ACCOUNT_ID,
+        addresses: ['55555'],
+      });
+      const error = await sender.send({ to: '55555', text: 'STOP' }).catch((e: unknown) => e);
+      expect(error instanceof Error).toBe(true);
+      expect(error instanceof SmsTransientError).toBe(false);
     });
 
     await it('takes the modem country for a national number the permit names in full', async () => {

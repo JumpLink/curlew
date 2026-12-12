@@ -34,3 +34,4 @@ export * from './delivery-sync.ts';
 export * from './receive-lease.ts';
 export * from './changes.ts';
 export * from './account-data.ts';
+export * from './outbox.ts';

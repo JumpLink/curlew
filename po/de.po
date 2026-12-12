@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-11 21:38+0100\n"
+"POT-Creation-Date: 2026-12-12 21:47+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -173,7 +173,7 @@ msgid "systemctl --user {verb} exited {code}"
 msgstr "systemctl --user {verb} endete mit {code}"
 
 #: app/src/core/actions/chat-attachment.ts:140
-#: app/src/core/actions/daemon.ts:683
+#: app/src/core/actions/daemon.ts:688
 msgid "the attachment was not found in the index"
 msgstr "Der Anhang wurde im Index nicht gefunden"
 
@@ -193,22 +193,22 @@ msgstr "{backend} kann keine Anhänge abrufen"
 
 #: app/src/core/actions/chat-thumbnail.ts:109
 #: app/src/core/actions/chat-thumbnail.ts:150
-#: app/src/core/actions/daemon.ts:658
+#: app/src/core/actions/daemon.ts:663
 msgid "the attachment has no thumbnail to fetch"
 msgstr "Der Anhang hat kein abrufbares Vorschaubild"
 
-#: app/src/core/actions/daemon.ts:404
+#: app/src/core/actions/daemon.ts:409
 msgid "this account is paused — switch it on in Accounts to send from it"
 msgstr ""
 "dieses Konto ist pausiert — schalte es unter Konten ein, um davon zu senden"
 
-#: app/src/core/actions/daemon.ts:417
+#: app/src/core/actions/daemon.ts:422
 msgid "{capability} is not what {backend} sends under — nothing was sent"
 msgstr ""
 "{capability} ist nicht die Berechtigung, unter der {backend} sendet — es "
 "wurde nichts gesendet"
 
-#: app/src/core/actions/daemon.ts:439
+#: app/src/core/actions/daemon.ts:444
 msgid ""
 "the running curlew daemon could not open a sender ({reason}) — nothing was "
 "sent"
@@ -216,11 +216,11 @@ msgstr ""
 "Der laufende curlew-Daemon konnte keinen Sender öffnen ({reason}) — es wurde "
 "nichts gesendet"
 
-#: app/src/core/actions/daemon.ts:508 app/src/core/actions/daemon.ts:548
+#: app/src/core/actions/daemon.ts:513 app/src/core/actions/daemon.ts:553
 msgid "this account is paused"
 msgstr "Dieses Konto ist pausiert"
 
-#: app/src/core/actions/daemon.ts:596
+#: app/src/core/actions/daemon.ts:601
 msgid "the download stalled — try again"
 msgstr "Der Download ist hängen geblieben — versuche es noch einmal"
 
@@ -267,11 +267,27 @@ msgstr ""
 msgid "no xmpp account {account} — `curlew accounts list` shows them"
 msgstr "Kein XMPP-Konto {account} — `curlew accounts list` zeigt sie an"
 
+#: app/src/core/actions/outbox.ts:73
+msgid "not sent — gave up after {minutes} minutes: {error}"
+msgstr "Nicht gesendet – nach {minutes} Minuten aufgegeben: {error}"
+
+#: app/src/core/actions/outbox.ts:82
+msgid "the send is no longer queued"
+msgstr "Das Senden ist nicht mehr in der Warteschlange"
+
+#: app/src/core/actions/outbox.ts:85
+msgid "not sent"
+msgstr "Nicht gesendet"
+
+#: app/src/core/actions/outbox.ts:94
+msgid "the modem did not take it"
+msgstr "Das Modem hat sie nicht angenommen"
+
 #: app/src/core/actions/react.ts:59 app/src/core/actions/react.ts:82
 msgid "{backend} cannot send a reaction"
 msgstr "{backend} kann keine Reaktion senden"
 
-#: app/src/core/actions/react.ts:129 app/src/core/actions/send.ts:553
+#: app/src/core/actions/react.ts:129 app/src/core/actions/send.ts:560
 #: app/src/core/actions/sender-write.ts:47
 msgid "Demo mode: nothing is sent."
 msgstr "Demo-Modus: Es wird nichts gesendet."
@@ -297,7 +313,7 @@ msgstr ""
 "gesendet"
 
 #: app/src/core/actions/react.ts:160 app/src/core/actions/read-receipt.ts:49
-#: app/src/core/actions/send.ts:495 app/src/core/actions/send.ts:559
+#: app/src/core/actions/send.ts:502 app/src/core/actions/send.ts:566
 #: app/src/core/actions/sender-write.ts:52
 msgid "no account {account} — `curlew accounts list` shows them"
 msgstr "Kein Konto {account} — `curlew accounts list` zeigt sie an"
@@ -314,7 +330,7 @@ msgstr ""
 "mit include_bodies oder mail_get_message), um gefragt zu werden, oder füge "
 "eine Leseregel zu config.agentAccess.rules hinzu"
 
-#: app/src/core/actions/send.ts:204 app/src/core/actions/send.ts:217
+#: app/src/core/actions/send.ts:211 app/src/core/actions/send.ts:224
 msgid ""
 "the message index is busy, so curlew cannot tell whether {account} is in use "
 "elsewhere — nothing was sent; try again in a moment"
@@ -323,7 +339,7 @@ msgstr ""
 "{account} anderswo in Benutzung ist — es wurde nichts gesendet; versuche es "
 "gleich noch einmal"
 
-#: app/src/core/actions/send.ts:223
+#: app/src/core/actions/send.ts:230
 msgid ""
 "{account} is being received by {holder} right now, {backend} cannot send and "
 "receive at the same time, and that process did not take the send over — "
@@ -335,40 +351,40 @@ msgstr ""
 "übernommen — es wurde nichts gesendet; beende ihn (`curlew daemon stop`) und "
 "sende erneut, oder sende von deinem Telefon"
 
-#: app/src/core/actions/send.ts:302
+#: app/src/core/actions/send.ts:309
 msgid "account {account} is paused — switch it on in Accounts to send from it"
 msgstr ""
 "Konto {account} ist pausiert — schalte es unter Konten ein, um davon zu "
 "senden"
 
-#: app/src/core/actions/send.ts:377
+#: app/src/core/actions/send.ts:384
 msgid "{backend} cannot send an image — give text and leave image_url out"
 msgstr "{backend} kann kein Bild senden — gib Text an und lass image_url weg"
 
-#: app/src/core/actions/send.ts:387
+#: app/src/core/actions/send.ts:394
 msgid "nothing to send: the text is empty after rendering"
 msgstr "Nichts zu senden: Der Text ist nach dem Rendern leer"
 
-#: app/src/core/actions/send.ts:390 app/src/core/actions/send.ts:591
+#: app/src/core/actions/send.ts:397 app/src/core/actions/send.ts:612
 msgid "{backend} cannot send attachments"
 msgstr "{backend} kann keine Anhänge senden"
 
-#: app/src/core/actions/send.ts:394
+#: app/src/core/actions/send.ts:401
 msgid "{backend} cannot send a reply"
 msgstr "{backend} kann keine Antwort senden"
 
-#: app/src/core/actions/send.ts:543
+#: app/src/core/actions/send.ts:550
 msgid ""
 "this person is pinned to {pinned}: a message through {backend} is refused"
 msgstr ""
 "Diese Person ist auf {pinned} festgelegt: eine Nachricht über {backend} wird "
 "abgelehnt"
 
-#: app/src/core/actions/send.ts:566 app/src/core/actions/sender-write.ts:57
+#: app/src/core/actions/send.ts:573 app/src/core/actions/sender-write.ts:57
 msgid "{backend} cannot send"
 msgstr "{backend} kann nicht senden"
 
-#: app/src/core/actions/send.ts:572
+#: app/src/core/actions/send.ts:593
 msgid ""
 "account {account} is not opted into Delta Chat — switch on \"Use for Delta "
 "Chat\" on its page in Accounts (or set mailAccounts.{account}.deltaChat to "
@@ -379,15 +395,15 @@ msgstr ""
 "mailAccounts.{account}.deltaChat in der Konfiguration auf true), um eine E-"
 "Mail-Chat-Nachricht zu senden"
 
-#: app/src/core/actions/send.ts:581
+#: app/src/core/actions/send.ts:602
 msgid "nothing to send: give text, an image URL or an attachment"
 msgstr "Nichts zu senden: Gib Text, eine Bild-URL oder einen Anhang an"
 
-#: app/src/core/actions/send.ts:583
+#: app/src/core/actions/send.ts:604
 msgid "{backend} messages carry no subject"
 msgstr "Nachrichten von {backend} haben keinen Betreff"
 
-#: app/src/core/actions/send.ts:586
+#: app/src/core/actions/send.ts:607
 msgid "{backend} cannot send email chat headers"
 msgstr "{backend} kann keine E-Mail-Chat-Kopfzeilen senden"
 
@@ -3713,7 +3729,7 @@ msgstr "Einstellungen"
 msgid "Accept and Turn On"
 msgstr "Zustimmen und einschalten"
 
-#: app/src/window/protocols-page.ts:83 app/src/window/window.ts:479
+#: app/src/window/protocols-page.ts:83 app/src/window/window.ts:480
 msgid "Close"
 msgstr "Schließen"
 
@@ -4017,17 +4033,17 @@ msgstr "Beenden"
 msgid "This conversation has no recipient address."
 msgstr "Diese Unterhaltung hat keine Empfängeradresse."
 
-#: app/src/window/window.ts:477
+#: app/src/window/window.ts:478
 msgid "No further details are known about this person."
 msgstr "Über diese Person ist nichts Weiteres bekannt."
 
-#: app/src/window/window.ts:548
+#: app/src/window/window.ts:549
 msgid ""
 "This network has no free pin left, so the favourite stays in Curlew only."
 msgstr ""
 "Dieses Netzwerk hat keinen freien Pin mehr, der Favorit bleibt nur in Curlew."
 
-#: app/src/window/window.ts:551
+#: app/src/window/window.ts:552
 msgid ""
 "This network allows {count} pinned chat, so the favourite stays in Curlew "
 "only."
@@ -4041,15 +4057,15 @@ msgstr[1] ""
 "Dieses Netzwerk erlaubt {count} angeheftete Unterhaltungen, der Favorit "
 "bleibt nur in Curlew."
 
-#: app/src/window/window.ts:713
+#: app/src/window/window.ts:714
 msgid "Curlew (demo)"
 msgstr "Curlew (Demo)"
 
-#: app/src/window/window.ts:716
+#: app/src/window/window.ts:717
 msgid "Demo data — nothing here is real"
 msgstr "Demo-Daten – nichts hier ist echt"
 
-#: app/src/window/window.ts:875
+#: app/src/window/window.ts:876
 msgid "No contacts to merge"
 msgstr "Keine Kontakte zum Zusammenführen"
 
@@ -4840,11 +4856,11 @@ msgstr ""
 msgid "there is no such SMS account"
 msgstr "Es gibt kein solches SMS-Konto"
 
-#: packages/sms/src/backend.ts:61
+#: packages/sms/src/backend.ts:62
 msgid "no modem found — is ModemManager running and a SIM inserted?"
 msgstr "Kein Modem gefunden — läuft ModemManager und steckt eine SIM-Karte?"
 
-#: packages/sms/src/send.ts:42
+#: packages/sms/src/send.ts:55
 msgid ""
 "{to} is not a number Curlew can send to — use a country code or a short code "
 "— nothing was sent"
@@ -4852,19 +4868,27 @@ msgstr ""
 "An {to} kann Curlew nichts senden — nutze eine Ländervorwahl oder eine "
 "Kurzwahl — es wurde nichts gesendet"
 
-#: packages/sms/src/send.ts:50
+#: packages/sms/src/send.ts:63
 msgid "{to} is not an address the {account} grant names — nothing was sent"
 msgstr ""
 "{to} ist keine Adresse, die die Freigabe für {account} nennt — es wurde "
 "nichts gesendet"
 
-#: packages/sms/src/send.ts:56
+#: packages/sms/src/send.ts:69
 msgid "an SMS needs a text — nothing was sent"
 msgstr "Eine SMS braucht einen Text — es wurde nichts gesendet"
 
-#: packages/sms/src/send.ts:59
+#: packages/sms/src/send.ts:72
 msgid "the text is longer than {max} characters — nothing was sent"
 msgstr "Der Text ist länger als {max} Zeichen — es wurde nichts gesendet"
+
+#: packages/sms/src/send.ts:82
+msgid ""
+"the modem did not answer, so the text to {to} may or may not have gone out — "
+"not sent again"
+msgstr ""
+"das Modem hat nicht geantwortet, der Text an {to} ist also vielleicht "
+"rausgegangen, vielleicht nicht — nicht erneut gesendet"
 
 #: packages/store/src/send-files.ts:78
 msgid "at most {max} attachments per message, this one has {count}"
@@ -5764,9 +5788,6 @@ msgstr ""
 
 #~ msgid "no session bus"
 #~ msgstr "kein Sitzungs-Bus"
-
-#~ msgid "the portal did not allow it"
-#~ msgstr "Das Portal hat es nicht erlaubt"
 
 #~ msgid "the portal did not answer"
 #~ msgstr "Das Portal hat nicht geantwortet"
