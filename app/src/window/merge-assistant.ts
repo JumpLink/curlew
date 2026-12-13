@@ -113,14 +113,16 @@ export function presentMergeAssistant(
     intro.add_css_class('dim-label');
     const list = new Gtk.ListBox({ selectionMode: Gtk.SelectionMode.NONE });
     list.add_css_class('boxed-list');
-    const mergeButton = new Gtk.Button({ label: _('Merge'), hexpand: true });
+    const mergeButton = new Gtk.Button({ label: _('Merge') });
     mergeButton.add_css_class('suggested-action');
     mergeButton.add_css_class('pill');
-    const skipButton = new Gtk.Button({ label: _('Skip'), hexpand: true });
+    const skipButton = new Gtk.Button({ label: _('Skip') });
     skipButton.add_css_class('pill');
-    const buttons = new Gtk.Box({ spacing: 12, homogeneous: true });
-    buttons.append(skipButton);
+    // Stacked, not side by side: a homogeneous row doubles the widest label ("Zusammenführen"),
+    // which pushed the sheet past a 360 px phone screen.
+    const buttons = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 12 });
     buttons.append(mergeButton);
+    buttons.append(skipButton);
     const sync = () => mergeButton.set_sensitive(answerSet(set, ticked).merge.length > 0);
     for (const entry of set.entries) list.append(personRow(entry, labels, ticked, sync));
     column.append(intro);
