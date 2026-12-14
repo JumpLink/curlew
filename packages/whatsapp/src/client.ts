@@ -40,6 +40,7 @@ import { Buffer } from 'node:buffer';
 import { downloadContentFromMessage, makeWASocket, type GroupMetadata, type proto } from 'baileys';
 import type { WaMediaDownloader, WaSendSocketHandle, WaSocketHandle } from './api.ts';
 import { disconnectReason } from './api.ts';
+import { knownWaVersion, resolveWaVersion } from './version.ts';
 import type { SecretStoreAuthState } from './auth-state.ts';
 
 export interface SocketOptions {
@@ -135,8 +136,12 @@ export const createBaileysConnection: ConnectionFactory = ({ auth, fullHistory =
    * the list again instead of encrypting for people who left (ADR 0023).
    */
   const groups = new Map<string, GroupMetadata>();
+  // Without the live version WhatsApp answers an old Baileys with 405 (see `version.ts`); callers
+  // `await resolveWaVersion()` first, so this read is the cached value.
+  const version = knownWaVersion();
   const sock = makeWASocket({
     auth: auth.state,
+    ...(version ? { version } : {}),
     logger: silentLogger(),
     markOnlineOnConnect: false,
     syncFullHistory: fullHistory,
@@ -375,6 +380,7 @@ export async function probeQr(
   timeoutMs = 60_000,
   createSocket: SocketFactory = createBaileysSocket,
 ): Promise<{ ms: number; qrLength: number }> {
+  if (createSocket === createBaileysSocket) await resolveWaVersion();
   const started = Date.now();
   const sock = createSocket({ auth });
   try {

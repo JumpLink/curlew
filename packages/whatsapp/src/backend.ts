@@ -50,6 +50,7 @@ import { WHATSAPP_MANIFEST } from './manifest.ts';
 import { WhatsAppMapper } from './map.ts';
 import { type ReceiverOptions, relinkHint, WhatsAppReceiver } from './receiver.ts';
 import { WhatsAppSender } from './send.ts';
+import { resolveWaVersion } from './version.ts';
 
 /** The non-secret settings this backend reads from `backends.whatsapp.settings`. */
 export interface WhatsAppSettings {
@@ -205,6 +206,7 @@ export class WhatsAppBackend implements DeliveryBackend, SendBackend {
    */
   async openSender(accountId: string, permit: SendPermit): Promise<MessageSender> {
     parseSettings(this.context.settings);
+    if (!this.options.createSendSocket) await resolveWaVersion();
     const { path, store, auth } = this.openSession(accountId);
     const mapper = new WhatsAppMapper(new JidResolver(auth.lidLookup()));
     const closeFiles = () => {
@@ -297,6 +299,9 @@ export class WhatsAppBackend implements DeliveryBackend, SendBackend {
 
   async connect(accountId: string, options: DeliveryConnectOptions): Promise<DeliverySession> {
     parseSettings(this.context.settings);
+    // A reconnect later in this session reads the cached value, refreshed in the background.
+    // An injected socket is a test's and never reaches WhatsApp, so it asks nobody.
+    if (!this.options.createSocket && !this.options.createConnection) await resolveWaVersion();
     const { path, store, auth } = this.openSession(accountId);
     // One of the two, never both: a `createSocket` override means receive-only (see the option).
     const createConnection = this.options.createSocket

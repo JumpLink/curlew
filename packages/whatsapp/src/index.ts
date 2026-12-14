@@ -20,4 +20,5 @@ export * from './accounts.ts';
 export * from './qr.ts';
 export * from './client.ts';
 export * from './login.ts';
+export * from './version.ts';
 export * from './backend.ts';

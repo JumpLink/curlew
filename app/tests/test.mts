@@ -71,6 +71,7 @@ import coreOutbox from './unit/core/outbox.test.ts';
 import whatsapp from './unit/whatsapp/whatsapp.test.ts';
 import whatsappSend from './unit/whatsapp/send.test.ts';
 import whatsappAvatars from './unit/whatsapp/avatars.test.ts';
+import whatsappVersion from './unit/whatsapp/version.test.ts';
 import whatsappAttachments from './unit/whatsapp/attachments.test.ts';
 import whatsappInSessionSend from './unit/whatsapp/in-session-send.test.ts';
 import xmpp from './unit/xmpp/xmpp.test.ts';
@@ -274,6 +275,7 @@ run({
   whatsapp,
   whatsappSend,
   whatsappAvatars,
+  whatsappVersion,
   whatsappAttachments,
   whatsappInSessionSend,
   xmpp,
