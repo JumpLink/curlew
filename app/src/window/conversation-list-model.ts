@@ -8,6 +8,7 @@
 
 import type { AddressKind, Conversation } from '@curlew/protocol';
 import { _, _n, fmt } from '@curlew/protocol';
+import { chatConversationId } from '@curlew/store';
 
 import type { ContactChoice } from '../core/config.ts';
 import { choiceFor, groupKey, type ContactChoices } from '../core/contact-choices.ts';
@@ -219,6 +220,12 @@ export function clockTime(iso: string | null): string {
  * ("Note to self"), else null. Positive knowledge only, from what the index stores: a backend that
  * cannot tell from it answers null and the chat stays an ordinary one.
  *
+ * The first test is exact and needs no participant: a chat's id is made from the backend, the
+ * account and the chat's remote id, and the chat with oneself has the own user id as remote id.
+ * The rules below remain for backends whose remote id is not known from the account. They read
+ * the participants, which depend on the address book: a phone without the person's own contact
+ * has other participants than a desktop with it, and the note to self must not hinge on that.
+ *
  * - Signal: the chat with the account's own ACI is a direct chat with nobody else in it, and the
  *   ACI is the account id's suffix.
  * - XMPP, Matrix: the only participant carries the account's own JID / user id (`identity`).
@@ -233,17 +240,22 @@ export function selfAddressOf(conversation: Conversation, identity?: string): st
   const { backend, accountId, participants } = conversation;
   const values = (kind: AddressKind): string[] =>
     participants.flatMap((p) => p.addresses.filter((a) => a.kind === kind).map((a) => a.value));
+  const isChatOf = (remoteId: string) => conversation.id === chatConversationId(backend, accountId, remoteId);
   switch (backend) {
     case 'signal': {
       const aci = /^signal-(.+)$/.exec(accountId)?.[1];
-      return aci !== undefined && participants.length === 0 ? aci : null;
+      if (aci === undefined) return null;
+      return isChatOf(aci) || participants.length === 0 ? aci : null;
     }
     case 'telegram': {
       const id = /^telegram-(\d+)$/.exec(accountId)?.[1];
-      return id !== undefined && participants.length === 1 && values('telegram').includes(id) ? id : null;
+      if (id === undefined) return null;
+      return isChatOf(id) || (participants.length === 1 && values('telegram').includes(id)) ? id : null;
     }
     case 'whatsapp': {
       const own = ownJids(identity);
+      const mine = [...own].find(isChatOf);
+      if (mine !== undefined) return mine;
       if (own.size === 0 || participants.length !== 1) return null;
       const jids = values('whatsapp');
       return jids.some((v) => own.has(bareLower(v))) ? jids[0] : null;
@@ -251,7 +263,9 @@ export function selfAddressOf(conversation: Conversation, identity?: string): st
     case 'xmpp':
     case 'matrix': {
       const own = identity?.trim().toLowerCase();
-      if (!own || participants.length !== 1) return null;
+      if (!own) return null;
+      if (backend === 'xmpp' && (isChatOf(identity!.trim()) || isChatOf(own))) return identity!.trim();
+      if (participants.length !== 1) return null;
       const kind = backend === 'xmpp' ? 'jid' : 'matrix';
       return values(kind).some((v) => v.trim().toLowerCase() === own) ? identity!.trim() : null;
     }

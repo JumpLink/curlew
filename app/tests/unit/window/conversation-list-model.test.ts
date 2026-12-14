@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from '@gjsify/unit';
 import type { Conversation } from '@curlew/protocol';
+import { chatConversationId } from '@curlew/store';
 
 import {
   type ListEntry,
@@ -540,6 +541,49 @@ export default async () => {
       expect(roomHint(entry({ id: 'd', kind: 'group', room: room(null, 4) }))).toBe(null);
       expect(roomHint(entry({ id: 'e', kind: 'group', room: room(true, null) }))).toBe(null);
       expect(roomHint(entry({ id: 'f', kind: 'direct', room: room(true, 2) }))).toBe(null);
+    });
+
+    it('finds the chat with oneself by its id, whoever the address book lists in it', () => {
+      const other = {
+        id: 'p-other',
+        displayName: 'Someone',
+        addresses: [{ kind: 'telegram', value: '1' }],
+      } as unknown as Conversation['participants'][number];
+      const tg = conversation({
+        id: chatConversationId('telegram', 'telegram-4711', '4711'),
+        backend: 'telegram',
+        accountId: 'telegram-4711',
+        participants: [],
+      });
+      expect(selfAddressOf(tg)).toBe('4711');
+      const sig = conversation({
+        id: chatConversationId('signal', 'signal-0a1b2c', '0a1b2c'),
+        backend: 'signal',
+        accountId: 'signal-0a1b2c',
+        participants: [other],
+      });
+      expect(selfAddressOf(sig)).toBe('0a1b2c');
+      const wa = conversation({
+        id: chatConversationId('whatsapp', 'whatsapp-x', '123@lid'),
+        backend: 'whatsapp',
+        accountId: 'whatsapp-x',
+        participants: [],
+      });
+      expect(selfAddressOf(wa, '4915100000000@s.whatsapp.net 123@lid')).toBe('123@lid');
+      const xmpp = conversation({
+        id: chatConversationId('xmpp', 'xmpp-a', 'me@example.org'),
+        backend: 'xmpp',
+        accountId: 'xmpp-a',
+        participants: [],
+      });
+      expect(selfAddressOf(xmpp, 'me@example.org')).toBe('me@example.org');
+      const stranger = conversation({
+        id: chatConversationId('telegram', 'telegram-4711', '99'),
+        backend: 'telegram',
+        accountId: 'telegram-4711',
+        participants: [other],
+      });
+      expect(selfAddressOf(stranger)).toBe(null);
     });
 
     it('finds the WhatsApp chat with oneself only when the own JID is known', () => {

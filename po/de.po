@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-14 17:12+0100\n"
+"POT-Creation-Date: 2026-12-14 18:02+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -2078,7 +2078,7 @@ msgstr ""
 "deines Kontos."
 
 #: app/src/window/account-add.ts:368 app/src/window/accounts-model.ts:132
-#: app/src/window/conversation-list-model.ts:148
+#: app/src/window/conversation-list-model.ts:149
 msgid "Mail"
 msgstr "E-Mail"
 
@@ -2684,7 +2684,7 @@ msgid "Could not fetch the attachment: {error}"
 msgstr "Der Anhang konnte nicht abgerufen werden: {error}"
 
 #: app/src/window/attachment-view.ts:184 app/src/window/attachment-view.ts:193
-#: app/src/window/conversation-list-model.ts:516
+#: app/src/window/conversation-list-model.ts:530
 #: app/src/window/conversation-model.ts:324
 #: app/src/window/conversation-model.ts:329
 msgid "Attachment"
@@ -2755,7 +2755,7 @@ msgid "Block a sender from its conversation in the list"
 msgstr "Sperre einen Absender in seiner Unterhaltung in der Liste"
 
 #: app/src/window/blocked-dialog.ts:55
-#: app/src/window/conversation-list-model.ts:1089
+#: app/src/window/conversation-list-model.ts:1103
 msgid "Unblock"
 msgstr "Entsperren"
 
@@ -2830,7 +2830,7 @@ msgid "The newest chat decides"
 msgstr "Der neueste Chat entscheidet"
 
 #: app/src/window/contact-page.ts:264 app/src/window/contact-page.ts:279
-#: app/src/window/conversation-list-model.ts:457
+#: app/src/window/conversation-list-model.ts:471
 msgid "Automatic"
 msgstr "Automatisch"
 
@@ -2914,166 +2914,166 @@ msgstr[1] "{count} Personen"
 msgid "Your own picture is shown instead"
 msgstr "Stattdessen wird dein eigenes Bild gezeigt"
 
-#: app/src/window/conversation-list-model.ts:150
+#: app/src/window/conversation-list-model.ts:151
 #: app/src/window/welcome-model.ts:111 app/src/window/welcome.ts:189
 #: app/src/window/welcome.ts:208
 msgid "Delta Chat"
 msgstr "Delta Chat"
 
-#: app/src/window/conversation-list-model.ts:151
+#: app/src/window/conversation-list-model.ts:152
 msgid "XMPP"
 msgstr "XMPP"
 
-#: app/src/window/conversation-list-model.ts:152
+#: app/src/window/conversation-list-model.ts:153
 msgid "Signal"
 msgstr "Signal"
 
-#: app/src/window/conversation-list-model.ts:153
+#: app/src/window/conversation-list-model.ts:154
 msgid "Matrix"
 msgstr "Matrix"
 
-#: app/src/window/conversation-list-model.ts:154
+#: app/src/window/conversation-list-model.ts:155
 msgid "Telegram"
 msgstr "Telegram"
 
-#: app/src/window/conversation-list-model.ts:155
+#: app/src/window/conversation-list-model.ts:156
 msgid "WhatsApp"
 msgstr "WhatsApp"
 
-#: app/src/window/conversation-list-model.ts:206
+#: app/src/window/conversation-list-model.ts:207
 msgid "Yesterday"
 msgstr "Gestern"
 
-#: app/src/window/conversation-list-model.ts:282
-#: app/src/window/conversation-list-model.ts:729
-#: app/src/window/conversation-list-model.ts:1015
+#: app/src/window/conversation-list-model.ts:296
+#: app/src/window/conversation-list-model.ts:743
+#: app/src/window/conversation-list-model.ts:1029
 msgid "Note to self"
 msgstr "Notiz an mich"
 
-#: app/src/window/conversation-list-model.ts:300
+#: app/src/window/conversation-list-model.ts:314
 msgid "Unnamed group · {count} member"
 msgid_plural "Unnamed group · {count} members"
 msgstr[0] "Unbenannte Gruppe · {count} Mitglied"
 msgstr[1] "Unbenannte Gruppe · {count} Mitglieder"
 
-#: app/src/window/conversation-list-model.ts:304
+#: app/src/window/conversation-list-model.ts:318
 msgid "Unnamed conversation"
 msgstr "Unbenannte Unterhaltung"
 
-#: app/src/window/conversation-list-model.ts:377
+#: app/src/window/conversation-list-model.ts:391
 msgid "Only via {protocol}, which has no address for this person"
 msgstr "Nur über {protocol}, das keine Adresse für diese Person hat"
 
-#: app/src/window/conversation-list-model.ts:389
+#: app/src/window/conversation-list-model.ts:403
 msgid "This WhatsApp group is not ready to send to yet"
 msgstr "An diese WhatsApp-Gruppe kann noch nicht gesendet werden"
 
-#: app/src/window/conversation-list-model.ts:391
+#: app/src/window/conversation-list-model.ts:405
 msgid "This Telegram chat is not ready to send to yet"
 msgstr "An diesen Telegram-Chat kann noch nicht gesendet werden"
 
-#: app/src/window/conversation-list-model.ts:395
+#: app/src/window/conversation-list-model.ts:409
 msgid "This XMPP room is not ready to send to yet"
 msgstr "An diesen XMPP-Raum kann noch nicht gesendet werden"
 
-#: app/src/window/conversation-list-model.ts:453
-#: app/src/window/conversation-list-model.ts:472
+#: app/src/window/conversation-list-model.ts:467
+#: app/src/window/conversation-list-model.ts:486
 msgid "Only via {protocol}"
 msgstr "Nur über {protocol}"
 
-#: app/src/window/conversation-list-model.ts:519
+#: app/src/window/conversation-list-model.ts:533
 msgid "You: {text}"
 msgstr "Du: {text}"
 
-#: app/src/window/conversation-list-model.ts:521
+#: app/src/window/conversation-list-model.ts:535
 msgid "{name}: {text}"
 msgstr "{name}: {text}"
 
-#: app/src/window/conversation-list-model.ts:551
+#: app/src/window/conversation-list-model.ts:565
 msgid "Public room · {count} member"
 msgid_plural "Public room · {count} members"
 msgstr[0] "Öffentlicher Raum · {count} Mitglied"
 msgstr[1] "Öffentlicher Raum · {count} Mitglieder"
 
-#: app/src/window/conversation-list-model.ts:552
+#: app/src/window/conversation-list-model.ts:566
 msgid "Room · {count} member"
 msgid_plural "Room · {count} members"
 msgstr[0] "Raum · {count} Mitglied"
 msgstr[1] "Raum · {count} Mitglieder"
 
-#: app/src/window/conversation-list-model.ts:892
+#: app/src/window/conversation-list-model.ts:906
 msgid "Favourites"
 msgstr "Favoriten"
 
-#: app/src/window/conversation-list-model.ts:893
+#: app/src/window/conversation-list-model.ts:907
 #: app/src/window/conversation-list.ts:814
 msgid "Unread"
 msgstr "Ungelesen"
 
-#: app/src/window/conversation-list-model.ts:894
+#: app/src/window/conversation-list-model.ts:908
 msgid "People"
 msgstr "Personen"
 
-#: app/src/window/conversation-list-model.ts:895
+#: app/src/window/conversation-list-model.ts:909
 msgid "Groups"
 msgstr "Gruppen"
 
-#: app/src/window/conversation-list-model.ts:935
+#: app/src/window/conversation-list-model.ts:949
 msgid "Muted"
 msgstr "Stummgeschaltet"
 
-#: app/src/window/conversation-list-model.ts:936
+#: app/src/window/conversation-list-model.ts:950
 msgid "Muted on {networks}"
 msgstr "Stummgeschaltet auf {networks}"
 
-#: app/src/window/conversation-list-model.ts:941
+#: app/src/window/conversation-list-model.ts:955
 #: app/src/window/conversation-list.ts:810
 msgid "Favourite"
 msgstr "Favorit"
 
-#: app/src/window/conversation-list-model.ts:946
+#: app/src/window/conversation-list-model.ts:960
 msgid "{count} unread message"
 msgid_plural "{count} unread messages"
 msgstr[0] "{count} ungelesene Nachricht"
 msgstr[1] "{count} ungelesene Nachrichten"
 
-#: app/src/window/conversation-list-model.ts:1077
+#: app/src/window/conversation-list-model.ts:1091
 msgid "Select"
 msgstr "Auswählen"
 
-#: app/src/window/conversation-list-model.ts:1079
+#: app/src/window/conversation-list-model.ts:1093
 #: app/src/window/conversation-list.ts:813
 msgid "Mark as Read"
 msgstr "Als gelesen markieren"
 
-#: app/src/window/conversation-list-model.ts:1080
+#: app/src/window/conversation-list-model.ts:1094
 #: app/src/window/conversation-list.ts:814
 msgid "Mark as Unread"
 msgstr "Als ungelesen markieren"
 
-#: app/src/window/conversation-list-model.ts:1082
+#: app/src/window/conversation-list-model.ts:1096
 #: app/src/window/conversation-list.ts:811
 msgid "Remove from Favourites"
 msgstr "Aus Favoriten entfernen"
 
-#: app/src/window/conversation-list-model.ts:1083
+#: app/src/window/conversation-list-model.ts:1097
 #: app/src/window/conversation-list.ts:810
 msgid "Add to Favourites"
 msgstr "Zu Favoriten hinzufügen"
 
-#: app/src/window/conversation-list-model.ts:1084
+#: app/src/window/conversation-list-model.ts:1098
 #: app/src/window/conversation-list.ts:808
 msgid "Unmute"
 msgstr "Stummschaltung aufheben"
 
-#: app/src/window/conversation-list-model.ts:1084
+#: app/src/window/conversation-list-model.ts:1098
 #: app/src/window/conversation-list.ts:778
 #: app/src/window/conversation-list.ts:783
 #: app/src/window/conversation-list.ts:788
 msgid "Mute"
 msgstr "Stummschalten"
 
-#: app/src/window/conversation-list-model.ts:1090
+#: app/src/window/conversation-list-model.ts:1104
 msgid "Block"
 msgstr "Sperren"
 
