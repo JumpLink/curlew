@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-12 22:26+0100\n"
+"POT-Creation-Date: 2026-12-13 21:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -143,7 +143,7 @@ msgid "systemctl --user {verb} exited {code}"
 msgstr ""
 
 #: app/src/core/actions/chat-attachment.ts:140
-#: app/src/core/actions/daemon.ts:688
+#: app/src/core/actions/daemon.ts:727
 msgid "the attachment was not found in the index"
 msgstr ""
 
@@ -163,29 +163,35 @@ msgstr ""
 
 #: app/src/core/actions/chat-thumbnail.ts:109
 #: app/src/core/actions/chat-thumbnail.ts:150
-#: app/src/core/actions/daemon.ts:663
+#: app/src/core/actions/daemon.ts:702
 msgid "the attachment has no thumbnail to fetch"
 msgstr ""
 
-#: app/src/core/actions/daemon.ts:409
+#: app/src/core/actions/daemon.ts:423
 msgid "this account is paused — switch it on in Accounts to send from it"
 msgstr ""
 
-#: app/src/core/actions/daemon.ts:422
+#: app/src/core/actions/daemon.ts:446
+msgid ""
+"{account} lost its connection and is reconnecting — nothing was sent; send "
+"again in a moment"
+msgstr ""
+
+#: app/src/core/actions/daemon.ts:461
 msgid "{capability} is not what {backend} sends under — nothing was sent"
 msgstr ""
 
-#: app/src/core/actions/daemon.ts:444
+#: app/src/core/actions/daemon.ts:483
 msgid ""
 "the running curlew daemon could not open a sender ({reason}) — nothing was "
 "sent"
 msgstr ""
 
-#: app/src/core/actions/daemon.ts:513 app/src/core/actions/daemon.ts:553
+#: app/src/core/actions/daemon.ts:552 app/src/core/actions/daemon.ts:592
 msgid "this account is paused"
 msgstr ""
 
-#: app/src/core/actions/daemon.ts:601
+#: app/src/core/actions/daemon.ts:640
 msgid "the download stalled — try again"
 msgstr ""
 
@@ -3245,7 +3251,7 @@ msgstr ""
 msgid "Leave fullscreen"
 msgstr ""
 
-#: app/src/window/merge-assistant.ts:65 app/src/window/merge-assistant.ts:134
+#: app/src/window/merge-assistant.ts:65 app/src/window/merge-assistant.ts:136
 msgid "Merge contacts"
 msgstr ""
 

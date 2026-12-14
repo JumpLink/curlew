@@ -61,6 +61,16 @@ export default async () => {
       expect(table.reply().accounts[0].retryInMs).toBe(undefined);
     });
 
+    await it('says how long a dropped account still waits, and nothing for one that does not', async () => {
+      const table = new AccountTable();
+      expect(table.reconnectsIn(who.backend, who.accountId, T0)).toBe(null);
+      table.apply({ ...who, type: 'reconnect', delayMs: 10_000, attempt: 2, reason: null }, T0);
+      expect(table.reconnectsIn(who.backend, who.accountId, new Date(T0.getTime() + 4_000))).toBe(6_000);
+      expect(table.reconnectsIn(who.backend, who.accountId, T1)).toBe(0);
+      table.apply({ ...who, type: 'connected' }, T1);
+      expect(table.reconnectsIn(who.backend, who.accountId, T1)).toBe(null);
+    });
+
     await it('puts no content on the bus', async () => {
       const table = new AccountTable();
       table.apply({ ...who, type: 'logged-out', error: 'Alice +491701234567 said hello' }, T0);

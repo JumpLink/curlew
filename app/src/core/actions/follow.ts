@@ -24,6 +24,7 @@ import {
   LEASE_HEARTBEAT_MS,
   RECONNECT_CAP_MS,
   RECONNECT_FIRST_MS,
+  RECONNECT_HEALTHY_MS,
   refreshReceiveLease,
   releaseReceiveLease,
   syncChats,
@@ -286,7 +287,7 @@ export async function followAccount(deps: FollowDeps): Promise<FollowResult> {
             break;
           }
           attempt += 1;
-          if (now().getTime() - openedAt >= RECONNECT_CAP_MS) wait = RECONNECT_FIRST_MS;
+          if (now().getTime() - openedAt >= RECONNECT_HEALTHY_MS) wait = RECONNECT_FIRST_MS;
           log(`curlew-daemon: ${who} reconnect in ${wait} ms (attempt ${attempt}, ${errText(err)})`);
           progress({ type: 'reconnect', delayMs: wait, attempt, reason: null });
           await abortableSleepOr(sleep, wait, live);

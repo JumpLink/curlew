@@ -69,6 +69,17 @@ export class AccountTable {
     return true;
   }
 
+  /**
+   * How long until a dropped account tries its connection again, or `null` when it is not waiting
+   * to. The wait is counted from when the account dropped, so what comes back is what is left.
+   */
+  reconnectsIn(backend: string, accountId: string, now: Date): number | null {
+    const entry = this.entries.get(`${backend}/${accountId}`);
+    if (entry === undefined || entry.state !== 'reconnecting') return null;
+    const passed = now.getTime() - Date.parse(entry.since);
+    return Math.max(0, (entry.retryInMs ?? 0) - passed);
+  }
+
   reply(): DaemonAccountsReply {
     return { v: DAEMON_WIRE_VERSION, accounts: [...this.entries.values()] };
   }

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-12 22:26+0100\n"
+"POT-Creation-Date: 2026-12-13 21:32+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -173,7 +173,7 @@ msgid "systemctl --user {verb} exited {code}"
 msgstr "systemctl --user {verb} endete mit {code}"
 
 #: app/src/core/actions/chat-attachment.ts:140
-#: app/src/core/actions/daemon.ts:688
+#: app/src/core/actions/daemon.ts:727
 msgid "the attachment was not found in the index"
 msgstr "Der Anhang wurde im Index nicht gefunden"
 
@@ -193,22 +193,30 @@ msgstr "{backend} kann keine Anhänge abrufen"
 
 #: app/src/core/actions/chat-thumbnail.ts:109
 #: app/src/core/actions/chat-thumbnail.ts:150
-#: app/src/core/actions/daemon.ts:663
+#: app/src/core/actions/daemon.ts:702
 msgid "the attachment has no thumbnail to fetch"
 msgstr "Der Anhang hat kein abrufbares Vorschaubild"
 
-#: app/src/core/actions/daemon.ts:409
+#: app/src/core/actions/daemon.ts:423
 msgid "this account is paused — switch it on in Accounts to send from it"
 msgstr ""
 "dieses Konto ist pausiert — schalte es unter Konten ein, um davon zu senden"
 
-#: app/src/core/actions/daemon.ts:422
+#: app/src/core/actions/daemon.ts:446
+msgid ""
+"{account} lost its connection and is reconnecting — nothing was sent; send "
+"again in a moment"
+msgstr ""
+"{account} hat die Verbindung verloren und verbindet sich neu — es wurde "
+"nichts gesendet; versuche es gleich noch einmal"
+
+#: app/src/core/actions/daemon.ts:461
 msgid "{capability} is not what {backend} sends under — nothing was sent"
 msgstr ""
 "{capability} ist nicht die Berechtigung, unter der {backend} sendet — es "
 "wurde nichts gesendet"
 
-#: app/src/core/actions/daemon.ts:444
+#: app/src/core/actions/daemon.ts:483
 msgid ""
 "the running curlew daemon could not open a sender ({reason}) — nothing was "
 "sent"
@@ -216,11 +224,11 @@ msgstr ""
 "Der laufende curlew-Daemon konnte keinen Sender öffnen ({reason}) — es wurde "
 "nichts gesendet"
 
-#: app/src/core/actions/daemon.ts:513 app/src/core/actions/daemon.ts:553
+#: app/src/core/actions/daemon.ts:552 app/src/core/actions/daemon.ts:592
 msgid "this account is paused"
 msgstr "Dieses Konto ist pausiert"
 
-#: app/src/core/actions/daemon.ts:601
+#: app/src/core/actions/daemon.ts:640
 msgid "the download stalled — try again"
 msgstr "Der Download ist hängen geblieben — versuche es noch einmal"
 
@@ -3587,7 +3595,7 @@ msgstr "Bild kopiert"
 msgid "Leave fullscreen"
 msgstr "Vollbild beenden"
 
-#: app/src/window/merge-assistant.ts:65 app/src/window/merge-assistant.ts:134
+#: app/src/window/merge-assistant.ts:65 app/src/window/merge-assistant.ts:136
 msgid "Merge contacts"
 msgstr "Kontakte zusammenführen"
 

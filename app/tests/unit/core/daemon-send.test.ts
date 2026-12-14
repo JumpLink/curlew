@@ -762,6 +762,52 @@ export default async () => {
       expect(reply.steps[0].sent.attachments?.map((a) => a.filename).join()).toBe('a.pdf,b.png');
     });
 
+    await it('waits for a dropped account that is about to reconnect, then sends on it', async () => {
+      const sender = new FakeSender('daemon');
+      const sessions = new Map<string, DeliverySession>();
+      let looks = 0;
+      const handler = createDaemonSendHandler({
+        sessions,
+        log,
+        reconnectsIn: () => 5_000,
+        pause: async () => {
+          looks++;
+          if (looks === 3) sessions.set(sessionKey(BACKEND, ACCOUNT), heldSession(sender));
+        },
+      });
+      const reply = await handler(request());
+      expect(reply.kind).toBe('sent');
+      expect(looks).toBe(3);
+      expect(sender.sent.length).toBe(1);
+    });
+
+    await it('refuses with the reason when a dropped account is not back soon, instead of handing the send away', async () => {
+      const sessions = new Map<string, DeliverySession>();
+      let paused = 0;
+      const handler = createDaemonSendHandler({
+        sessions,
+        log,
+        reconnectsIn: () => 80_000,
+        pause: async () => {
+          paused++;
+        },
+      });
+      const reply = await handler(request());
+      expect(reply.kind).toBe('refused');
+      if (reply.kind !== 'refused') return;
+      expect(reply.message.includes('reconnecting')).toBe(true);
+      expect(paused).toBe(0);
+    });
+
+    await it('still hands a send away for an account the daemon is not reconnecting', async () => {
+      const handler = createDaemonSendHandler({
+        sessions: new Map<string, DeliverySession>(),
+        log,
+        reconnectsIn: () => null,
+      });
+      expect((await handler(request())).kind).toBe('not-followed');
+    });
+
     await it('refuses attachments for a sender that cannot carry them', async () => {
       const sender = new FakeSender('daemon');
       const sessions = new Map([[sessionKey(BACKEND, ACCOUNT), heldSession(sender)]]);
