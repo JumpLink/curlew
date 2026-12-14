@@ -28,6 +28,7 @@ import { SecretStoreAuthState } from './auth-state.ts';
 import { createBaileysSocket, type SocketFactory } from './client.ts';
 import { parseJid } from './jid.ts';
 import { renderQr } from './qr.ts';
+import { resolveWaVersion } from './version.ts';
 
 export const LINK_TIMEOUT_MS = 3 * 60_000;
 
@@ -129,6 +130,8 @@ export async function linkWhatsApp(
       { skip: _('Scan a QR Code Instead') },
     ),
   );
+  // Before the first socket: a stale version is refused with 405 before any code is shown.
+  if (!options.createSocket) await resolveWaVersion();
   ensurePrivateDir(context.secretsDir);
   // What a killed earlier link left behind goes first: it may hold a linked device's keys.
   sweepPendingSessions(context.secretsDir);

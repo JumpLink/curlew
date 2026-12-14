@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-13 21:32+0100\n"
+"POT-Creation-Date: 2026-12-14 17:12+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4190,7 +4190,7 @@ msgstr ""
 msgid "the provisioning connection failed ({reason}) — nothing was saved"
 msgstr ""
 
-#: packages/signal/src/link.ts:108 packages/whatsapp/src/login.ts:145
+#: packages/signal/src/link.ts:108 packages/whatsapp/src/login.ts:148
 msgid "no phone linked this device in time — nothing was saved"
 msgstr ""
 
@@ -4621,83 +4621,83 @@ msgstr ""
 msgid "the WhatsApp attachment does not match its announced checksum"
 msgstr ""
 
-#: packages/whatsapp/src/backend.ts:144
+#: packages/whatsapp/src/backend.ts:145
 msgid "no WhatsApp account {account}"
 msgstr ""
 
-#: packages/whatsapp/src/backend.ts:166
+#: packages/whatsapp/src/backend.ts:167
 msgid "no WhatsApp session for {account} — {hint}"
 msgstr ""
 
-#: packages/whatsapp/src/backend.ts:176
+#: packages/whatsapp/src/backend.ts:177
 msgid "the WhatsApp session {account} was never linked — {hint}"
 msgstr ""
 
-#: packages/whatsapp/src/backend.ts:281
+#: packages/whatsapp/src/backend.ts:283
 msgid "the WhatsApp connection for {account} is not open — nothing was sent"
 msgstr ""
 
-#: packages/whatsapp/src/backend.ts:347
+#: packages/whatsapp/src/backend.ts:352
 msgid "the WhatsApp connection is not open — no pictures"
 msgstr ""
 
-#: packages/whatsapp/src/client.ts:200
+#: packages/whatsapp/src/client.ts:205
 msgid "the WhatsApp connection closed: {reason}"
 msgstr ""
 
-#: packages/whatsapp/src/client.ts:264 packages/whatsapp/src/client.ts:294
+#: packages/whatsapp/src/client.ts:269 packages/whatsapp/src/client.ts:299
 msgid "WhatsApp did not take the message — nothing was sent"
 msgstr ""
 
-#: packages/whatsapp/src/client.ts:302
+#: packages/whatsapp/src/client.ts:307
 msgid "WhatsApp did not take the reaction — nothing was sent"
 msgstr ""
 
-#: packages/whatsapp/src/client.ts:312
+#: packages/whatsapp/src/client.ts:317
 msgid "WhatsApp did not take the edit — nothing was sent"
 msgstr ""
 
-#: packages/whatsapp/src/client.ts:317
+#: packages/whatsapp/src/client.ts:322
 msgid "WhatsApp did not take the deletion — nothing was sent"
 msgstr ""
 
-#: packages/whatsapp/src/login.ts:43
+#: packages/whatsapp/src/login.ts:44
 msgid ""
 "the phone number must be international, with country code (e.g. +49 151 …)"
 msgstr ""
 
-#: packages/whatsapp/src/login.ts:89
+#: packages/whatsapp/src/login.ts:90
 msgid ""
 "Pairing code: {code}\n"
 "On the phone: WhatsApp → Settings → Linked devices → Link a device → \"Link "
 "with phone number instead\", and type it."
 msgstr ""
 
-#: packages/whatsapp/src/login.ts:101
+#: packages/whatsapp/src/login.ts:102
 msgid ""
 "Scan this with the phone: WhatsApp → Settings → Linked devices → Link a "
 "device. (A new code appears every ~20 s.)"
 msgstr ""
 
-#: packages/whatsapp/src/login.ts:112
+#: packages/whatsapp/src/login.ts:113
 msgid "linking failed ({reason}) — nothing was saved"
 msgstr ""
 
-#: packages/whatsapp/src/login.ts:128
+#: packages/whatsapp/src/login.ts:129
 msgid ""
 "Phone number for a pairing code (international, e.g. +49…) — leave empty to "
 "scan a QR code"
 msgstr ""
 
-#: packages/whatsapp/src/login.ts:129
+#: packages/whatsapp/src/login.ts:130
 msgid "Scan a QR Code Instead"
 msgstr ""
 
-#: packages/whatsapp/src/login.ts:151
+#: packages/whatsapp/src/login.ts:154
 msgid "WhatsApp kept asking for a reconnect — nothing was saved"
 msgstr ""
 
-#: packages/whatsapp/src/login.ts:173
+#: packages/whatsapp/src/login.ts:176
 msgid ""
 "Linked. Sync soon: WhatsApp hands the recent history and everything queued "
 "to the first connection that takes it, once."
