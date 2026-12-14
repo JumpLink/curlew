@@ -341,6 +341,47 @@ export default async () => {
       }
     });
 
+    await it('starts the wait over after a session that was up for a while, and says why it ended', async () => {
+      const db = freshDb();
+      const controller = new AbortController();
+      const progress: DeliveryProgress[] = [];
+      const waited: number[] = [];
+      let clock = 0;
+      try {
+        const backend = new FollowBackend(['a-1']);
+        const received = receiveDeliveries(db, backend, {
+          mode: 'follow',
+          signal: controller.signal,
+          now: () => new Date(clock),
+          sleep: (ms) => {
+            waited.push(ms);
+            return Promise.resolve();
+          },
+          onProgress: (event) => progress.push(event),
+        });
+        await settle();
+        for (const _step of [0, 0, 0]) {
+          backend.sessionOf('a-1')?.end({ caughtUp: false, error: 'the connection closed' });
+          await settle();
+        }
+        // Up for a minute: far short of the cap, but a working connection all the same.
+        clock += 60_000;
+        backend
+          .sessionOf('a-1')
+          ?.end({ caughtUp: false, error: 'the Signal connection closed: ConnectedElsewhere' });
+        await settle();
+        controller.abort();
+        await received;
+        expect(waited.join(',')).toBe('5000,10000,20000,5000');
+        const reasons = progress.flatMap((p) => (p.type === 'reconnect' ? [p.reason] : []));
+        expect(reasons[0]).toBe('the connection closed');
+        expect(reasons[3]).toBe('the Signal connection closed: ConnectedElsewhere');
+      } finally {
+        controller.abort();
+        db.close();
+      }
+    });
+
     await it('a failed connect says why in the reconnect, in a form that cannot leak a peer', async () => {
       const db = freshDb();
       const controller = new AbortController();

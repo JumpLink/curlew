@@ -148,6 +148,15 @@ export type DeliveryProgress =
 /** The first wait after a dropped session, and its ceiling. Both are the daemon's, not the port's. */
 export const RECONNECT_FIRST_MS = 5_000;
 export const RECONNECT_CAP_MS = 5 * 60_000;
+/**
+ * A session that stayed up this long was a working connection, so the next drop starts the backoff
+ * over. Measured against the cap instead, a link that drops every few minutes (a flaky network,
+ * Signal's server) climbed to a minute and more of waiting, and a send that arrived in that
+ * window was refused for it.
+ */
+export const RECONNECT_HEALTHY_MS = 30_000;
+/** How much of a session's own error text a reconnect line carries. */
+const REASON_MAX = 120;
 
 export interface DeliveryAccountSyncResult {
   backend: string;
@@ -810,6 +819,7 @@ async function runSession(
   note: { reason: string | null },
 ): Promise<DeliveryOutcome> {
   const name = backend.manifest.name;
+  note.reason = null;
   // The connect is the one step that can be pending for a LONG time — a network that is down
   // waits out its own timeouts — so it is raced against the stop, and a session that arrives
   // afterwards is closed at once: nobody is left to read it, and an open session acknowledges.
@@ -873,6 +883,9 @@ async function runSession(
       });
     }
     const outcome = session.outcome();
+    // A session that ends on its own says why in the reconnect line; without this the line reads
+    // "reconnect in 5000 ms" for a drop nobody can explain afterwards.
+    if (outcome.error) note.reason = outcome.error.slice(0, REASON_MAX);
     result.caughtUp = outcome.caughtUp;
     result.error = outcome.error;
     // Persist what the server said about this device, so a later status report can state it
@@ -1084,9 +1097,9 @@ async function receiveAccount(
           });
           return stopped('logged-out');
         }
-        // A session that outlived the cap is a healthy network: the next drop starts at the
-        // beginning again instead of inheriting a backoff from a bad hour.
-        if (now().getTime() - openedAt >= RECONNECT_CAP_MS) wait = RECONNECT_FIRST_MS;
+        // A session that stayed up is a healthy network: the next drop starts at the beginning
+        // again instead of inheriting a backoff from a bad hour.
+        if (now().getTime() - openedAt >= RECONNECT_HEALTHY_MS) wait = RECONNECT_FIRST_MS;
         onProgress?.({
           backend: name,
           accountId: account.id,

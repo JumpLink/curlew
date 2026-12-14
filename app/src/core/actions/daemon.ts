@@ -358,7 +358,20 @@ export interface DaemonSendHandlerOptions {
   log: (line: string) => void;
   /** Is this account paused right now? A paused account refuses a send that was already queued. */
   isPaused?: (backend: string, accountId: string) => boolean;
+  /**
+   * Milliseconds until a dropped account tries its connection again, `null` when it is not
+   * waiting to — then the account is not this run's and the caller keeps the send.
+   */
+  reconnectsIn?: (backend: string, accountId: string) => number | null;
+  /** Wait between two looks at `sessions`; injected by tests. */
+  pause?: (ms: number) => Promise<void>;
 }
+
+/** A dropped account that reconnects within this long is waited for; a later one is refused. */
+const SEND_RECONNECT_WAIT_MS = 15_000;
+/** The connect after the backoff takes its own time. */
+const SEND_RECONNECT_GRACE_MS = 8_000;
+const SEND_RECONNECT_POLL_MS = 250;
 
 export interface DaemonFetchHandlerOptions {
   /** The index the daemon is writing, so the handle can be looked up. */
@@ -398,7 +411,8 @@ function previewDirFor(ref: MessageRef, index: number, root: string): string {
  * It writes no log line and indexes nothing: the caller owns both.
  */
 export function createDaemonSendHandler(options: DaemonSendHandlerOptions): DaemonSendHandler {
-  const { log, sessions, isPaused } = options;
+  const { log, sessions, isPaused, reconnectsIn } = options;
+  const pause = options.pause ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   return async (request) => {
     const who = sessionKey(request.backend, request.account);
     if (isPaused?.(request.backend, request.account)) {
@@ -409,7 +423,32 @@ export function createDaemonSendHandler(options: DaemonSendHandlerOptions): Daem
         message: _('this account is paused — switch it on in Accounts to send from it'),
       };
     }
-    const session = sessions.get(who);
+    let session = sessions.get(who);
+    // The daemon holds this account and its connection dropped a moment ago. Telling the caller
+    // `not-followed` sends it to the direct path, which then finds the lease held by this very
+    // daemon and refuses with a sentence about stopping a process. So the send waits for the
+    // reconnect when it is close, and says what is going on when it is not.
+    const comingBack = reconnectsIn?.(request.backend, request.account);
+    if ((session === undefined || session.openSender === undefined) && comingBack != null) {
+      if (comingBack <= SEND_RECONNECT_WAIT_MS) {
+        const looks = Math.ceil((comingBack + SEND_RECONNECT_GRACE_MS) / SEND_RECONNECT_POLL_MS);
+        for (let i = 0; i < looks && sessions.get(who)?.openSender === undefined; i++) {
+          await pause(SEND_RECONNECT_POLL_MS);
+        }
+        session = sessions.get(who);
+      }
+      if (session === undefined || session.openSender === undefined) {
+        log(`curlew-daemon: a send for ${who} was refused — the account is reconnecting`);
+        return {
+          v: DAEMON_WIRE_VERSION,
+          kind: 'refused',
+          message: fmt(
+            _('{account} lost its connection and is reconnecting — nothing was sent; send again in a moment'),
+            { account: request.account },
+          ),
+        };
+      }
+    }
     if (session === undefined || session.openSender === undefined) {
       log(`curlew-daemon: a send for ${who} is not this daemon's to make — the caller keeps it`);
       return { v: DAEMON_WIRE_VERSION, kind: 'not-followed' };
@@ -1079,6 +1118,7 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
               log,
               isPaused: (backend, accountId) =>
                 isAccountPaused(loadConfig(accessConfigPath), backend, accountId),
+              reconnectsIn: (backend, accountId) => table.reconnectsIn(backend, accountId, new Date()),
             }),
             {
               log,
