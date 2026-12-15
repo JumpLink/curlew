@@ -364,7 +364,7 @@ export function pushAddAccountPage(deps: AddAccountDeps): void {
   const protocols = addableProtocols(backends);
   const mailEntry = mailProtocol(backends);
 
-  const { free, closed } = groupByFreedom(protocols);
+  const { free, closed, phone } = groupByFreedom(protocols);
   const freeGroup = new Adw.PreferencesGroup({
     title: _('Free protocols'),
     description: freeProtocolsText(),
@@ -380,6 +380,8 @@ export function pushAddAccountPage(deps: AddAccountDeps): void {
   };
   for (const protocol of free) freeGroup.add(protocolRow(protocol, () => openLogin(protocol)));
   for (const protocol of closed) chats.add(protocolRow(protocol, () => openLogin(protocol)));
+  const phoneGroup = new Adw.PreferencesGroup({ title: _('Phone network'), visible: phone.length > 0 });
+  for (const protocol of phone) phoneGroup.add(protocolRow(protocol, () => openLogin(protocol)));
   // Delta Chat is email chat: it signs in like mail, so its row opens the mail login.
   if (mailEntry) {
     const deltaChat: AddableProtocol = {
@@ -405,6 +407,7 @@ export function pushAddAccountPage(deps: AddAccountDeps): void {
   const content = new Adw.PreferencesPage();
   content.add(freeGroup);
   content.add(chats);
+  content.add(phoneGroup);
   mail.set_visible(Boolean(mailEntry));
   if (!chatOnly()) {
     const sandboxed = inSandbox();

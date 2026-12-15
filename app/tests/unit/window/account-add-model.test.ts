@@ -107,6 +107,12 @@ export default async () => {
       expect(closed.map((p) => p.backend)).toStrictEqual(['signal']);
     });
 
+    await it('lists SMS on its own, not among the closed networks', async () => {
+      const { closed, phone } = groupByFreedom(addableProtocols([status('sms'), status('signal')]));
+      expect(closed.map((p) => p.backend)).toStrictEqual(['signal']);
+      expect(phone.map((p) => p.backend)).toStrictEqual(['sms']);
+    });
+
     await it('puts an unknown backend with the closed networks, after the known ones', async () => {
       const { closed } = groupByFreedom(addableProtocols([status('zulip'), status('telegram')]));
       expect(closed.map((p) => p.backend)).toStrictEqual(['telegram', 'zulip']);
