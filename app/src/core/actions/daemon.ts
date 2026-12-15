@@ -87,7 +87,8 @@ import { backendContext } from '../backends/context.ts';
 import { hiddenAccountIds, isAccountPaused } from '../visibility.ts';
 import { effectiveAgentAccess, loadConfig, saveConfig, type CurlewConfig } from '../config.ts';
 import { AccessBroker, type PromptUi } from '../access-broker.ts';
-import { withAllowRule } from '../access.ts';
+import { ACCESS_PROMPT_TIMEOUT_MS, withAllowRule } from '../access.ts';
+import { createAccessWindowPrompt } from '../access-window-prompt.ts';
 import { gioNotificationPrompt } from '../lib/access-notifications.ts';
 import { gioNoticeSink, type NoticeSink } from '../lib/message-notifications.ts';
 import { newNoticeState, planNotices } from '../lib/message-notices.ts';
@@ -1090,10 +1091,22 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
     // The prompt service (ADR 0009). The policy is read afresh per request, so a rule edited by
     // hand applies at once; "Always" saves through the same path as every other config write.
     const accessConfigPath = params.configPath ?? configPath();
+    const accessNameOf = (ask: { account: string; contact?: string }) =>
+      contactNameFromIndex(db, ask.account, ask.contact);
+    // Asked in the window when one is open and focused, in a notification otherwise; the first
+    // answer wins. An injected prompt (tests) replaces both.
+    const accessWindow =
+      params.accessPrompt === undefined
+        ? createAccessWindowPrompt({
+            notification: gioNotificationPrompt({ nameOf: accessNameOf }),
+            windowPresent: () => sendService?.windowPresent() ?? false,
+            emitPending: () => sendService?.emitAccessPending(),
+            nameOf: accessNameOf,
+            timeoutMs: params.accessTimeoutMs ?? ACCESS_PROMPT_TIMEOUT_MS,
+          })
+        : undefined;
     const accessBroker = new AccessBroker({
-      ui:
-        params.accessPrompt ??
-        gioNotificationPrompt({ nameOf: (ask) => contactNameFromIndex(db, ask.account, ask.contact) }),
+      ui: params.accessPrompt ?? accessWindow!,
       policy: () => effectiveAgentAccess(loadConfig(accessConfigPath)),
       addRule: (ask, scope) =>
         saveConfig(
@@ -1124,6 +1137,7 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
               log,
               accounts: () => table.reply(),
               access: (request) => accessBroker.request(request),
+              accessWindow,
               fetch: createDaemonFetchHandler({ db, fetchBackends, log }),
               avatars: createDaemonAvatarsHandler({ backends: fetchBackends, sessions, log }),
               setChatFlags: createDaemonSetChatFlagsHandler({

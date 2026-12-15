@@ -138,7 +138,7 @@ async function main(): Promise<void> {
   check('once is allowed', (await said()) === '{"allowed":true,"reason":"once"}');
   check(
     'the prompt names the recipient and offers four actions',
-    shown[0].body.includes('friend@example.org') && shown[0].actions.length === 8,
+    shown[0].body.includes('friend@example.org') && shown[0].actions.length === 10,
   );
 
   script.push('session');
@@ -168,7 +168,7 @@ async function main(): Promise<void> {
   check(
     'a one-shot prompt does not offer "for this session"',
     (script.push('once'), (await said({ oneShot: true, contact: 'x@example.org' })) !== '') &&
-      shown[shown.length - 1].actions.length === 6,
+      shown[shown.length - 1].actions.length === 8,
   );
 
   check(
