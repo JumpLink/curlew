@@ -73,6 +73,7 @@ Agent- and contributor-facing docs for the curlew repo. The hard rules that load
 - [`adr/0028-features-of-new-content-are-per-person.md`](adr/0028-features-of-new-content-are-per-person.md) — location, file, voice and story features belong to the person: offered when any network of theirs has them, carried by the capable one (proposed, amends 0015)
 - [`adr/0029-the-fediverse-is-a-protocol.md`](adr/0029-the-fediverse-is-a-protocol.md) — the Fediverse is a backend over the Mastodon client API: direct messages as conversations, public posting behind its own grant (proposed)
 - [`adr/0030-stories-have-several-targets.md`](adr/0030-stories-have-several-targets.md) — a story is written once and published to the accounts the person picks, one send per target (proposed)
+- [`adr/0031-reading-encrypted-delta-chat-messages.md`](adr/0031-reading-encrypted-delta-chat-messages.md) — read-only decryption first: import the person's own Delta Chat key, decrypt inbound mail, send nothing encrypted yet (proposed)
 
 ## Design and references
 
