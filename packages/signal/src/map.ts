@@ -33,6 +33,7 @@ import type {
   DeliveryEvent,
   Mention,
 } from '@curlew/protocol';
+import { LOCAL_ECHO_PREFIX } from '@curlew/store';
 import {
   type AttachmentPointer,
   type Content,
@@ -52,11 +53,17 @@ export function messageRemoteId(authorAci: string, sentTimestamp: number): strin
   return `${authorAci}:${sentTimestamp}`;
 }
 
-/** The author and the sent timestamp a remote id is made of, or a throw for anything else. */
+/**
+ * The author and the sent timestamp a remote id is made of, or a throw for anything else.
+ * Signal never returns a message to the device that sent it, so the local echo curlew wrote at send
+ * time (`local:<aci>:<timestamp>`) is the only row such a message has for good: it names the same
+ * message, and an edit, a reaction or a delete must find it through that row.
+ */
 export function parseMessageRemoteId(remoteId: string): { authorAci: string; sentTimestamp: number } {
-  const split = remoteId.lastIndexOf(':');
-  const authorAci = normalizeServiceId(remoteId.slice(0, split));
-  const sentTimestamp = Number(remoteId.slice(split + 1));
+  const bare = remoteId.startsWith(LOCAL_ECHO_PREFIX) ? remoteId.slice(LOCAL_ECHO_PREFIX.length) : remoteId;
+  const split = bare.lastIndexOf(':');
+  const authorAci = normalizeServiceId(bare.slice(0, split));
+  const sentTimestamp = Number(bare.slice(split + 1));
   if (split < 0 || authorAci === null || !isAci(authorAci) || !Number.isSafeInteger(sentTimestamp)) {
     throw new Error(_('this message has no Signal id to reply to'));
   }

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-15 09:10+0100\n"
+"POT-Creation-Date: 2026-12-15 11:44+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -4738,7 +4738,7 @@ msgstr ""
 "und sendet nur, was du ihm aufträgst. Signal führt kein Archiv: Was Curlew "
 "empfängt, existiert nur auf diesem Gerät."
 
-#: packages/signal/src/map.ts:61
+#: packages/signal/src/map.ts:68
 msgid "this message has no Signal id to reply to"
 msgstr "diese Nachricht hat keine Signal-Kennung, auf die man antworten kann"
 

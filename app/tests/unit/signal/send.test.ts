@@ -370,6 +370,19 @@ export default async () => {
             expect(data?.body ?? null).toBe(null);
           }
 
+          // The local echo of a send is the only row such a message has (Signal never returns it to
+          // the device that sent it), so an edit and a delete must work through that id too.
+          const echoed = { remoteId: `local:${OWN_ACI}:1700000000456`, fromSelf: true };
+          const afterDelete = rig.server.delivered.length;
+          await sender.edit?.({ to: ALICE_ACI, target: echoed, text: 'Fixed again' });
+          const echoEdit = rig.server.delivered[afterDelete]?.content.editMessage;
+          expect(echoEdit?.targetSentTimestamp).toBe(1700000000456);
+          expect(echoEdit?.dataMessage?.body).toBe('Fixed again');
+          await sender.delete?.({ to: ALICE_ACI, target: echoed });
+          expect(rig.server.delivered[afterDelete + 4]?.content.dataMessage?.deleteTarget).toBe(
+            1700000000456,
+          );
+
           // Someone else's message, an id without a Signal id and an overlong text change nothing.
           const before = rig.server.delivered.length;
           const theirs = { remoteId: `${ALICE_ACI}:1700000000123`, fromSelf: false };
