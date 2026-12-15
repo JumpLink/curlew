@@ -1923,7 +1923,10 @@ export function createConversationView(
     dropPending(clientId);
   };
 
-  const submit = () => {
+  // A picture still being read belongs to this message: it waits for it (bounded) and goes on.
+  const submit = () => files.afterReading(() => submitNow());
+
+  const submitNow = () => {
     const text = input.getText().trim();
     const picked = files.files();
     if (edit) {
