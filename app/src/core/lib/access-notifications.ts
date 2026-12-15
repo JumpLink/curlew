@@ -169,22 +169,25 @@ function fdoPrompt(options: NotificationPromptOptions): PromptUi {
           signal.removeEventListener('abort', onAbort);
           resolve(choice);
         };
+        // The notification is resident, so the shell keeps it after an action: take it down ourselves.
+        const closeNotification = (): void => {
+          if (id === 0) return;
+          connection.call(
+            NOTIFICATIONS_NAME,
+            NOTIFICATIONS_PATH,
+            NOTIFICATIONS_NAME,
+            'CloseNotification',
+            new GLib.Variant('(u)', [id]),
+            null,
+            Gio.DBusCallFlags.NO_AUTO_START,
+            5_000,
+            null,
+            null,
+          );
+        };
         const onAbort = (): void => {
           // The broker gave up (timeout, session over): take the notification down, then settle.
-          if (id !== 0) {
-            connection.call(
-              NOTIFICATIONS_NAME,
-              NOTIFICATIONS_PATH,
-              NOTIFICATIONS_NAME,
-              'CloseNotification',
-              new GLib.Variant('(u)', [id]),
-              null,
-              Gio.DBusCallFlags.NO_AUTO_START,
-              5_000,
-              null,
-              null,
-            );
-          }
+          closeNotification();
           finish('dismissed');
         };
         if (signal.aborted) {
@@ -227,7 +230,10 @@ function fdoPrompt(options: NotificationPromptOptions): PromptUi {
             );
             return;
           }
-          if (key in ACTION_CHOICES) finish(ACTION_CHOICES[key]);
+          if (key in ACTION_CHOICES) {
+            closeNotification();
+            finish(ACTION_CHOICES[key]);
+          }
         });
         listen('NotificationClosed', (params) => {
           const [notified] = params.recursiveUnpack() as [number, number];
