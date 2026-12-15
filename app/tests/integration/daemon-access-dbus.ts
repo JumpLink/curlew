@@ -43,6 +43,7 @@ async function main(): Promise<void> {
   // The fake notification server: answers each Notify with the next scripted action key.
   const script: string[] = [];
   const shown: Array<{ summary: string; body: string; actions: string[] }> = [];
+  const closed: number[] = [];
   let nextId = 1;
   const iface = Gio.DBusNodeInfo.new_for_xml(NOTIFICATIONS_XML).lookup_interface(
     'org.freedesktop.Notifications',
@@ -61,6 +62,7 @@ async function main(): Promise<void> {
       inv: Gio.DBusMethodInvocation,
     ) => {
       if (method !== 'Notify') {
+        if (method === 'CloseNotification') closed.push((params.recursiveUnpack() as [number])[0]);
         inv.return_value(null);
         return;
       }
@@ -136,6 +138,8 @@ async function main(): Promise<void> {
 
   script.push('once');
   check('once is allowed', (await said()) === '{"allowed":true,"reason":"once"}');
+  await new Promise<void>((resolve) => setTimeout(resolve, 100));
+  check('an answer through a button takes the resident notification down', closed.length === 1);
   check(
     'the prompt names the recipient and offers four actions',
     shown[0].body.includes('friend@example.org') && shown[0].actions.length === 10,
