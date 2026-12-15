@@ -14,8 +14,18 @@ import { _, fmt, errorMessage } from '@curlew/protocol';
 
 import { accountsAdd } from '../core/actions/accounts.ts';
 import { backendUnavailableReason, backendsEnable, backendsList } from '../core/actions/backends.ts';
-import { addableProtocols, mailProtocol, needsTerms, type AddableProtocol } from './account-add-model.ts';
+import {
+  addableProtocols,
+  closedNetworksText,
+  freeProtocolsText,
+  groupByFreedom,
+  mailProtocol,
+  needsTerms,
+  type AddableProtocol,
+} from './account-add-model.ts';
 import { chatOnly } from '../core/platform.ts';
+import { DELTA_CHAT } from '../core/visibility.ts';
+import { protocolIcon, protocolLabel } from './conversation-list-model.ts';
 import { accountStoreReachable } from '../core/actions/accounts.ts';
 import { inSandbox } from '../core/lib/sandbox.ts';
 import { restartDaemonIfRunning } from './accounts-daemon.ts';
@@ -354,16 +364,34 @@ export function pushAddAccountPage(deps: AddAccountDeps): void {
   const protocols = addableProtocols(backends);
   const mailEntry = mailProtocol(backends);
 
+  const { free, closed } = groupByFreedom(protocols);
+  const freeGroup = new Adw.PreferencesGroup({
+    title: _('Free protocols'),
+    description: freeProtocolsText(),
+  });
   const chats = new Adw.PreferencesGroup({
-    title: _('Chats'),
-    description: _('Signal, WhatsApp and Telegram link this computer as another device of your account.'),
+    title: _('Closed networks'),
+    description: `${closedNetworksText()} ${_('Signal, WhatsApp and Telegram link this computer as another device of your account.')}`,
   });
   const openLogin = (protocol: AddableProtocol): void => {
     const login = new LoginPage(deps, protocol);
     deps.navigation.push(login.page);
     void login.start();
   };
-  for (const protocol of protocols) chats.add(protocolRow(protocol, () => openLogin(protocol)));
+  for (const protocol of free) freeGroup.add(protocolRow(protocol, () => openLogin(protocol)));
+  for (const protocol of closed) chats.add(protocolRow(protocol, () => openLogin(protocol)));
+  // Delta Chat is email chat: it signs in like mail, so its row opens the mail login.
+  if (mailEntry) {
+    const deltaChat: AddableProtocol = {
+      ...mailEntry,
+      label: protocolLabel(DELTA_CHAT),
+      icon: protocolIcon(DELTA_CHAT),
+      free: true,
+    };
+    const row = protocolRow(deltaChat, () => openLogin(mailEntry));
+    row.set_subtitle(_('Email chats; sign in with an address and a password'));
+    freeGroup.add(row);
+  }
 
   const mail = new Adw.PreferencesGroup({ title: _('Mail') });
   if (mailEntry) {
@@ -375,6 +403,7 @@ export function pushAddAccountPage(deps: AddAccountDeps): void {
   // D-Bus in a Flatpak, ADR 0011). GNOME Settings cannot be launched from a sandbox, so there the
   // row only says where the accounts come from.
   const content = new Adw.PreferencesPage();
+  content.add(freeGroup);
   content.add(chats);
   mail.set_visible(Boolean(mailEntry));
   if (!chatOnly()) {

@@ -20,6 +20,9 @@ import {
   applyDeltaChatAccounts,
   deltaChatRow,
   deltaChatSubtitle,
+  closedNetworksText,
+  freeProtocolsText,
+  groupByFreedom,
   switchableProtocols,
   type AddableProtocol,
 } from './account-add-model.ts';
@@ -187,10 +190,21 @@ function plainMailSwitch(deps: ProtocolsPageDeps): Adw.SwitchRow {
 
 export function pushProtocolsPage(deps: ProtocolsPageDeps): void {
   const protocols = switchableProtocols(backendsList(deps.path).backends);
-  const group = new Adw.PreferencesGroup({
+  const { free, closed } = groupByFreedom(protocols);
+  const mailEntry = protocols.find((p) => p.backend === 'mail');
+  const freeGroup = new Adw.PreferencesGroup({
+    title: _('Free protocols'),
+    description: freeProtocolsText(),
+  });
+  const closedGroup = new Adw.PreferencesGroup({
+    title: _('Closed networks'),
+    description: closedNetworksText(),
+  });
+  const mailGroup = new Adw.PreferencesGroup({
+    title: _('Mail'),
     description: _('Accounts and messages stay when a protocol is switched off.'),
   });
-  for (const protocol of protocols) {
+  const switchRow = (protocol: AddableProtocol): Adw.SwitchRow => {
     const row = new Adw.SwitchRow({
       title: protocol.label,
       subtitle: subtitleOf(protocol, deps.accountCounts.get(protocol.backend) ?? 0),
@@ -234,14 +248,19 @@ export function pushProtocolsPage(deps: ProtocolsPageDeps): void {
         });
       });
     });
-    group.add(row);
-    if (protocol.backend === 'mail') group.add(deltaChatSwitch(deps));
-  }
+    return row;
+  };
+  for (const protocol of free) freeGroup.add(switchRow(protocol));
+  freeGroup.add(deltaChatSwitch(deps));
+  for (const protocol of closed) closedGroup.add(switchRow(protocol));
+  if (mailEntry) mailGroup.add(switchRow(mailEntry));
 
-  group.add(plainMailSwitch(deps));
+  mailGroup.add(plainMailSwitch(deps));
 
   const content = new Adw.PreferencesPage();
-  content.add(group);
+  content.add(freeGroup);
+  content.add(closedGroup);
+  content.add(mailGroup);
   const toolbar = new Adw.ToolbarView();
   toolbar.add_top_bar(new Adw.HeaderBar());
   toolbar.set_content(content);

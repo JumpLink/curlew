@@ -4,6 +4,8 @@ import type { BackendCapabilities } from '@curlew/protocol';
 import type { BackendStatus } from '../../../src/core/backends/registry.ts';
 import {
   addableProtocols,
+  groupByFreedom,
+  isFreeProtocol,
   mailProtocol,
   needsTerms,
   switchableProtocols,
@@ -28,7 +30,7 @@ export default async () => {
   await describe('switchableProtocols', async () => {
     await it('lists mail first, then the chats in their fixed order', async () => {
       const list = switchableProtocols([status('xmpp'), status('signal'), status('mail')]);
-      expect(list.map((p) => p.backend)).toStrictEqual(['mail', 'signal', 'xmpp']);
+      expect(list.map((p) => p.backend)).toStrictEqual(['mail', 'xmpp', 'signal']);
     });
 
     await it('asks for terms only until they are accepted, and keeps what is on', async () => {
@@ -51,7 +53,7 @@ export default async () => {
   await describe('addableProtocols', async () => {
     await it('leaves mail out and orders the chats the same way every time', async () => {
       const list = addableProtocols([status('xmpp'), status('mail'), status('whatsapp'), status('signal')]);
-      expect(list.map((p) => p.backend)).toStrictEqual(['signal', 'whatsapp', 'xmpp']);
+      expect(list.map((p) => p.backend)).toStrictEqual(['xmpp', 'signal', 'whatsapp']);
     });
 
     await it('offers mail apart, without terms, and only when the backend exists', async () => {
@@ -74,6 +76,40 @@ export default async () => {
     await it('keeps whether the backend is enabled', async () => {
       const [on] = addableProtocols([status('matrix', { enabled: true })]);
       expect(on.enabled).toBe(true);
+    });
+  });
+
+  await describe('free protocols first', async () => {
+    await it('lists matrix and xmpp above every closed network', async () => {
+      const list = addableProtocols([
+        status('telegram'),
+        status('whatsapp'),
+        status('xmpp'),
+        status('signal'),
+        status('matrix'),
+      ]);
+      expect(list.map((p) => p.backend)).toStrictEqual(['matrix', 'xmpp', 'signal', 'whatsapp', 'telegram']);
+      expect(list.map((p) => p.free)).toStrictEqual([true, true, false, false, false]);
+    });
+
+    await it('knows which protocols are free, Delta Chat included', async () => {
+      expect(isFreeProtocol('matrix')).toBe(true);
+      expect(isFreeProtocol('deltachat')).toBe(true);
+      expect(isFreeProtocol('signal')).toBe(false);
+      expect(isFreeProtocol('mail')).toBe(false);
+    });
+
+    await it('splits into free and closed, keeps closed ones, drops mail', async () => {
+      const { free, closed } = groupByFreedom(
+        switchableProtocols([status('signal'), status('mail'), status('matrix')]),
+      );
+      expect(free.map((p) => p.backend)).toStrictEqual(['matrix']);
+      expect(closed.map((p) => p.backend)).toStrictEqual(['signal']);
+    });
+
+    await it('puts an unknown backend with the closed networks, after the known ones', async () => {
+      const { closed } = groupByFreedom(addableProtocols([status('zulip'), status('telegram')]));
+      expect(closed.map((p) => p.backend)).toStrictEqual(['telegram', 'zulip']);
     });
   });
 };
