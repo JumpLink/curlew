@@ -39,6 +39,13 @@ buttons without an `app.` prefix and reads the answer from `ActionInvoked`. The 
 close, so an unanswered prompt is a timeout refusal after two minutes. `gjsify run test:access-dbus`
 covers both drivers against fakes.
 
+A click on the prompt's text (the `default` action; `default-action` in the portal) answers
+nothing: it runs the window's `show-access-prompt` action, or starts the window with
+`CURLEW_WINDOW_ACCESS=1`, and the window asks the same question as an `Adw.AlertDialog`. The
+daemon keeps the open questions in memory (`access-window-prompt.ts`): a focused window reports
+`AccessShown` and the notification is skipped, otherwise it appears after 1.5 s. The first answer
+wins and cancels the other side. See the addendum to ADR 0009.
+
 The default sink exists only for the user's own index (`dbPath` unset); tests get none, so
 synthetic messages never reach a real server.
 
