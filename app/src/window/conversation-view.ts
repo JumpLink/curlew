@@ -39,6 +39,7 @@ import {
   cursorOf,
   dayOf,
   dayStarts,
+  carrierForFeature,
   defaultProtocolChoice,
   changesOfferedFor,
   type MessageChange,
@@ -410,14 +411,19 @@ export function createConversationView(
   const files = createComposerFiles({
     parent: () => (page.get_root() as Gtk.Window | null) ?? null,
     toast: (text) => overlay.add_toast(new Adw.Toast({ title: text, timeout: 4 })),
-    onChange: () => {},
+    onChange: () => {
+      if (files.files().length > 0) borrow('attachments');
+    },
     dropOn: content,
     pasteInto: input.textView,
   });
   composer.addStart(files.button);
   const microphone = createMicrophone({
     toast: (text) => overlay.add_toast(new Adw.Toast({ title: text, timeout: 4 })),
-    onRecorded: (file) => files.addRecorded(file),
+    onRecorded: (file) => {
+      borrow('voiceNotes');
+      files.addRecorded(file);
+    },
     insert: (spoken) => {
       const before = input.getText();
       input.setText(before + dictationInsert(spoken, before));
@@ -646,15 +652,28 @@ export function createConversationView(
     }
   };
 
-  // The paperclip follows the carrier: files picked for one that takes none would be lost silently.
+  // New content belongs to the person (ADR 0028): the paperclip and the microphone stay while any
+  // carrier of the person can take it. A reply or an edit ties the draft to its own carrier.
+  const candidates = (): ProtocolChoice[] =>
+    reply ? [reply.choice] : edit ? [edit.handle.choice] : carriers;
+  const anyCarrierCan = (feature: ThreadFeature): boolean => {
+    const can = threadCan(feature);
+    return (
+      (selectedChoice !== null && can(selectedChoice.backend)) || candidates().some((c) => can(c.backend))
+    );
+  };
+
+  // Files already picked go with the carrier chosen; a carrier that cannot attach drops them.
   const updateAttachable = (): void => {
-    const on =
+    const carrying =
       selectedChoice !== null && !composerBlocked && threadCan('attachments')(selectedChoice.backend);
     microphone.setAvailable({
-      voice: on && selectedChoice !== null && threadCan('voiceNotes')(selectedChoice.backend),
+      voice: !composerBlocked && anyCarrierCan('voiceNotes'),
       dictate: !composerBlocked,
     });
-    if (files.setAttachable(on) > 0) {
+    const dropped = carrying ? 0 : files.setAttachable(false);
+    files.setAttachable(!composerBlocked && anyCarrierCan('attachments'));
+    if (dropped > 0) {
       overlay.add_toast(
         new Adw.Toast({
           title: fmt(_('{protocol} cannot send files; the attached files were removed'), {
@@ -677,6 +696,7 @@ export function createConversationView(
       replySlot.remove(child);
       child = replySlot.get_first_child();
     }
+    updateAttachable();
   };
   replyClose.connect('clicked', () => {
     clearReply();
@@ -692,6 +712,7 @@ export function createConversationView(
       child = editSlot.get_first_child();
     }
     input.setPlaceholder(_('Write a message'));
+    updateAttachable();
   };
   editClose.connect('clicked', () => {
     clearEdit();
@@ -713,6 +734,24 @@ export function createConversationView(
     );
     updateSelectedIcon();
     updateAttachable();
+  };
+
+  // A new-content feature the selected carrier lacks goes through the person's capable one, and the
+  // picker and a toast show the switch before anything is sent (ADR 0028 §3, §4).
+  const borrow = (feature: ThreadFeature): void => {
+    const from = selectedChoice;
+    const target = carrierForFeature(from, candidates(), threadCan(feature));
+    if (!target || (from && sameCarrier(target, from))) return;
+    selectChoice(target);
+    overlay.add_toast(
+      new Adw.Toast({
+        title: fmt(_('Sending via {protocol}: {other} cannot send this'), {
+          protocol: protocolLabel(target.backend),
+          other: protocolLabel(from?.backend ?? ''),
+        }),
+        timeout: 6,
+      }),
+    );
   };
 
   const rebuildRoute = (shownEntry: ListEntry): void => {
@@ -958,6 +997,7 @@ export function createConversationView(
     selectChoice(draft.choice);
     clearReply();
     reply = draft;
+    updateAttachable();
     replySlot.append(quoteLine(draft.author, draft.excerpt, 1));
     replyBar.update_property(
       [Gtk.AccessibleProperty.LABEL],
@@ -1013,6 +1053,7 @@ export function createConversationView(
     clearEdit();
     const text = message.bodyText ?? '';
     edit = { message, originalText: text, handle };
+    updateAttachable();
     input.setText(text);
     input.setPlaceholder(_('Edit message'));
     editSlot.append(quoteLine(_('You'), text, 1));

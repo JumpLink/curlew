@@ -3,6 +3,8 @@ import { describe, expect, it } from '@gjsify/unit';
 import {
   chatFlagSupportOf,
   NO_THREAD_CAPABILITIES,
+  NEW_CONTENT_FEATURES,
+  personCapabilitiesOf,
   PINNED_FEATURES,
   THREAD_FEATURES,
   threadCan,
@@ -137,6 +139,23 @@ export default async () => {
           pins: false,
         });
       }
+    });
+
+    await it('lends new-content features across a person, never a feature of an existing message', async () => {
+      const signal = { ...NO_THREAD_CAPABILITIES, reactions: true, attachments: true };
+      const deltaChat = { ...NO_THREAD_CAPABILITIES, attachments: true, voiceNotes: true, reactions: true };
+      const person = personCapabilitiesOf(signal, [signal, deltaChat]);
+      expect(person.voiceNotes).toBe(true);
+      expect(person.attachments).toBe(true);
+      expect(NEW_CONTENT_FEATURES.includes('reactions')).toBe(false);
+      const plain = { ...NO_THREAD_CAPABILITIES, attachments: true };
+      expect(personCapabilitiesOf(plain, [plain, deltaChat]).reactions).toBe(false);
+    });
+
+    await it('offers nothing new when no reachable thread has it', async () => {
+      const plain = { ...NO_THREAD_CAPABILITIES, attachments: true };
+      expect(personCapabilitiesOf(plain, [plain]).voiceNotes).toBe(false);
+      expect(personCapabilitiesOf(NO_THREAD_CAPABILITIES, [])).toStrictEqual(NO_THREAD_CAPABILITIES);
     });
   });
 };

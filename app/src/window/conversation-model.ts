@@ -193,6 +193,20 @@ export function defaultProtocolChoice(
   );
 }
 
+/**
+ * The carrier a new-content feature goes through (ADR 0028 §3): the selected one when it can do it,
+ * else the most trusted carrier that can, the first of equals keeping the list order. Null when no
+ * carrier can. `choices` is what the person may use already: a pinned person has only the pinned one.
+ */
+export function carrierForFeature(
+  selected: ProtocolChoice | null,
+  choices: readonly ProtocolChoice[],
+  can: (backend: string) => boolean,
+): ProtocolChoice | null {
+  if (selected && can(selected.backend)) return selected;
+  return mostTrustedChoice(choices.filter((c) => can(c.backend)));
+}
+
 export function dayOf(message: ConversationMessage): string {
   return message.sentAt?.slice(0, 10) ?? '';
 }
