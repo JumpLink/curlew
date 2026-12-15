@@ -227,7 +227,9 @@ focused window shows it, and the `AccessPending` signal says the list changed.
 - `AnswerAccess` and `AccessShown` are accepted only from the connection that owns the
   application's bus name; anyone else gets `AccessDenied`. This does not widen what agents can do:
   grants restrict agents, not the person ([ADR 0008](0008-grants-restrict-agents-not-the-person.md)),
-  and the check keeps an agent on the session bus from answering its own question.
+  and the check makes an answer come from the running window, not from any caller on the session
+  bus. It is no barrier against another process of the same user that owns the name while no
+  window runs; that process could already read the person's files.
 
 ## References
 
