@@ -208,8 +208,28 @@ see from the log which sends were never asked about.
    **Done:** `xmpp.omemo` is a retired capability (an old config still loads, the entry ignored),
    the daemon watches no grants and no longer exits with code 3.
 5. A GTK "agent access" dialog (opened from the window's primary menu, see `docs/design/ui.md`) that edits the rules and later shows the prompt.
-   **Done:** the page (`curlew window`). **Open:** the prompt as a dialog.
+   **Done:** the page (`curlew window`) and the prompt as a dialog (see the addendum).
 6. A sandbox (Flatpak/portal) between agents and the session bus.
+
+## Addendum — the prompt in the window (issue #608)
+
+A notification alone vanished quickly and had no click target, so the question was easy to miss
+until the two minutes ran out. The daemon now keeps each open question in memory and offers it
+over the session bus (wire 12): `PendingAccess` lists the open questions (text fields only, plus
+the contact's name from the daemon's own index), `AnswerAccess` settles one, `AccessShown` says a
+focused window shows it, and the `AccessPending` signal says the list changed.
+
+- A window that is open and focused shows an `Adw.AlertDialog` and reports `AccessShown`; the
+  notification is then not shown. With no window, or none that reports within 1.5 s, the
+  notification asks as before. A click on its text opens the window; it never answers.
+- The first answer wins. The loser is cancelled: the notification is closed, or the window is told
+  through `AccessPending` and drops its dialog. The broker's timeout cleans up both.
+- `AnswerAccess` and `AccessShown` are accepted only from the connection that owns the
+  application's bus name; anyone else gets `AccessDenied`. This does not widen what agents can do:
+  grants restrict agents, not the person ([ADR 0008](0008-grants-restrict-agents-not-the-person.md)),
+  and the check makes an answer come from the running window, not from any caller on the session
+  bus. It is no barrier against another process of the same user that owns the name while no
+  window runs; that process could already read the person's files.
 
 ## References
 

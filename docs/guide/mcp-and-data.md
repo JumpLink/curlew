@@ -89,13 +89,15 @@ checks nothing. A message to your own address is always allowed.
   whose contact you have allowed, and say how many were left out (`withheld`); read that
   conversation directly to be asked.
 
-**The prompt.** On `ask`, the running `curlew daemon` shows a desktop notification — *Allow once*,
-*For this session*, *Always*, *Deny* — naming the contact and, for a send, the first 80
+**The prompt.** On `ask`, the running `curlew daemon` asks in the Curlew window when it is open and in
+focus, and shows a desktop notification otherwise — *Allow once*, *For this session*, *Always*,
+*Deny* — naming the contact and, for a send, the first 80
 characters of the text. *For this session* lasts until that MCP process ends and lives in the
 daemon's memory only; a CLI call is always "once" and is not offered it. *Always* adds a rule to
 `agentAccess.rules` (a migrated rule is never rewritten). A dismissed notification, a *Deny* and
 no answer within 2 minutes all refuse; after a *Deny* the same session is not asked again for
-that contact and kind. Without a running daemon or a notification service, `ask` refuses and
+that contact and kind. Clicking the notification's text opens the window with the same question;
+the first answer, from either place, wins. Without a running daemon or a notification service, `ask` refuses and
 says so — start `curlew daemon`, or add a rule. Give the MCP tool call a timeout above 2 minutes
 in your agent, or it gives up while you are still reading.
 
@@ -153,8 +155,7 @@ never restricted, and your own addresses are always allowed — the dialog says 
   shown with a note. Changing a mode makes it a rule of its own. It cannot be removed on its
   own — the grant stays in your configuration — and removing the explicit rule brings the
   migrated one back.
-- *Not yet.* The ask prompt is still a desktop notification; showing it in this window is open,
-  and so is the app icon.
+- *Not yet.* The app icon is still open.
 
 Chat sessions (Telegram, WhatsApp, Matrix — including Matrix's crypto store) and
 chat passwords (XMPP) are **secrets**, kept apart from the index under

@@ -96,6 +96,16 @@ const application = new AdwaitaApp({
     });
     open.connect('activate', (_a, parameter) => window.activate_action('open-conversation', parameter));
     app.add_action(open);
+    // A click on the daemon's access notification: raise the window, which shows the question.
+    const showAccess = new Gio.SimpleAction({ name: 'show-access-prompt' });
+    showAccess.connect('activate', () => window.activate_action('show-access-prompt', null));
+    app.add_action(showAccess);
+    // A cold start from that click (`CURLEW_WINDOW_ACCESS=1`): the same, once the window is up.
+    if (process.env.CURLEW_WINDOW_ACCESS === '1')
+      GLib.idle_add(
+        GLib.PRIORITY_DEFAULT,
+        () => (window.activate_action('show-access-prompt', null), GLib.SOURCE_REMOVE),
+      );
     // A smoke hook for screenshots and CI: the process ends itself. An environment variable and
     // not a flag, because GApplication rejects options it does not know.
     const quitAfter = Number(process.env.CURLEW_WINDOW_QUIT_AFTER_MS);

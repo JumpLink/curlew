@@ -2,8 +2,9 @@
  * The daemon's prompt: ask the person about an agent request through a desktop notification
  * (`org.freedesktop.Notifications`, ADR 0009 step 3).
  *
- * The notification IS the prompt — no window, no extra process, and it works from a daemon that
- * runs as a user service. Four actions: Allow once · For this session (a CLI call has no session
+ * The notification works from a daemon that runs as a user service, with no window. A click on
+ * its text (the default action) does NOT answer: it opens the window, which then asks the same
+ * question (`access-prompt-service.ts` joins the two). Four actions: Allow once · For this session (a CLI call has no session
  * and is not offered it) · Always · Deny. Closing it unanswered is a refusal, and so is no answer
  * within the broker's two minutes: the broker aborts the signal, and the notification is taken
  * down here.
@@ -13,109 +14,24 @@
 
 import GLib from 'gi://GLib?version=2.0';
 import Gio from 'gi://Gio?version=2.0';
-import { _, _n, fmt } from '@curlew/protocol';
 import type { PromptChoice, PromptUi } from '../access-broker.ts';
 import { ACCESS_PROMPT_TIMEOUT_MS, type AccessAsk } from '../access.ts';
-import { sanitizeName } from './contact-name.ts';
+import { ACTION_CHOICES, actionsFor, portalButtons, promptText } from '../access-prompt.ts';
 import { inSandbox } from './sandbox.ts';
+import { APP_ID, activateWindowAction } from './window-activate.ts';
 
 const NOTIFICATIONS_NAME = 'org.freedesktop.Notifications';
 const NOTIFICATIONS_PATH = '/org/freedesktop/Notifications';
 const PORTAL_NAME = 'org.freedesktop.portal.Desktop';
 const PORTAL_PATH = '/org/freedesktop/portal/desktop';
 const PORTAL_NOTIFICATION = 'org.freedesktop.portal.Notification';
-
-/** The action keys on the wire; `deny` is a button of its own, not just a closed notification. */
-const ACTION_CHOICES: Record<string, PromptChoice> = {
-  once: 'once',
-  session: 'session',
-  always: 'always',
-  'always-group': 'always-group',
-  deny: 'deny',
-};
-
-/** What the notification says, in the person's language. Exported for the tests. */
-export function promptText(ask: AccessAsk, name?: string): { summary: string; body: string } {
-  if (ask.contacts !== undefined && ask.kind === 'read') {
-    const count = ask.contacts.length;
-    const title = sanitizeName(ask.title);
-    const values = { count: String(count), account: ask.account, title: title ?? '' };
-    const head =
-      title === undefined
-        ? fmt(
-            _n(
-              'Messages of a group with {count} member without a rule ({account}).',
-              'Messages of a group with {count} members without a rule ({account}).',
-              count,
-            ),
-            values,
-          )
-        : fmt(
-            _n(
-              'Messages of the group “{title}” — {count} member without a rule ({account}).',
-              'Messages of the group “{title}” — {count} members without a rule ({account}).',
-              count,
-            ),
-            values,
-          );
-    return {
-      summary: _('An agent wants to read a group'),
-      body: `${head}\n${_('One answer applies to all of them.')}${
-        ask.conversation === undefined
-          ? ''
-          : `\n${_('“Always for this group” also covers members who join later, but not their one-to-one chats.')}`
-      }`,
-    };
-  }
-  const address = ask.contact === undefined ? ask.account : ask.contact;
-  // `name` is the daemon's own lookup, never a field of the request (an agent could mislead).
-  const shown = sanitizeName(name);
-  const target = shown === undefined || ask.contact === undefined ? address : fmt(_('{name} ({address})'), { name: shown, address });
-  const values = { contact: target, account: ask.account, preview: ask.preview ?? '' };
-  if (ask.kind === 'write') {
-    const head =
-      ask.preview === undefined
-        ? fmt(_('To {contact} ({account}).'), values)
-        : fmt(_('To {contact} ({account}): “{preview}”'), values);
-    const files = (ask.attachments ?? []).map((n) => sanitizeName(n) ?? '').filter((n) => n !== '');
-    return {
-      summary: _('An agent wants to send a message'),
-      body: files.length === 0 ? head : `${head}\n${fmt(_('Attachments: {files}'), { files: files.join(', ') })}`,
-    };
-  }
-  return {
-    summary: _('An agent wants to read messages'),
-    body: fmt(_('Messages of {contact} ({account}).'), values),
-  };
-}
-
-function actionsFor(ask: AccessAsk): string[] {
-  return [
-    'once',
-    _('Allow once'),
-    ...(ask.oneShot ? [] : ['session', _('For this session')]),
-    'always',
-    _('Always'),
-    ...(ask.conversation === undefined || ask.contacts === undefined
-      ? []
-      : ['always-group', _('Always for this group')]),
-    'deny',
-    _('Deny'),
-  ];
-}
+/** The window's app action that shows the pending question; also what a click on the text runs. */
+export const SHOW_ACCESS_ACTION = 'show-access-prompt';
 
 export interface NotificationPromptOptions {
   nameOf?: (ask: AccessAsk) => string | undefined;
   /** Force a transport; by default the portal inside a sandbox, the desktop's service outside. */
   portal?: boolean;
-}
-
-/** The buttons of the prompt as the portal wants them; the action names carry no `app.` prefix. */
-export function portalButtons(ask: AccessAsk): Array<{ action: string; label: string }> {
-  const flat = actionsFor(ask);
-  const buttons: Array<{ action: string; label: string }> = [];
-  for (let i = 0; i < flat.length; i += 2) buttons.push({ action: flat[i], label: flat[i + 1] });
-  return buttons;
 }
 
 let portalCounter = 0;
@@ -203,7 +119,8 @@ function portalPrompt(options: NotificationPromptOptions): PromptUi {
             {
               title: new GLib.Variant('s', summary),
               body: new GLib.Variant('s', body),
-              priority: new GLib.Variant('s', 'high'),
+              priority: new GLib.Variant('s', 'urgent'),
+              'default-action': new GLib.Variant('s', SHOW_ACCESS_ACTION),
               buttons: new GLib.Variant('aa{sv}', buttons),
             },
           ]),
@@ -242,6 +159,9 @@ function fdoPrompt(options: NotificationPromptOptions): PromptUi {
         const subscriptions: number[] = [];
         let id = 0;
         let done = false;
+        // The shell may close a notification whose default action was clicked; that is not a refusal.
+        let ignoreClose = false;
+        let token: string | undefined;
         const finish = (choice: PromptChoice): void => {
           if (done) return;
           done = true;
@@ -288,13 +208,36 @@ function fdoPrompt(options: NotificationPromptOptions): PromptUi {
             ),
           );
         };
+        listen('ActivationToken', (params) => {
+          const [notified, value] = params.recursiveUnpack() as [number, string];
+          if (notified === id && id !== 0 && value) token = value;
+        });
         listen('ActionInvoked', (params) => {
           const [notified, key] = params.recursiveUnpack() as [number, string];
-          if (notified === id && id !== 0 && key in ACTION_CHOICES) finish(ACTION_CHOICES[key]);
+          if (notified !== id || id === 0 || done) return;
+          if (key === 'default') {
+            // A click on the text opens the window, which asks the same question; it answers nothing.
+            ignoreClose = true;
+            activateWindowAction(
+              connection,
+              SHOW_ACCESS_ACTION,
+              null,
+              { name: 'CURLEW_WINDOW_ACCESS', value: '1' },
+              token,
+            );
+            return;
+          }
+          if (key in ACTION_CHOICES) finish(ACTION_CHOICES[key]);
         });
         listen('NotificationClosed', (params) => {
           const [notified] = params.recursiveUnpack() as [number, number];
-          if (notified === id && id !== 0) finish('dismissed');
+          if (notified !== id || id === 0) return;
+          if (ignoreClose) {
+            ignoreClose = false;
+            return;
+          }
+          // Reason 3 is our own `CloseNotification`: `finish` already ran (`done`), nothing to refuse.
+          finish('dismissed');
         });
 
         let name: string | undefined;
@@ -315,8 +258,13 @@ function fdoPrompt(options: NotificationPromptOptions): PromptUi {
             'dialog-question-symbolic',
             summary,
             body,
-            actionsFor(ask),
-            {},
+            ['default', '', ...actionsFor(ask)],
+            {
+              'desktop-entry': new GLib.Variant('s', APP_ID),
+              // Stays until clicked, and stays after a click on its text, which only opens the window.
+              urgency: new GLib.Variant('y', 2),
+              resident: new GLib.Variant('b', true),
+            },
             ACCESS_PROMPT_TIMEOUT_MS,
           ]),
           new GLib.VariantType('(u)'),

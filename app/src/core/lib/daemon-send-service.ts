@@ -42,6 +42,8 @@ import {
   parseDaemonSendWire,
   planFdFiles,
 } from './daemon-bus.ts';
+import { accessCall, type AccessWindowPrompt } from '../access-window-prompt.ts';
+import { APP_ID_NOW } from '@curlew/store';
 import { stageSendFiles } from './daemon-send-files.ts';
 import type { AccessReply } from '../access.ts';
 
@@ -66,6 +68,10 @@ export interface DaemonSendService {
   emitChanged(seq: number): void;
   /** `AccountsChanged`: ask again with `GetAccounts`. */
   emitAccountsChanged(): void;
+  /** `AccessPending`: ask again with `PendingAccess`. */
+  emitAccessPending(): void;
+  /** Does a window run (does something own the application's bus name)? */
+  windowPresent(): boolean;
   /** Give the name and the object back. Twice is fine. */
   close(): void;
 }
@@ -85,6 +91,11 @@ export interface PublishOptions {
   syncRead?: DaemonSyncReadHandler;
   /** Serves `SetChatFlags`. Absent: the method answers `UnknownMethod`. */
   setChatFlags?: DaemonSetChatFlagsHandler;
+  /**
+   * The questions the window may show and answer. Absent: the three methods answer `UnknownMethod`.
+   * `AnswerAccess` and `AccessShown` are accepted only from the owner of the application's name.
+   */
+  accessWindow?: AccessWindowPrompt;
   /** A caller that asked left the bus: its session is over and so are its grants. */
   onSessionEnd?: (session: string) => void;
 }
@@ -140,6 +151,21 @@ export function publishDaemonSend(
     );
   };
 
+  // The window is whoever owns the application's name; its unique name is what a sender is held to.
+  let windowOwner: string | null = null;
+  const windowWatch = Gio.bus_watch_name_on_connection(
+    connection,
+    APP_ID_NOW,
+    Gio.BusNameWatcherFlags.NONE,
+    ((_c: unknown, _name: string, owner: string) => {
+      windowOwner = owner;
+    }) as unknown as Parameters<typeof Gio.bus_watch_name_on_connection>[3],
+    (() => {
+      windowOwner = null;
+      options.accessWindow?.windowLeft();
+    }) as unknown as Parameters<typeof Gio.bus_watch_name_on_connection>[4],
+  );
+
   const onMethodCall = (
     _connection: Gio.DBusConnection,
     sender: string,
@@ -152,6 +178,21 @@ export function publishDaemonSend(
     if (method === 'GetAccounts') {
       const reply: DaemonAccountsReply = options.accounts?.() ?? { v: DAEMON_WIRE_VERSION, accounts: [] };
       invocation.return_value(new GLib.Variant('(s)', [JSON.stringify(reply)]));
+      return;
+    }
+    if (
+      (method === 'PendingAccess' || method === 'AnswerAccess' || method === 'AccessShown') &&
+      options.accessWindow
+    ) {
+      const json = method === 'PendingAccess' ? '' : (params.recursiveUnpack() as [string])[0];
+      const outcome = accessCall(method, json, sender, windowOwner, options.accessWindow);
+      if (outcome.kind === 'reply') invocation.return_value(new GLib.Variant('(s)', [outcome.json]));
+      else if (outcome.kind === 'denied')
+        invocation.return_dbus_error(
+          'org.freedesktop.DBus.Error.AccessDenied',
+          `${method} is for the curlew window only`,
+        );
+      else invocation.return_dbus_error('org.freedesktop.DBus.Error.InvalidArgs', outcome.message);
       return;
     }
     if (method === 'RequestAccess' && options.access) {
@@ -327,9 +368,14 @@ export function publishDaemonSend(
     emitAccountsChanged: () => {
       if (!closed) emit('AccountsChanged', null);
     },
+    emitAccessPending: () => {
+      if (!closed) emit('AccessPending', null);
+    },
+    windowPresent: () => windowOwner !== null,
     close: () => {
       if (closed) return;
       closed = true;
+      Gio.bus_unwatch_name(windowWatch);
       for (const entry of watched.values()) Gio.bus_unwatch_name(entry.watchId);
       watched.clear();
       Gio.bus_unown_name(ownerId);

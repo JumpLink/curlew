@@ -310,6 +310,8 @@ export default async () => {
                 accountsChanged++;
                 read();
               },
+              emitAccessPending: () => {},
+              windowPresent: () => false,
               close: () => {},
             };
           },

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-15 13:05+0100\n"
+"POT-Creation-Date: 2026-12-15 13:52+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,13 +20,90 @@ msgstr ""
 
 #: app-android/app/window.ts:18 app/src/window/about.ts:38
 #: app/src/window/appearance-rows.ts:126
-#: app/src/window/conversation-view.ts:287 app/src/window/window.ts:122
-#: app/src/window/window.ts:295
+#: app/src/window/conversation-view.ts:287 app/src/window/window.ts:124
+#: app/src/window/window.ts:297
 msgid "Curlew"
 msgstr ""
 
 #: app-android/app/window.ts:19
 msgid "IMAP over TLS probe"
+msgstr ""
+
+#: app/src/core/access-prompt.ts:62
+msgid "Messages of a group with {count} member without a rule ({account})."
+msgid_plural ""
+"Messages of a group with {count} members without a rule ({account})."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/src/core/access-prompt.ts:70
+msgid ""
+"Messages of the group “{title}” — {count} member without a rule ({account})."
+msgid_plural ""
+"Messages of the group “{title}” — {count} members without a rule ({account})."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/src/core/access-prompt.ts:77
+msgid "An agent wants to read a group"
+msgstr ""
+
+#: app/src/core/access-prompt.ts:78
+msgid "One answer applies to all of them."
+msgstr ""
+
+#: app/src/core/access-prompt.ts:81
+msgid ""
+"“Always for this group” also covers members who join later, but not their "
+"one-to-one chats."
+msgstr ""
+
+#: app/src/core/access-prompt.ts:91
+msgid "{name} ({address})"
+msgstr ""
+
+#: app/src/core/access-prompt.ts:96
+msgid "To {contact} ({account})."
+msgstr ""
+
+#: app/src/core/access-prompt.ts:97
+msgid "To {contact} ({account}): “{preview}”"
+msgstr ""
+
+#: app/src/core/access-prompt.ts:100
+msgid "An agent wants to send a message"
+msgstr ""
+
+#: app/src/core/access-prompt.ts:102
+msgid "Attachments: {files}"
+msgstr ""
+
+#: app/src/core/access-prompt.ts:106
+msgid "An agent wants to read messages"
+msgstr ""
+
+#: app/src/core/access-prompt.ts:107
+msgid "Messages of {contact} ({account})."
+msgstr ""
+
+#: app/src/core/access-prompt.ts:114
+msgid "Allow once"
+msgstr ""
+
+#: app/src/core/access-prompt.ts:115
+msgid "For this session"
+msgstr ""
+
+#: app/src/core/access-prompt.ts:117
+msgid "Always"
+msgstr ""
+
+#: app/src/core/access-prompt.ts:120
+msgid "Always for this group"
+msgstr ""
+
+#: app/src/core/access-prompt.ts:122 app/src/window/agent-access-page.ts:58
+msgid "Deny"
 msgstr ""
 
 #: app/src/core/access.ts:127
@@ -143,7 +220,7 @@ msgid "systemctl --user {verb} exited {code}"
 msgstr ""
 
 #: app/src/core/actions/chat-attachment.ts:140
-#: app/src/core/actions/daemon.ts:727
+#: app/src/core/actions/daemon.ts:728
 msgid "the attachment was not found in the index"
 msgstr ""
 
@@ -163,35 +240,35 @@ msgstr ""
 
 #: app/src/core/actions/chat-thumbnail.ts:109
 #: app/src/core/actions/chat-thumbnail.ts:150
-#: app/src/core/actions/daemon.ts:702
+#: app/src/core/actions/daemon.ts:703
 msgid "the attachment has no thumbnail to fetch"
 msgstr ""
 
-#: app/src/core/actions/daemon.ts:423
+#: app/src/core/actions/daemon.ts:424
 msgid "this account is paused — switch it on in Accounts to send from it"
 msgstr ""
 
-#: app/src/core/actions/daemon.ts:446
+#: app/src/core/actions/daemon.ts:447
 msgid ""
 "{account} lost its connection and is reconnecting — nothing was sent; send "
 "again in a moment"
 msgstr ""
 
-#: app/src/core/actions/daemon.ts:461
+#: app/src/core/actions/daemon.ts:462
 msgid "{capability} is not what {backend} sends under — nothing was sent"
 msgstr ""
 
-#: app/src/core/actions/daemon.ts:483
+#: app/src/core/actions/daemon.ts:484
 msgid ""
 "the running curlew daemon could not open a sender ({reason}) — nothing was "
 "sent"
 msgstr ""
 
-#: app/src/core/actions/daemon.ts:552 app/src/core/actions/daemon.ts:592
+#: app/src/core/actions/daemon.ts:553 app/src/core/actions/daemon.ts:593
 msgid "this account is paused"
 msgstr ""
 
-#: app/src/core/actions/daemon.ts:640
+#: app/src/core/actions/daemon.ts:641
 msgid "the download stalled — try again"
 msgstr ""
 
@@ -833,84 +910,6 @@ msgid ""
 "(and shows its terms)"
 msgstr ""
 
-#: app/src/core/lib/access-notifications.ts:47
-msgid "Messages of a group with {count} member without a rule ({account})."
-msgid_plural ""
-"Messages of a group with {count} members without a rule ({account})."
-msgstr[0] ""
-msgstr[1] ""
-
-#: app/src/core/lib/access-notifications.ts:55
-msgid ""
-"Messages of the group “{title}” — {count} member without a rule ({account})."
-msgid_plural ""
-"Messages of the group “{title}” — {count} members without a rule ({account})."
-msgstr[0] ""
-msgstr[1] ""
-
-#: app/src/core/lib/access-notifications.ts:62
-msgid "An agent wants to read a group"
-msgstr ""
-
-#: app/src/core/lib/access-notifications.ts:63
-msgid "One answer applies to all of them."
-msgstr ""
-
-#: app/src/core/lib/access-notifications.ts:66
-msgid ""
-"“Always for this group” also covers members who join later, but not their "
-"one-to-one chats."
-msgstr ""
-
-#: app/src/core/lib/access-notifications.ts:73
-msgid "{name} ({address})"
-msgstr ""
-
-#: app/src/core/lib/access-notifications.ts:78
-msgid "To {contact} ({account})."
-msgstr ""
-
-#: app/src/core/lib/access-notifications.ts:79
-msgid "To {contact} ({account}): “{preview}”"
-msgstr ""
-
-#: app/src/core/lib/access-notifications.ts:82
-msgid "An agent wants to send a message"
-msgstr ""
-
-#: app/src/core/lib/access-notifications.ts:83
-msgid "Attachments: {files}"
-msgstr ""
-
-#: app/src/core/lib/access-notifications.ts:87
-msgid "An agent wants to read messages"
-msgstr ""
-
-#: app/src/core/lib/access-notifications.ts:88
-msgid "Messages of {contact} ({account})."
-msgstr ""
-
-#: app/src/core/lib/access-notifications.ts:95
-msgid "Allow once"
-msgstr ""
-
-#: app/src/core/lib/access-notifications.ts:96
-msgid "For this session"
-msgstr ""
-
-#: app/src/core/lib/access-notifications.ts:98
-msgid "Always"
-msgstr ""
-
-#: app/src/core/lib/access-notifications.ts:101
-msgid "Always for this group"
-msgstr ""
-
-#: app/src/core/lib/access-notifications.ts:103
-#: app/src/window/agent-access-page.ts:58
-msgid "Deny"
-msgstr ""
-
 #: app/src/core/lib/autostart-portal-model.ts:29
 msgid "declined in the permission dialog"
 msgstr ""
@@ -928,40 +927,40 @@ msgstr ""
 msgid "the running curlew daemon did not answer the access prompt ({reason})"
 msgstr ""
 
-#: app/src/core/lib/daemon-bus.ts:291
+#: app/src/core/lib/daemon-bus.ts:304
 msgid ""
 "the running curlew daemon speaks send protocol {theirs} and this curlew "
 "speaks {ours} — nothing was sent; restart it with `systemctl --user restart "
 "curlew-daemon`"
 msgstr ""
 
-#: app/src/core/lib/daemon-bus.ts:335
+#: app/src/core/lib/daemon-bus.ts:348
 msgid ""
 "the caller speaks send protocol {theirs} and this curlew daemon speaks "
 "{ours} — nothing was sent; restart it with `systemctl --user restart curlew-"
 "daemon`"
 msgstr ""
 
-#: app/src/core/lib/daemon-bus.ts:519
+#: app/src/core/lib/daemon-bus.ts:532
 msgid ""
 "the caller speaks attachment protocol {theirs} and this curlew daemon speaks "
 "{ours} — restart it with `systemctl --user restart curlew-daemon`"
 msgstr ""
 
-#: app/src/core/lib/daemon-bus.ts:551
+#: app/src/core/lib/daemon-bus.ts:564
 msgid ""
 "the running curlew daemon speaks attachment protocol {theirs} and this "
 "curlew speaks {ours} — restart it with `systemctl --user restart curlew-"
 "daemon`"
 msgstr ""
 
-#: app/src/core/lib/daemon-bus.ts:857
+#: app/src/core/lib/daemon-bus.ts:870
 msgid ""
 "the caller speaks access protocol {theirs} and this curlew daemon speaks "
 "{ours} — restart it with `systemctl --user restart curlew-daemon`"
 msgstr ""
 
-#: app/src/core/lib/daemon-bus.ts:908
+#: app/src/core/lib/daemon-bus.ts:921
 msgid ""
 "the running curlew daemon speaks access protocol {theirs} and this curlew "
 "speaks {ours} — restart it with `systemctl --user restart curlew-daemon`"
@@ -990,7 +989,7 @@ msgid ""
 "the running curlew daemon did not answer the attachment fetch ({reason})"
 msgstr ""
 
-#: app/src/core/lib/daemon-send-service.ts:285
+#: app/src/core/lib/daemon-send-service.ts:326
 msgid "the daemon could not take the attachments ({reason}) — nothing was sent"
 msgstr ""
 
@@ -1020,7 +1019,7 @@ msgid_plural "{n} more chats have new messages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/src/core/lib/message-notifications.ts:231
+#: app/src/core/lib/message-notifications.ts:159
 #: app/src/window/attachment-view.ts:131
 msgid "Open"
 msgstr ""
@@ -1712,6 +1711,10 @@ msgstr ""
 msgid "Legal notice"
 msgstr ""
 
+#: app/src/window/access-prompt-model.ts:41
+msgid "Answer within {time}."
+msgstr ""
+
 #: app/src/window/account-add-model.ts:106
 msgid "Needs Mail to be switched on"
 msgstr ""
@@ -1968,7 +1971,7 @@ msgstr ""
 
 #: app/src/window/accounts-dialog.ts:93 app/src/window/accounts-page.ts:206
 #: app/src/window/welcome-model.ts:104 app/src/window/welcome.ts:177
-#: app/src/window/window.ts:308
+#: app/src/window/window.ts:310
 msgid "Accounts"
 msgstr ""
 
@@ -2063,7 +2066,7 @@ msgstr ""
 msgid "Protocols"
 msgstr ""
 
-#: app/src/window/agent-access-dialog.ts:132 app/src/window/window.ts:313
+#: app/src/window/agent-access-dialog.ts:132 app/src/window/window.ts:315
 msgid "Agent access"
 msgstr ""
 
@@ -2412,7 +2415,7 @@ msgid "Could not play the attachment: {error}"
 msgstr ""
 
 #: app/src/window/blocked-dialog.ts:31 app/src/window/blocked-dialog.ts:78
-#: app/src/window/window.ts:310
+#: app/src/window/window.ts:312
 msgid "Blocked numbers"
 msgstr ""
 
@@ -3419,7 +3422,7 @@ msgstr ""
 msgid "AI"
 msgstr ""
 
-#: app/src/window/preferences-dialog.ts:126 app/src/window/window.ts:311
+#: app/src/window/preferences-dialog.ts:126 app/src/window/window.ts:313
 msgid "Preferences"
 msgstr ""
 
@@ -3427,7 +3430,7 @@ msgstr ""
 msgid "Accept and Turn On"
 msgstr ""
 
-#: app/src/window/protocols-page.ts:83 app/src/window/window.ts:489
+#: app/src/window/protocols-page.ts:83 app/src/window/window.ts:491
 msgid "Close"
 msgstr ""
 
@@ -3613,7 +3616,7 @@ msgid "On"
 msgstr ""
 
 #: app/src/window/welcome.ts:112 app/src/window/welcome.ts:130
-#: app/src/window/window.ts:316
+#: app/src/window/window.ts:318
 msgid "Welcome"
 msgstr ""
 
@@ -3667,48 +3670,48 @@ msgstr ""
 msgid "Start Using Curlew"
 msgstr ""
 
-#: app/src/window/window.ts:116
+#: app/src/window/window.ts:118
 msgid "Select a conversation"
 msgstr ""
 
-#: app/src/window/window.ts:117
+#: app/src/window/window.ts:119
 msgid "Pick a conversation from the list."
 msgstr ""
 
-#: app/src/window/window.ts:200
+#: app/src/window/window.ts:202
 msgid "Resize the conversation list"
 msgstr ""
 
-#: app/src/window/window.ts:202
+#: app/src/window/window.ts:204
 msgid "Drag to resize the conversation list. Double-click to reset."
 msgstr ""
 
-#: app/src/window/window.ts:309
+#: app/src/window/window.ts:311
 msgid "Merge contacts…"
 msgstr ""
 
-#: app/src/window/window.ts:318
+#: app/src/window/window.ts:320
 msgid "About Curlew"
 msgstr ""
 
-#: app/src/window/window.ts:319
+#: app/src/window/window.ts:321
 msgid "Quit"
 msgstr ""
 
-#: app/src/window/window.ts:368
+#: app/src/window/window.ts:370
 msgid "This conversation has no recipient address."
 msgstr ""
 
-#: app/src/window/window.ts:487
+#: app/src/window/window.ts:489
 msgid "No further details are known about this person."
 msgstr ""
 
-#: app/src/window/window.ts:558
+#: app/src/window/window.ts:560
 msgid ""
 "This network has no free pin left, so the favourite stays in Curlew only."
 msgstr ""
 
-#: app/src/window/window.ts:561
+#: app/src/window/window.ts:563
 msgid ""
 "This network allows {count} pinned chat, so the favourite stays in Curlew "
 "only."
@@ -3718,15 +3721,15 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/src/window/window.ts:735
+#: app/src/window/window.ts:737
 msgid "Curlew (demo)"
 msgstr ""
 
-#: app/src/window/window.ts:738
+#: app/src/window/window.ts:740
 msgid "Demo data — nothing here is real"
 msgstr ""
 
-#: app/src/window/window.ts:900
+#: app/src/window/window.ts:902
 msgid "No contacts to merge"
 msgstr ""
 

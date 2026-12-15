@@ -24,6 +24,7 @@ import { basename } from 'node:path';
 import { _, fmt, safeFileName } from '@curlew/protocol';
 import { APP_ID_NOW } from '@curlew/store';
 import type { AccessAsk, AccessReply } from '../access.ts';
+import type { AnswerChoice, PromptAsk } from '../access-prompt.ts';
 
 export const DAEMON_BUS_NAME = `${APP_ID_NOW}.Daemon`;
 export const DAEMON_OBJECT_PATH = `/${APP_ID_NOW.replaceAll('.', '/')}/Daemon`;
@@ -56,6 +57,17 @@ export const DAEMON_INTERFACE_XML = `<node>
       <arg type="s" name="request_json" direction="in"/>
       <arg type="s" name="reply_json" direction="out"/>
     </method>
+    <method name="PendingAccess">
+      <arg type="s" name="pending_json" direction="out"/>
+    </method>
+    <method name="AnswerAccess">
+      <arg type="s" name="request_json" direction="in"/>
+      <arg type="s" name="reply_json" direction="out"/>
+    </method>
+    <method name="AccessShown">
+      <arg type="s" name="request_json" direction="in"/>
+      <arg type="s" name="reply_json" direction="out"/>
+    </method>
     <method name="GetAccounts">
       <arg type="s" name="accounts_json" direction="out"/>
     </method>
@@ -63,6 +75,7 @@ export const DAEMON_INTERFACE_XML = `<node>
       <arg type="t" name="seq"/>
     </signal>
     <signal name="AccountsChanged"/>
+    <signal name="AccessPending"/>
   </interface>
 </node>`;
 
@@ -83,7 +96,7 @@ export const DAEMON_FETCH_TIMEOUT_MS = 120_000;
 export const DAEMON_SEND_TIMEOUT_MS = 120_000;
 
 /** The wire version. Bump it when a field stops being optional or changes meaning. */
-export const DAEMON_WIRE_VERSION = 11;
+export const DAEMON_WIRE_VERSION = 12;
 
 /**
  * The two sides of the bus speak different wire versions: a window that outlived an update talks
@@ -916,4 +929,123 @@ export function parseDaemonAccessReply(json: string): AccessReply {
   if (typeof reply.allowed !== 'boolean' || typeof reply.reason !== 'string' || !reasons.includes(reply.reason))
     throw new Error('the curlew daemon answered an access reply this curlew does not understand');
   return { allowed: reply.allowed, reason: reply.reason } as AccessReply;
+}
+
+/** The answers the window may give over the bus. */
+export const ANSWER_CHOICES: readonly AnswerChoice[] = ['once', 'session', 'always', 'always-group', 'deny'];
+
+/** One question waiting for the person: what the window shows, and when the daemon gives up on it. */
+export interface DaemonPendingAccess {
+  id: string;
+  /** The text fields of the request and nothing else — no session, no probe flag. */
+  ask: PromptAsk;
+  /** The contact's name from the daemon's own index (never from the request), when it has one. */
+  name?: string;
+  /** Epoch milliseconds. */
+  expiresAt: number;
+}
+
+/** What `PendingAccess` answers, oldest first. Also asked again after every `AccessPending` signal. */
+export interface DaemonPendingReply {
+  v: number;
+  pending: DaemonPendingAccess[];
+}
+
+/** `AnswerAccess`: the person's choice for the question `id`. */
+export interface DaemonAnswerRequest {
+  v: number;
+  id: string;
+  choice: AnswerChoice;
+}
+
+/** `AccessShown`: the window shows the question `id` in a focused window. */
+export interface DaemonShownRequest {
+  v: number;
+  id: string;
+}
+
+/** What `AnswerAccess` and `AccessShown` answer: whether the question was still open. */
+export interface DaemonAccessAck {
+  v: number;
+  ok: boolean;
+}
+
+function parseObject(json: string, what: string): Record<string, unknown> {
+  let value: unknown;
+  try {
+    value = JSON.parse(json);
+  } catch (error) {
+    throw new Error(`${what} is not JSON`, { cause: error });
+  }
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error(`${what} is not an object`);
+  return value as Record<string, unknown>;
+}
+
+function checkWire(value: Record<string, unknown>, what: string): void {
+  if (value.v !== DAEMON_WIRE_VERSION)
+    throw new DaemonWireMismatchError(`${what} speaks another protocol version`, String(value.v));
+}
+
+function isOptionalString(value: unknown): boolean {
+  return value === undefined || typeof value === 'string';
+}
+
+/** Read a `PendingAccess` reply off the wire, or throw. */
+export function parseDaemonPendingReply(json: string): DaemonPendingReply {
+  const reply = parseObject(json, 'the pending-access reply');
+  checkWire(reply, 'the pending-access reply');
+  if (!Array.isArray(reply.pending)) throw new Error('the pending-access reply has no list');
+  for (const entry of reply.pending as unknown[]) {
+    const e = entry as Partial<DaemonPendingAccess> | null;
+    const ask = e?.ask as Partial<PromptAsk> | undefined;
+    if (
+      typeof e !== 'object' ||
+      e === null ||
+      typeof e.id !== 'string' ||
+      e.id === '' ||
+      !isOptionalString(e.name) ||
+      typeof e.expiresAt !== 'number' ||
+      !Number.isFinite(e.expiresAt) ||
+      typeof ask !== 'object' ||
+      ask === null ||
+      (ask.kind !== 'read' && ask.kind !== 'write') ||
+      typeof ask.account !== 'string' ||
+      !isOptionalString(ask.contact) ||
+      !isOptionalString(ask.title) ||
+      !isOptionalString(ask.preview) ||
+      !isOptionalString(ask.conversation) ||
+      (ask.contacts !== undefined &&
+        (!Array.isArray(ask.contacts) || ask.contacts.some((c) => typeof c !== 'string'))) ||
+      (ask.attachments !== undefined &&
+        (!Array.isArray(ask.attachments) || ask.attachments.some((n) => typeof n !== 'string')))
+    )
+      throw new Error('the pending-access reply has a malformed question');
+  }
+  return reply as unknown as DaemonPendingReply;
+}
+
+/** Read an `AnswerAccess` request off the wire, or throw — the daemon's side. */
+export function parseDaemonAnswerRequest(json: string): DaemonAnswerRequest {
+  const request = parseObject(json, 'the access answer');
+  checkWire(request, 'the access answer');
+  if (typeof request.id !== 'string' || request.id === '') throw new Error('the access answer has no id');
+  if (typeof request.choice !== 'string' || !(ANSWER_CHOICES as readonly string[]).includes(request.choice))
+    throw new Error('the access answer has no choice the person can give');
+  return request as unknown as DaemonAnswerRequest;
+}
+
+/** Read an `AccessShown` request off the wire, or throw — the daemon's side. */
+export function parseDaemonShownRequest(json: string): DaemonShownRequest {
+  const request = parseObject(json, 'the access-shown notice');
+  checkWire(request, 'the access-shown notice');
+  if (typeof request.id !== 'string' || request.id === '') throw new Error('the access-shown notice has no id');
+  return request as unknown as DaemonShownRequest;
+}
+
+/** Read an `AnswerAccess` / `AccessShown` reply off the wire, or throw. */
+export function parseDaemonAccessAck(json: string): DaemonAccessAck {
+  const reply = parseObject(json, 'the access acknowledgement');
+  checkWire(reply, 'the access acknowledgement');
+  if (typeof reply.ok !== 'boolean') throw new Error('the access acknowledgement has no verdict');
+  return reply as unknown as DaemonAccessAck;
 }

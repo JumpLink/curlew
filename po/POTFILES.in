@@ -5,6 +5,8 @@ app-android/app/smtp-probe.ts
 app-android/app/views/main.ts
 app-android/app/window.ts
 app/src/core/access-broker.ts
+app/src/core/access-prompt.ts
+app/src/core/access-window-prompt.ts
 app/src/core/access.ts
 app/src/core/actions/access.ts
 app/src/core/actions/accounts.ts
@@ -82,6 +84,7 @@ app/src/core/lib/restart-coalescer.ts
 app/src/core/lib/sandbox.ts
 app/src/core/lib/search-scope.ts
 app/src/core/lib/transcribe-local.ts
+app/src/core/lib/window-activate.ts
 app/src/core/lib/window-launch.ts
 app/src/core/lib/wire-mismatch.ts
 app/src/core/markdown.ts
@@ -129,6 +132,9 @@ app/src/frontends/mcp/tools/setup.ts
 app/src/frontends/mcp/types.ts
 app/src/index.ts
 app/src/window/about.ts
+app/src/window/access-prompt-daemon.ts
+app/src/window/access-prompt-model.ts
+app/src/window/access-prompt.ts
 app/src/window/account-add-model.ts
 app/src/window/account-add.ts
 app/src/window/account-detail.ts
