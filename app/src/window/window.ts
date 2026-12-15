@@ -68,6 +68,8 @@ import { pickedNames } from './composer-files-model.ts';
 import { voiceNoteOf } from './voice-recorder-model.ts';
 import { applyDaemonAccounts, clearPreviews } from './attachment-store.ts';
 import { gioAccountsDaemonSource } from './accounts-daemon.ts';
+import { installAccessPrompt } from './access-prompt.ts';
+import { gioAccessQuestionSource } from './access-prompt-daemon.ts';
 import { createConversationView } from './conversation-view.ts';
 import { createMediaViewer } from './media-viewer.ts';
 import { presentNewConversation } from './new-conversation.ts';
@@ -953,6 +955,13 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
     window.present();
   });
   window.add_action(openAction);
+  // An agent's access question is asked here when the window is focused (ADR 0009, addendum); a
+  // click on the daemon's notification runs `show-access-prompt` to bring the window and the dialog.
+  const accessPrompt = installAccessPrompt(window, gioAccessQuestionSource());
+  window.connect('destroy', () => accessPrompt.dispose());
+  const showAccessAction = new Gio.SimpleAction({ name: 'show-access-prompt' });
+  showAccessAction.connect('activate', () => accessPrompt.show());
+  window.add_action(showAccessAction);
   // The perf script: one move per tick, each named, so every stall the probe reports after it
   // belongs to exactly one move (#501). Idle outside the measurement harness.
   const steps: Array<[string, () => void]> = [
