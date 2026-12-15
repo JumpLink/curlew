@@ -21,9 +21,40 @@ export interface AddableProtocol {
   /** What the person must read and accept before this backend is enabled; null when nothing is pending. */
   terms: TermsNotice | null;
   enabled: boolean;
+  /** Open protocol anyone can run a server for (ADR 0029 §10); the account dialog and onboarding list these first. */
+  free: boolean;
 }
 
-const ORDER = ['signal', 'whatsapp', 'telegram', 'matrix', 'xmpp'];
+/** Free protocols first, then the closed networks; a backend not listed sorts last. */
+const ORDER = ['matrix', 'xmpp', 'signal', 'whatsapp', 'telegram'];
+
+/** Backends on an open protocol: Delta Chat is derived from mail (ADR 0001 §5) and listed with them. */
+const FREE = new Set(['matrix', 'xmpp', DELTA_CHAT]);
+
+export function isFreeProtocol(backend: string): boolean {
+  return FREE.has(backend);
+}
+
+/** Split into the free protocols and the closed networks, each keeping its order; mail is neither. */
+export function groupByFreedom<T extends { backend: string }>(
+  protocols: readonly T[],
+): { free: T[]; closed: T[] } {
+  const chats = protocols.filter((p) => p.backend !== 'mail');
+  return {
+    free: chats.filter((p) => isFreeProtocol(p.backend)),
+    closed: chats.filter((p) => !isFreeProtocol(p.backend)),
+  };
+}
+
+/** What "free" means, as the one sentence shown above the free group. */
+export function freeProtocolsText(): string {
+  return _('Open protocols: anyone can run a server, and no single company controls them.');
+}
+
+/** The heading of the closed group, with what that means. */
+export function closedNetworksText(): string {
+  return _('Run by one company. They work in Curlew, but you depend on that company.');
+}
 
 function orderOf(backend: string): number {
   const index = ORDER.indexOf(backend);
@@ -40,6 +71,7 @@ export function addableProtocols(backends: readonly BackendStatus[]): AddablePro
       icon: protocolIcon(b.name),
       terms: b.terms !== null && !b.termsAccepted ? b.terms : null,
       enabled: b.enabled,
+      free: isFreeProtocol(b.name),
     }))
     .sort((a, b) => orderOf(a.backend) - orderOf(b.backend) || a.label.localeCompare(b.label));
 }
@@ -54,6 +86,7 @@ export function mailProtocol(backends: readonly BackendStatus[]): AddableProtoco
     icon: protocolIcon('mail'),
     terms: null,
     enabled: mail.enabled,
+    free: false,
   };
 }
 

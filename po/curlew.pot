@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-15 13:52+0100\n"
+"POT-Creation-Date: 2026-12-15 22:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1715,109 +1715,128 @@ msgstr ""
 msgid "Answer within {time}."
 msgstr ""
 
-#: app/src/window/account-add-model.ts:106
+#: app/src/window/account-add-model.ts:51
+msgid ""
+"Open protocols: anyone can run a server, and no single company controls them."
+msgstr ""
+
+#: app/src/window/account-add-model.ts:56
+msgid ""
+"Run by one company. They work in Curlew, but you depend on that company."
+msgstr ""
+
+#: app/src/window/account-add-model.ts:139
 msgid "Needs Mail to be switched on"
 msgstr ""
 
-#: app/src/window/account-add-model.ts:107
+#: app/src/window/account-add-model.ts:140
 msgid "Email chats with people on Delta Chat, ArcaneChat or DeltaTouch"
 msgstr ""
 
-#: app/src/window/account-add-model.ts:108 app/src/window/protocols-page.ts:48
+#: app/src/window/account-add-model.ts:141 app/src/window/protocols-page.ts:51
 #: app/src/window/welcome-model.ts:108
 msgid "{count} account"
 msgid_plural "{count} accounts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/src/window/account-add.ts:124 app/src/window/account-add.ts:317
+#: app/src/window/account-add.ts:134 app/src/window/account-add.ts:327
 msgid "Connecting…"
 msgstr ""
 
-#: app/src/window/account-add.ts:142 app/src/window/protocols-page.ts:80
+#: app/src/window/account-add.ts:152 app/src/window/protocols-page.ts:83
 msgid "{protocol} is not available on this device"
 msgstr ""
 
-#: app/src/window/account-add.ts:143 app/src/window/protocols-page.ts:81
+#: app/src/window/account-add.ts:153 app/src/window/protocols-page.ts:84
 msgid "This build of Curlew cannot run it on this kind of computer yet."
 msgstr ""
 
-#: app/src/window/account-add.ts:163 app/src/window/protocols-page.ts:58
+#: app/src/window/account-add.ts:173 app/src/window/protocols-page.ts:61
 msgid "Please read this first"
 msgstr ""
 
-#: app/src/window/account-add.ts:169
+#: app/src/window/account-add.ts:179
 msgid "Accept and Continue"
 msgstr ""
 
-#: app/src/window/account-add.ts:213
+#: app/src/window/account-add.ts:223
 msgid "Continue"
 msgstr ""
 
-#: app/src/window/account-add.ts:259
+#: app/src/window/account-add.ts:269
 msgid "Open Link"
 msgstr ""
 
-#: app/src/window/account-add.ts:270
+#: app/src/window/account-add.ts:280
 msgid "No App Opened the Link"
 msgstr ""
 
-#: app/src/window/account-add.ts:276
+#: app/src/window/account-add.ts:286
 msgid "Copy Link"
 msgstr ""
 
-#: app/src/window/account-add.ts:279
+#: app/src/window/account-add.ts:289
 msgid "Link Copied"
 msgstr ""
 
-#: app/src/window/account-add.ts:293
+#: app/src/window/account-add.ts:303
 msgid "Adding account…"
 msgstr ""
 
-#: app/src/window/account-add.ts:301 app/src/window/media-viewer.ts:103
+#: app/src/window/account-add.ts:311 app/src/window/media-viewer.ts:103
 msgid "Try Again"
 msgstr ""
 
-#: app/src/window/account-add.ts:305
+#: app/src/window/account-add.ts:315
 msgid "Could not add the account"
 msgstr ""
 
-#: app/src/window/account-add.ts:341 app/src/window/protocols-page.ts:46
+#: app/src/window/account-add.ts:351 app/src/window/protocols-page.ts:49
 msgid "Asks you to accept terms first"
 msgstr ""
 
-#: app/src/window/account-add.ts:358
-msgid "Chats"
+#: app/src/window/account-add.ts:369 app/src/window/protocols-page.ts:196
+msgid "Free protocols"
 msgstr ""
 
-#: app/src/window/account-add.ts:359
+#: app/src/window/account-add.ts:373 app/src/window/protocols-page.ts:200
+msgid "Closed networks"
+msgstr ""
+
+#: app/src/window/account-add.ts:374
 msgid ""
 "Signal, WhatsApp and Telegram link this computer as another device of your "
 "account."
 msgstr ""
 
-#: app/src/window/account-add.ts:368 app/src/window/accounts-model.ts:132
+#: app/src/window/account-add.ts:392
+msgid "Email chats; sign in with an address and a password"
+msgstr ""
+
+#: app/src/window/account-add.ts:396 app/src/window/accounts-model.ts:132
 #: app/src/window/conversation-list-model.ts:149
+#: app/src/window/protocols-page.ts:204
 msgid "Mail"
 msgstr ""
 
-#: app/src/window/account-add.ts:371
+#: app/src/window/account-add.ts:399
 msgid "Sign in with an address and a password"
 msgstr ""
 
-#: app/src/window/account-add.ts:383
+#: app/src/window/account-add.ts:412
 msgid "GNOME Online Accounts"
 msgstr ""
 
-#: app/src/window/account-add.ts:385
+#: app/src/window/account-add.ts:414
 msgid "Accounts you set up in GNOME Settings appear here by themselves"
 msgstr ""
 
-#: app/src/window/account-add.ts:386
+#: app/src/window/account-add.ts:415
 msgid "Use an account you already set up in GNOME Settings"
 msgstr ""
 
-#: app/src/window/account-add.ts:408 app/src/window/accounts-page.ts:167
+#: app/src/window/account-add.ts:437 app/src/window/accounts-page.ts:167
 #: app/src/window/accounts-page.ts:193 app/src/window/welcome.ts:165
 msgid "Add Account"
 msgstr ""
@@ -1852,8 +1871,8 @@ msgstr ""
 #: app/src/window/agent-access-page.ts:233
 #: app/src/window/conversation-list.ts:744
 #: app/src/window/conversation-list.ts:937
-#: app/src/window/conversation-view.ts:1034 app/src/window/protocols-page.ts:66
-#: app/src/window/protocols-page.ts:142 app/src/window/transcribe-ui.ts:23
+#: app/src/window/conversation-view.ts:1034 app/src/window/protocols-page.ts:69
+#: app/src/window/protocols-page.ts:145 app/src/window/transcribe-ui.ts:23
 msgid "Cancel"
 msgstr ""
 
@@ -1871,7 +1890,7 @@ msgid ""
 "an ordinary email."
 msgstr ""
 
-#: app/src/window/account-detail.ts:152 app/src/window/protocols-page.ts:169
+#: app/src/window/account-detail.ts:152 app/src/window/protocols-page.ts:172
 #: app/src/window/welcome.ts:230
 msgid "Show ordinary email"
 msgstr ""
@@ -2024,7 +2043,7 @@ msgstr ""
 msgid "Could not load accounts"
 msgstr ""
 
-#: app/src/window/accounts-page.ts:124 app/src/window/protocols-page.ts:47
+#: app/src/window/accounts-page.ts:124 app/src/window/protocols-page.ts:50
 msgid "No accounts yet"
 msgstr ""
 
@@ -2061,7 +2080,7 @@ msgid "Start"
 msgstr ""
 
 #: app/src/window/accounts-page.ts:199 app/src/window/conversation-list.ts:479
-#: app/src/window/protocols-page.ts:248 app/src/window/welcome-model.ts:102
+#: app/src/window/protocols-page.ts:267 app/src/window/welcome-model.ts:102
 #: app/src/window/welcome.ts:153
 msgid "Protocols"
 msgstr ""
@@ -3426,32 +3445,32 @@ msgstr ""
 msgid "Preferences"
 msgstr ""
 
-#: app/src/window/protocols-page.ts:67
+#: app/src/window/protocols-page.ts:70
 msgid "Accept and Turn On"
 msgstr ""
 
-#: app/src/window/protocols-page.ts:83 app/src/window/window.ts:491
+#: app/src/window/protocols-page.ts:86 app/src/window/window.ts:491
 msgid "Close"
 msgstr ""
 
-#: app/src/window/protocols-page.ts:128
+#: app/src/window/protocols-page.ts:131
 msgid "No mail account yet. Add one first."
 msgstr ""
 
-#: app/src/window/protocols-page.ts:132
+#: app/src/window/protocols-page.ts:135
 msgid "Use Delta Chat for which accounts?"
 msgstr ""
 
-#: app/src/window/protocols-page.ts:133
+#: app/src/window/protocols-page.ts:136
 msgid ""
 "Only these accounts send email chats. The others keep sending ordinary mail."
 msgstr ""
 
-#: app/src/window/protocols-page.ts:143
+#: app/src/window/protocols-page.ts:146
 msgid "Turn On"
 msgstr ""
 
-#: app/src/window/protocols-page.ts:191
+#: app/src/window/protocols-page.ts:205
 msgid "Accounts and messages stay when a protocol is switched off."
 msgstr ""
 
