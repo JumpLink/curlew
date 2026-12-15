@@ -41,6 +41,7 @@ import {
   dayStarts,
   defaultProtocolChoice,
   changesOfferedFor,
+  type MessageChange,
   deleteHandleOf,
   editHandleOf,
   foldAlbums,
@@ -1061,13 +1062,14 @@ export function createConversationView(
   };
 
   // What the open chat allows beyond what a protocol can do: Saved Messages take no reaction,
-  // Signal closes edit and delete after a day. The entries are not shown rather than refused.
+  // Signal and WhatsApp close edit and delete after a while. The entries are not shown rather
+  // than refused.
   const reactable = (backend: string): boolean =>
     threadCan('reactions')(backend) && reactionsOfferedIn(backend, entry?.self === true);
   const changeable =
-    (can: (backend: string) => boolean, message: ShownMessage) =>
+    (change: MessageChange, can: (backend: string) => boolean, message: ShownMessage) =>
     (backend: string): boolean =>
-      can(backend) && changesOfferedFor(backend, message, entry?.self === true, Date.now());
+      can(backend) && changesOfferedFor(backend, change, message, entry?.self === true, Date.now());
 
   // The emoji row, "Reply", "Edit", "Delete" and "Copy" for one bubble. Long press (touch) and right
   // click (pointer) open it; both run before the selectable text, which would otherwise keep the press.
@@ -1134,11 +1136,13 @@ export function createConversationView(
       const draft = ownSend ? null : usable ? replyDraftOf(message, carriers, threadCan('replies')) : null;
       const handle = ownSend ? null : usable ? reactHandleOf(message, carriers, reactable) : null;
       const editHandle =
-        ownSend || !usable ? null : editHandleOf(message, carriers, changeable(threadCan('edits'), message));
+        ownSend || !usable
+          ? null
+          : editHandleOf(message, carriers, changeable('edit', threadCan('edits'), message));
       const deleteHandle =
         ownSend || !usable
           ? null
-          : deleteHandleOf(message, carriers, changeable(threadCan('deletes'), message));
+          : deleteHandleOf(message, carriers, changeable('delete', threadCan('deletes'), message));
       const retry = ownSend?.state === 'failed' ? ownSend.clientId : null;
       const text = message.bodyText?.trim() ?? '';
       if (!draft && !handle && !editHandle && !deleteHandle && !retry && !text && !canTranscribe(message))

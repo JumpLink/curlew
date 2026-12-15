@@ -510,16 +510,37 @@ export default async () => {
       expect(reactionsOfferedIn('signal', true)).toBe(true);
     });
 
-    await it('closes edit and delete on Signal a day after sending, except in the note to self', async () => {
+    await it('closes edit and delete a day after sending on Signal, except in the note to self', async () => {
       const sent = '2026-09-01T10:00:00Z';
       const now = Date.parse(sent);
       const hour = 60 * 60 * 1000;
-      expect(changesOfferedFor('signal', { sentAt: sent }, false, now + 23 * hour)).toBe(true);
-      expect(changesOfferedFor('signal', { sentAt: sent }, false, now + 25 * hour)).toBe(false);
-      expect(changesOfferedFor('signal', { sentAt: sent }, true, now + 25 * hour)).toBe(true);
-      expect(changesOfferedFor('signal', { sentAt: null }, false, now + 25 * hour)).toBe(true);
-      expect(changesOfferedFor('telegram', { sentAt: sent }, false, now + 99 * hour)).toBe(true);
-      expect(changesOfferedFor('mail', { sentAt: sent }, false, now + 99 * hour)).toBe(true);
+      for (const change of ['edit', 'delete'] as const) {
+        expect(changesOfferedFor('signal', change, { sentAt: sent }, false, now + 23 * hour)).toBe(true);
+        expect(changesOfferedFor('signal', change, { sentAt: sent }, false, now + 25 * hour)).toBe(false);
+        expect(changesOfferedFor('signal', change, { sentAt: sent }, true, now + 25 * hour)).toBe(true);
+        expect(changesOfferedFor('signal', change, { sentAt: null }, false, now + 25 * hour)).toBe(true);
+      }
+    });
+
+    await it('closes a WhatsApp edit after 15 minutes and a delete for everyone after two days', async () => {
+      const sent = '2026-09-01T10:00:00Z';
+      const now = Date.parse(sent);
+      const minute = 60 * 1000;
+      const hour = 60 * minute;
+      expect(changesOfferedFor('whatsapp', 'edit', { sentAt: sent }, false, now + 14 * minute)).toBe(true);
+      expect(changesOfferedFor('whatsapp', 'edit', { sentAt: sent }, false, now + 16 * minute)).toBe(false);
+      expect(changesOfferedFor('whatsapp', 'delete', { sentAt: sent }, false, now + 47 * hour)).toBe(true);
+      expect(changesOfferedFor('whatsapp', 'delete', { sentAt: sent }, false, now + 49 * hour)).toBe(false);
+      expect(changesOfferedFor('whatsapp', 'edit', { sentAt: sent }, true, now + 49 * hour)).toBe(true);
+    });
+
+    await it('keeps edit and delete open where the protocol states no window', async () => {
+      const sent = '2026-09-01T10:00:00Z';
+      const later = Date.parse(sent) + 400 * 24 * 60 * 60 * 1000;
+      for (const backend of ['telegram', 'matrix', 'xmpp', 'mail', 'mastodon']) {
+        expect(changesOfferedFor(backend, 'edit', { sentAt: sent }, false, later)).toBe(true);
+        expect(changesOfferedFor(backend, 'delete', { sentAt: sent }, false, later)).toBe(true);
+      }
     });
 
     await it('takes the own emoji back on a second tap and replaces it on another', async () => {
