@@ -4,11 +4,12 @@
  * or a file copied in the file manager).
  */
 
-import { rmSync } from 'node:fs';
+import { existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
 import Gdk from 'gi://Gdk?version=4.0';
 import Gio from 'gi://Gio?version=2.0';
+import GdkPixbuf from 'gi://GdkPixbuf?version=2.0';
 import GLib from 'gi://GLib?version=2.0';
 import GObject from 'gi://GObject?version=2.0';
 import Gtk from 'gi://Gtk?version=4.0';
@@ -16,7 +17,23 @@ import Pango from 'gi://Pango?version=1.0';
 import { _, fmt, errorMessage } from '@curlew/protocol';
 import { ensurePrivateDir, previewsDir } from '@curlew/store';
 
-import { MAX_PICKED_FILES, mergePicked, pastedImageName, type PickedFile } from './composer-files-model.ts';
+import {
+  isImageName,
+  MAX_PICKED_FILES,
+  mergePicked,
+  pastedImageName,
+  PASTE_HOLD_MS,
+  pasteKind,
+  ReadGate,
+  type ClipboardHolds,
+  type PickedFile,
+} from './composer-files-model.ts';
+
+/** What another program offers a picture as; a texture of this program is a subtype GDK does not match by type. */
+const IMAGE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/bmp', 'image/tiff'];
+
+/** The side of a picture's chip, in pixels. */
+const THUMB_SIZE = 40;
 
 export interface ComposerFilesOptions {
   /** The window the file dialog belongs to. */
@@ -27,12 +44,17 @@ export interface ComposerFilesOptions {
   /** Files may be dropped here. */
   dropOn: Gtk.Widget;
   /** Pasting into this entry may bring a file or a picture. */
-  pasteInto: Gtk.Widget;
+  pasteInto: Gtk.TextView;
 }
 
 export interface ComposerFiles {
   /** The paperclip. */
   button: Gtk.Button;
+  /**
+   * Runs `proceed` now, or once a picture that is still being read has been attached, so a Send
+   * pressed in between takes it along. The wait is bounded; the message then goes without it.
+   */
+  afterReading(proceed: () => void): void;
   /** The chips; hidden while the list is empty. */
   strip: Gtk.Widget;
   files(): PickedFile[];
@@ -58,11 +80,24 @@ export interface ComposerFiles {
 const dismissed = (err: unknown): boolean =>
   err instanceof GLib.Error && err.matches(Gtk.DialogError, Gtk.DialogError.DISMISSED);
 
-function chip(file: PickedFile, remove: () => void): Gtk.Widget {
+function chip(file: PickedFile, thumb: Gdk.Texture | null, remove: () => void): Gtk.Widget {
   const box = new Gtk.Box({ spacing: 6, marginStart: 8, marginTop: 4, marginBottom: 4 });
   box.add_css_class('card');
-  const type = Gio.content_type_guess(file.name, null)[0] ?? 'application/octet-stream';
-  box.append(new Gtk.Image({ gicon: Gio.content_type_get_icon(type), pixelSize: 16 }));
+  if (thumb) {
+    const picture = new Gtk.Picture({
+      paintable: thumb,
+      contentFit: Gtk.ContentFit.COVER,
+      canShrink: true,
+      widthRequest: THUMB_SIZE,
+      heightRequest: THUMB_SIZE,
+      valign: Gtk.Align.CENTER,
+    });
+    picture.add_css_class('card');
+    box.append(picture);
+  } else {
+    const type = Gio.content_type_guess(file.name, null)[0] ?? 'application/octet-stream';
+    box.append(new Gtk.Image({ gicon: Gio.content_type_get_icon(type), pixelSize: 16 }));
+  }
   const text = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, valign: Gtk.Align.CENTER });
   text.append(
     new Gtk.Label({
@@ -93,6 +128,15 @@ function chip(file: PickedFile, remove: () => void): Gtk.Widget {
 export function createComposerFiles(options: ComposerFilesOptions): ComposerFiles {
   let picked: PickedFile[] = [];
   let attachable = false;
+  const gate = new ReadGate();
+  let hold = 0;
+  const stopHold = () => {
+    if (hold !== 0) GLib.source_remove(hold);
+    hold = 0;
+  };
+  // A picture's thumbnail, decoded off the main loop and kept while its chip is there; null: no picture.
+  const thumbs = new Map<string, Gdk.Texture | null>();
+  const decoding = new Set<string>();
 
   const button = new Gtk.Button({
     iconName: 'mail-attachment-symbolic',
@@ -110,8 +154,56 @@ export function createComposerFiles(options: ComposerFilesOptions): ComposerFile
     child: row,
   });
 
+  const forget = (file: PickedFile) => {
+    thumbs.delete(file.path);
+  };
+
   const discard = (file: PickedFile) => {
+    forget(file);
     if (file.temporary) rmSync(file.path, { force: true });
+  };
+
+  const loadThumb = (file: PickedFile) => {
+    if (!isImageName(file.name) || thumbs.has(file.path) || decoding.has(file.path)) return;
+    decoding.add(file.path);
+    const settle = (texture: Gdk.Texture | null) => {
+      decoding.delete(file.path);
+      // The chip may be gone by now; its path is then not asked for again.
+      if (!picked.some((f) => f.path === file.path)) return;
+      thumbs.set(file.path, texture);
+      if (texture) render();
+    };
+    const source = Gio.File.new_for_path(file.path);
+    source.read_async(GLib.PRIORITY_LOW, null, (_s, res) => {
+      let stream: Gio.FileInputStream;
+      try {
+        stream = source.read_finish(res);
+      } catch {
+        settle(null);
+        return;
+      }
+      GdkPixbuf.Pixbuf.new_from_stream_at_scale_async(
+        stream,
+        THUMB_SIZE * 2,
+        THUMB_SIZE * 2,
+        true,
+        null,
+        (_p, done) => {
+          stream.close_async(GLib.PRIORITY_LOW, null, (s, closed) => {
+            try {
+              s?.close_finish(closed);
+            } catch {
+              // Nothing more to read from it.
+            }
+          });
+          try {
+            settle(Gdk.Texture.new_for_pixbuf(GdkPixbuf.Pixbuf.new_from_stream_finish(done)));
+          } catch {
+            settle(null);
+          }
+        },
+      );
+    });
   };
 
   const render = () => {
@@ -122,8 +214,9 @@ export function createComposerFiles(options: ComposerFilesOptions): ComposerFile
       child = next;
     }
     for (const file of picked) {
+      loadThumb(file);
       row.append(
-        chip(file, () => {
+        chip(file, thumbs.get(file.path) ?? null, () => {
           picked = picked.filter((f) => f !== file);
           discard(file);
           render();
@@ -184,57 +277,203 @@ export function createComposerFiles(options: ComposerFilesOptions): ComposerFile
   });
   options.dropOn.add_controller(drop);
 
-  const savePasted = (texture: Gdk.Texture) => {
-    const dir = join(previewsDir(), 'pasted');
-    ensurePrivateDir(dir);
-    const name = pastedImageName(new Date());
-    const path = join(dir, name);
-    if (!texture.save_to_png(path)) throw new Error(_('The picture could not be saved'));
-    return { path, name, size: Gio.File.new_for_path(path).query_info('standard::size', 0, null).get_size() };
+  const clipboard = options.pasteInto.get_clipboard();
+
+  // A picture copied inside this program is a texture subtype (a memory texture), which GDK does not
+  // match by type; so every offered type is asked whether it is a texture.
+  const holdsPicture = (formats: Gdk.ContentFormats): boolean =>
+    (formats.get_gtypes() ?? []).some((t) => GObject.type_is_a(t, Gdk.Texture.$gtype)) ||
+    IMAGE_MIME_TYPES.some((t) => formats.contain_mime_type(t));
+
+  const holds = (): ClipboardHolds => {
+    const formats = clipboard.get_formats();
+    return {
+      files: formats.contain_gtype(Gdk.FileList.$gtype),
+      picture: holdsPicture(formats),
+      text: formats.contain_gtype(GObject.TYPE_STRING),
+    };
   };
 
-  // Ctrl+V: a copied file or picture becomes an attachment; text stays the entry's own business.
-  const keys = new Gtk.EventControllerKey({ propagationPhase: Gtk.PropagationPhase.CAPTURE });
-  keys.connect('key-pressed', (_c, keyval, _code, state) => {
-    if (!attachable || keyval !== Gdk.KEY_v || !(state & Gdk.ModifierType.CONTROL_MASK)) return false;
-    const clipboard = options.pasteInto.get_clipboard();
-    const formats = clipboard.get_formats();
-    if (formats.contain_gtype(Gdk.FileList.$gtype)) {
-      clipboard.read_value_async(Gdk.FileList.$gtype, GLib.PRIORITY_DEFAULT, null, (_s, res) => {
-        try {
-          const list = clipboard.read_value_finish(res) as Gdk.FileList;
-          addFiles(list.get_files());
-        } catch (err) {
-          options.toast(errorMessage(err));
-        }
-      });
-      return true;
-    }
-    if (formats.contain_gtype(Gdk.Texture.$gtype) && !formats.contain_gtype(GObject.TYPE_STRING)) {
-      clipboard.read_texture_async(null, (_s, res) => {
-        try {
-          const texture = clipboard.read_texture_finish(res);
-          if (texture) add([{ ...savePasted(texture), temporary: true }]);
-        } catch (err) {
-          options.toast(errorMessage(err));
-        }
-      });
-      return true;
-    }
+  // A paste under way also wants a place: a held Ctrl+V does not start a read per repeat.
+  const hasRoom = (): boolean => {
+    if (picked.length + gate.pending < MAX_PICKED_FILES) return true;
+    options.toast(fmt(_('At most {max} files per message'), { max: MAX_PICKED_FILES }));
     return false;
+  };
+
+  /**
+   * One clipboard read, counted so a Send waits for it. `made` is the file the read produced; it
+   * is attached only while its message is still the one being written, else deleted.
+   */
+  const finishRead = (ticket: number, made: PickedFile | null, failure: unknown = null) => {
+    const current = gate.end(ticket, () => {
+      if (made) add([{ ...made, temporary: true }]);
+    });
+    if (made && !(current && attachable)) rmSync(made.path, { force: true });
+    if (current && failure !== null) options.toast(errorMessage(failure));
+    if (!gate.holding) stopHold();
+  };
+
+  const pastedPath = () => {
+    const dir = join(previewsDir(), 'pasted');
+    ensurePrivateDir(dir);
+    // Two pictures in one second get different names; the list keeps a path only once.
+    const stem = pastedImageName(new Date()).replace(/\.png$/, '');
+    let name = `${stem}.png`;
+    for (let n = 2; existsSync(join(dir, name)) || picked.some((f) => f.name === name); n++) {
+      name = `${stem}-${n}.png`;
+    }
+    return { path: join(dir, name), name };
+  };
+
+  const sizeOf = (path: string) =>
+    Gio.File.new_for_path(path).query_info('standard::size', 0, null).get_size();
+
+  // The clipboard's own PNG goes to the file as it is, as a stream: nothing is decoded or encoded
+  // on the main loop, so a screenshot of a large screen does not stall the window.
+  const pastePng = (ticket: number) => {
+    let target: { path: string; name: string };
+    try {
+      target = pastedPath();
+    } catch (err) {
+      finishRead(ticket, null, err);
+      return;
+    }
+    const fail = (err: unknown) => {
+      rmSync(target.path, { force: true });
+      finishRead(ticket, null, err);
+    };
+    clipboard.read_async(['image/png'], GLib.PRIORITY_DEFAULT, null, (_s, res) => {
+      try {
+        const [stream] = clipboard.read_finish(res);
+        if (!stream) throw new Error(_('The picture could not be read'));
+        const out = Gio.File.new_for_path(target.path).replace(
+          null,
+          false,
+          Gio.FileCreateFlags.PRIVATE,
+          null,
+        );
+        out.splice_async(
+          stream,
+          Gio.OutputStreamSpliceFlags.CLOSE_SOURCE | Gio.OutputStreamSpliceFlags.CLOSE_TARGET,
+          GLib.PRIORITY_DEFAULT,
+          null,
+          (_o, done) => {
+            try {
+              if (out.splice_finish(done) <= 0) throw new Error(_('The picture could not be read'));
+              finishRead(ticket, { ...target, size: sizeOf(target.path), temporary: true });
+            } catch (err) {
+              fail(err);
+            }
+          },
+        );
+      } catch (err) {
+        fail(err);
+      }
+    });
+  };
+
+  // Another format of a picture: decoded by GDK, then saved. The save is synchronous.
+  const pasteTexture = (ticket: number) => {
+    clipboard.read_texture_async(null, (_s, res) => {
+      try {
+        const texture = clipboard.read_texture_finish(res);
+        if (!texture) throw new Error(_('The picture could not be read'));
+        const target = pastedPath();
+        if (!texture.save_to_png(target.path)) throw new Error(_('The picture could not be saved'));
+        finishRead(ticket, { ...target, size: sizeOf(target.path), temporary: true });
+      } catch (err) {
+        finishRead(ticket, null, err);
+      }
+    });
+  };
+
+  const pastePicture = () => {
+    if (!attachable || !hasRoom()) return;
+    const ticket = gate.begin();
+    if (clipboard.get_formats().contain_mime_type('image/png')) pastePng(ticket);
+    else pasteTexture(ticket);
+  };
+
+  const pasteFiles = () => {
+    if (!hasRoom()) return;
+    const ticket = gate.begin();
+    clipboard.read_value_async(Gdk.FileList.$gtype, GLib.PRIORITY_DEFAULT, null, (_s, res) => {
+      let failure: unknown = null;
+      const current = gate.end(ticket, () => {
+        try {
+          addFiles((clipboard.read_value_finish(res) as Gdk.FileList).get_files());
+        } catch (err) {
+          failure = err;
+        }
+      });
+      if (current && failure !== null) options.toast(errorMessage(failure));
+      if (!gate.holding) stopHold();
+    });
+  };
+
+  // GTK's own paste bindings (Ctrl+V on any layout, Shift+Insert, the menu) end in this signal.
+  options.pasteInto.connect('paste-clipboard', () => {
+    if (!attachable) return;
+    const kind = pasteKind(holds());
+    if (kind === 'files') {
+      // A copy in the file manager also offers the paths as text, and the entry must not take them.
+      options.pasteInto.stop_emission_by_name('paste-clipboard');
+      pasteFiles();
+    } else if (kind === 'picture') {
+      pastePicture();
+    }
   });
-  options.pasteInto.add_controller(keys);
+
+  // The same from the entry's menu, where a picture alone leaves "Paste" greyed out: on the context
+  // menu and, with its icon, on the bubble that a touch long press raises.
+  const pasteImage = new Gio.SimpleAction({ name: 'paste-image', enabled: false });
+  pasteImage.connect('activate', pastePicture);
+  const actions = new Gio.SimpleActionGroup();
+  actions.add_action(pasteImage);
+  options.pasteInto.insert_action_group('composer', actions);
+  const syncPasteImage = () => pasteImage.set_enabled(attachable && holds().picture);
+  const changed = clipboard.connect('changed', syncPasteImage);
+  options.pasteInto.connect('destroy', () => {
+    clipboard.disconnect(changed);
+    gate.abandon();
+    stopHold();
+  });
+  const item = Gio.MenuItem.new(_('Paste image'), 'composer.paste-image');
+  item.set_attribute_value('touch-icon', GLib.Variant.new_string('insert-image-symbolic'));
+  item.set_attribute_value('hidden-when', GLib.Variant.new_string('action-disabled'));
+  const extra = new Gio.Menu();
+  extra.append_item(item);
+  options.pasteInto.set_extra_menu(extra);
+  // A mouse has its right button, and a held left button starts a selection; only a finger long-presses.
+  const longPress = new Gtk.GestureLongPress({ touchOnly: true });
+  longPress.connect('pressed', () => {
+    longPress.set_state(Gtk.EventSequenceState.CLAIMED);
+    options.pasteInto.activate_action('menu.popup', null);
+  });
+  options.pasteInto.add_controller(longPress);
 
   return {
     button,
     strip: scroller,
+    afterReading(proceed) {
+      if (!gate.afterReading(proceed) || hold !== 0) return;
+      hold = GLib.timeout_add(GLib.PRIORITY_DEFAULT, PASTE_HOLD_MS, () => {
+        hold = 0;
+        if (gate.expire()) options.toast(_('The picture was not ready, so the message went without it'));
+        return GLib.SOURCE_REMOVE;
+      });
+    },
     files: () => [...picked],
     clear() {
+      gate.abandon();
+      stopHold();
       for (const file of picked) discard(file);
       picked = [];
       render();
     },
     release() {
+      for (const file of picked) forget(file);
       const handed = picked;
       picked = [];
       render();
@@ -252,6 +491,7 @@ export function createComposerFiles(options: ComposerFilesOptions): ComposerFile
     },
     setAttachable(on) {
       attachable = on;
+      syncPasteImage();
       button.set_visible(on);
       const dropped = on ? 0 : picked.length;
       if (dropped > 0) {

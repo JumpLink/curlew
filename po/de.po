@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-14 18:02+0100\n"
+"POT-Creation-Date: 2026-12-15 09:10+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -2759,29 +2759,42 @@ msgstr "Sperre einen Absender in seiner Unterhaltung in der Liste"
 msgid "Unblock"
 msgstr "Entsperren"
 
-#: app/src/window/composer-files.ts:83
+#: app/src/window/composer-files.ts:118
 msgid "Remove {file}"
 msgstr "{file} entfernen"
 
-#: app/src/window/composer-files.ts:99
+#: app/src/window/composer-files.ts:143
 msgid "Attach a file"
 msgstr "Datei anhängen"
 
-#: app/src/window/composer-files.ts:144
+#: app/src/window/composer-files.ts:237 app/src/window/composer-files.ts:300
 msgid "At most {max} files per message"
 msgstr "Höchstens {max} Dateien pro Nachricht"
 
-#: app/src/window/composer-files.ts:157
+#: app/src/window/composer-files.ts:250
 msgid "{file} is not a file that can be attached"
 msgstr "{file} lässt sich nicht anhängen"
 
-#: app/src/window/composer-files.ts:165
+#: app/src/window/composer-files.ts:258
 msgid "Attach files"
 msgstr "Dateien anhängen"
 
-#: app/src/window/composer-files.ts:192
+#: app/src/window/composer-files.ts:349 app/src/window/composer-files.ts:363
+#: app/src/window/composer-files.ts:381
+msgid "The picture could not be read"
+msgstr "Das Bild konnte nicht gelesen werden"
+
+#: app/src/window/composer-files.ts:383
 msgid "The picture could not be saved"
 msgstr "Das Bild konnte nicht gespeichert werden"
+
+#: app/src/window/composer-files.ts:442
+msgid "Paste image"
+msgstr "Bild einfügen"
+
+#: app/src/window/composer-files.ts:463
+msgid "The picture was not ready, so the message went without it"
+msgstr "Das Bild war nicht fertig, die Nachricht ging ohne es hinaus"
 
 #: app/src/window/composer-input.ts:38 app/src/window/composer-input.ts:44
 msgid "Insert emoji"
@@ -3253,7 +3266,7 @@ msgid "Choose how to reach this person"
 msgstr "Erreichbarkeit dieser Person wählen"
 
 #: app/src/window/conversation-view.ts:305
-#: app/src/window/conversation-view.ts:2099
+#: app/src/window/conversation-view.ts:2102
 msgid "Contact details"
 msgstr "Kontaktdetails"
 
@@ -3413,11 +3426,11 @@ msgstr "Ältere Nachrichten konnten nicht geladen werden: {error}"
 msgid "Message not sent: {error}"
 msgstr "Nachricht nicht gesendet: {error}"
 
-#: app/src/window/conversation-view.ts:1954
+#: app/src/window/conversation-view.ts:1957
 msgid "Message not edited: {error}"
 msgstr "Nachricht nicht bearbeitet: {error}"
 
-#: app/src/window/conversation-view.ts:2099
+#: app/src/window/conversation-view.ts:2102
 msgid "Group details"
 msgstr "Gruppendetails"
 
