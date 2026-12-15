@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-15 09:10+0100\n"
+"POT-Creation-Date: 2026-12-15 11:44+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4254,7 +4254,7 @@ msgid ""
 "this device."
 msgstr ""
 
-#: packages/signal/src/map.ts:61
+#: packages/signal/src/map.ts:68
 msgid "this message has no Signal id to reply to"
 msgstr ""
 
