@@ -4,7 +4,7 @@ import { type PromptChoice, type PromptUi, AccessBroker } from '../../../src/cor
 import { ACCESS_PROMPT_TIMEOUT_MS, type AccessAsk } from '../../../src/core/access.ts';
 import { contactNameFromIndex } from '../../../src/core/lib/contact-name.ts';
 import { openIndex } from '../../../src/core/actions/index-sync.ts';
-import { portalButtons, promptText } from '../../../src/core/lib/access-notifications.ts';
+import { portalButtons, promptText } from '../../../src/core/access-prompt.ts';
 import {
   DAEMON_ACCESS_TIMEOUT_MS,
   DAEMON_WIRE_VERSION,
