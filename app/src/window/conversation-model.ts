@@ -444,23 +444,45 @@ export function reactionsOfferedIn(backend: string, selfChat: boolean): boolean 
   return !(backend === 'telegram' && selfChat);
 }
 
-/** How long Signal lets the person edit or delete for everyone a message they sent. */
-const SIGNAL_CHANGE_WINDOW_MS = 24 * 60 * 60 * 1000;
+/** What the person does to a message they sent, and what a protocol may close after a while. */
+export type MessageChange = 'edit' | 'delete';
+
+const MINUTE_MS = 60 * 1000;
+const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
 
 /**
- * Whether editing or deleting `message` is still open to the person. Signal closes both a day
- * after sending, except in the note to self; the time is the sender's, an unknown one is not
- * guessed at. Other protocols set no window the client can see; mail (Delta Chat) has none.
+ * How long after sending each protocol lets the person edit a message and delete it for
+ * everyone. Only a window the protocol's own help pages state is listed, with the source:
+ * - Signal: edit 24 h (support.signal.org/hc/articles/6255134251546), delete 24 h
+ *   (support.signal.org/hc/articles/360050426432).
+ * - WhatsApp: edit 15 min, delete for everyone 2 days (faq.whatsapp.com/26000068).
+ * A protocol that is not listed states none: Delta Chat says "there is no time limit"
+ * (delta.chat/en/help), Matrix replacements and redactions and XMPP corrections (XEP-0308) and
+ * retractions (XEP-0424) carry none in their specifications, Mastodon edits and deletes at any
+ * time. Telegram deletes in a private chat without limit; its edit window is set by the server
+ * and not stated on a page we can cite, so the server refuses an old edit and says so.
+ */
+const CHANGE_WINDOWS_MS: Readonly<Record<string, Readonly<Record<MessageChange, number>>>> = {
+  signal: { edit: DAY_MS, delete: DAY_MS },
+  whatsapp: { edit: 15 * MINUTE_MS, delete: 2 * DAY_MS },
+};
+
+/**
+ * Whether editing or deleting `message` is still open to the person. The time is the sender's,
+ * an unknown one is not guessed at; a note to self has no window.
  */
 export function changesOfferedFor(
   backend: string,
+  change: MessageChange,
   message: Pick<ShownMessage, 'sentAt'>,
   selfChat: boolean,
   now: number,
 ): boolean {
-  if (backend !== 'signal' || selfChat || !message.sentAt) return true;
+  const window = CHANGE_WINDOWS_MS[backend]?.[change];
+  if (window === undefined || selfChat || !message.sentAt) return true;
   const sent = Date.parse(message.sentAt);
-  return Number.isNaN(sent) || now - sent <= SIGNAL_CHANGE_WINDOW_MS;
+  return Number.isNaN(sent) || now - sent <= window;
 }
 
 /** What reacting to `message` would go through, or null when it cannot be reacted to (see `handleOf`). */
