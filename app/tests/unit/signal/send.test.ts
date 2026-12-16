@@ -595,6 +595,37 @@ export default async () => {
       });
     });
 
+    await it('edits and deletes a note to self as a transcript alone', async () => {
+      await withRig(GRANTED_SELF, async (rig) => {
+        const sender = await rig.backend.openSender(rig.accountId, {
+          account: rig.accountId,
+          addresses: [OWN_ACI],
+        });
+        const mine = { remoteId: `${OWN_ACI}:1700000000456`, fromSelf: true };
+        try {
+          await sender.edit?.({ to: OWN_ACI, target: mine, text: 'Fixed' });
+          const edited = rig.server.delivered;
+          expect(edited.length).toBe(2);
+          for (const copy of edited) {
+            // Nothing goes out as a message to oneself: it would come back as one from this device.
+            expect(copy.content.dataMessage ?? null).toBe(null);
+            expect(copy.content.editMessage ?? null).toBe(null);
+            const edit = copy.content.syncMessage?.sent?.editMessage;
+            expect(edit?.targetSentTimestamp).toBe(1700000000456);
+            expect(edit?.dataMessage?.body).toBe('Fixed');
+            expect(copy.content.syncMessage?.sent?.destinationServiceId).toBe(OWN_ACI);
+          }
+          await sender.delete?.({ to: OWN_ACI, target: mine });
+          for (const copy of rig.server.delivered.slice(2)) {
+            expect(copy.content.dataMessage ?? null).toBe(null);
+            expect(copy.content.syncMessage?.sent?.message?.deleteTarget).toBe(1700000000456);
+          }
+        } finally {
+          await sender.close();
+        }
+      });
+    });
+
     await it('corrects the device list on 409 and 410, and gives up on a server that never agrees', async () => {
       // 409: a device was linked since the last message, so curlew's session list is short one.
       await withRig(GRANTED, async (rig) => {

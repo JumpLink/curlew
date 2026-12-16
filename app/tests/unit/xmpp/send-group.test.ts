@@ -359,6 +359,14 @@ export default async function sendGroup(): Promise<void> {
       expect(room.sent.length).toBe(3);
     });
 
+    await it('retracts in a room by the stanza-id the room gave', async () => {
+      const room = roomLink(CLOSED_ROOM);
+      const session = sessionOf(room.link);
+      await session.retract(ROOM, 'my-id', 'room-stanza-7');
+      expect(room.sent[0].retraction).toBe('room-stanza-7');
+      expect(room.sent[0].group).toBe(true);
+    });
+
     await it('refuses an address the permit does not name, and one that is not bare', async () => {
       const room = roomLink(CLOSED_ROOM);
       const session = sessionOf(room.link);
