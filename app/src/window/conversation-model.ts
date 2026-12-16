@@ -160,6 +160,8 @@ const TRUST_RANK: Readonly<Record<string, number>> = {
   signal: 1,
   telegram: 2,
   whatsapp: 3,
+  // Plaintext on the air and billed per text: never the default while another protocol reaches the person.
+  sms: 4,
 };
 
 export function trustRank(backend: string): number {

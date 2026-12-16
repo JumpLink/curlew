@@ -13,6 +13,7 @@ disc in a colour near the protocol's own, tinted to the GNOME palette, with a si
 | `curlew-protocol-whatsapp` | `#26a269` | bubble with handset | drawn for Curlew | same as Curlew |
 | `curlew-protocol-matrix` | `#241f31` | `[m]` in green | drawn for Curlew | same as Curlew |
 | `curlew-protocol-xmpp` | `#e66100` | crossed strokes | drawn for Curlew | same as Curlew |
+| `curlew-protocol-sms` | `#5e5c64` | speech bubble | drawn for Curlew | same as Curlew |
 
 No third-party artwork is copied, so no external licence or attribution applies (CC0 sets such as
 simple-icons were considered; the glyphs were drawn fresh to share one frame). Delta Chat is mail

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-16 01:06+0100\n"
+"POT-Creation-Date: 2026-12-16 01:42+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -1995,112 +1995,109 @@ msgstr "Impressum"
 msgid "Answer within {time}."
 msgstr "Antwort innerhalb von {time}."
 
-#: app/src/window/account-add-model.ts:55
+#: app/src/window/account-add-model.ts:64
 msgid ""
 "Open protocols: anyone can run a server, and no single company controls them."
 msgstr ""
 "Offene Protokolle: Jeder kann einen Server betreiben, und keine einzelne "
 "Firma kontrolliert sie."
 
-#: app/src/window/account-add-model.ts:60
+#: app/src/window/account-add-model.ts:69
 msgid ""
-"Run by one company. They work in Curlew, but you depend on that company."
+"Run by a company or a phone carrier. They work in Curlew, but you depend on "
+"them."
 msgstr ""
-"Von einer einzelnen Firma betrieben. Sie funktionieren in Curlew, aber du "
-"hängst von dieser Firma ab."
+"Von einer Firma oder einem Netzbetreiber betrieben. Sie funktionieren in "
+"Curlew, aber du hängst von ihnen ab."
 
-#: app/src/window/account-add-model.ts:143
+#: app/src/window/account-add-model.ts:152
 msgid "Needs Mail to be switched on"
 msgstr "Dafür muss Mail eingeschaltet sein"
 
-#: app/src/window/account-add-model.ts:144
+#: app/src/window/account-add-model.ts:153
 msgid "Email chats with people on Delta Chat, ArcaneChat or DeltaTouch"
 msgstr "E-Mail-Chats mit Leuten auf Delta Chat, ArcaneChat oder DeltaTouch"
 
-#: app/src/window/account-add-model.ts:145 app/src/window/protocols-page.ts:51
+#: app/src/window/account-add-model.ts:154 app/src/window/protocols-page.ts:52
 #: app/src/window/welcome-model.ts:108
 msgid "{count} account"
 msgid_plural "{count} accounts"
 msgstr[0] "{count} Konto"
 msgstr[1] "{count} Konten"
 
-#: app/src/window/account-add.ts:134 app/src/window/account-add.ts:327
+#: app/src/window/account-add.ts:135 app/src/window/account-add.ts:328
 msgid "Connecting…"
 msgstr "Verbindung wird hergestellt …"
 
-#: app/src/window/account-add.ts:152 app/src/window/protocols-page.ts:83
+#: app/src/window/account-add.ts:153 app/src/window/protocols-page.ts:84
 msgid "{protocol} is not available on this device"
 msgstr "{protocol} ist auf diesem Gerät nicht verfügbar"
 
-#: app/src/window/account-add.ts:153 app/src/window/protocols-page.ts:84
+#: app/src/window/account-add.ts:154 app/src/window/protocols-page.ts:85
 msgid "This build of Curlew cannot run it on this kind of computer yet."
 msgstr ""
 "Diese Ausgabe von Curlew kann es auf dieser Art von Gerät noch nicht "
 "ausführen."
 
-#: app/src/window/account-add.ts:173 app/src/window/protocols-page.ts:61
+#: app/src/window/account-add.ts:174 app/src/window/protocols-page.ts:62
 msgid "Please read this first"
 msgstr "Bitte zuerst lesen"
 
-#: app/src/window/account-add.ts:179
+#: app/src/window/account-add.ts:180
 msgid "Accept and Continue"
 msgstr "Zustimmen und fortfahren"
 
-#: app/src/window/account-add.ts:223
+#: app/src/window/account-add.ts:224
 msgid "Continue"
 msgstr "Weiter"
 
-#: app/src/window/account-add.ts:269
+#: app/src/window/account-add.ts:270
 msgid "Open Link"
 msgstr "Link öffnen"
 
-#: app/src/window/account-add.ts:280
+#: app/src/window/account-add.ts:281
 msgid "No App Opened the Link"
 msgstr "Keine App hat den Link geöffnet"
 
-#: app/src/window/account-add.ts:286
+#: app/src/window/account-add.ts:287
 msgid "Copy Link"
 msgstr "Link kopieren"
 
-#: app/src/window/account-add.ts:289
+#: app/src/window/account-add.ts:290
 msgid "Link Copied"
 msgstr "Link kopiert"
 
-#: app/src/window/account-add.ts:303
+#: app/src/window/account-add.ts:304
 msgid "Adding account…"
 msgstr "Konto wird hinzugefügt …"
 
-#: app/src/window/account-add.ts:311 app/src/window/media-viewer.ts:103
+#: app/src/window/account-add.ts:312 app/src/window/media-viewer.ts:103
 msgid "Try Again"
 msgstr "Erneut versuchen"
 
-#: app/src/window/account-add.ts:315
+#: app/src/window/account-add.ts:316
 msgid "Could not add the account"
 msgstr "Konto konnte nicht hinzugefügt werden"
 
-#: app/src/window/account-add.ts:351 app/src/window/protocols-page.ts:49
+#: app/src/window/account-add.ts:352 app/src/window/protocols-page.ts:50
 msgid "Asks you to accept terms first"
 msgstr "Verlangt zuerst deine Zustimmung zu den Bedingungen"
 
-#: app/src/window/account-add.ts:369 app/src/window/protocols-page.ts:196
+#: app/src/window/account-add.ts:370 app/src/window/protocols-page.ts:197
 msgid "Free protocols"
 msgstr "Freie Protokolle"
 
-#: app/src/window/account-add.ts:373 app/src/window/protocols-page.ts:200
+#: app/src/window/account-add.ts:374 app/src/window/protocols-page.ts:201
 msgid "Closed networks"
 msgstr "Geschlossene Netzwerke"
 
-#: app/src/window/account-add.ts:374
+#: app/src/window/account-add.ts:375
 msgid ""
 "Signal, WhatsApp and Telegram link this computer as another device of your "
 "account."
 msgstr ""
 "Signal, WhatsApp und Telegram verknüpfen diesen Computer als weiteres Gerät "
 "deines Kontos."
-
-#: app/src/window/account-add.ts:383 app/src/window/protocols-page.ts:203
-msgid "Phone network"
-msgstr "Telefonnetz"
 
 #: app/src/window/account-add.ts:394
 msgid "Email chats; sign in with an address and a password"
@@ -2116,20 +2113,20 @@ msgstr "E-Mail"
 msgid "Sign in with an address and a password"
 msgstr "Mit Adresse und Passwort anmelden"
 
-#: app/src/window/account-add.ts:415
+#: app/src/window/account-add.ts:414
 msgid "GNOME Online Accounts"
 msgstr "GNOME-Online-Konten"
 
-#: app/src/window/account-add.ts:417
+#: app/src/window/account-add.ts:416
 msgid "Accounts you set up in GNOME Settings appear here by themselves"
 msgstr "Konten aus den GNOME-Einstellungen erscheinen hier von selbst"
 
-#: app/src/window/account-add.ts:418
+#: app/src/window/account-add.ts:417
 msgid "Use an account you already set up in GNOME Settings"
 msgstr ""
 "Ein Konto verwenden, das du in den GNOME-Einstellungen eingerichtet hast"
 
-#: app/src/window/account-add.ts:440 app/src/window/accounts-page.ts:167
+#: app/src/window/account-add.ts:439 app/src/window/accounts-page.ts:167
 #: app/src/window/accounts-page.ts:193 app/src/window/welcome.ts:165
 msgid "Add Account"
 msgstr "Konto hinzufügen"
@@ -2166,8 +2163,8 @@ msgstr "Dieses Konto pausieren?"
 #: app/src/window/agent-access-page.ts:233
 #: app/src/window/conversation-list.ts:744
 #: app/src/window/conversation-list.ts:937
-#: app/src/window/conversation-view.ts:1075 app/src/window/protocols-page.ts:69
-#: app/src/window/protocols-page.ts:145 app/src/window/transcribe-ui.ts:23
+#: app/src/window/conversation-view.ts:1075 app/src/window/protocols-page.ts:70
+#: app/src/window/protocols-page.ts:146 app/src/window/transcribe-ui.ts:23
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -2187,7 +2184,7 @@ msgstr ""
 "Nachrichten von diesem Konto werden zu E-Mail-Chats. Wer kein Delta Chat "
 "hat, sieht eine gewöhnliche E-Mail."
 
-#: app/src/window/account-detail.ts:152 app/src/window/protocols-page.ts:172
+#: app/src/window/account-detail.ts:152 app/src/window/protocols-page.ts:173
 #: app/src/window/welcome.ts:230
 msgid "Show ordinary email"
 msgstr "Gewöhnliche E-Mails anzeigen"
@@ -2359,7 +2356,7 @@ msgstr "GNOME-Einstellungen → Online-Konten öffnen"
 msgid "Could not load accounts"
 msgstr "Konten konnten nicht geladen werden"
 
-#: app/src/window/accounts-page.ts:124 app/src/window/protocols-page.ts:50
+#: app/src/window/accounts-page.ts:124 app/src/window/protocols-page.ts:51
 msgid "No accounts yet"
 msgstr "Noch keine Konten"
 
@@ -2398,7 +2395,7 @@ msgid "Start"
 msgstr "Starten"
 
 #: app/src/window/accounts-page.ts:199 app/src/window/conversation-list.ts:479
-#: app/src/window/protocols-page.ts:271 app/src/window/welcome-model.ts:102
+#: app/src/window/protocols-page.ts:276 app/src/window/welcome-model.ts:102
 #: app/src/window/welcome.ts:153
 msgid "Protocols"
 msgstr "Protokolle"
@@ -2715,8 +2712,8 @@ msgstr "Der Anhang konnte nicht abgerufen werden: {error}"
 
 #: app/src/window/attachment-view.ts:184 app/src/window/attachment-view.ts:193
 #: app/src/window/conversation-list-model.ts:531
-#: app/src/window/conversation-model.ts:338
-#: app/src/window/conversation-model.ts:343
+#: app/src/window/conversation-model.ts:340
+#: app/src/window/conversation-model.ts:345
 msgid "Attachment"
 msgstr "Anhang"
 
@@ -2733,7 +2730,7 @@ msgid "Sign in again to load this video"
 msgstr "Melde dich erneut an, um dieses Video zu laden"
 
 #: app/src/window/attachment-view.ts:624
-#: app/src/window/conversation-model.ts:346
+#: app/src/window/conversation-model.ts:348
 msgid "and {n} more attachment"
 msgid_plural "and {n} more attachments"
 msgstr[0] "und {n} weiterer Anhang"
@@ -2947,7 +2944,7 @@ msgstr "Nicht verschlüsselt"
 msgid "Members the app knows"
 msgstr "Mitglieder, die die App kennt"
 
-#: app/src/window/contact-page.ts:403 app/src/window/conversation-model.ts:380
+#: app/src/window/contact-page.ts:403 app/src/window/conversation-model.ts:382
 msgid "{count} person"
 msgid_plural "{count} people"
 msgstr[0] "{count} Person"
@@ -3259,38 +3256,38 @@ msgstr[1] "{count} mögliche Duplikate"
 msgid "Continuing via {protocol}"
 msgstr "Weiter über {protocol}"
 
-#: app/src/window/conversation-model.ts:278
+#: app/src/window/conversation-model.ts:280
 msgid "Unknown sender"
 msgstr "Unbekannter Absender"
 
-#: app/src/window/conversation-model.ts:329
+#: app/src/window/conversation-model.ts:331
 msgid "{kind}: {name}"
 msgstr "{kind}: {name}"
 
-#: app/src/window/conversation-model.ts:334
+#: app/src/window/conversation-model.ts:336
 msgid "Image"
 msgstr "Bild"
 
-#: app/src/window/conversation-model.ts:335
+#: app/src/window/conversation-model.ts:337
 msgid "Video"
 msgstr "Video"
 
-#: app/src/window/conversation-model.ts:336
+#: app/src/window/conversation-model.ts:338
 msgid "Audio"
 msgstr "Audio"
 
-#: app/src/window/conversation-model.ts:337
+#: app/src/window/conversation-model.ts:339
 msgid "File"
 msgstr "Datei"
 
-#: app/src/window/conversation-model.ts:378
+#: app/src/window/conversation-model.ts:380
 msgid "You and {count} other"
 msgid_plural "You and {count} others"
 msgstr[0] "Du und {count} weitere Person"
 msgstr[1] "Du und {count} weitere Personen"
 
-#: app/src/window/conversation-model.ts:379
-#: app/src/window/conversation-model.ts:392
+#: app/src/window/conversation-model.ts:381
+#: app/src/window/conversation-model.ts:394
 #: app/src/window/conversation-view.ts:1059
 msgid "You"
 msgstr "Du"
@@ -3814,30 +3811,30 @@ msgstr "KI"
 msgid "Preferences"
 msgstr "Einstellungen"
 
-#: app/src/window/protocols-page.ts:70
+#: app/src/window/protocols-page.ts:71
 msgid "Accept and Turn On"
 msgstr "Zustimmen und einschalten"
 
-#: app/src/window/protocols-page.ts:86 app/src/window/window.ts:491
+#: app/src/window/protocols-page.ts:87 app/src/window/window.ts:491
 msgid "Close"
 msgstr "Schließen"
 
-#: app/src/window/protocols-page.ts:131
+#: app/src/window/protocols-page.ts:132
 msgid "No mail account yet. Add one first."
 msgstr "Noch kein Mail-Konto. Füge zuerst eines hinzu."
 
-#: app/src/window/protocols-page.ts:135
+#: app/src/window/protocols-page.ts:136
 msgid "Use Delta Chat for which accounts?"
 msgstr "Delta Chat für welche Konten nutzen?"
 
-#: app/src/window/protocols-page.ts:136
+#: app/src/window/protocols-page.ts:137
 msgid ""
 "Only these accounts send email chats. The others keep sending ordinary mail."
 msgstr ""
 "Nur diese Konten senden E-Mail-Chats. Die anderen senden weiter gewöhnliche "
 "E-Mail."
 
-#: app/src/window/protocols-page.ts:146
+#: app/src/window/protocols-page.ts:147
 msgid "Turn On"
 msgstr "Einschalten"
 
@@ -4941,11 +4938,15 @@ msgstr ""
 "der Dateiserver hat keinen Ort zum Hochladen genannt — es wurde nichts "
 "gesendet"
 
-#: packages/sms/src/backend.ts:59
+#: packages/sms/src/backend.ts:42
+msgid "No modem with text messaging found on this device"
+msgstr "Auf diesem Gerät gibt es kein Modem für Textnachrichten"
+
+#: packages/sms/src/backend.ts:74
 msgid "there is no such SMS account"
 msgstr "Es gibt kein solches SMS-Konto"
 
-#: packages/sms/src/backend.ts:62
+#: packages/sms/src/backend.ts:77
 msgid "no modem found — is ModemManager running and a SIM inserted?"
 msgstr "Kein Modem gefunden — läuft ModemManager und steckt eine SIM-Karte?"
 
@@ -5774,6 +5775,9 @@ msgid ""
 msgstr ""
 "{count} Geräte von {jid} tragen diesen Fingerabdruck, er benennt also keines "
 "— nichts wurde geändert"
+
+#~ msgid "Phone network"
+#~ msgstr "Telefonnetz"
 
 #~ msgid "Chats"
 #~ msgstr "Chats"
