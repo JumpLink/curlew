@@ -5,6 +5,8 @@ import type { BackendStatus } from '../../../src/core/backends/registry.ts';
 import {
   addableProtocols,
   groupByFreedom,
+  hasLogin,
+  probedWhenListed,
   isFreeProtocol,
   mailProtocol,
   needsTerms,
@@ -107,15 +109,21 @@ export default async () => {
       expect(closed.map((p) => p.backend)).toStrictEqual(['signal']);
     });
 
-    await it('lists SMS on its own, not among the closed networks', async () => {
-      const { closed, phone } = groupByFreedom(addableProtocols([status('sms'), status('signal')]));
-      expect(closed.map((p) => p.backend)).toStrictEqual(['signal']);
-      expect(phone.map((p) => p.backend)).toStrictEqual(['sms']);
+    await it('lists SMS with the closed networks, after the chat apps', async () => {
+      const { closed } = groupByFreedom(addableProtocols([status('sms'), status('signal')]));
+      expect(closed.map((p) => p.backend)).toStrictEqual(['signal', 'sms']);
     });
 
     await it('puts an unknown backend with the closed networks, after the known ones', async () => {
       const { closed } = groupByFreedom(addableProtocols([status('zulip'), status('telegram')]));
       expect(closed.map((p) => p.backend)).toStrictEqual(['telegram', 'zulip']);
+    });
+
+    await it('gives the SMS modem no login row and probes it when listed', async () => {
+      expect(hasLogin('sms')).toBe(false);
+      expect(hasLogin('signal')).toBe(true);
+      expect(probedWhenListed('sms')).toBe(true);
+      expect(probedWhenListed('matrix')).toBe(false);
     });
   });
 };

@@ -28,6 +28,21 @@ const openSystemModem: ModemOpener = async () => {
   return openModemManager();
 };
 
+/**
+ * Whether this machine has a modem that can do messaging, for the Protocols page: SMS is offered when
+ * one is there and greyed out with this reason when not. Rejects with the reason.
+ */
+export async function modemReady(open: ModemOpener = openSystemModem): Promise<void> {
+  let port: ModemPort | null = null;
+  try {
+    port = await open();
+  } catch {
+    port = null;
+  }
+  if (port === null) throw new Error(_('No modem with text messaging found on this device'));
+  await port.close();
+}
+
 export class SmsBackend implements DeliveryBackend, SendBackend {
   readonly manifest = SMS_MANIFEST;
   readonly kind = 'delivery' as const;

@@ -6,6 +6,7 @@ import {
   classify,
   dialingCodeOfOperator,
   isShortCode,
+  modemReady,
   type ModemPort,
   type ModemSms,
   parseTimestamp,
@@ -314,6 +315,21 @@ export default async () => {
           0,
       ).toBe(true);
       expect(modem.sent.length).toBe(0);
+    });
+
+    await it('is ready only when a modem opens, and says why not otherwise', async () => {
+      let closed = false;
+      const port = { close: async () => void (closed = true) } as unknown as ModemPort;
+      await modemReady(async () => port);
+      expect(closed).toBe(true);
+      let reason = '';
+      await modemReady(async () => null).catch((err: Error) => void (reason = err.message));
+      expect(reason.length > 0).toBe(true);
+      reason = '';
+      await modemReady(async () => {
+        throw new Error('no bus');
+      }).catch((err: Error) => void (reason = err.message));
+      expect(reason.length > 0).toBe(true);
     });
   });
 };

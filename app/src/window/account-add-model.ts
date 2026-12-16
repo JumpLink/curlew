@@ -26,7 +26,7 @@ export interface AddableProtocol {
 }
 
 /** Free protocols first, then the closed networks; a backend not listed sorts last. */
-const ORDER = ['matrix', 'xmpp', 'signal', 'whatsapp', 'telegram'];
+const ORDER = ['matrix', 'xmpp', 'signal', 'whatsapp', 'telegram', 'sms'];
 
 /** Backends on an open protocol: Delta Chat is derived from mail (ADR 0001 §5) and listed with them. */
 const FREE = new Set(['matrix', 'xmpp', DELTA_CHAT]);
@@ -35,19 +35,28 @@ export function isFreeProtocol(backend: string): boolean {
   return FREE.has(backend);
 }
 
-/** SMS runs on the phone network: no open server to pick, but no single company's chat app either. */
-const PHONE = new Set(['sms']);
-
-/** Split into the free protocols, the closed networks and the phone network (SMS), each keeping its order; mail is none of them. */
+/** Split into the free protocols and the closed networks, each keeping its order; mail is neither. */
 export function groupByFreedom<T extends { backend: string }>(
   protocols: readonly T[],
-): { free: T[]; closed: T[]; phone: T[] } {
+): { free: T[]; closed: T[] } {
   const chats = protocols.filter((p) => p.backend !== 'mail');
   return {
     free: chats.filter((p) => isFreeProtocol(p.backend)),
-    closed: chats.filter((p) => !isFreeProtocol(p.backend) && !PHONE.has(p.backend)),
-    phone: chats.filter((p) => PHONE.has(p.backend)),
+    closed: chats.filter((p) => !isFreeProtocol(p.backend)),
   };
+}
+
+/**
+ * Backends whose account is not made by a login but found on the machine (the SMS modem): they are
+ * switched on in the Protocols page and have no row in the Add Account page.
+ */
+export function hasLogin(backend: string): boolean {
+  return backend !== 'sms';
+}
+
+/** Backends whose availability is checked when the list is shown, so an unavailable one is greyed out. */
+export function probedWhenListed(backend: string): boolean {
+  return backend === 'sms';
 }
 
 /** What "free" means, as the one sentence shown above the free group. */
@@ -57,7 +66,7 @@ export function freeProtocolsText(): string {
 
 /** The heading of the closed group, with what that means. */
 export function closedNetworksText(): string {
-  return _('Run by one company. They work in Curlew, but you depend on that company.');
+  return _('Run by a company or a phone carrier. They work in Curlew, but you depend on them.');
 }
 
 function orderOf(backend: string): number {
