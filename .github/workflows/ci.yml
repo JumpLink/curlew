@@ -926,11 +926,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - image: debian:testing
+          - image: public.ecr.aws/docker/library/debian:testing
             install: apt-get update -qq && apt-get install -y ./curlew_*.deb
-          - image: ubuntu:26.04
+          - image: public.ecr.aws/docker/library/ubuntu:26.04
             install: apt-get update -qq && apt-get install -y ./curlew_*.deb
-          - image: fedora:latest
+          - image: registry.fedoraproject.org/fedora:latest
             install: dnf install -y ./curlew-*.rpm
     runs-on: ubuntu-latest
     # The packages need gjs >= 1.86 (GNOME 49), so the oldest images that can install them are
@@ -977,11 +977,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - image: debian:testing
+          - image: public.ecr.aws/docker/library/debian:testing
             install: apt-get update -qq && apt-get install -y ./curlew_*.deb
-          - image: ubuntu:26.04
+          - image: public.ecr.aws/docker/library/ubuntu:26.04
             install: apt-get update -qq && apt-get install -y ./curlew_*.deb
-          - image: fedora:latest
+          - image: registry.fedoraproject.org/fedora:latest
             install: dnf install -y ./curlew-*.rpm
     runs-on: ubuntu-24.04-arm
     # The packages need gjs >= 1.86 (GNOME 49), so the oldest images that can install them are
