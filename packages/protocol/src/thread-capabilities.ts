@@ -41,6 +41,12 @@ export const THREAD_FEATURES: readonly ThreadFeature[] = [
 /** Features that address one existing message in its own network: never redirected. */
 export const PINNED_FEATURES: readonly ThreadFeature[] = ['reactions', 'edits', 'deletes', 'readReceipts'];
 
+/**
+ * Features that create something new (ADR 0028): they belong to the person, so one capable network of
+ * the person is enough. A reply is not among them: it links to one message in its own network.
+ */
+export const NEW_CONTENT_FEATURES: readonly ThreadFeature[] = ['attachments', 'voiceNotes'];
+
 /** What is known about a thread; every field beyond `backend` is optional and only narrows. */
 export interface ThreadFacts {
   backend: string;
@@ -144,6 +150,23 @@ export function threadCapabilitiesOf(
   const narrowed = narrowing(facts, upper);
   const result = { ...upper };
   for (const feature of THREAD_FEATURES) result[feature] = upper[feature] && narrowed[feature];
+  return result;
+}
+
+/**
+ * What the PERSON can do (ADR 0028): the open thread's own capabilities, with each new-content
+ * feature switched on when any reachable thread of the person has it. The caller passes only the
+ * reachable threads (a known target, not pinned away), so an unknown peer offers nothing. Features
+ * that address an existing message keep the thread's own answer and are never borrowed.
+ */
+export function personCapabilitiesOf(
+  current: ThreadCapabilities,
+  reachable: readonly ThreadCapabilities[],
+): ThreadCapabilities {
+  const result = { ...current };
+  for (const feature of NEW_CONTENT_FEATURES) {
+    result[feature] = current[feature] || reachable.some((thread) => thread[feature]);
+  }
   return result;
 }
 

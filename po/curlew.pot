@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-15 22:50+0100\n"
+"POT-Creation-Date: 2026-12-15 23:41+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,7 +20,7 @@ msgstr ""
 
 #: app-android/app/window.ts:18 app/src/window/about.ts:38
 #: app/src/window/appearance-rows.ts:126
-#: app/src/window/conversation-view.ts:287 app/src/window/window.ts:124
+#: app/src/window/conversation-view.ts:288 app/src/window/window.ts:124
 #: app/src/window/window.ts:297
 msgid "Curlew"
 msgstr ""
@@ -1871,7 +1871,7 @@ msgstr ""
 #: app/src/window/agent-access-page.ts:233
 #: app/src/window/conversation-list.ts:744
 #: app/src/window/conversation-list.ts:937
-#: app/src/window/conversation-view.ts:1034 app/src/window/protocols-page.ts:69
+#: app/src/window/conversation-view.ts:1075 app/src/window/protocols-page.ts:69
 #: app/src/window/protocols-page.ts:145 app/src/window/transcribe-ui.ts:23
 msgid "Cancel"
 msgstr ""
@@ -2385,8 +2385,8 @@ msgstr ""
 
 #: app/src/window/attachment-view.ts:184 app/src/window/attachment-view.ts:193
 #: app/src/window/conversation-list-model.ts:530
-#: app/src/window/conversation-model.ts:324
-#: app/src/window/conversation-model.ts:329
+#: app/src/window/conversation-model.ts:338
+#: app/src/window/conversation-model.ts:343
 msgid "Attachment"
 msgstr ""
 
@@ -2403,7 +2403,7 @@ msgid "Sign in again to load this video"
 msgstr ""
 
 #: app/src/window/attachment-view.ts:624
-#: app/src/window/conversation-model.ts:332
+#: app/src/window/conversation-model.ts:346
 msgid "and {n} more attachment"
 msgid_plural "and {n} more attachments"
 msgstr[0] ""
@@ -2615,7 +2615,7 @@ msgstr ""
 msgid "Members the app knows"
 msgstr ""
 
-#: app/src/window/contact-page.ts:403 app/src/window/conversation-model.ts:366
+#: app/src/window/contact-page.ts:403 app/src/window/conversation-model.ts:380
 msgid "{count} person"
 msgid_plural "{count} people"
 msgstr[0] ""
@@ -2884,8 +2884,8 @@ msgid "Unfavourite"
 msgstr ""
 
 #: app/src/window/conversation-list.ts:813
-#: app/src/window/conversation-view.ts:1478
-#: app/src/window/conversation-view.ts:1479
+#: app/src/window/conversation-view.ts:1519
+#: app/src/window/conversation-view.ts:1520
 msgid "Read"
 msgstr ""
 
@@ -2915,215 +2915,219 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: app/src/window/conversation-model.ts:144
-#: app/src/window/conversation-view.ts:1843
+#: app/src/window/conversation-view.ts:1884
 msgid "Continuing via {protocol}"
 msgstr ""
 
-#: app/src/window/conversation-model.ts:264
+#: app/src/window/conversation-model.ts:278
 msgid "Unknown sender"
 msgstr ""
 
-#: app/src/window/conversation-model.ts:315
+#: app/src/window/conversation-model.ts:329
 msgid "{kind}: {name}"
 msgstr ""
 
-#: app/src/window/conversation-model.ts:320
+#: app/src/window/conversation-model.ts:334
 msgid "Image"
 msgstr ""
 
-#: app/src/window/conversation-model.ts:321
+#: app/src/window/conversation-model.ts:335
 msgid "Video"
 msgstr ""
 
-#: app/src/window/conversation-model.ts:322
+#: app/src/window/conversation-model.ts:336
 msgid "Audio"
 msgstr ""
 
-#: app/src/window/conversation-model.ts:323
+#: app/src/window/conversation-model.ts:337
 msgid "File"
 msgstr ""
 
-#: app/src/window/conversation-model.ts:364
+#: app/src/window/conversation-model.ts:378
 msgid "You and {count} other"
 msgid_plural "You and {count} others"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/src/window/conversation-model.ts:365
-#: app/src/window/conversation-model.ts:378
-#: app/src/window/conversation-view.ts:1018
+#: app/src/window/conversation-model.ts:379
+#: app/src/window/conversation-model.ts:392
+#: app/src/window/conversation-view.ts:1059
 msgid "You"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:293
+#: app/src/window/conversation-view.ts:294
 msgid "Choose how to reach this person"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:306
-#: app/src/window/conversation-view.ts:2106
+#: app/src/window/conversation-view.ts:307
+#: app/src/window/conversation-view.ts:2147
 msgid "Contact details"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:325
+#: app/src/window/conversation-view.ts:326
 msgid "No messages yet"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:336
 #: app/src/window/conversation-view.ts:337
-#: app/src/window/conversation-view.ts:694
+#: app/src/window/conversation-view.ts:338
+#: app/src/window/conversation-view.ts:714
 msgid "Write a message"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:351
+#: app/src/window/conversation-view.ts:352
 msgid "Send message"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:367
+#: app/src/window/conversation-view.ts:368
 msgid "Cancel reply"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:380
+#: app/src/window/conversation-view.ts:381
 msgid "Cancel editing"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:393
+#: app/src/window/conversation-view.ts:394
 msgid "Got It"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:468
-#: app/src/window/conversation-view.ts:472
+#: app/src/window/conversation-view.ts:474
+#: app/src/window/conversation-view.ts:478
 msgid "Next match"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:475
-#: app/src/window/conversation-view.ts:479
+#: app/src/window/conversation-view.ts:481
+#: app/src/window/conversation-view.ts:485
 msgid "Previous match"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:482
-#: app/src/window/conversation-view.ts:486
+#: app/src/window/conversation-view.ts:488
+#: app/src/window/conversation-view.ts:492
 msgid "Stop stepping through matches"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:494
+#: app/src/window/conversation-view.ts:500
 msgid "Conversation"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:660
+#: app/src/window/conversation-view.ts:679
 msgid "{protocol} cannot send files; the attached files were removed"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:712
+#: app/src/window/conversation-view.ts:733
 msgid "Send via {protocol}"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:817
+#: app/src/window/conversation-view.ts:748
+msgid "Sending via {protocol}: {other} cannot send this"
+msgstr ""
+
+#: app/src/window/conversation-view.ts:856
 msgid "Show the quoted message"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:824
-#: app/src/window/conversation-view.ts:964
+#: app/src/window/conversation-view.ts:863
+#: app/src/window/conversation-view.ts:1004
 msgid "Reply to {author}: {excerpt}"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:839
+#: app/src/window/conversation-view.ts:878
 msgid "The quoted message is no longer in the history"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:903
+#: app/src/window/conversation-view.ts:942
 msgid "{current} of {total}"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:989
+#: app/src/window/conversation-view.ts:1029
 msgid "Reaction not sent: {error}"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:1017
+#: app/src/window/conversation-view.ts:1058
 msgid "Edit message"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:1021
+#: app/src/window/conversation-view.ts:1062
 msgid "Editing your message: {excerpt}"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:1029
+#: app/src/window/conversation-view.ts:1070
 msgid "Delete message?"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:1030
+#: app/src/window/conversation-view.ts:1071
 msgid "This will remove the message for everyone in the chat."
 msgstr ""
 
-#: app/src/window/conversation-view.ts:1035
+#: app/src/window/conversation-view.ts:1076
 msgid "Delete for everyone"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:1052
+#: app/src/window/conversation-view.ts:1093
 msgid "Message not deleted: {error}"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:1151
+#: app/src/window/conversation-view.ts:1192
 msgid "Reply"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:1152
+#: app/src/window/conversation-view.ts:1193
 msgid "Edit"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:1153
+#: app/src/window/conversation-view.ts:1194
 msgid "Copy"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:1154
+#: app/src/window/conversation-view.ts:1195
 msgid "Delete"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:1155
+#: app/src/window/conversation-view.ts:1196
 msgid "Retry"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:1157
+#: app/src/window/conversation-view.ts:1198
 msgid "Discard"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:1158
+#: app/src/window/conversation-view.ts:1199
 msgid "Transcribe"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:1397
+#: app/src/window/conversation-view.ts:1438
 msgid "Forwarded from {sender}"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:1398
+#: app/src/window/conversation-view.ts:1439
 msgid "Forwarded"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:1412
+#: app/src/window/conversation-view.ts:1453
 msgid "Encrypted message: it cannot be shown here"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:1413
+#: app/src/window/conversation-view.ts:1454
 msgid "No text body"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:1468
-#: app/src/window/conversation-view.ts:1634
+#: app/src/window/conversation-view.ts:1509
+#: app/src/window/conversation-view.ts:1675
 msgid "edited"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:1732
+#: app/src/window/conversation-view.ts:1773
 msgid "Could not load older messages: {error}"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:1890
+#: app/src/window/conversation-view.ts:1931
 msgid "Message not sent: {error}"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:1961
+#: app/src/window/conversation-view.ts:2002
 msgid "Message not edited: {error}"
 msgstr ""
 
-#: app/src/window/conversation-view.ts:2106
+#: app/src/window/conversation-view.ts:2147
 msgid "Group details"
 msgstr ""
 

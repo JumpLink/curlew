@@ -17,6 +17,7 @@ import {
   composeMailReply,
   cursorOf,
   dayStarts,
+  carrierForFeature,
   defaultProtocolChoice,
   trustRank,
   deleteHandleOf,
@@ -240,6 +241,25 @@ export default async () => {
       expect(defaultProtocolChoice([m('a', 'xmpp', 'xmpp-2')], choices)).toBe(choices[1]);
       expect(defaultProtocolChoice([m('a', 'signal', 'signal-1')], choices)).toBe(choices[0]);
       expect(defaultProtocolChoice([m('a', 'mail')], choices)).toBe(choices[1]);
+    });
+
+    await it('carries a new-content feature on the selected carrier, else the most trusted capable one', async () => {
+      const choice = (backend: string) => ({
+        backend,
+        accountId: `${backend}-1`,
+        target: 't',
+        label: backend,
+        icon: '',
+      });
+      const signal = choice('signal');
+      const mail = choice('mail');
+      const whatsapp = choice('whatsapp');
+      const onlyMail = (backend: string) => backend === 'mail';
+      expect(carrierForFeature(mail, [signal, mail], onlyMail)).toBe(mail);
+      expect(carrierForFeature(signal, [signal, whatsapp, mail], onlyMail)).toBe(mail);
+      expect(carrierForFeature(signal, [signal, whatsapp], (b) => b !== 'signal')).toBe(whatsapp);
+      expect(carrierForFeature(signal, [signal, whatsapp], () => false)).toBeNull();
+      expect(carrierForFeature(null, [signal], () => true)).toBe(signal);
     });
 
     await it('starts a first contact on the most trusted protocol', async () => {
