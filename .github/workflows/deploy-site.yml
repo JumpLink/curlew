@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     # `gjsify site` runs on gjs, which ubuntu-latest lacks; same container as ci.yml.
     container:
-      image: fedora:44
+      image: registry.fedoraproject.org/fedora:44
     steps:
       # The AVIF and WebP loaders are what the site build needs to read and resize screenshots;
       # librsvg renders the icon.
