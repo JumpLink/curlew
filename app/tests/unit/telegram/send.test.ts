@@ -263,6 +263,51 @@ export default async () => {
       });
     });
 
+    await it('edits and deletes in a group (negative id) and in Saved Messages (own id)', async () => {
+      const group = '-1001234567';
+      await withRig(
+        {
+          grants: [
+            { capability: 'telegram.send', target: `${ACCOUNT}/${group}` },
+            { capability: 'telegram.send', target: `${ACCOUNT}/99385315` },
+          ],
+        },
+        async (rig) => {
+          const sender = await rig.backend.openSender(ACCOUNT, {
+            account: ACCOUNT,
+            addresses: [group, '99385315'],
+          });
+          await sender.edit!({
+            to: group,
+            target: { remoteId: `${group}/12`, fromSelf: true },
+            text: 'Fixed',
+          });
+          await sender.delete!({ to: group, target: { remoteId: `${group}/12`, fromSelf: true } });
+          await sender.edit!({
+            to: '99385315',
+            target: { remoteId: '99385315/3', fromSelf: true },
+            text: 'Note',
+          });
+          await sender.delete!({ to: '99385315', target: { remoteId: '99385315/3', fromSelf: true } });
+          const client = rig.fake.clients[0];
+          expect(client.edited).toStrictEqual([
+            { chatId: -1001234567, messageId: 12, text: 'Fixed' },
+            { chatId: 99385315, messageId: 3, text: 'Note' },
+          ]);
+          expect(client.deleted).toStrictEqual([
+            { chatId: -1001234567, messageId: 12 },
+            { chatId: 99385315, messageId: 3 },
+          ]);
+          expect(
+            await refused(
+              sender.delete!({ to: group, target: { remoteId: `${group}/13`, fromSelf: false } }),
+            ),
+          ).toBe(true);
+          await sender.close();
+        },
+      );
+    });
+
     await it('reacts to a message of the chat, without the variation selector, and takes it back', async () => {
       await withRig(granted, async (rig) => {
         const sender = await rig.backend.openSender(ACCOUNT, { account: ACCOUNT, addresses: ['1001'] });

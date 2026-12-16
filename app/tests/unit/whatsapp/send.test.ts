@@ -415,6 +415,48 @@ export default async () => {
       });
     });
 
+    await it('edits and deletes in a granted group and in the note to self, by the same key', async () => {
+      await withRig(
+        { grants: [grant('whatsapp.send', GROUP), grant('whatsapp.send', OWN_LID)] },
+        async (rig) => {
+          for (const chat of [GROUP, OWN_LID]) {
+            const sender = await rig.backend.openSender(rig.accountId, {
+              account: rig.accountId,
+              addresses: [chat],
+            });
+            try {
+              const mine = { remoteId: `WAMSG-${chat}`, fromSelf: true };
+              await sender.edit?.({ to: chat, target: mine, text: 'Fixed' });
+              await sender.delete?.({ to: chat, target: mine });
+              // A group message of someone else is never taken back by us.
+              expect(
+                (
+                  await reasonOf(
+                    sender.delete?.({
+                      to: chat,
+                      target: { remoteId: 'x', fromSelf: false },
+                    }) as Promise<unknown>,
+                  )
+                ).length > 0,
+              ).toBe(true);
+            } finally {
+              await sender.close();
+            }
+          }
+          const edited = rig.senders.flatMap((s) => s.edited);
+          const deleted = rig.senders.flatMap((s) => s.deleted);
+          expect(edited).toStrictEqual([
+            { jid: GROUP, id: `WAMSG-${GROUP}`, text: 'Fixed' },
+            { jid: OWN_LID, id: `WAMSG-${OWN_LID}`, text: 'Fixed' },
+          ]);
+          expect(deleted).toStrictEqual([
+            { jid: GROUP, id: `WAMSG-${GROUP}` },
+            { jid: OWN_LID, id: `WAMSG-${OWN_LID}` },
+          ]);
+        },
+      );
+    });
+
     await it('mutes a granted chat with an end or without, unmutes it, and gates the rest', async () => {
       await withRig(GRANTED, async (rig) => {
         const sender = await rig.backend.openSender(rig.accountId, {

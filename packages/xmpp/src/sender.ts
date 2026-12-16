@@ -146,7 +146,7 @@ export class XmppSender implements MessageSender {
   }
 
   async delete(deletion: SendingDeletion): Promise<void> {
-    await this.session.retract(deletion.to, this.ownId(deletion.target));
+    await this.session.retract(deletion.to, this.ownId(deletion.target), deletion.target.remoteId);
   }
 
   /** The archive id of the newest message read: what XEP-0490 names, not the sender's own id. */

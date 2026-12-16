@@ -253,11 +253,16 @@ export class GrantedXmppSession {
     }
   }
 
-  /** Takes one of the person's own messages back for everyone (XEP-0424); not in an encrypted chat. */
-  async retract(to: string, targetId: string): Promise<void> {
+  /**
+   * Takes one of the person's own messages back for everyone (XEP-0424); not in an encrypted chat.
+   * A room names the message by the stanza-id IT gave it (`roomStanzaId`, the archive id): that is
+   * the id the spec asks for in a groupchat, and the one other clients look a retraction up by.
+   */
+  async retract(to: string, targetId: string, roomStanzaId?: string): Promise<void> {
     const { jid: chatJid, room } = await this.target(to);
     if (await this.encrypts(chatJid, room)) throw new Error(MESSAGES.changeNotEncrypted);
-    await this.link.sendRetraction(chatJid, this.newId(), targetId, room !== null);
+    const id = room !== null && roomStanzaId ? roomStanzaId : targetId;
+    await this.link.sendRetraction(chatJid, this.newId(), id, room !== null);
   }
 
   /**
