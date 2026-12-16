@@ -35,14 +35,18 @@ export function isFreeProtocol(backend: string): boolean {
   return FREE.has(backend);
 }
 
-/** Split into the free protocols and the closed networks, each keeping its order; mail is neither. */
+/** SMS runs on the phone network: no open server to pick, but no single company's chat app either. */
+const PHONE = new Set(['sms']);
+
+/** Split into the free protocols, the closed networks and the phone network (SMS), each keeping its order; mail is none of them. */
 export function groupByFreedom<T extends { backend: string }>(
   protocols: readonly T[],
-): { free: T[]; closed: T[] } {
+): { free: T[]; closed: T[]; phone: T[] } {
   const chats = protocols.filter((p) => p.backend !== 'mail');
   return {
     free: chats.filter((p) => isFreeProtocol(p.backend)),
-    closed: chats.filter((p) => !isFreeProtocol(p.backend)),
+    closed: chats.filter((p) => !isFreeProtocol(p.backend) && !PHONE.has(p.backend)),
+    phone: chats.filter((p) => PHONE.has(p.backend)),
   };
 }
 

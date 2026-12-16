@@ -190,7 +190,7 @@ function plainMailSwitch(deps: ProtocolsPageDeps): Adw.SwitchRow {
 
 export function pushProtocolsPage(deps: ProtocolsPageDeps): void {
   const protocols = switchableProtocols(backendsList(deps.path).backends);
-  const { free, closed } = groupByFreedom(protocols);
+  const { free, closed, phone } = groupByFreedom(protocols);
   const mailEntry = protocols.find((p) => p.backend === 'mail');
   const freeGroup = new Adw.PreferencesGroup({
     title: _('Free protocols'),
@@ -200,6 +200,7 @@ export function pushProtocolsPage(deps: ProtocolsPageDeps): void {
     title: _('Closed networks'),
     description: closedNetworksText(),
   });
+  const phoneGroup = new Adw.PreferencesGroup({ title: _('Phone network') });
   const mailGroup = new Adw.PreferencesGroup({
     title: _('Mail'),
     description: _('Accounts and messages stay when a protocol is switched off.'),
@@ -253,6 +254,7 @@ export function pushProtocolsPage(deps: ProtocolsPageDeps): void {
   for (const protocol of free) freeGroup.add(switchRow(protocol));
   freeGroup.add(deltaChatSwitch(deps));
   for (const protocol of closed) closedGroup.add(switchRow(protocol));
+  for (const protocol of phone) phoneGroup.add(switchRow(protocol));
   if (mailEntry) mailGroup.add(switchRow(mailEntry));
 
   mailGroup.add(plainMailSwitch(deps));
@@ -260,6 +262,8 @@ export function pushProtocolsPage(deps: ProtocolsPageDeps): void {
   const content = new Adw.PreferencesPage();
   content.add(freeGroup);
   content.add(closedGroup);
+  phoneGroup.set_visible(phone.length > 0);
+  content.add(phoneGroup);
   content.add(mailGroup);
   const toolbar = new Adw.ToolbarView();
   toolbar.add_top_bar(new Adw.HeaderBar());

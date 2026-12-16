@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-15 23:41+0100\n"
+"POT-Creation-Date: 2026-12-16 01:06+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -1995,29 +1995,29 @@ msgstr "Impressum"
 msgid "Answer within {time}."
 msgstr "Antwort innerhalb von {time}."
 
-#: app/src/window/account-add-model.ts:51
+#: app/src/window/account-add-model.ts:55
 msgid ""
 "Open protocols: anyone can run a server, and no single company controls them."
 msgstr ""
 "Offene Protokolle: Jeder kann einen Server betreiben, und keine einzelne "
 "Firma kontrolliert sie."
 
-#: app/src/window/account-add-model.ts:56
+#: app/src/window/account-add-model.ts:60
 msgid ""
 "Run by one company. They work in Curlew, but you depend on that company."
 msgstr ""
 "Von einer einzelnen Firma betrieben. Sie funktionieren in Curlew, aber du "
 "hängst von dieser Firma ab."
 
-#: app/src/window/account-add-model.ts:139
+#: app/src/window/account-add-model.ts:143
 msgid "Needs Mail to be switched on"
 msgstr "Dafür muss Mail eingeschaltet sein"
 
-#: app/src/window/account-add-model.ts:140
+#: app/src/window/account-add-model.ts:144
 msgid "Email chats with people on Delta Chat, ArcaneChat or DeltaTouch"
 msgstr "E-Mail-Chats mit Leuten auf Delta Chat, ArcaneChat oder DeltaTouch"
 
-#: app/src/window/account-add-model.ts:141 app/src/window/protocols-page.ts:51
+#: app/src/window/account-add-model.ts:145 app/src/window/protocols-page.ts:51
 #: app/src/window/welcome-model.ts:108
 msgid "{count} account"
 msgid_plural "{count} accounts"
@@ -2098,34 +2098,38 @@ msgstr ""
 "Signal, WhatsApp und Telegram verknüpfen diesen Computer als weiteres Gerät "
 "deines Kontos."
 
-#: app/src/window/account-add.ts:392
+#: app/src/window/account-add.ts:383 app/src/window/protocols-page.ts:203
+msgid "Phone network"
+msgstr "Telefonnetz"
+
+#: app/src/window/account-add.ts:394
 msgid "Email chats; sign in with an address and a password"
 msgstr "E-Mail-Chats; mit Adresse und Passwort anmelden"
 
-#: app/src/window/account-add.ts:396 app/src/window/accounts-model.ts:132
+#: app/src/window/account-add.ts:398 app/src/window/accounts-model.ts:132
 #: app/src/window/conversation-list-model.ts:149
-#: app/src/window/protocols-page.ts:204
+#: app/src/window/protocols-page.ts:205
 msgid "Mail"
 msgstr "E-Mail"
 
-#: app/src/window/account-add.ts:399
+#: app/src/window/account-add.ts:401
 msgid "Sign in with an address and a password"
 msgstr "Mit Adresse und Passwort anmelden"
 
-#: app/src/window/account-add.ts:412
+#: app/src/window/account-add.ts:415
 msgid "GNOME Online Accounts"
 msgstr "GNOME-Online-Konten"
 
-#: app/src/window/account-add.ts:414
+#: app/src/window/account-add.ts:417
 msgid "Accounts you set up in GNOME Settings appear here by themselves"
 msgstr "Konten aus den GNOME-Einstellungen erscheinen hier von selbst"
 
-#: app/src/window/account-add.ts:415
+#: app/src/window/account-add.ts:418
 msgid "Use an account you already set up in GNOME Settings"
 msgstr ""
 "Ein Konto verwenden, das du in den GNOME-Einstellungen eingerichtet hast"
 
-#: app/src/window/account-add.ts:437 app/src/window/accounts-page.ts:167
+#: app/src/window/account-add.ts:440 app/src/window/accounts-page.ts:167
 #: app/src/window/accounts-page.ts:193 app/src/window/welcome.ts:165
 msgid "Add Account"
 msgstr "Konto hinzufügen"
@@ -2394,7 +2398,7 @@ msgid "Start"
 msgstr "Starten"
 
 #: app/src/window/accounts-page.ts:199 app/src/window/conversation-list.ts:479
-#: app/src/window/protocols-page.ts:267 app/src/window/welcome-model.ts:102
+#: app/src/window/protocols-page.ts:271 app/src/window/welcome-model.ts:102
 #: app/src/window/welcome.ts:153
 msgid "Protocols"
 msgstr "Protokolle"
@@ -2710,7 +2714,7 @@ msgid "Could not fetch the attachment: {error}"
 msgstr "Der Anhang konnte nicht abgerufen werden: {error}"
 
 #: app/src/window/attachment-view.ts:184 app/src/window/attachment-view.ts:193
-#: app/src/window/conversation-list-model.ts:530
+#: app/src/window/conversation-list-model.ts:531
 #: app/src/window/conversation-model.ts:338
 #: app/src/window/conversation-model.ts:343
 msgid "Attachment"
@@ -2781,7 +2785,7 @@ msgid "Block a sender from its conversation in the list"
 msgstr "Sperre einen Absender in seiner Unterhaltung in der Liste"
 
 #: app/src/window/blocked-dialog.ts:55
-#: app/src/window/conversation-list-model.ts:1103
+#: app/src/window/conversation-list-model.ts:1104
 msgid "Unblock"
 msgstr "Entsperren"
 
@@ -2869,7 +2873,7 @@ msgid "The newest chat decides"
 msgstr "Der neueste Chat entscheidet"
 
 #: app/src/window/contact-page.ts:264 app/src/window/contact-page.ts:279
-#: app/src/window/conversation-list-model.ts:471
+#: app/src/window/conversation-list-model.ts:472
 msgid "Automatic"
 msgstr "Automatisch"
 
@@ -2979,140 +2983,144 @@ msgstr "Telegram"
 msgid "WhatsApp"
 msgstr "WhatsApp"
 
-#: app/src/window/conversation-list-model.ts:207
+#: app/src/window/conversation-list-model.ts:157
+msgid "SMS"
+msgstr "SMS"
+
+#: app/src/window/conversation-list-model.ts:208
 msgid "Yesterday"
 msgstr "Gestern"
 
-#: app/src/window/conversation-list-model.ts:296
-#: app/src/window/conversation-list-model.ts:743
-#: app/src/window/conversation-list-model.ts:1029
+#: app/src/window/conversation-list-model.ts:297
+#: app/src/window/conversation-list-model.ts:744
+#: app/src/window/conversation-list-model.ts:1030
 msgid "Note to self"
 msgstr "Notiz an mich"
 
-#: app/src/window/conversation-list-model.ts:314
+#: app/src/window/conversation-list-model.ts:315
 msgid "Unnamed group · {count} member"
 msgid_plural "Unnamed group · {count} members"
 msgstr[0] "Unbenannte Gruppe · {count} Mitglied"
 msgstr[1] "Unbenannte Gruppe · {count} Mitglieder"
 
-#: app/src/window/conversation-list-model.ts:318
+#: app/src/window/conversation-list-model.ts:319
 msgid "Unnamed conversation"
 msgstr "Unbenannte Unterhaltung"
 
-#: app/src/window/conversation-list-model.ts:391
+#: app/src/window/conversation-list-model.ts:392
 msgid "Only via {protocol}, which has no address for this person"
 msgstr "Nur über {protocol}, das keine Adresse für diese Person hat"
 
-#: app/src/window/conversation-list-model.ts:403
+#: app/src/window/conversation-list-model.ts:404
 msgid "This WhatsApp group is not ready to send to yet"
 msgstr "An diese WhatsApp-Gruppe kann noch nicht gesendet werden"
 
-#: app/src/window/conversation-list-model.ts:405
+#: app/src/window/conversation-list-model.ts:406
 msgid "This Telegram chat is not ready to send to yet"
 msgstr "An diesen Telegram-Chat kann noch nicht gesendet werden"
 
-#: app/src/window/conversation-list-model.ts:409
+#: app/src/window/conversation-list-model.ts:410
 msgid "This XMPP room is not ready to send to yet"
 msgstr "An diesen XMPP-Raum kann noch nicht gesendet werden"
 
-#: app/src/window/conversation-list-model.ts:467
-#: app/src/window/conversation-list-model.ts:486
+#: app/src/window/conversation-list-model.ts:468
+#: app/src/window/conversation-list-model.ts:487
 msgid "Only via {protocol}"
 msgstr "Nur über {protocol}"
 
-#: app/src/window/conversation-list-model.ts:533
+#: app/src/window/conversation-list-model.ts:534
 msgid "You: {text}"
 msgstr "Du: {text}"
 
-#: app/src/window/conversation-list-model.ts:535
+#: app/src/window/conversation-list-model.ts:536
 msgid "{name}: {text}"
 msgstr "{name}: {text}"
 
-#: app/src/window/conversation-list-model.ts:565
+#: app/src/window/conversation-list-model.ts:566
 msgid "Public room · {count} member"
 msgid_plural "Public room · {count} members"
 msgstr[0] "Öffentlicher Raum · {count} Mitglied"
 msgstr[1] "Öffentlicher Raum · {count} Mitglieder"
 
-#: app/src/window/conversation-list-model.ts:566
+#: app/src/window/conversation-list-model.ts:567
 msgid "Room · {count} member"
 msgid_plural "Room · {count} members"
 msgstr[0] "Raum · {count} Mitglied"
 msgstr[1] "Raum · {count} Mitglieder"
 
-#: app/src/window/conversation-list-model.ts:906
+#: app/src/window/conversation-list-model.ts:907
 msgid "Favourites"
 msgstr "Favoriten"
 
-#: app/src/window/conversation-list-model.ts:907
+#: app/src/window/conversation-list-model.ts:908
 #: app/src/window/conversation-list.ts:814
 msgid "Unread"
 msgstr "Ungelesen"
 
-#: app/src/window/conversation-list-model.ts:908
+#: app/src/window/conversation-list-model.ts:909
 msgid "People"
 msgstr "Personen"
 
-#: app/src/window/conversation-list-model.ts:909
+#: app/src/window/conversation-list-model.ts:910
 msgid "Groups"
 msgstr "Gruppen"
 
-#: app/src/window/conversation-list-model.ts:949
+#: app/src/window/conversation-list-model.ts:950
 msgid "Muted"
 msgstr "Stummgeschaltet"
 
-#: app/src/window/conversation-list-model.ts:950
+#: app/src/window/conversation-list-model.ts:951
 msgid "Muted on {networks}"
 msgstr "Stummgeschaltet auf {networks}"
 
-#: app/src/window/conversation-list-model.ts:955
+#: app/src/window/conversation-list-model.ts:956
 #: app/src/window/conversation-list.ts:810
 msgid "Favourite"
 msgstr "Favorit"
 
-#: app/src/window/conversation-list-model.ts:960
+#: app/src/window/conversation-list-model.ts:961
 msgid "{count} unread message"
 msgid_plural "{count} unread messages"
 msgstr[0] "{count} ungelesene Nachricht"
 msgstr[1] "{count} ungelesene Nachrichten"
 
-#: app/src/window/conversation-list-model.ts:1091
+#: app/src/window/conversation-list-model.ts:1092
 msgid "Select"
 msgstr "Auswählen"
 
-#: app/src/window/conversation-list-model.ts:1093
+#: app/src/window/conversation-list-model.ts:1094
 #: app/src/window/conversation-list.ts:813
 msgid "Mark as Read"
 msgstr "Als gelesen markieren"
 
-#: app/src/window/conversation-list-model.ts:1094
+#: app/src/window/conversation-list-model.ts:1095
 #: app/src/window/conversation-list.ts:814
 msgid "Mark as Unread"
 msgstr "Als ungelesen markieren"
 
-#: app/src/window/conversation-list-model.ts:1096
+#: app/src/window/conversation-list-model.ts:1097
 #: app/src/window/conversation-list.ts:811
 msgid "Remove from Favourites"
 msgstr "Aus Favoriten entfernen"
 
-#: app/src/window/conversation-list-model.ts:1097
+#: app/src/window/conversation-list-model.ts:1098
 #: app/src/window/conversation-list.ts:810
 msgid "Add to Favourites"
 msgstr "Zu Favoriten hinzufügen"
 
-#: app/src/window/conversation-list-model.ts:1098
+#: app/src/window/conversation-list-model.ts:1099
 #: app/src/window/conversation-list.ts:808
 msgid "Unmute"
 msgstr "Stummschaltung aufheben"
 
-#: app/src/window/conversation-list-model.ts:1098
+#: app/src/window/conversation-list-model.ts:1099
 #: app/src/window/conversation-list.ts:778
 #: app/src/window/conversation-list.ts:783
 #: app/src/window/conversation-list.ts:788
 msgid "Mute"
 msgstr "Stummschalten"
 
-#: app/src/window/conversation-list-model.ts:1104
+#: app/src/window/conversation-list-model.ts:1105
 msgid "Block"
 msgstr "Sperren"
 
@@ -3833,7 +3841,7 @@ msgstr ""
 msgid "Turn On"
 msgstr "Einschalten"
 
-#: app/src/window/protocols-page.ts:205
+#: app/src/window/protocols-page.ts:206
 msgid "Accounts and messages stay when a protocol is switched off."
 msgstr ""
 "Konten und Nachrichten bleiben erhalten, wenn ein Protokoll ausgeschaltet "

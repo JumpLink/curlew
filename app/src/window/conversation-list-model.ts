@@ -154,6 +154,7 @@ const PROTOCOLS: Record<string, { label: () => string; icon: string }> = {
   matrix: { label: () => _('Matrix'), icon: 'curlew-protocol-matrix' },
   telegram: { label: () => _('Telegram'), icon: 'curlew-protocol-telegram' },
   whatsapp: { label: () => _('WhatsApp'), icon: 'curlew-protocol-whatsapp' },
+  sms: { label: () => _('SMS'), icon: 'mail-send-symbolic' },
 };
 
 const FALLBACK_ICON = 'network-transmit-receive-symbolic';
