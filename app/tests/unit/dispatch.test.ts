@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@gjsify/unit';
 
-import { hasWindowBundle, pickHandover as pick } from '../../src/dispatch.ts';
+import { hasWindowBundle, pickHandover as pick, windowLink } from '../../src/dispatch.ts';
 
 const show = (args: string[], runtime: { gjs: boolean; platform: string }) => {
   const h = pick(args, runtime);
@@ -42,6 +42,16 @@ export default async () => {
           ['mcp'],
         ])
           expect(show(args, runtime)).toBe(null);
+    });
+
+    await it('opens the window for an sms: link, and nothing else after `window`', async () => {
+      expect(show(['window', 'sms:+491510000000?body=Hi'], gjs)).toBe('./window.gjs.mjs demo=false');
+      expect(show(['window', 'SMSTO:+491510000000'], gjs)).toBe('./window.gjs.mjs demo=false');
+      expect(windowLink(['window', 'sms:+491510000000'])).toBe('sms:+491510000000');
+      expect(windowLink(['window', 'mailto:a@example.org'])).toBe(null);
+      expect(windowLink(['window', '/tmp/file'])).toBe(null);
+      expect(windowLink(['window', 'sms:1', 'sms:2'])).toBe(null);
+      expect(windowLink(['sms:+491510000000'])).toBe(null);
     });
 
     await it('knows where a window bundle exists', async () => {

@@ -11,7 +11,7 @@ import GLib from 'gi://GLib?version=2.0';
 import Gtk from 'gi://Gtk?version=4.0';
 import { _, _n, fmt } from '@curlew/protocol';
 import { demoActive } from '../core/demo/active.ts';
-import type { ConversationMessage } from '@curlew/protocol';
+import type { ContactDTO, ConversationMessage } from '@curlew/protocol';
 
 import { indexAccountLabels, loadAccountLabels } from './account-labels.ts';
 import {
@@ -73,7 +73,15 @@ import { gioAccessQuestionSource } from './access-prompt-daemon.ts';
 import { createConversationView } from './conversation-view.ts';
 import { createMediaViewer } from './media-viewer.ts';
 import { presentNewConversation } from './new-conversation.ts';
-import { draftEntry, existingEntry, routeAccounts } from './new-conversation-model.ts';
+import {
+  contactOfNumber,
+  draftEntry,
+  existingEntry,
+  numberContact,
+  routeAccounts,
+  smsRouteAccounts,
+} from './new-conversation-model.ts';
+import { parseSmsLink } from './sms-link-model.ts';
 import { presentBlocked } from './blocked-dialog.ts';
 import { presentPreferences } from './preferences-dialog.ts';
 import { presentWelcome } from './welcome.ts';
@@ -91,6 +99,7 @@ import { editMessage } from '../core/actions/edit.ts';
 import { deleteMessage } from '../core/actions/delete.ts';
 import {
   configPath,
+  contactPersonId,
   indexDbPath,
   openIndexDb,
   setChatFavourite,
@@ -147,6 +156,8 @@ export interface WindowOptions {
   typeSearch?: string;
   /** Milliseconds between the driven steps above (`CURLEW_WINDOW_SCRIPT_MS`). */
   scriptMs?: number;
+  /** An `sms:`/`smsto:` link Curlew was started from: open that conversation, text filled in. */
+  link?: string;
 }
 
 /** How long to wait for that frame before giving up on it (see `onNextPaint`). */
@@ -631,19 +642,66 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
     split.set_content(conversation.page);
     split.set_show_content(true);
   };
-  const startConversation = () => {
-    const routes = routeAccounts(shown, deltaChatAccountIds(loadConfig()));
+  const currentRoutes = () => {
+    const config = loadConfig();
+    return routeAccounts(shown, deltaChatAccountIds(config), smsRouteAccounts(config));
+  };
+  // The contact's conversation, or a draft row for it; false when no account can write to it.
+  const openFor = (contact: ContactDTO, routes: ReturnType<typeof routeAccounts>): boolean => {
+    const person = contact.uid.startsWith('sms:') ? undefined : contactPersonId(contact.uid);
+    const existing = existingEntry(shown, contact, person);
+    if (existing) {
+      select(existing);
+      return true;
+    }
+    const draft = draftEntry(contact, routes);
+    if (draft) selectDraft(draft);
+    return draft !== null;
+  };
+  const startConversation = (prefill = '') => {
+    const routes = currentRoutes();
     timed('present new conversation', () =>
       presentNewConversation(window, routes, contactsForPicker, (contact) => {
-        const existing = existingEntry(shown, contact);
-        if (existing) {
-          select(existing);
-          return;
-        }
-        const draft = draftEntry(contact, routes);
-        if (draft) selectDraft(draft);
+        if (openFor(contact, routes) && prefill !== '') conversation.prefill(prefill, 'sms');
       }),
     );
+  };
+  // An `sms:` link (a web page, a QR code, the Contacts app's "Send message"): the conversation with
+  // that number, the text in the composer. Never sent from here: the link was written by somebody else.
+  const openSmsLink = async (uri: string): Promise<void> => {
+    const link = parseSmsLink(uri);
+    if (link === null) return;
+    const number = link.numbers[0];
+    if (number === undefined) {
+      startConversation(link.body);
+      return;
+    }
+    if (link.numbers.length > 1)
+      toasts.add_toast(
+        new Adw.Toast({ title: _('Curlew texts one number at a time; the first is open'), timeout: 6 }),
+      );
+    const routes = currentRoutes();
+    let contacts: ContactDTO[] = [];
+    try {
+      contacts = await contactsForPicker('');
+    } catch {
+      // No address book: the number alone still opens a conversation.
+    }
+    const contact = contactOfNumber(contacts, number) ?? numberContact(number);
+    if (!openFor(contact, routes)) {
+      toasts.add_toast(
+        new Adw.Toast({ title: _('No mobile modem is set up, so Curlew cannot send a text'), timeout: 6 }),
+      );
+      return;
+    }
+    conversation.prefill(link.body, 'sms');
+    if (!routes.some((r) => r.backend === 'sms'))
+      toasts.add_toast(
+        new Adw.Toast({
+          title: _('No mobile modem is set up, so this text goes through another network'),
+          timeout: 6,
+        }),
+      );
   };
   const sidebar = createConversationList(menu, select, () => presentAccounts(window), {
     merge: (ids) => {
@@ -955,6 +1013,13 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
     window.present();
   });
   window.add_action(openAction);
+  const linkAction = new Gio.SimpleAction({ name: 'open-link', parameterType: GLib.VariantType.new('s') });
+  linkAction.connect('activate', (_a, parameter) => {
+    if (parameter) void firstLoad.then(() => openSmsLink(parameter.get_string()[0]));
+    window.present();
+  });
+  window.add_action(linkAction);
+  if (options.link !== undefined) void firstLoad.then(() => openSmsLink(options.link!));
   // An agent's access question is asked here when the window is focused (ADR 0009, addendum); a
   // click on the daemon's notification runs `show-access-prompt` to bring the window and the dialog.
   const accessPrompt = installAccessPrompt(window, gioAccessQuestionSource());
