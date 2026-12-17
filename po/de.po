@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-16 20:58+0100\n"
+"POT-Creation-Date: 2026-12-17 13:33+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -15,7 +15,7 @@ msgstr ""
 #: app-android/app/window.ts:18 app/src/window/about.ts:38
 #: app/src/window/appearance-rows.ts:126
 #: app/src/window/conversation-view.ts:293 app/src/window/window.ts:133
-#: app/src/window/window.ts:308
+#: app/src/window/window.ts:305
 msgid "Curlew"
 msgstr "Curlew"
 
@@ -2303,7 +2303,7 @@ msgstr "Der Hintergrunddienst ließ sich nicht starten: {reason}"
 
 #: app/src/window/accounts-dialog.ts:93 app/src/window/accounts-page.ts:206
 #: app/src/window/welcome-model.ts:104 app/src/window/welcome.ts:177
-#: app/src/window/window.ts:321
+#: app/src/window/window.ts:318
 msgid "Accounts"
 msgstr "Konten"
 
@@ -2400,7 +2400,7 @@ msgstr "Starten"
 msgid "Protocols"
 msgstr "Protokolle"
 
-#: app/src/window/agent-access-dialog.ts:132 app/src/window/window.ts:326
+#: app/src/window/agent-access-dialog.ts:132 app/src/window/window.ts:323
 msgid "Agent access"
 msgstr "Agentenzugriff"
 
@@ -2761,7 +2761,7 @@ msgid "Could not play the attachment: {error}"
 msgstr "Der Anhang konnte nicht abgespielt werden: {error}"
 
 #: app/src/window/blocked-dialog.ts:31 app/src/window/blocked-dialog.ts:78
-#: app/src/window/window.ts:323
+#: app/src/window/window.ts:320
 msgid "Blocked numbers"
 msgstr "Gesperrte Nummern"
 
@@ -3815,7 +3815,7 @@ msgstr ""
 msgid "AI"
 msgstr "KI"
 
-#: app/src/window/preferences-dialog.ts:126 app/src/window/window.ts:324
+#: app/src/window/preferences-dialog.ts:126 app/src/window/window.ts:321
 msgid "Preferences"
 msgstr "Einstellungen"
 
@@ -3823,7 +3823,7 @@ msgstr "Einstellungen"
 msgid "Accept and Turn On"
 msgstr "Zustimmen und einschalten"
 
-#: app/src/window/protocols-page.ts:87 app/src/window/window.ts:502
+#: app/src/window/protocols-page.ts:87 app/src/window/window.ts:499
 msgid "Close"
 msgstr "Schließen"
 
@@ -4031,7 +4031,7 @@ msgid "On"
 msgstr "An"
 
 #: app/src/window/welcome.ts:112 app/src/window/welcome.ts:130
-#: app/src/window/window.ts:329
+#: app/src/window/window.ts:326
 msgid "Welcome"
 msgstr "Willkommen"
 
@@ -4101,43 +4101,43 @@ msgstr "Unterhaltung auswählen"
 msgid "Pick a conversation from the list."
 msgstr "Wähle eine Unterhaltung aus der Liste."
 
-#: app/src/window/window.ts:213
+#: app/src/window/window.ts:211
 msgid "Resize the conversation list"
 msgstr "Breite der Unterhaltungsliste ändern"
 
-#: app/src/window/window.ts:215
+#: app/src/window/window.ts:212
 msgid "Drag to resize the conversation list. Double-click to reset."
 msgstr ""
 "Ziehen, um die Breite der Unterhaltungsliste zu ändern. Doppelklick setzt "
 "sie zurück."
 
-#: app/src/window/window.ts:322
+#: app/src/window/window.ts:319
 msgid "Merge contacts…"
 msgstr "Kontakte zusammenführen…"
 
-#: app/src/window/window.ts:331
+#: app/src/window/window.ts:328
 msgid "About Curlew"
 msgstr "Über Curlew"
 
-#: app/src/window/window.ts:332
+#: app/src/window/window.ts:329
 msgid "Quit"
 msgstr "Beenden"
 
-#: app/src/window/window.ts:381
+#: app/src/window/window.ts:378
 msgid "This conversation has no recipient address."
 msgstr "Diese Unterhaltung hat keine Empfängeradresse."
 
-#: app/src/window/window.ts:500
+#: app/src/window/window.ts:497
 msgid "No further details are known about this person."
 msgstr "Über diese Person ist nichts Weiteres bekannt."
 
-#: app/src/window/window.ts:571
+#: app/src/window/window.ts:568
 msgid ""
 "This network has no free pin left, so the favourite stays in Curlew only."
 msgstr ""
 "Dieses Netzwerk hat keinen freien Pin mehr, der Favorit bleibt nur in Curlew."
 
-#: app/src/window/window.ts:574
+#: app/src/window/window.ts:571
 msgid ""
 "This network allows {count} pinned chat, so the favourite stays in Curlew "
 "only."
@@ -4151,27 +4151,29 @@ msgstr[1] ""
 "Dieses Netzwerk erlaubt {count} angeheftete Unterhaltungen, der Favorit "
 "bleibt nur in Curlew."
 
-#: app/src/window/window.ts:681
+#: app/src/window/window.ts:678
 msgid "Curlew texts one number at a time; the first is open"
 msgstr "Curlew schreibt jeweils nur einer Nummer, die erste ist geöffnet"
 
-#: app/src/window/window.ts:693
+#: app/src/window/window.ts:690
 msgid "No mobile modem is set up, so Curlew cannot send a text"
 msgstr "Kein Mobilfunkmodem eingerichtet, daher kann Curlew keine SMS senden"
 
-#: app/src/window/window.ts:701
+#: app/src/window/window.ts:698
 msgid "No mobile modem is set up, so this text goes through another network"
-msgstr "Kein Mobilfunkmodem eingerichtet, daher geht dieser Text über ein anderes Netz"
+msgstr ""
+"Kein Mobilfunkmodem eingerichtet, daher geht dieser Text über ein anderes "
+"Netz"
 
-#: app/src/window/window.ts:795
+#: app/src/window/window.ts:792
 msgid "Curlew (demo)"
 msgstr "Curlew (Demo)"
 
-#: app/src/window/window.ts:798
+#: app/src/window/window.ts:795
 msgid "Demo data — nothing here is real"
 msgstr "Demo-Daten – nichts hier ist echt"
 
-#: app/src/window/window.ts:960
+#: app/src/window/window.ts:957
 msgid "No contacts to merge"
 msgstr "Keine Kontakte zum Zusammenführen"
 
