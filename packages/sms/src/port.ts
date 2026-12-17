@@ -3,6 +3,44 @@
  * D-Bus API. `modem.gjs.ts` implements it over GIO; tests implement it in memory.
  */
 
+import { _ } from '@curlew/protocol';
+
+/** `MMModemState`, the values that keep a modem from carrying texts. */
+export const ModemState = { FAILED: -1, UNKNOWN: 0, INITIALIZING: 1, LOCKED: 2, DISABLED: 3, DISABLING: 4 } as const;
+
+/** `MMModemStateFailedReason` */
+export const ModemFailedReason = { NONE: 0, UNKNOWN: 1, SIM_MISSING: 2, SIM_ERROR: 3, ESIM_WITHOUT_PROFILES: 5 } as const;
+
+/**
+ * A modem is there but cannot carry texts right now: no SIM, a locked SIM, still starting. It is
+ * still this device's modem, so the account stays and says why; its message is that reason.
+ */
+export class ModemUnusableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ModemUnusableError';
+  }
+}
+
+/** Why a modem in `state` (with `failedReason`) has no messaging, in words for the account row. */
+export function unusableReason(state: number, failedReason: number): string {
+  if (state === ModemState.FAILED) {
+    switch (failedReason) {
+      case ModemFailedReason.SIM_MISSING:
+        return _('No SIM card in the modem');
+      case ModemFailedReason.SIM_ERROR:
+        return _('The SIM card cannot be read');
+      case ModemFailedReason.ESIM_WITHOUT_PROFILES:
+        return _('The eSIM has no profile');
+      default:
+        return _('The modem failed to start');
+    }
+  }
+  if (state === ModemState.LOCKED) return _('The SIM card is locked with a PIN');
+  if (state === ModemState.DISABLED || state === ModemState.DISABLING) return _('The modem is switched off');
+  return _('The modem is still starting');
+}
+
 /** `MMSmsState` */
 export const SmsState = { UNKNOWN: 0, STORED: 1, RECEIVING: 2, RECEIVED: 3, SENDING: 4, SENT: 5 } as const;
 
@@ -38,8 +76,16 @@ export interface ModemPort {
   dialingCode?(): Promise<string | null>;
   /** Delete one SMS from the modem. */
   remove(path: string): Promise<void>;
+  /**
+   * The modem went away: ModemManager re-probed it (after a SIM change, a firmware crash, a
+   * suspend) or stopped. Called at most once. Returns an unsubscribe. Absent on a port that cannot tell.
+   */
+  onGone?(listener: () => void): () => void;
   close(): Promise<void>;
 }
 
-/** Opens the modem, or answers null when there is none (no ModemManager, no modem, no SIM slot). */
+/**
+ * Opens the modem, or answers null when there is none (no ModemManager, no modem). Rejects with
+ * `ModemUnusableError` when a modem is there but cannot carry texts.
+ */
 export type ModemOpener = () => Promise<ModemPort | null>;

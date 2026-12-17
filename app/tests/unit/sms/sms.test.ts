@@ -6,8 +6,11 @@ import {
   classify,
   dialingCodeOfOperator,
   isShortCode,
+  ModemFailedReason,
   modemReady,
   type ModemPort,
+  ModemState,
+  ModemUnusableError,
   type ModemSms,
   parseTimestamp,
   SMS_ACCOUNT_ID,
@@ -18,6 +21,7 @@ import {
   smsNumber,
   SmsState,
   SmsTransientError,
+  unusableReason,
 } from '@curlew/sms';
 import { SMS_MAX_MESSAGE_CHARS as CORE_LIMIT } from '../../../src/core/actions/messaging.ts';
 
@@ -47,6 +51,7 @@ class FakeModem implements ModemPort {
   country: string | null = null;
   failWith: unknown = null;
   private listener: ((s: ModemSms) => void) | null = null;
+  private goneListener: (() => void) | null = null;
   constructor(held: ModemSms[] = []) {
     this.held = held;
   }
@@ -63,6 +68,12 @@ class FakeModem implements ModemPort {
     if (this.failWith !== null) throw this.failWith;
     this.sent.push({ number, text });
   }
+  onGone(listener: () => void) {
+    this.goneListener = listener;
+    return () => {
+      this.goneListener = null;
+    };
+  }
   async dialingCode() {
     return this.country;
   }
@@ -77,10 +88,19 @@ class FakeModem implements ModemPort {
     this.held.push(s);
     this.listener?.(s);
   }
+  vanish() {
+    this.goneListener?.();
+  }
 }
 
 const backendOf = (modem: ModemPort | null) =>
   new SmsBackend({ settings: {}, env: {}, secretsDir: '/nonexistent' }, async () => modem);
+
+const NO_SIM = unusableReason(ModemState.FAILED, ModemFailedReason.SIM_MISSING);
+const unusableBackend = () =>
+  new SmsBackend({ settings: {}, env: {}, secretsDir: '/nonexistent' }, async () => {
+    throw new ModemUnusableError(NO_SIM);
+  });
 
 const messagesOf = (events: DeliveryEvent[]) => events.flatMap((e) => (e.type === 'message' ? [e] : []));
 
@@ -211,6 +231,28 @@ export default async () => {
       expect(await last).toBe(null);
       expect(modem.removed).toStrictEqual(['/s/5']);
     });
+
+    await it('ends with the reason when the modem goes away, and keeps what it handed over', async () => {
+      const modem = new FakeModem([sms('/s/1')]);
+      const session = await backendOf(modem).connect(SMS_ACCOUNT_ID, { mode: 'follow' });
+      expect(messagesOf((await session.nextBatch()) ?? []).length).toBe(1);
+      modem.vanish();
+      expect(await session.nextBatch()).toBe(null);
+      // Not deleted: the modem is gone, and the text comes again under the same id once it is back.
+      expect(modem.removed.length).toBe(0);
+      expect((session.outcome().error ?? '').length > 0).toBe(true);
+      await session.close();
+    });
+
+    await it('ends a waiting follow when the modem goes away', async () => {
+      const modem = new FakeModem();
+      const session = await backendOf(modem).connect(SMS_ACCOUNT_ID, { mode: 'follow' });
+      const waiting = session.nextBatch();
+      modem.vanish();
+      expect(await waiting).toBe(null);
+      expect(session.outcome().error !== null).toBe(true);
+      await session.close();
+    });
   });
 
   await describe('sms accounts', async () => {
@@ -218,6 +260,27 @@ export default async () => {
       const some = await backendOf(new FakeModem()).listAccounts();
       expect(some.map((a) => a.id)).toStrictEqual([SMS_ACCOUNT_ID]);
       expect((await backendOf(null).listAccounts()).length).toBe(0);
+    });
+
+    await it('keeps the account of a modem without a usable SIM, and its connect says why', async () => {
+      const backend = unusableBackend();
+      expect((await backend.listAccounts()).map((a) => a.id)).toStrictEqual([SMS_ACCOUNT_ID]);
+      let error: unknown = null;
+      await backend.connect(SMS_ACCOUNT_ID, { mode: 'follow' }).catch((err: unknown) => void (error = err));
+      expect(error instanceof SmsTransientError).toBe(true);
+      expect((error as Error).message).toBe(NO_SIM);
+    });
+
+    await it('names why a modem cannot carry texts', async () => {
+      const reasons = [
+        unusableReason(ModemState.FAILED, ModemFailedReason.SIM_MISSING),
+        unusableReason(ModemState.FAILED, ModemFailedReason.SIM_ERROR),
+        unusableReason(ModemState.FAILED, ModemFailedReason.UNKNOWN),
+        unusableReason(ModemState.LOCKED, ModemFailedReason.NONE),
+        unusableReason(ModemState.DISABLED, ModemFailedReason.NONE),
+        unusableReason(ModemState.INITIALIZING, ModemFailedReason.NONE),
+      ];
+      expect(new Set(reasons).size).toBe(reasons.length);
     });
 
     await it('refuses another account id', async () => {
@@ -330,6 +393,11 @@ export default async () => {
         throw new Error('no bus');
       }).catch((err: Error) => void (reason = err.message));
       expect(reason.length > 0).toBe(true);
+      reason = '';
+      await modemReady(async () => {
+        throw new ModemUnusableError(NO_SIM);
+      }).catch((err: Error) => void (reason = err.message));
+      expect(reason).toBe(NO_SIM);
     });
   });
 };
