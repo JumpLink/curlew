@@ -208,10 +208,7 @@ function createSidebarHandle(split: Adw.NavigationSplitView, page: Gtk.Widget): 
     cursor: Gdk.Cursor.new_from_name('col-resize', null),
     visible: false,
   });
-  handle.update_property(
-    [Gtk.AccessibleProperty.LABEL],
-    [GLib.Variant.new_string(_('Resize the conversation list'))],
-  );
+  handle.update_property([Gtk.AccessibleProperty.LABEL], [_('Resize the conversation list')]);
   handle.set_tooltip_text(_('Drag to resize the conversation list. Double-click to reset.'));
 
   let wanted = loadConfig(configPath()).ui.sidebarWidth;
