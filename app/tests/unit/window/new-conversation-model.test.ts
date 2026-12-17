@@ -4,13 +4,21 @@ import type { ContactDTO } from '@curlew/protocol';
 import type { ListEntry } from '../../../src/window/conversation-list-model.ts';
 import {
   contactMatches,
+  contactOfNumber,
   contactProtocols,
   contactSubtitle,
   draftEntry,
+  emptyMessage,
   existingEntry,
+  isNumberQuery,
+  numberContact,
   offeredContacts,
   routeAccounts,
+  SMS_ACCOUNT,
+  smsRouteAccounts,
+  withTypedNumber,
 } from '../../../src/window/new-conversation-model.ts';
+import { SMS_ACCOUNT_ID } from '@curlew/sms';
 
 const row = (over: Partial<ListEntry> & { id: string }): ListEntry => ({
   conversationIds: [over.id],
@@ -144,6 +152,79 @@ export default async () => {
         expect(existingEntry([merged], c)?.id).toBe('person');
         expect(existingEntry([row({ id: 'g', kind: 'group', target: 'alex@example.org' })], c)).toBeNull();
         expect(existingEntry([], c)).toBeNull();
+      });
+
+      it('finds the SMS thread of a number written another way', async () => {
+        const c = contact({ phones: ['0151 0000000'] });
+        const sms = row({ id: 'sms-row', backend: 'sms', accountId: 'modem', target: '+491510000000' });
+        expect(existingEntry([sms], c)?.id).toBe('sms-row');
+        expect(existingEntry([sms], contact({ phones: ['0151 0000001'] }))).toBeNull();
+        // A phone number is no address on Signal: its row is found only through the person.
+        const signal = row({ id: 'sig', backend: 'signal', target: '+491510000000', personIds: ['p-1'] });
+        expect(existingEntry([signal], c)).toBeNull();
+        expect(existingEntry([signal], c, 'p-1')?.id).toBe('sig');
+        expect(existingEntry([signal], c, 'p-2')).toBeNull();
+      });
+    });
+
+    describe('SMS', () => {
+      const withModem = [...accounts, { backend: 'sms', accountId: 'modem' }];
+
+      it('uses the account id of the SMS backend', () => {
+        expect(SMS_ACCOUNT).toBe(SMS_ACCOUNT_ID);
+      });
+
+      it('offers the modem once SMS is on and the account not paused', () => {
+        expect(smsRouteAccounts({ backends: { sms: { enabled: true } } })).toStrictEqual([
+          { backend: 'sms', accountId: 'modem' },
+        ]);
+        expect(smsRouteAccounts({ backends: { sms: { enabled: false } } })).toStrictEqual([]);
+        expect(smsRouteAccounts({ backends: {} })).toStrictEqual([]);
+        expect(
+          smsRouteAccounts({ backends: { sms: { enabled: true } }, disabledAccounts: ['modem'] }),
+        ).toStrictEqual([]);
+        // The modem joins the accounts the list knows, once.
+        const known = routeAccounts(
+          [row({ id: 's', backend: 'sms', accountId: 'modem' })],
+          [],
+          withModem.slice(2),
+        );
+        expect(known).toStrictEqual([{ backend: 'sms', accountId: 'modem' }]);
+      });
+
+      it('writes to a contact by phone number only through SMS', () => {
+        const c = contact({ phones: ['+49 151 0000000'], emails: ['alex@example.org'] });
+        // A chat protocol before mail, as everywhere (`trustRank`).
+        expect(contactProtocols(c, withModem)).toStrictEqual(['sms', 'mail']);
+        expect(contactSubtitle(contact({ phones: ['+4912345'] }), withModem)).toBe('SMS');
+        expect(draftEntry(contact({ phones: ['+4912345'] }), withModem)?.members[0].target).toBe('+4912345');
+        expect(emptyMessage(false, withModem)).toBe(
+          'No contacts with an XMPP address, a mail address or a phone number',
+        );
+        expect(emptyMessage(false, accounts)).toBe('No contacts with an XMPP or mail address');
+      });
+
+      it('finds a contact by a number typed without its spacing', () => {
+        const c = contact({ phones: ['+49 151 000-0000'] });
+        expect(contactMatches(c, '1510000000')).toBe(true);
+        expect(contactMatches(c, '+49151')).toBe(true);
+        expect(contactMatches(c, '99')).toBe(false);
+      });
+
+      it('offers a typed number nobody in the address book has', () => {
+        const anna = contact({ uid: 'a', name: 'Anna', phones: ['0151 0000000'] });
+        expect(isNumberQuery('+49 151 0000000')).toBe(true);
+        expect(isNumberQuery('Anna')).toBe(false);
+        expect(isNumberQuery('12')).toBe(false);
+        expect(withTypedNumber([anna], '+49 151 0000000', withModem).map((c) => c.uid)).toStrictEqual(['a']);
+        expect(withTypedNumber([anna], '0152 1111111', withModem).map((c) => c.uid)).toStrictEqual([
+          'sms:0152 1111111',
+          'a',
+        ]);
+        expect(withTypedNumber([anna], '0152 1111111', accounts).map((c) => c.uid)).toStrictEqual(['a']);
+        expect(numberContact('0152 1111111').name).toBe('0152 1111111');
+        expect(contactOfNumber([anna], '+491510000000')?.uid).toBe('a');
+        expect(contactOfNumber([anna], 'Anna')).toBeNull();
       });
     });
 

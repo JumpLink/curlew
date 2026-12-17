@@ -17,4 +17,5 @@ export const DEMO_ACCOUNTS: ReadonlyArray<{
     provider: 'whatsapp',
     address: '4915100000000@s.whatsapp.net',
   },
+  { id: 'modem', identity: 'SMS', provider: 'sms' },
 ];
