@@ -36,6 +36,7 @@
     "test:signal-network": "gjsify build tests/integration/signal-provisioning.ts --app gjs --outfile dist/signal-provisioning.gjs.mjs && gjsify run dist/signal-provisioning.gjs.mjs",
     "test:whatsapp-network": "gjsify build tests/integration/whatsapp-qr.ts --app gjs --external jimp,sharp --outfile dist/whatsapp-qr.gjs.mjs && gjsify run dist/whatsapp-qr.gjs.mjs",
     "test:xmpp-server": "node tests/integration/xmpp-archive.mjs",
+    "test:xmpp-room": "node tests/integration/xmpp-room-change.mjs",
     "test:matrix-e2ee": "gjsify build tests/integration/matrix-e2ee-gjs.ts --app gjs --outfile dist/matrix-e2ee.gjs.mjs && node tests/integration/matrix-e2ee.mjs"
   },
   "gjsify": {

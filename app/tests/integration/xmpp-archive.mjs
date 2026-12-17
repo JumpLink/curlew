@@ -17,28 +17,21 @@
 //
 // Prerequisite: `gjsify install`. Run: `gjsify workspace curlew-cli test:xmpp-server`.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync, chmodSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert';
 import { client, xml } from '@xmpp/client';
+import { makeMember, startProsody, unavailable } from './xmpp-fixture.mjs';
 
-const IMAGE = 'docker.io/prosodyim/prosody:13.0';
 const here = dirname(fileURLToPath(import.meta.url));
 const appRoot = join(here, '..', '..');
 const repoRoot = join(appRoot, '..');
 const gjsify = join(repoRoot, 'node_modules', '.bin', 'gjsify');
 
-function have(cmd, args = ['--version']) {
-  return spawnSync(cmd, args, { stdio: 'ignore' }).status === 0;
-}
-if (!have('podman')) {
-  console.log('SKIP xmpp integration: podman is not installed (needed to run a local Prosody)');
-  process.exit(0);
-}
-if (!have('openssl', ['version'])) {
-  console.log('SKIP xmpp integration: openssl is not installed (needed for the test certificate)');
+const skip = unavailable();
+if (skip) {
+  console.log(`SKIP xmpp integration: ${skip}`);
   process.exit(0);
 }
 
@@ -46,120 +39,21 @@ const run = (cmd, args, options = {}) =>
   String(execFileSync(cmd, args, { encoding: 'utf8', ...options }) ?? '').trim();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const dir = mkdtempSync(join(tmpdir(), 'curlew-xmpp-it-'));
-const name = `curlew-xmpp-it-${process.pid}`;
-const PASSWORD_A = `alice-${Math.random().toString(36).slice(2)}`;
-const PASSWORD_B = `bob-${Math.random().toString(36).slice(2)}`;
 const ROOM = 'orga@conference.localhost';
 
-const config = `
-plugin_paths = {}
-admins = {}
-modules_enabled = {
-  "disco"; "roster"; "saslauth"; "tls"; "private"; "pep"; "bookmarks"; "offline";
-  "mam"; "ping"; "http"; "websocket";
-}
-modules_disabled = { "s2s" }
-authentication = "internal_hashed"
-storage = "internal"
-data_path = "/var/lib/prosody"
-pidfile = "/var/run/prosody/prosody.pid"
-log = { info = "*console" }
-c2s_require_encryption = false
-allow_unencrypted_plain_auth = false
-archive_expires_after = "never"
-default_archive_policy = true
-http_ports = { 5280 }
-http_interfaces = { "*" }
-https_ports = {}
-c2s_direct_tls_ports = { 5223 }
-c2s_ports = { 5222 }
-cross_domain_websocket = true
-consider_websocket_secure = false
-VirtualHost "localhost"
-  ssl = { certificate = "/etc/prosody/certs/localhost.crt"; key = "/etc/prosody/certs/localhost.key"; }
-Component "conference.localhost" "muc"
-  modules_enabled = { "muc_mam" }
-  muc_room_locking = false
-  muc_room_default_public = true
-  muc_room_default_persistent = true
-  muc_log_by_default = true
-  muc_log_all_rooms = true
-`;
-
+let server = null;
 let failed = false;
 try {
   // ── 1. the server ─────────────────────────────────────────────────────
-  writeFileSync(join(dir, 'prosody.cfg.lua'), config);
-  run(
-    'openssl',
-    [
-      'req',
-      '-x509',
-      '-newkey',
-      'rsa:2048',
-      '-nodes',
-      '-days',
-      '1',
-      '-subj',
-      '/CN=localhost',
-      '-addext',
-      'subjectAltName=DNS:localhost',
-      '-addext',
-      'basicConstraints=critical,CA:TRUE',
-      '-keyout',
-      join(dir, 'localhost.key'),
-      '-out',
-      join(dir, 'localhost.crt'),
-    ],
-    { stdio: 'ignore' },
-  );
-  // Throwaway key of a throwaway container: readable by the prosody user inside.
-  chmodSync(join(dir, 'localhost.key'), 0o644);
-
-  run('podman', ['create', '--name', name, '-p', '127.0.0.1::5280', '-p', '127.0.0.1::5223', IMAGE]);
-  run('podman', ['cp', join(dir, 'prosody.cfg.lua'), `${name}:/etc/prosody/prosody.cfg.lua`]);
-  run('podman', ['cp', join(dir, 'localhost.crt'), `${name}:/etc/prosody/certs/localhost.crt`]);
-  run('podman', ['cp', join(dir, 'localhost.key'), `${name}:/etc/prosody/certs/localhost.key`]);
-  run('podman', ['start', name]);
-  const port = (inner) =>
-    run('podman', ['port', name, `${inner}/tcp`])
-      .split('\n')[0]
-      .split(':')
-      .pop();
-  const wsPort = port(5280);
-  const tlsPort = port(5223);
-  const WS = `ws://localhost:${wsPort}/xmpp-websocket`;
-  for (let i = 0; ; i++) {
-    const probe = spawnSync('curl', [
-      '-s',
-      '-o',
-      '/dev/null',
-      '-w',
-      '%{http_code}',
-      `http://127.0.0.1:${wsPort}/`,
-    ]);
-    if (probe.stdout?.toString() !== '000' && probe.status === 0) break;
-    if (i > 50) throw new Error('prosody did not come up');
-    await sleep(200);
-  }
-  for (const [user, password] of [
-    ['alice', PASSWORD_A],
-    ['bob', PASSWORD_B],
-  ]) {
-    run('podman', ['exec', name, 'prosodyctl', 'register', user, 'localhost', password]);
-  }
+  server = await startProsody();
+  const { dir, wsPort, tlsPort, WS, passwords } = server;
+  const PASSWORD_A = passwords.alice;
+  const PASSWORD_B = passwords.bob;
   console.log(`prosody up: websocket :${wsPort}, direct TLS :${tlsPort}`);
-
-  const connect = async (username, password) => {
-    const c = client({ service: WS, domain: 'localhost', username, password, resource: 'setup' });
-    c.on('error', () => {});
-    await c.start();
-    return c;
-  };
+  const connect = (username) => server.connect(username);
 
   // ── 2. the scene ──────────────────────────────────────────────────────
-  const alice = await connect('alice', PASSWORD_A);
+  const alice = await connect('alice');
   await alice.iqCaller.set(
     xml('query', { xmlns: 'jabber:iq:roster' }, xml('item', { jid: 'bob@localhost', name: 'Bob' })),
   );
@@ -176,7 +70,7 @@ try {
   );
   await alice.stop();
 
-  const bob = await connect('bob', PASSWORD_B);
+  const bob = await connect('bob');
   const presences = [];
   bob.on('stanza', (s) => {
     if (s.is('presence') && String(s.attrs.from ?? '').startsWith('alice@')) presences.push(s.toString());
@@ -200,6 +94,7 @@ try {
     xml('presence', { to: `${ROOM}/bob` }, xml('x', { xmlns: 'http://jabber.org/protocol/muc' })),
   );
   await sleep(500);
+  await makeMember(bob, ROOM, 'alice@localhost');
   await bob.send(xml('message', { to: ROOM, type: 'groupchat', id: 'g1' }, body('Hallo Orga')));
   await bob.send(xml('message', { to: ROOM, type: 'groupchat', id: 'g2' }, body('Wer macht die Liste?')));
   await sleep(500);
@@ -345,11 +240,9 @@ try {
 } catch (err) {
   failed = true;
   console.error('xmpp integration FAILED:', err instanceof Error ? (err.stack ?? err.message) : err);
-  const logs = spawnSync('podman', ['logs', '--tail', '40', name], { encoding: 'utf8' });
-  if (logs.stdout || logs.stderr) console.error(`--- prosody log ---\n${logs.stdout}${logs.stderr}`);
+  if (server) console.error(`--- prosody log ---\n${server.logs()}`);
 } finally {
-  spawnSync('podman', ['rm', '-f', name], { stdio: 'ignore' });
-  rmSync(dir, { recursive: true, force: true });
+  server?.stop();
   for (const f of ['xmpp-archive.gjs.mjs', 'xmpp-archive.node.mjs'])
     rmSync(join(appRoot, 'dist', f), { force: true });
 }
