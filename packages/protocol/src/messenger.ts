@@ -176,6 +176,37 @@ export function normalizeAddress(kind: AddressKind, raw: string): string | null 
   }
 }
 
+/**
+ * A national number (`0151 …`, canonical form) without its trunk zero: the part an international
+ * form of the same line ends with. Null for any other shape, and for one too short to be a line
+ * rather than a short code.
+ */
+export function nationalDigits(canonical: string): string | null {
+  return /^0[1-9]\d{4,}$/.test(canonical) ? canonical.slice(1) : null;
+}
+
+/**
+ * The national parts an international number (`+49151 …`) could have, one per country-code length
+ * (1 to 3 digits): which length is right is not known without a numbering plan.
+ */
+export function nationalCandidates(canonical: string): string[] {
+  if (!/^\+\d{6,}$/.test(canonical)) return [];
+  return [1, 2, 3].map((k) => canonical.slice(1 + k)).filter((rest) => rest.length >= 5);
+}
+
+/**
+ * Do two canonical phone numbers name one line? Equal ones do, and so does a national number
+ * from an address book (`0151 …`) and the international form a network delivers (`+49151 …`).
+ * The country is not checked, so this is for matching what the person already has, never for
+ * deciding where to send.
+ */
+export function samePhone(a: string, b: string): boolean {
+  if (a === b) return true;
+  const national = nationalDigits(a) ?? nationalDigits(b);
+  const international = a.startsWith('+') ? a : b.startsWith('+') ? b : null;
+  return national !== null && international !== null && nationalCandidates(international).includes(national);
+}
+
 /** A person (or a group identity) taking part in a conversation. */
 export interface Participant {
   /** Stable id within the local store. */

@@ -410,6 +410,19 @@ export default async () => {
       }
     });
 
+    await it('finds a contact who keeps the number without country code', async () => {
+      const db = freshDb();
+      try {
+        await syncChats(db, telegramFixture());
+        rebuildConversations(db, { contacts: [{ ...CONTACTS[0]!, phones: ['0151 0000000'] }] });
+        const anna = listConversations(db).find((c) => c.id === DIRECT)?.participants[0];
+        expect(anna?.contactUid).toBe('contact-anna');
+        expect(anna?.displayName).toBe('Anna E.');
+      } finally {
+        db.close();
+      }
+    });
+
     await it('re-links on the next rebuild when a contact is added later', async () => {
       const db = freshDb();
       try {
