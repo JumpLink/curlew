@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-17 13:33+0100\n"
+"POT-Creation-Date: 2026-12-17 16:19+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4432,16 +4432,44 @@ msgstr ""
 msgid "the file server named no place to upload to — nothing was sent"
 msgstr ""
 
-#: packages/sms/src/backend.ts:42
+#: packages/sms/src/backend.ts:44
 msgid "No modem with text messaging found on this device"
 msgstr ""
 
-#: packages/sms/src/backend.ts:74
+#: packages/sms/src/backend.ts:81
 msgid "there is no such SMS account"
 msgstr ""
 
-#: packages/sms/src/backend.ts:77
+#: packages/sms/src/backend.ts:90
 msgid "no modem found — is ModemManager running and a SIM inserted?"
+msgstr ""
+
+#: packages/sms/src/port.ts:30
+msgid "No SIM card in the modem"
+msgstr ""
+
+#: packages/sms/src/port.ts:32
+msgid "The SIM card cannot be read"
+msgstr ""
+
+#: packages/sms/src/port.ts:34
+msgid "The eSIM has no profile"
+msgstr ""
+
+#: packages/sms/src/port.ts:36
+msgid "The modem failed to start"
+msgstr ""
+
+#: packages/sms/src/port.ts:39
+msgid "The SIM card is locked with a PIN"
+msgstr ""
+
+#: packages/sms/src/port.ts:40
+msgid "The modem is switched off"
+msgstr ""
+
+#: packages/sms/src/port.ts:41
+msgid "The modem is still starting"
 msgstr ""
 
 #: packages/sms/src/send.ts:55
@@ -4466,6 +4494,10 @@ msgstr ""
 msgid ""
 "the modem did not answer, so the text to {to} may or may not have gone out — "
 "not sent again"
+msgstr ""
+
+#: packages/sms/src/session.ts:45
+msgid "the modem went away — waiting for it to come back"
 msgstr ""
 
 #: packages/store/src/send-files.ts:78

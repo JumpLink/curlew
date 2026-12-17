@@ -19,6 +19,7 @@ import type {
   SendPermit,
 } from '@curlew/protocol';
 import { SMS_ACCOUNT_ID, SMS_MANIFEST } from './manifest.ts';
+import { ModemUnusableError } from './port.ts';
 import type { ModemOpener, ModemPort } from './port.ts';
 import { SmsSender, SmsTransientError } from './send.ts';
 import { SmsSession } from './session.ts';
@@ -36,7 +37,8 @@ export async function modemReady(open: ModemOpener = openSystemModem): Promise<v
   let port: ModemPort | null = null;
   try {
     port = await open();
-  } catch {
+  } catch (err) {
+    if (err instanceof ModemUnusableError) throw new Error(err.message);
     port = null;
   }
   if (port === null) throw new Error(_('No modem with text messaging found on this device'));
@@ -55,14 +57,19 @@ export class SmsBackend implements DeliveryBackend, SendBackend {
   }
 
   async listAccounts(options?: ListAccountsOptions): Promise<BackendAccount[]> {
-    let port: ModemPort | null = null;
+    // A modem without a usable SIM is still this device's modem: the account stays, the daemon
+    // keeps trying it, and its connect says why it cannot receive until the SIM is back.
+    let present = false;
     try {
-      port = await this.open();
-    } catch {
-      port = null;
+      const port = await this.open();
+      if (port !== null) {
+        present = true;
+        await port.close();
+      }
+    } catch (err) {
+      present = err instanceof ModemUnusableError;
     }
-    if (port === null) return [];
-    await port.close();
+    if (!present) return [];
     return visibleAccounts(
       this.context,
       [{ id: SMS_ACCOUNT_ID, identity: 'SMS', provider: 'ModemManager' }],
@@ -72,7 +79,13 @@ export class SmsBackend implements DeliveryBackend, SendBackend {
 
   private async modem(accountId: string): Promise<ModemPort> {
     if (accountId !== SMS_ACCOUNT_ID) throw new Error(_('there is no such SMS account'));
-    const port = await this.open();
+    let port: ModemPort | null;
+    try {
+      port = await this.open();
+    } catch (err) {
+      if (err instanceof ModemUnusableError) throw new SmsTransientError(err.message, { cause: err });
+      throw err;
+    }
     if (port === null) {
       throw new SmsTransientError(_('no modem found — is ModemManager running and a SIM inserted?'));
     }

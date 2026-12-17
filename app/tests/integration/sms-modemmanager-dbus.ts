@@ -4,12 +4,13 @@
 // test:sms-dbus script); the unit suite has no bus by design. It never touches the real system bus.
 import GLib from 'gi://GLib?version=2.0';
 import Gio from 'gi://Gio?version=2.0';
-import { SMS_ACCOUNT_ID, SmsBackend } from '@curlew/sms';
+import { ModemUnusableError, SMS_ACCOUNT_ID, SmsBackend } from '@curlew/sms';
 import { openModemManager } from '../../../packages/sms/src/modem.gjs.ts';
 
 const NAME = 'org.freedesktop.ModemManager1';
 const ROOT = '/org/freedesktop/ModemManager1';
 const MODEM = `${ROOT}/Modem/0`;
+const MODEM_IFACE = `${NAME}.Modem`;
 const MESSAGING = `${NAME}.Modem.Messaging`;
 const SMS = `${NAME}.Sms`;
 
@@ -102,6 +103,10 @@ async function main(): Promise<void> {
     return path;
   };
   const deleted: string[] = [];
+  // What GetManagedObjects answers; a test swaps it to re-probe the modem.
+  let managed: Record<string, Record<string, Record<string, GLib.Variant>>> = {
+    [MODEM]: { [MESSAGING]: {} },
+  };
 
   conn.register_object(
     ROOT,
@@ -115,7 +120,7 @@ async function main(): Promise<void> {
       _params: GLib.Variant,
       inv: Gio.DBusMethodInvocation,
     ) => {
-      inv.return_value(new GLib.Variant('(a{oa{sa{sv}}})', [{ [MODEM]: { [MESSAGING]: {} } }]));
+      inv.return_value(new GLib.Variant('(a{oa{sa{sv}}})', [managed]));
     }) as never,
     null,
     null,
@@ -155,7 +160,7 @@ async function main(): Promise<void> {
     null,
     null,
   );
-  Gio.bus_own_name_on_connection(conn, NAME, Gio.BusNameOwnerFlags.NONE, null, null);
+  const owned = Gio.bus_own_name_on_connection(conn, NAME, Gio.BusNameOwnerFlags.NONE, null, null);
 
   const held = add({
     state: 3,
@@ -226,6 +231,47 @@ async function main(): Promise<void> {
   // Two stay from before (partial, MMS notification); the sent copy is created and deleted again.
   check('the sent copy is deleted afterwards', messages.size === 2);
   await sender.close();
+
+  // ModemManager re-probes the modem (a SIM change): the old object loses its interfaces.
+  const reprobed = await backend.connect(SMS_ACCOUNT_ID, { mode: 'follow' });
+  const waiting = reprobed.nextBatch();
+  conn.emit_signal(
+    null,
+    ROOT,
+    'org.freedesktop.DBus.ObjectManager',
+    'InterfacesRemoved',
+    new GLib.Variant('(oas)', [MODEM, [MESSAGING, MODEM_IFACE]]),
+  );
+  check('a follow ends when the modem is removed', (await waiting) === null);
+  check('and says why', (reprobed.outcome().error ?? '') !== '');
+  await reprobed.close();
+
+  // The new modem object has no SIM: no Messaging, and the Modem interface says why.
+  managed = {
+    [`${ROOT}/Modem/1`]: {
+      [MODEM_IFACE]: { State: new GLib.Variant('i', -1), StateFailedReason: new GLib.Variant('u', 2) },
+    },
+  };
+  let unusable: unknown = null;
+  await openModemManager(conn).catch((err: unknown) => void (unusable = err));
+  check('a modem without a SIM is reported with its reason', unusable instanceof ModemUnusableError);
+  check('its account stays', (await backend.listAccounts()).map((a) => a.id).join() === SMS_ACCOUNT_ID);
+  let refused = '';
+  await backend
+    .connect(SMS_ACCOUNT_ID, { mode: 'follow' })
+    .catch((err: Error) => void (refused = err.message));
+  check(
+    'its connect fails with that reason',
+    refused !== '' && refused === (unusable as Error | null)?.message,
+  );
+
+  // ModemManager stops: its name goes, and every object with it.
+  managed = { [MODEM]: { [MESSAGING]: {} } };
+  const stopping = await backend.connect(SMS_ACCOUNT_ID, { mode: 'follow' });
+  const idle = stopping.nextBatch();
+  Gio.bus_unown_name(owned);
+  check('a follow ends when ModemManager goes away', (await idle) === null);
+  await stopping.close();
 
   log(failures === 0 ? 'ALL OK' : `${failures} FAILED`);
   if (failures > 0) throw new Error('sms-dbus failed');

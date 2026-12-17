@@ -9,11 +9,14 @@
 import Gio from 'gi://Gio?version=2.0';
 import GLib from 'gi://GLib?version=2.0';
 import { dialingCodeOfOperator } from './number.ts';
+import { ModemUnusableError, unusableReason } from './port.ts';
 import type { ModemPort, ModemSms } from './port.ts';
 
 const NAME = 'org.freedesktop.ModemManager1';
 const ROOT = '/org/freedesktop/ModemManager1';
+const MODEM = 'org.freedesktop.ModemManager1.Modem';
 const MESSAGING = 'org.freedesktop.ModemManager1.Modem.Messaging';
+const OBJECT_MANAGER = 'org.freedesktop.DBus.ObjectManager';
 const SMS = 'org.freedesktop.ModemManager1.Sms';
 /** A send waits for the network; Atoll's measured-by-use ceiling is five minutes. */
 const SEND_TIMEOUT_MS = 300_000;
@@ -51,21 +54,38 @@ async function readSms(bus: Gio.DBusConnection, path: string): Promise<ModemSms>
   };
 }
 
-/** The first modem that can do messaging, or null when ModemManager is absent or has none. */
+/**
+ * The first modem that can do messaging, or null when ModemManager is absent or has no modem.
+ * A modem without messaging (no SIM, locked, failed) rejects with the reason: ModemManager
+ * exports `Messaging` only on a modem that got past its SIM.
+ */
 export async function openModemManager(
   bus: Gio.DBusConnection = Gio.bus_get_sync(Gio.BusType.SYSTEM, null),
 ): Promise<ModemPort | null> {
-  let modemPath: string | null = null;
+  let objects: Record<string, Record<string, Record<string, unknown>>>;
   try {
-    const reply = await call(bus, ROOT, 'org.freedesktop.DBus.ObjectManager', 'GetManagedObjects', null);
-    const [objects] = reply.recursiveUnpack() as [Record<string, Record<string, unknown>>];
-    modemPath = Object.keys(objects).sort().find((p) => MESSAGING in objects[p]) ?? null;
+    const reply = await call(bus, ROOT, OBJECT_MANAGER, 'GetManagedObjects', null);
+    [objects] = reply.recursiveUnpack() as [typeof objects];
   } catch {
     return null;
   }
-  if (modemPath === null) return null;
+  const paths = Object.keys(objects).sort();
+  const modemPath = paths.find((p) => MESSAGING in objects[p]);
+  if (modemPath === undefined) {
+    const other = paths.find((p) => MODEM in objects[p]);
+    if (other === undefined) return null;
+    const props = objects[other][MODEM];
+    throw new ModemUnusableError(unusableReason(Number(props.State ?? 0), Number(props.StateFailedReason ?? 0)));
+  }
   const modem = modemPath;
-  const subscriptions: number[] = [];
+  // Each id is unsubscribed once: by its own unsubscribe or by `close`, whichever comes first.
+  const subscriptions = new Set<number>();
+  const subscribe = (id: number): (() => void) => {
+    subscriptions.add(id);
+    return () => {
+      if (subscriptions.delete(id)) bus.signal_unsubscribe(id);
+    };
+  };
 
   return {
     async list() {
@@ -80,8 +100,43 @@ export async function openModemManager(
         if (!received) return;
         readSms(bus, path).then(listener, () => {});
       });
-      subscriptions.push(id);
-      return () => bus.signal_unsubscribe(id);
+      return subscribe(id);
+    },
+    onGone(listener) {
+      let fired = false;
+      const fire = (): void => {
+        if (fired) return;
+        fired = true;
+        listener();
+      };
+      const removed = bus.signal_subscribe(
+        NAME,
+        OBJECT_MANAGER,
+        'InterfacesRemoved',
+        ROOT,
+        null,
+        Gio.DBusSignalFlags.NONE,
+        (...args) => {
+          const [path, interfaces] = (args[5] as GLib.Variant).recursiveUnpack() as [string, string[]];
+          if (path === modem && interfaces.includes(MESSAGING)) fire();
+        },
+      );
+      // A ModemManager that restarts takes its objects with it without a word about each.
+      const owner = bus.signal_subscribe(
+        'org.freedesktop.DBus',
+        'org.freedesktop.DBus',
+        'NameOwnerChanged',
+        '/org/freedesktop/DBus',
+        NAME,
+        Gio.DBusSignalFlags.NONE,
+        fire,
+      );
+      const offRemoved = subscribe(removed);
+      const offOwner = subscribe(owner);
+      return () => {
+        offRemoved();
+        offOwner();
+      };
     },
     async send(number, text) {
       const props = {
@@ -125,7 +180,8 @@ export async function openModemManager(
       await call(bus, modem, MESSAGING, 'Delete', new GLib.Variant('(o)', [path]));
     },
     async close() {
-      for (const id of subscriptions.splice(0)) bus.signal_unsubscribe(id);
+      for (const id of subscriptions) bus.signal_unsubscribe(id);
+      subscriptions.clear();
     },
   };
 }

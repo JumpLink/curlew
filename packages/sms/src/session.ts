@@ -7,7 +7,7 @@
  * the texts on the modem, and the next run hands them over again under the same remote id.
  */
 
-import { errText } from '@curlew/protocol';
+import { _, errText } from '@curlew/protocol';
 import type { DeliveryEvent, DeliveryMode, DeliveryOutcome, DeliverySession } from '@curlew/protocol';
 import { classify, incomingEvents } from './map.ts';
 import type { ModemPort, ModemSms } from './port.ts';
@@ -25,6 +25,9 @@ export class SmsSession implements DeliverySession {
   private pending: string[] = [];
   private wake: (() => void) | null = null;
   private readonly unsubscribe: () => void;
+  private readonly unsubscribeGone: () => void;
+  /** The modem went away under the session; the engine reconnects, which finds it again. */
+  private gone = false;
 
   constructor(port: ModemPort, mode: DeliveryMode, now: () => number = Date.now) {
     this.port = port;
@@ -36,6 +39,12 @@ export class SmsSession implements DeliverySession {
       this.queue.push(sms);
       this.wake?.();
     });
+    this.unsubscribeGone =
+      port.onGone?.(() => {
+        this.gone = true;
+        this.error = _('the modem went away — waiting for it to come back');
+        this.wake?.();
+      }) ?? (() => {});
   }
 
   private take(all: ModemSms[]): DeliveryEvent[] | null {
@@ -70,6 +79,9 @@ export class SmsSession implements DeliverySession {
   }
 
   async nextBatch(): Promise<DeliveryEvent[] | null> {
+    // Nothing to delete on a modem that is gone: what was handed over stays on it and comes again
+    // under the same remote id once it is back.
+    if (this.gone) return null;
     await this.acknowledge();
     if (!this.listed) {
       this.listed = true;
@@ -87,7 +99,7 @@ export class SmsSession implements DeliverySession {
       return null;
     }
     this.caughtUp = true;
-    while (!this.closed) {
+    while (!this.closed && !this.gone) {
       if (this.queue.length > 0) {
         const batch = this.take(this.queue.splice(0));
         if (batch) return batch;
@@ -110,6 +122,7 @@ export class SmsSession implements DeliverySession {
     if (this.closed) return;
     this.closed = true;
     this.unsubscribe();
+    this.unsubscribeGone();
     this.wake?.();
     await this.port.close();
   }

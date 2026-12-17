@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-17 13:33+0100\n"
+"POT-Creation-Date: 2026-12-17 16:19+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -4960,17 +4960,48 @@ msgstr ""
 "der Dateiserver hat keinen Ort zum Hochladen genannt — es wurde nichts "
 "gesendet"
 
-#: packages/sms/src/backend.ts:42
+#: packages/sms/src/backend.ts:44
 msgid "No modem with text messaging found on this device"
 msgstr "Auf diesem Gerät gibt es kein Modem für Textnachrichten"
 
-#: packages/sms/src/backend.ts:74
+#: packages/sms/src/backend.ts:81
 msgid "there is no such SMS account"
 msgstr "Es gibt kein solches SMS-Konto"
 
-#: packages/sms/src/backend.ts:77
+#: packages/sms/src/backend.ts:90
 msgid "no modem found — is ModemManager running and a SIM inserted?"
 msgstr "Kein Modem gefunden — läuft ModemManager und steckt eine SIM-Karte?"
+
+#: packages/sms/src/port.ts:30
+msgid "No SIM card in the modem"
+msgstr "Keine SIM-Karte im Modem"
+
+#: packages/sms/src/port.ts:32
+#
+msgid "The SIM card cannot be read"
+msgstr "Die SIM-Karte kann nicht gelesen werden"
+
+#: packages/sms/src/port.ts:34
+msgid "The eSIM has no profile"
+msgstr "Die eSIM hat kein Profil"
+
+#: packages/sms/src/port.ts:36
+#
+msgid "The modem failed to start"
+msgstr "Das Modem ist nicht gestartet"
+
+#: packages/sms/src/port.ts:39
+msgid "The SIM card is locked with a PIN"
+msgstr "Die SIM-Karte ist mit einer PIN gesperrt"
+
+#: packages/sms/src/port.ts:40
+msgid "The modem is switched off"
+msgstr "Das Modem ist ausgeschaltet"
+
+#: packages/sms/src/port.ts:41
+#
+msgid "The modem is still starting"
+msgstr "Das Modem startet noch"
 
 #: packages/sms/src/send.ts:55
 msgid ""
@@ -5001,6 +5032,10 @@ msgid ""
 msgstr ""
 "das Modem hat nicht geantwortet, der Text an {to} ist also vielleicht "
 "rausgegangen, vielleicht nicht — nicht erneut gesendet"
+
+#: packages/sms/src/session.ts:45
+msgid "the modem went away — waiting for it to come back"
+msgstr "das Modem ist weg — warte, bis es wieder da ist"
 
 #: packages/store/src/send-files.ts:78
 msgid "at most {max} attachments per message, this one has {count}"
