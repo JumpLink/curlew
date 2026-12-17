@@ -212,6 +212,12 @@
         "accentDark": "#63452c"
       },
       "contentRating": "oars-1.1",
+      "provides": {
+        "mimetypes": [
+          "x-scheme-handler/sms",
+          "x-scheme-handler/smsto"
+        ]
+      },
       "metainfo": "data/eu.jumplink.curlew.metainfo.xml",
       "flatpak": {
         "runtimeVersion": "51",

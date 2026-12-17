@@ -89,6 +89,8 @@ const entry = (over: Partial<ListEntry> & { id: string }): ListEntry => ({
 
 const ids = (list: ListEntry[]): string[] => list.map((e) => e.id);
 
+const SMS_ROOM = { chatId: '+491510000000', public: null, encrypted: null, memberCount: null };
+
 export default async () => {
   describe('conversation list model', () => {
     describe('people across networks', () => {
@@ -464,6 +466,30 @@ export default async () => {
       expect(e.target).toBe(null);
       expect(canSend(e)).toBe(false);
       expect(composerBlock(e)).toBe(null);
+      // The chat row of a name sender does not make it an address either.
+      expect(toEntry(name, undefined, { ...SMS_ROOM, chatId: 'name:ExampleShop' }).target).toBe(null);
+    });
+
+    it('texts the number of the SMS thread, not the first number of the contact', () => {
+      const anna = conversation({
+        id: 's1',
+        backend: 'sms',
+        accountId: 'modem',
+        participants: [
+          {
+            id: 'p-anna',
+            displayName: 'Anna',
+            addresses: [
+              { kind: 'phone', value: '+4930000000' },
+              { kind: 'phone', value: '+491510000000' },
+            ],
+            contactUid: 'contact-anna',
+          },
+        ],
+      });
+      expect(toEntry(anna, undefined, SMS_ROOM).target).toBe('+491510000000');
+      // Without the chat row the participant's number is all there is.
+      expect(toEntry(anna).target).toBe('+4930000000');
     });
 
     it('keeps the composer, blocked with a reason, in a group nothing can send to', () => {

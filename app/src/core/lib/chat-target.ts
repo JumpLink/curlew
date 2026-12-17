@@ -37,6 +37,11 @@ export function targetOf(conversation: Conversation, room: { chatId: string } | 
   // grant names and the send path's permit checks (ADR 0024). Whether curlew can actually send
   // into it is the send path's answer, not the list's: it needs the group's master key.
   if (conversation.backend === 'signal' && conversation.kind === 'group') return room?.chatId ?? null;
+  // An SMS thread is one number, held as the chat id. The participant may be a contact with
+  // several numbers, and the first of them is not necessarily the one this thread texts.
+  if (conversation.backend === 'sms' && conversation.kind === 'direct' && room !== null) {
+    return room.chatId.startsWith('name:') ? null : room.chatId;
+  }
   if (conversation.kind !== 'direct' || conversation.participants.length !== 1) return null;
   const kind = SEND_KIND[conversation.backend];
   if (kind === undefined) return null;

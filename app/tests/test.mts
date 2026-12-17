@@ -159,6 +159,7 @@ import windowChatMotifs from './unit/window/chat-motifs.test.ts';
 import windowVideoPreview from './unit/window/video-preview-model.test.ts';
 import windowConversation from './unit/window/conversation-model.test.ts';
 import windowNewConversation from './unit/window/new-conversation-model.test.ts';
+import windowSmsLink from './unit/window/sms-link-model.test.ts';
 import windowComposerFiles from './unit/window/composer-files-model.test.ts';
 import windowPendingSend from './unit/window/pending-send-model.test.ts';
 import windowTranscribeModel from './unit/window/transcribe-model.test.ts';
@@ -354,6 +355,7 @@ run({
   coreDemo,
   windowConversation,
   windowNewConversation,
+  windowSmsLink,
   windowComposerFiles,
   windowPendingSend,
   windowTranscribeModel,

@@ -3,8 +3,11 @@ import { describe, expect, it } from '@gjsify/unit';
 import {
   type BackendManifest,
   isMailBackend,
+  nationalCandidates,
+  nationalDigits,
   normalizeAddress,
   PLUGIN_API_VERSION,
+  samePhone,
   storeTierFor,
   validateManifest,
 } from '@curlew/protocol';
@@ -37,6 +40,22 @@ export default async () => {
       expect(normalizeAddress('phone', '0049 151 2345678')).toBe('+491512345678');
       expect(normalizeAddress('phone', 'tel:+49.151.2345678')).toBe('+491512345678');
       expect(normalizeAddress('phone', 'call me')).toBe(null);
+    });
+
+    await it('matches a national number with the international form of the same line', async () => {
+      expect(nationalDigits('01510000000')).toBe('1510000000');
+      expect(nationalDigits('+491510000000')).toBe(null);
+      expect(nationalDigits('0123')).toBe(null);
+      expect(nationalCandidates('+491510000000')).toEqualArray(['91510000000', '1510000000', '510000000']);
+      expect(samePhone('01510000000', '+491510000000')).toBe(true);
+      expect(samePhone('+491510000000', '01510000000')).toBe(true);
+      expect(samePhone('+491510000000', '+491510000000')).toBe(true);
+      expect(samePhone('01510000000', '+491510000001')).toBe(false);
+      expect(samePhone('01510000000', '01510000001')).toBe(false);
+      // Two international numbers are compared as they are: another country is another line.
+      expect(samePhone('+491510000000', '+431510000000')).toBe(false);
+      // A short code never matches the tail of a number.
+      expect(samePhone('12345', '+4912345')).toBe(false);
     });
 
     await it('drops the @ of a Telegram handle and folds its case; keeps numeric ids', async () => {

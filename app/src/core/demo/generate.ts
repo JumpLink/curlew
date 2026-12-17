@@ -73,6 +73,7 @@ const conversations = (t: Tr): Row[] => [
   ['c24', 'xmpp', 'xmpp-demo1', 'direct', 'Sam Fischer', 60 * 8, 0],
   ['c25', 'telegram', 'telegram-demo1', 'direct', 'Ida Roth', 60 * 9, 0],
   ['c23', 'telegram', 'telegram-demo1', 'group', 'Hafenmeister', 60 * 6, 2],
+  ['c26', 'sms', 'modem', 'direct', 'Paul Wagner', 60 * 3, 1],
 ];
 
 const ALEX_SIGNAL = '1f0c6a52-2222-4333-8444-555566667777';
@@ -111,6 +112,8 @@ const PEOPLE: Array<[id: string, name: string, addresses: Array<[kind: string, v
   ['p-jonas', 'Jonas', [['whatsapp', '4915100000002@s.whatsapp.net']]],
   ['p-ruth', 'Ruth', [['jid', 'ruth@chat.example.org']]],
   ['p-harbour', 'Hafenmeister', [['telegram', '777001']]],
+  // A number from the 555-01xx range, which is set aside for fiction.
+  ['p-paul', 'Paul Wagner', [['phone', '+12025550143']]],
 ];
 
 const KIND_OF_BACKEND: Record<string, string> = {
@@ -120,6 +123,7 @@ const KIND_OF_BACKEND: Record<string, string> = {
   matrix: 'matrix',
   telegram: 'telegram',
   whatsapp: 'whatsapp',
+  sms: 'phone',
 };
 
 type Att =
@@ -255,6 +259,26 @@ function story(t: Tr): Msg[] {
       group: 'demo-album',
       att: [{ kind: 'image', name: `walk-${i + 1}.png`, scene, w, h: ht }],
     }),
+  );
+
+  // c26 — SMS: a neighbour without any messenger.
+  add(
+    'c26',
+    'me',
+    h(3) + 20,
+    t(
+      'Hi Paul, did a parcel for me arrive at yours?',
+      'Hallo Paul, ist bei dir ein Paket für mich angekommen?',
+    ),
+  );
+  add(
+    'c26',
+    'p-paul',
+    h(3),
+    t(
+      'Yes, it is here. Ring twice, the bell is quiet.',
+      'Ja, liegt hier. Zweimal klingeln, die Klingel ist leise.',
+    ),
   );
 
   // c25 — short on purpose: a picture and a voice note, each with reactions under the bubble.
@@ -1026,6 +1050,7 @@ export function generateDemo(dir: string, now: number = Date.now(), lang: DemoLa
       matrix: { enabled: true, termsAcceptedAt: terms },
       telegram: { enabled: true, termsAcceptedAt: terms },
       whatsapp: { enabled: true, termsAcceptedAt: terms },
+      sms: { enabled: true },
     },
     ui: { welcomeDone: true, ai: true, showAllEmails: true, notifications: 'preview' },
     mailAccounts: { 'mail-demo1': { deltaChat: true } },
@@ -1098,6 +1123,11 @@ export function generateDemo(dir: string, now: number = Date.now(), lang: DemoLa
     db.prepare(
       `INSERT OR REPLACE INTO chat_cursors (conversation_id, backend, account_id, chat_id, kind)
        VALUES ('c23', 'telegram', 'telegram-demo1', '-1001234567', 'group')`,
+    ).run();
+    // An SMS thread is one number, held as its chat id.
+    db.prepare(
+      `INSERT OR REPLACE INTO chat_cursors (conversation_id, backend, account_id, chat_id, kind)
+       VALUES ('c26', 'sms', 'modem', '+12025550143', 'direct')`,
     ).run();
 
     const participant = db.prepare('INSERT OR REPLACE INTO participants (id, display_name) VALUES (?, ?)');

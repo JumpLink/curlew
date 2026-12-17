@@ -16,7 +16,7 @@ import type {
   ParticipantAddress,
 } from '@curlew/protocol';
 import { appendChangesTransaction } from './changes.ts';
-import { normalizeAddress } from '@curlew/protocol';
+import { nationalCandidates, nationalDigits, normalizeAddress } from '@curlew/protocol';
 import { classifyMail, conversationVerdict, type MessageVerdict } from './classify.ts';
 import type { IndexDatabase } from './db.ts';
 import { insertMany, type SqlValue, withTransaction } from './db.ts';
@@ -123,6 +123,11 @@ function loadMailRows(db: IndexDatabase): MailRow[] {
   }));
 }
 
+/** The participant id of an address-book contact: the same in every conversation the contact is in. */
+export function contactPersonId(uid: string): string {
+  return stableId('p-', 'contact', uid);
+}
+
 interface DirectoryEntry {
   id: string;
   name: string | null;
@@ -135,19 +140,26 @@ class ParticipantDirectory {
   readonly addresses = new Map<string, ParticipantAddress[]>();
   /** Entries with no address at all (a chat peer the network gave none); `byAddress` has the rest. */
   private readonly unaddressed = new Map<string, DirectoryEntry>();
+  /** Contacts by the national part of a number they keep without country code. */
+  private readonly byNational = new Map<string, DirectoryEntry>();
 
   constructor(contacts: readonly ContactDTO[]) {
     // A contact owns ALL its addresses up front, so mail from any of them lands on one person —
     // and the phone numbers are already there for the chat backends that identify by them.
     for (const contact of contacts) {
-      const id = stableId('p-', 'contact', contact.uid);
+      const id = contactPersonId(contact.uid);
       const owned: ParticipantAddress[] = [];
       const claim = (kind: ParticipantAddress['kind'], raw: string) => {
         const value = normalizeAddress(kind, raw);
         const key = value ? `${kind}:${value}` : null;
         if (!value || !key || this.byAddress.has(key)) return;
-        this.byAddress.set(key, { id, name: contact.name || null, contactUid: contact.uid });
+        const entry = { id, name: contact.name || null, contactUid: contact.uid };
+        this.byAddress.set(key, entry);
         owned.push({ kind, value });
+        // An address book keeps numbers as dialled at home (`0151 …`), a network delivers them
+        // international (`+49151 …`): the national part lets the second find the first.
+        const national = kind === 'phone' ? nationalDigits(value) : null;
+        if (national !== null && !this.byNational.has(national)) this.byNational.set(national, entry);
       };
       for (const email of contact.emails) claim('email', email);
       for (const phone of contact.phones) claim('phone', phone);
@@ -190,6 +202,7 @@ class ParticipantDirectory {
         // people's XMPP and mail accounts share the provider. Only a CONTACT's address counts —
         // someone who merely mailed from it is no proof.
         a.kind === 'jid' ? this.contactOwner(`email:${a.value}`) : undefined,
+        ...(a.kind === 'phone' ? nationalCandidates(a.value).map((n) => this.byNational.get(n)) : []),
       ])
       .filter((e): e is DirectoryEntry => e !== undefined);
     let entry = owners.find((e) => e.contactUid !== null) ?? owners[0];

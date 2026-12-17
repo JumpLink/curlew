@@ -21,10 +21,21 @@ export interface RuntimeInfo {
   platform: string;
 }
 
+/** The schemes the desktop entry registers Curlew for (`x-scheme-handler/…`). */
+const LINK = /^(sms|smsto):/i;
+
+/**
+ * The link of `curlew window <link>`: the desktop entry's `Exec=curlew window %u`, started from a
+ * link to a scheme Curlew handles. Null for every other invocation.
+ */
+export function windowLink(args: readonly string[]): string | null {
+  return args.length === 2 && args[0] === 'window' && LINK.test(args[1]!) ? args[1]! : null;
+}
+
 /** `args` without the interpreter and the script, as yargs' `hideBin` returns them. */
 export function pickHandover(args: readonly string[], runtime: RuntimeInfo): Handover | null {
   const bare = args.length === 0;
-  const window = args.length === 1 && args[0] === 'window';
+  const window = (args.length === 1 && args[0] === 'window') || windowLink(args) !== null;
   const demo = args.length === 1 && args[0] === 'demo';
   if (!window && !demo && !bare) return null;
   if (runtime.gjs) return bare ? null : { bundle: './window.gjs.mjs', demo };

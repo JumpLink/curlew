@@ -32,7 +32,7 @@ import { type ListEntry, toEntries, withPreviews } from './conversation-list-mod
 /**
  * The chat rows the list needs: Matrix rooms, Telegram, WhatsApp, XMPP and Signal groups, whose
  * composer sends to the chat id rather than to a participant's address (`group:<id>` for Signal,
- * ADR 0024).
+ * ADR 0024), and SMS threads, whose chat id is the one number of a contact that may have several.
  */
 function chatRooms(db: IndexDatabase) {
   return new Map([
@@ -41,6 +41,7 @@ function chatRooms(db: IndexDatabase) {
     ...listChatRooms(db, 'whatsapp'),
     ...listChatRooms(db, 'xmpp'),
     ...listChatRooms(db, 'signal'),
+    ...listChatRooms(db, 'sms'),
   ]);
 }
 

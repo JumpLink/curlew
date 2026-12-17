@@ -20,6 +20,7 @@ import { demoActive, prepareDemo } from '../core/demo/index.ts';
 import { sinceStart, startStallProbe, timed } from './stall-probe.ts';
 import { loadPriel, usePriel } from './priel.ts';
 import { createWindow } from './window.ts';
+import { windowLink } from '../dispatch.ts';
 
 // This bundle carries its own copy of the gettext runtime, so the CLI bundle's catalogue is not
 // the one `_()` reads here.
@@ -56,6 +57,9 @@ function addSourceTreeIcons(): void {
   }
 }
 
+// `curlew window sms:…`: the desktop entry started for a link (`Exec=curlew window %u`).
+const link = windowLink(process.argv.slice(2));
+
 const application = new AdwaitaApp({
   applicationId: APP_ID,
   createWindow: (app) => {
@@ -86,6 +90,7 @@ const application = new AdwaitaApp({
       switchTo: process.env.CURLEW_WINDOW_SWITCH?.split(',').filter((id) => id !== ''),
       typeSearch: process.env.CURLEW_WINDOW_TYPE || undefined,
       scriptMs: Number(process.env.CURLEW_WINDOW_SCRIPT_MS) || undefined,
+      link: link ?? undefined,
     });
     // The line CI waits for: the packaged macOS and Windows window got as far as being drawn.
     window.connect('map', () => console.log(`curlew window: shown at ${sinceStart().toFixed(0)}`));
@@ -96,6 +101,10 @@ const application = new AdwaitaApp({
     });
     open.connect('activate', (_a, parameter) => window.activate_action('open-conversation', parameter));
     app.add_action(open);
+    // An `sms:` link opened while the window is up: the second `curlew window <link>` hands it here.
+    const openLink = new Gio.SimpleAction({ name: 'open-link', parameterType: GLib.VariantType.new('s') });
+    openLink.connect('activate', (_a, parameter) => window.activate_action('open-link', parameter));
+    app.add_action(openLink);
     // A click on the daemon's access notification: raise the window, which shows the question.
     const showAccess = new Gio.SimpleAction({ name: 'show-access-prompt' });
     showAccess.connect('activate', () => window.activate_action('show-access-prompt', null));
@@ -199,6 +208,15 @@ const application = new AdwaitaApp({
     return window;
   },
 });
-// `window` is curlew's own argument; GApplication would reject it.
+// A window already open takes the link over the bus; this process then only raises it and ends.
+if (link !== null) {
+  try {
+    application.register(null);
+    if (application.get_is_remote()) application.activate_action('open-link', GLib.Variant.new_string(link));
+  } catch {
+    // Not registered: this process opens the window itself, with the link in its options.
+  }
+}
+// `window` and the link are curlew's own arguments; GApplication would reject them.
 const code = await runApplication(application, [system.programInvocationName]);
 process.exit(code);

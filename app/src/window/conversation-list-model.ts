@@ -339,7 +339,7 @@ export function toEntry(
     ...(conversation.blocked ? { blocked: true } : {}),
     lastMessageAt: conversation.lastMessageAt,
     target:
-      conversation.backend === 'matrix'
+      conversation.backend === 'matrix' || (conversation.backend === 'sms' && room !== null)
         ? targetOf(conversation, room)
         : conversation.kind === 'group' &&
             (conversation.backend === 'telegram' ||

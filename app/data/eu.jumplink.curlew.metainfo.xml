@@ -26,6 +26,8 @@
   <launchable type="desktop-id">eu.jumplink.curlew.desktop</launchable>
   <provides>
     <binary>curlew</binary>
+    <mediatype>x-scheme-handler/sms</mediatype>
+    <mediatype>x-scheme-handler/smsto</mediatype>
   </provides>
   <content_rating type="oars-1.1"/>
   <branding>

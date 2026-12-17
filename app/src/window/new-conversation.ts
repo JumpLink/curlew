@@ -13,7 +13,9 @@ import {
   type RouteAccount,
   contactSubtitle,
   emptyMessage,
+  isNumberQuery,
   offeredContacts,
+  withTypedNumber,
 } from './new-conversation-model.ts';
 import { errorMessage } from '@curlew/protocol';
 
@@ -28,7 +30,11 @@ export function presentNewConversation(
   view.add_top_bar(new Adw.HeaderBar());
   dialog.set_child(view);
 
-  const search = new Gtk.SearchEntry({ placeholderText: _('Search contacts'), hexpand: true });
+  const sms = accounts.some((a) => a.backend === 'sms');
+  const search = new Gtk.SearchEntry({
+    placeholderText: sms ? _('Search contacts or type a number') : _('Search contacts'),
+    hexpand: true,
+  });
   const searchBox = new Gtk.Box({ marginStart: 12, marginEnd: 12, marginBottom: 6 });
   searchBox.append(search);
   view.add_top_bar(searchBox);
@@ -85,16 +91,16 @@ export function presentNewConversation(
   const fill = (query: string) => {
     generation += 1;
     const mine = generation;
-    load(query).then(
+    load(isNumberQuery(query) ? '' : query).then(
       (found) => {
         if (mine !== generation) return;
-        shown = offeredContacts(found, accounts, query);
+        shown = withTypedNumber(offeredContacts(found, accounts, query), query, accounts);
         model.splice(
           0,
           model.get_n_items(),
           shown.map((_c, i) => String(i)),
         );
-        empty.set_title(emptyMessage(query.trim() !== ''));
+        empty.set_title(emptyMessage(query.trim() !== '', accounts));
         stack.set_visible_child_name(shown.length > 0 ? 'list' : 'empty');
       },
       (err: unknown) => {

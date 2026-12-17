@@ -133,6 +133,11 @@ export interface ConversationView {
    * "n of m" with previous/next and jumps to the newest match; empty `ids` or '' ends the search.
    */
   setSearch(text: string, ids: readonly string[]): void;
+  /**
+   * Put a text into the composer, as a link asked for (`sms:…?body=`), and pick the carrier of
+   * that protocol when the chat has one. Nothing is sent: the person reads it first.
+   */
+  prefill(text: string, backend?: string): void;
 }
 
 const ROWS_PER_TURN = 8;
@@ -2133,6 +2138,12 @@ export function createConversationView(
         }
       }
       return 'applied';
+    },
+    prefill(text, backend) {
+      const choice = backend === undefined ? undefined : carriers.find((c) => c.backend === backend);
+      if (choice) selectChoice(choice);
+      if (text !== '') input.setText(text);
+      input.grabFocus();
     },
     show(nextEntry, nextMessages, nextLabels, keepComposer = false) {
       entry = nextEntry;
