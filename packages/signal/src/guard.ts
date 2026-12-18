@@ -239,7 +239,7 @@ export function sendFetch(
  * be a request made as nobody, and there is nothing else it could be used for.
  */
 const MULTI_RECIPIENT =
-  /^\/v1\/multi_recipient_message\?ts=\d+&online=(?:true|false)&urgent=(?:true|false)&story=(?:true|false)$/;
+  /^\/v1\/messages\/multi_recipient\?ts=\d+&online=(?:true|false)&urgent=(?:true|false)&story=(?:true|false)$/;
 
 /** Why a request on the multi-recipient connection is refused, or null when it may go out. */
 export function multiRecipientRefusal(request: ChatRequestLike): string | null {

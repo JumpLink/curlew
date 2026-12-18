@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-17 16:19+0100\n"
+"POT-Creation-Date: 2026-12-18 07:46+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -4666,7 +4666,7 @@ msgstr ""
 "Signal hat eine Geräteabweichung gemeldet ({status}), ohne ein Gerät zu "
 "nennen — es wurde nichts gesendet"
 
-#: packages/signal/src/group-send.ts:470
+#: packages/signal/src/group-send.ts:474
 msgid ""
 "Signal issued no send authorisation for this group, so curlew cannot send "
 "into it — send it from a Signal client"
@@ -4674,21 +4674,21 @@ msgstr ""
 "Signal hat für diese Gruppe keine Sendeberechtigung ausgestellt, daher kann "
 "Curlew nicht hineinsenden — sende aus einem Signal-Client"
 
-#: packages/signal/src/group-send.ts:480
+#: packages/signal/src/group-send.ts:484
 msgid ""
 "a device of this group belongs to nobody the group lists — nothing was sent"
 msgstr ""
 "Ein Gerät dieser Gruppe gehört zu niemandem, den die Gruppe führt — es wurde "
 "nichts gesendet"
 
-#: packages/signal/src/group-send.ts:527
+#: packages/signal/src/group-send.ts:531
 msgid ""
 "Signal did not hand over a sending certificate ({status}) — nothing was sent"
 msgstr ""
 "Signal hat kein Sendezertifikat herausgegeben ({status}) — es wurde nichts "
 "gesendet"
 
-#: packages/signal/src/group-send.ts:542
+#: packages/signal/src/group-send.ts:546
 msgid ""
 "Signal answered the certificate request with something curlew cannot read — "
 "nothing was sent"
@@ -4976,8 +4976,8 @@ msgstr "Kein Modem gefunden — läuft ModemManager und steckt eine SIM-Karte?"
 msgid "No SIM card in the modem"
 msgstr "Keine SIM-Karte im Modem"
 
-#: packages/sms/src/port.ts:32
 #
+#: packages/sms/src/port.ts:32
 msgid "The SIM card cannot be read"
 msgstr "Die SIM-Karte kann nicht gelesen werden"
 
@@ -4985,8 +4985,8 @@ msgstr "Die SIM-Karte kann nicht gelesen werden"
 msgid "The eSIM has no profile"
 msgstr "Die eSIM hat kein Profil"
 
-#: packages/sms/src/port.ts:36
 #
+#: packages/sms/src/port.ts:36
 msgid "The modem failed to start"
 msgstr "Das Modem ist nicht gestartet"
 
@@ -4998,8 +4998,8 @@ msgstr "Die SIM-Karte ist mit einer PIN gesperrt"
 msgid "The modem is switched off"
 msgstr "Das Modem ist ausgeschaltet"
 
-#: packages/sms/src/port.ts:41
 #
+#: packages/sms/src/port.ts:41
 msgid "The modem is still starting"
 msgstr "Das Modem startet noch"
 

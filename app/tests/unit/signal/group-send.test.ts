@@ -244,7 +244,7 @@ interface Mismatch {
 }
 
 /**
- * The chat server's multi-recipient half: `PUT /v1/multi_recipient_message` on a connection that
+ * The chat server's multi-recipient half: `PUT /v1/messages/multi_recipient` on a connection that
  * carries no credentials at all.
  *
  * It does what the real one does, in the order the real one does it: verify the `Group-Send-Token`
@@ -504,11 +504,11 @@ export default async () => {
     });
 
     await it('lets only the one multi-recipient PUT onto the unauthenticated connection', () => {
-      const allowed = '/v1/multi_recipient_message?ts=17&online=false&urgent=true&story=false';
+      const allowed = '/v1/messages/multi_recipient?ts=17&online=false&urgent=true&story=false';
       expect(multiRecipientRefusal({ verb: 'PUT', path: allowed, headers: [] })).toBe(null);
       for (const request of [
         { verb: 'GET', path: allowed },
-        { verb: 'PUT', path: '/v1/multi_recipient_message' },
+        { verb: 'PUT', path: '/v1/messages/multi_recipient' },
         { verb: 'PUT', path: `${allowed}&x=1` },
         { verb: 'PUT', path: `/v1/messages/${ALICE_ACI}` },
         { verb: 'GET', path: '/v1/certificate/delivery' },
