@@ -89,3 +89,9 @@ export interface ModemPort {
  * `ModemUnusableError` when a modem is there but cannot carry texts.
  */
 export type ModemOpener = () => Promise<ModemPort | null>;
+
+/**
+ * Resolves on the first change that may make a modem usable: one appeared, its state changed,
+ * ModemManager (re)started. Stops watching when `signal` aborts (and then never resolves).
+ */
+export type ModemWatcher = (signal: AbortSignal) => Promise<void>;

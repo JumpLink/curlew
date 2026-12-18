@@ -767,6 +767,11 @@ function shortReason(err: unknown): string {
   if (typeof status === 'number') parts.push(String(status));
   const missingMethod = MISSING_METHOD.exec(err.message);
   if (missingMethod) return `${parts.join('/')}: ${missingMethod[0]}`;
+  // The second exception: a `logReason` the backend set itself from its own fixed texts ("the SIM
+  // is missing"). Without it, a modem that waited out a missing SIM for two hours logged
+  // `SmsTransientError` thirty times and never why.
+  const vouched = (err as { logReason?: unknown }).logReason;
+  if (typeof vouched === 'string' && vouched) return `${parts.join('/')}: ${vouched.slice(0, REASON_MAX)}`;
   return parts.join('/');
 }
 
@@ -801,6 +806,45 @@ function raceAbort<T>(work: Promise<T>, signal: AbortSignal | undefined): Promis
       },
     );
   });
+}
+
+/**
+ * The wait between two connects: `ms`, cut short once the backend hints that a connect may work
+ * now (`whenMayConnect`: the modem is back). Never shorter than the first backoff step, so a burst
+ * of hints — a modem announces several state changes while its SIM starts — cannot spin the loop.
+ *
+ * The wait is interruptible by default: a daemon that is asked to stop does not sit out a backoff
+ * first. An injected `sleep` is the test's own, and answers at once.
+ */
+async function backoff(
+  ms: number,
+  stop: AbortSignal,
+  injected: ((ms: number) => Promise<void>) | undefined,
+  whenMayConnect: DeliveryBackend['whenMayConnect'],
+  accountId: string,
+): Promise<void> {
+  const watch = new AbortController();
+  const onStop = (): void => watch.abort();
+  stop.addEventListener('abort', onStop, { once: true });
+  if (stop.aborted) watch.abort();
+  const sleep = injected ?? ((wait: number) => abortableSleep(wait, watch.signal));
+  const floor = Math.min(ms, RECONNECT_FIRST_MS);
+  try {
+    if (whenMayConnect === undefined || ms <= floor || watch.signal.aborted) {
+      await sleep(ms);
+      return;
+    }
+    // Watched from the start of the wait, so a hint during the floor is not missed; one that
+    // rejects is no hint at all, and the timer decides.
+    const hint = Promise.resolve()
+      .then(() => whenMayConnect(accountId, watch.signal))
+      .catch(() => new Promise<void>(() => undefined));
+    await sleep(floor);
+    await Promise.race([sleep(ms - floor), hint]);
+  } finally {
+    stop.removeEventListener('abort', onStop);
+    watch.abort();
+  }
 }
 
 /** One session of one account, from connect to close. Reports into `result` as it goes. */
@@ -1108,10 +1152,7 @@ async function receiveAccount(
           attempt,
           reason: note.reason,
         });
-        // The wait is interruptible by default: a daemon that is asked to stop does not sit out a
-        // backoff first. An injected `sleep` is the test's own, and answers at once.
-        const sleep = options.sleep ?? ((ms: number) => abortableSleep(ms, stop.signal));
-        await sleep(wait);
+        await backoff(wait, stop.signal, options.sleep, backend.whenMayConnect?.bind(backend), account.id);
         if (stop.signal.aborted) {
           // Stopped by the heartbeat over a lease it lost or could not refresh: go round again,
           // unless the RUN was stopped, which no retry can undo.

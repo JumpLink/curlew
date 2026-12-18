@@ -269,6 +269,23 @@ export default async () => {
       await backend.connect(SMS_ACCOUNT_ID, { mode: 'follow' }).catch((err: unknown) => void (error = err));
       expect(error instanceof SmsTransientError).toBe(true);
       expect((error as Error).message).toBe(NO_SIM);
+      // The daemon logs only a reason the backend vouches for; this one is Curlew's own text.
+      expect((error as SmsTransientError).logReason).toBe(NO_SIM);
+    });
+
+    await it('hints a connect when the modem watcher sees a change, for the modem account only', async () => {
+      const seen: AbortSignal[] = [];
+      const backend = new SmsBackend(
+        { settings: {}, env: {}, secretsDir: '/nonexistent' },
+        async () => null,
+        async (signal) => void seen.push(signal),
+      );
+      const stop = new AbortController();
+      await backend.whenMayConnect(SMS_ACCOUNT_ID, stop.signal);
+      expect(seen).toStrictEqual([stop.signal]);
+      const other = await backend.whenMayConnect('other', stop.signal).catch((e: unknown) => e);
+      expect(other instanceof Error).toBe(true);
+      expect(seen.length).toBe(1);
     });
 
     await it('names why a modem cannot carry texts', async () => {

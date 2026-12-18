@@ -463,6 +463,98 @@ export default async () => {
       }
     });
 
+    await it('logs the reason a backend vouches for, and only that one', async () => {
+      const db = freshDb();
+      const controller = new AbortController();
+      const progress: DeliveryProgress[] = [];
+      try {
+        // A modem without a SIM waited two hours and logged `SmsTransientError` thirty times (#627).
+        const noSim = Object.assign(new Error('to 491510000001: no SIM'), {
+          name: 'SmsTransientError',
+          logReason: 'No SIM card in the modem',
+        });
+        let attempts = 0;
+        const backend: DeliveryBackend = {
+          manifest: new FollowBackend([]).manifest,
+          kind: 'delivery',
+          listAccounts: async () => [{ id: 'a-1', identity: 'a-1', provider: 'Fake' }],
+          connect: async () => {
+            attempts++;
+            if (attempts === 1) throw noSim;
+            return new ControllableSession();
+          },
+        };
+        const received = receiveDeliveries(db, backend, {
+          mode: 'follow',
+          signal: controller.signal,
+          sleep: () => Promise.resolve(),
+          onProgress: (event) => progress.push(event),
+        });
+        await settle();
+        const reconnects = progress.filter((p) => p.type === 'reconnect');
+        expect(reconnects[0]?.type === 'reconnect' ? reconnects[0].reason : null).toBe(
+          'SmsTransientError: No SIM card in the modem',
+        );
+        expect(JSON.stringify(progress).includes('491510000001')).toBe(false);
+        controller.abort();
+        await received;
+      } finally {
+        controller.abort();
+        db.close();
+      }
+    });
+
+    await it('cuts a backoff short when the backend hints a connect may work, never below the floor', async () => {
+      const db = freshDb();
+      const controller = new AbortController();
+      const waited: number[] = [];
+      try {
+        let attempts = 0;
+        let hint: (() => void) | null = null;
+        const hintSignals: AbortSignal[] = [];
+        const backend: DeliveryBackend = {
+          manifest: new FollowBackend([]).manifest,
+          kind: 'delivery',
+          listAccounts: async () => [{ id: 'a-1', identity: 'a-1', provider: 'Fake' }],
+          connect: async () => {
+            attempts++;
+            if (attempts <= 2) throw new Error('the modem is not there');
+            return new ControllableSession();
+          },
+          whenMayConnect: (_accountId, signal) => {
+            hintSignals.push(signal);
+            return new Promise<void>((resolve) => {
+              hint = resolve;
+            });
+          },
+        };
+        // The first wait and the floor of the second pass at once; the rest of the second wait
+        // only ends when the run stops, so only the hint can end it.
+        const received = receiveDeliveries(db, backend, {
+          mode: 'follow',
+          signal: controller.signal,
+          sleep: (ms) => {
+            waited.push(ms);
+            return waited.length <= 2 ? Promise.resolve() : new Promise<void>(() => undefined);
+          },
+        });
+        await settle();
+        // The first wait is the floor itself: no hint is asked for.
+        expect(waited.join(',')).toBe('5000,5000,5000');
+        expect(hintSignals.length).toBe(1);
+        expect(attempts).toBe(2);
+        (hint as (() => void) | null)?.();
+        await settle();
+        expect(attempts).toBe(3);
+        expect(hintSignals[0]?.aborted).toBe(true);
+        controller.abort();
+        await received;
+      } finally {
+        controller.abort();
+        db.close();
+      }
+    });
+
     await it('keeps a peer out of the reason even when the runtime error type carries one', async () => {
       const db = freshDb();
       const controller = new AbortController();
