@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-17 16:19+0100\n"
+"POT-Creation-Date: 2026-12-18 07:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4212,23 +4212,23 @@ msgid ""
 "nothing was sent"
 msgstr ""
 
-#: packages/signal/src/group-send.ts:470
+#: packages/signal/src/group-send.ts:474
 msgid ""
 "Signal issued no send authorisation for this group, so curlew cannot send "
 "into it — send it from a Signal client"
 msgstr ""
 
-#: packages/signal/src/group-send.ts:480
+#: packages/signal/src/group-send.ts:484
 msgid ""
 "a device of this group belongs to nobody the group lists — nothing was sent"
 msgstr ""
 
-#: packages/signal/src/group-send.ts:527
+#: packages/signal/src/group-send.ts:531
 msgid ""
 "Signal did not hand over a sending certificate ({status}) — nothing was sent"
 msgstr ""
 
-#: packages/signal/src/group-send.ts:542
+#: packages/signal/src/group-send.ts:546
 msgid ""
 "Signal answered the certificate request with something curlew cannot read — "
 "nothing was sent"
