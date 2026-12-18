@@ -427,7 +427,11 @@ export class GroupSendPath {
     });
   }
 
-  /** `PUT /v1/multi_recipient_message` on the unauthenticated connection, with the group-send token. */
+  /**
+   * `PUT /v1/messages/multi_recipient` on the unauthenticated connection, with the group-send token.
+   * The path is the one libsignal's own chat API sends to; any other path is a plain 404 that names
+   * nobody, which looked like a refusal of the group (#625 lived on `/v1/multi_recipient_message`).
+   */
   private async put(
     state: GroupSendState,
     devices: readonly DeviceAddress[],
@@ -440,7 +444,7 @@ export class GroupSendPath {
     try {
       return await channel.fetch({
         verb: 'PUT',
-        path: `/v1/multi_recipient_message?ts=${timestamp}&online=false&urgent=true&story=false`,
+        path: `/v1/messages/multi_recipient?ts=${timestamp}&online=false&urgent=true&story=false`,
         headers: [['Group-Send-Token', token], MRM_TYPE],
         body: envelope,
       });

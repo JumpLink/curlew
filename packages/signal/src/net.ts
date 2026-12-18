@@ -170,7 +170,7 @@ export async function groupsChannel(
 
 /**
  * The connection ONE group message leaves on: unauthenticated, with only
- * `PUT /v1/multi_recipient_message` reachable (`multiRecipientFetch`).
+ * `PUT /v1/messages/multi_recipient` reachable (`multiRecipientFetch`).
  *
  * It carries no credentials at all, and that is the point — a multi-recipient envelope is
  * unidentified by construction, and the `Group-Send-Token` header is what stands in for the
