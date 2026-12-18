@@ -5,7 +5,7 @@
 import GLib from 'gi://GLib?version=2.0';
 import Gio from 'gi://Gio?version=2.0';
 import { ModemUnusableError, SMS_ACCOUNT_ID, SmsBackend } from '@curlew/sms';
-import { openModemManager } from '../../../packages/sms/src/modem.gjs.ts';
+import { openModemManager, watchModemManager } from '../../../packages/sms/src/modem.gjs.ts';
 
 const NAME = 'org.freedesktop.ModemManager1';
 const ROOT = '/org/freedesktop/ModemManager1';
@@ -180,8 +180,10 @@ async function main(): Promise<void> {
   });
   const mms = add({ state: 3, pduType: 1, number: '+49 000 0000002', text: '', data: [1, 2], timestamp: '' });
 
-  const backend = new SmsBackend({ settings: {}, env: {}, secretsDir: '/nonexistent' }, () =>
-    openModemManager(conn),
+  const backend = new SmsBackend(
+    { settings: {}, env: {}, secretsDir: '/nonexistent' },
+    () => openModemManager(conn),
+    (signal) => watchModemManager(signal, conn),
   );
 
   check('one account is listed', (await backend.listAccounts()).map((a) => a.id).join() === SMS_ACCOUNT_ID);
@@ -265,6 +267,48 @@ async function main(): Promise<void> {
     refused !== '' && refused === (unusable as Error | null)?.message,
   );
 
+  // The SIM comes back (#627): the reconnect wait ends on the modem's own signals, not on a timer.
+  const within = (hint: Promise<void>, ms = 1000): Promise<boolean> =>
+    new Promise((resolve) => {
+      const timer = setTimeout(() => resolve(false), ms);
+      void hint.then(() => {
+        clearTimeout(timer);
+        resolve(true);
+      });
+    });
+  const properties = (changed: Record<string, GLib.Variant>): void => {
+    conn.emit_signal(
+      null,
+      `${ROOT}/Modem/1`,
+      'org.freedesktop.DBus.Properties',
+      'PropertiesChanged',
+      new GLib.Variant('(sa{sv}as)', [MODEM_IFACE, changed, []]),
+    );
+  };
+  const quality = new AbortController();
+  const qualityHint = backend.whenMayConnect(SMS_ACCOUNT_ID, quality.signal);
+  properties({ SignalQuality: new GLib.Variant('(ub)', [60, true]) });
+  check('a signal-quality tick is no hint', !(await within(qualityHint, 300)));
+  properties({ State: new GLib.Variant('i', 8) });
+  check('a modem state change is a hint', await within(qualityHint));
+
+  const added = new AbortController();
+  const addedHint = backend.whenMayConnect(SMS_ACCOUNT_ID, added.signal);
+  conn.emit_signal(
+    null,
+    ROOT,
+    'org.freedesktop.DBus.ObjectManager',
+    'InterfacesAdded',
+    new GLib.Variant('(oa{sa{sv}})', [`${ROOT}/Modem/2`, { [MESSAGING]: {} }]),
+  );
+  check('a modem that gains messaging is a hint', await within(addedHint));
+
+  const stopped = new AbortController();
+  const stoppedHint = backend.whenMayConnect(SMS_ACCOUNT_ID, stopped.signal);
+  stopped.abort();
+  properties({ State: new GLib.Variant('i', 8) });
+  check('a watch that was stopped hears nothing', !(await within(stoppedHint, 300)));
+
   // ModemManager stops: its name goes, and every object with it.
   managed = { [MODEM]: { [MESSAGING]: {} } };
   const stopping = await backend.connect(SMS_ACCOUNT_ID, { mode: 'follow' });
@@ -272,6 +316,12 @@ async function main(): Promise<void> {
   Gio.bus_unown_name(owned);
   check('a follow ends when ModemManager goes away', (await idle) === null);
   await stopping.close();
+
+  const restart = new AbortController();
+  const restartHint = backend.whenMayConnect(SMS_ACCOUNT_ID, restart.signal);
+  const reowned = Gio.bus_own_name_on_connection(conn, NAME, Gio.BusNameOwnerFlags.NONE, null, null);
+  check('ModemManager taking its name again is a hint', await within(restartHint));
+  Gio.bus_unown_name(reowned);
 
   log(failures === 0 ? 'ALL OK' : `${failures} FAILED`);
   if (failures > 0) throw new Error('sms-dbus failed');

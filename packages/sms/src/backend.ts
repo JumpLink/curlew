@@ -20,13 +20,18 @@ import type {
 } from '@curlew/protocol';
 import { SMS_ACCOUNT_ID, SMS_MANIFEST } from './manifest.ts';
 import { ModemUnusableError } from './port.ts';
-import type { ModemOpener, ModemPort } from './port.ts';
+import type { ModemOpener, ModemPort, ModemWatcher } from './port.ts';
 import { SmsSender, SmsTransientError } from './send.ts';
 import { SmsSession } from './session.ts';
 
 const openSystemModem: ModemOpener = async () => {
   const { openModemManager } = await import('./modem.gjs.ts');
   return openModemManager();
+};
+
+const watchSystemModem: ModemWatcher = async (signal) => {
+  const { watchModemManager } = await import('./modem.gjs.ts');
+  return watchModemManager(signal);
 };
 
 /**
@@ -50,10 +55,12 @@ export class SmsBackend implements DeliveryBackend, SendBackend {
   readonly kind = 'delivery' as const;
   private readonly context: BackendContext;
   private readonly open: ModemOpener;
+  private readonly watch: ModemWatcher;
 
-  constructor(context: BackendContext, open: ModemOpener = openSystemModem) {
+  constructor(context: BackendContext, open: ModemOpener = openSystemModem, watch: ModemWatcher = watchSystemModem) {
     this.context = context;
     this.open = open;
+    this.watch = watch;
   }
 
   async listAccounts(options?: ListAccountsOptions): Promise<BackendAccount[]> {
@@ -83,17 +90,26 @@ export class SmsBackend implements DeliveryBackend, SendBackend {
     try {
       port = await this.open();
     } catch (err) {
-      if (err instanceof ModemUnusableError) throw new SmsTransientError(err.message, { cause: err });
+      if (err instanceof ModemUnusableError) {
+        throw new SmsTransientError(err.message, { cause: err, logReason: err.message });
+      }
       throw err;
     }
     if (port === null) {
-      throw new SmsTransientError(_('no modem found — is ModemManager running and a SIM inserted?'));
+      const reason = _('no modem found — is ModemManager running and a SIM inserted?');
+      throw new SmsTransientError(reason, { logReason: reason });
     }
     return port;
   }
 
   async connect(accountId: string, options: DeliveryConnectOptions): Promise<DeliverySession> {
     return new SmsSession(await this.modem(accountId), options.mode);
+  }
+
+  /** The modem came back, changed state, or ModemManager restarted: worth a connect now (#627). */
+  async whenMayConnect(accountId: string, signal: AbortSignal): Promise<void> {
+    if (accountId !== SMS_ACCOUNT_ID) throw new Error(_('there is no such SMS account'));
+    return this.watch(signal);
   }
 
   async openSender(accountId: string, permit: SendPermit): Promise<MessageSender> {

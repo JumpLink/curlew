@@ -838,6 +838,15 @@ export interface DeliveryBackend extends MessageBackend {
    * ledger rather than an error. An implementation must not answer with the plaintext itself.
    */
   setAsideLedger?(accountId: string): Promise<SetAsideLedger>;
+  /**
+   * Resolves when something changed that may let a failed `connect` succeed now: a modem came
+   * back, a SIM was put in. The receive loop races its backoff wait with it, so the next attempt
+   * comes when the device is ready instead of at the next tick of a five-minute backoff.
+   *
+   * A hint, not a promise: the loop still connects and may fail again. Must stop watching when
+   * `signal` aborts; a rejection counts as "no hint". Optional: without it the loop only waits.
+   */
+  whenMayConnect?(accountId: string, signal: AbortSignal): Promise<void>;
 }
 
 /** Narrow a registry entry to the delivery driver. */

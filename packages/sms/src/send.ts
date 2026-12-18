@@ -22,10 +22,16 @@ export const SMS_MAX_MESSAGE_CHARS = 1000;
  */
 export class SmsTransientError extends Error {
   readonly transient = true;
+  /**
+   * The reason the daemon may log: set only from Curlew's own fixed texts ("No SIM card in the
+   * modem"), never from anything a peer or the modem's free text could put there.
+   */
+  readonly logReason?: string;
 
-  constructor(message: string, options?: { cause?: unknown }) {
+  constructor(message: string, options?: { cause?: unknown; logReason?: string }) {
     super(message, options);
     this.name = 'SmsTransientError';
+    if (options?.logReason) this.logReason = options.logReason;
   }
 }
 

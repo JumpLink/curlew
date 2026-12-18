@@ -55,6 +55,55 @@ async function readSms(bus: Gio.DBusConnection, path: string): Promise<ModemSms>
 }
 
 /**
+ * The first sign that a modem may have become usable: a modem or its messaging appeared, a
+ * modem's `State` changed, or ModemManager took its bus name (again). Other property changes —
+ * signal quality ticks every few seconds — are no sign, or a modem without a SIM would wake the
+ * reconnect loop all the time.
+ */
+export function watchModemManager(
+  signal: AbortSignal,
+  bus: Gio.DBusConnection = Gio.bus_get_sync(Gio.BusType.SYSTEM, null),
+): Promise<void> {
+  return new Promise((resolve) => {
+    if (signal.aborted) return;
+    const ids: number[] = [];
+    const done = (fire: boolean): void => {
+      for (const id of ids.splice(0)) bus.signal_unsubscribe(id);
+      signal.removeEventListener('abort', onAbort);
+      if (fire) resolve();
+    };
+    const onAbort = (): void => done(false);
+    signal.addEventListener('abort', onAbort, { once: true });
+    const on = (
+      sender: string,
+      iface: string,
+      member: string,
+      path: string | null,
+      arg0: string | null,
+      hit: (params: GLib.Variant) => boolean,
+    ): void => {
+      ids.push(
+        bus.signal_subscribe(sender, iface, member, path, arg0, Gio.DBusSignalFlags.NONE, (...args) => {
+          if (ids.length > 0 && hit(args[5] as GLib.Variant)) done(true);
+        }),
+      );
+    };
+    on(NAME, OBJECT_MANAGER, 'InterfacesAdded', ROOT, null, (params) => {
+      const [, interfaces] = params.recursiveUnpack() as [string, Record<string, unknown>];
+      return MODEM in interfaces || MESSAGING in interfaces;
+    });
+    on(NAME, 'org.freedesktop.DBus.Properties', 'PropertiesChanged', null, MODEM, (params) => {
+      const [, changed] = params.recursiveUnpack() as [string, Record<string, unknown>];
+      return 'State' in changed;
+    });
+    on('org.freedesktop.DBus', 'org.freedesktop.DBus', 'NameOwnerChanged', '/org/freedesktop/DBus', NAME, (params) => {
+      const [, , owner] = params.recursiveUnpack() as [string, string, string];
+      return owner !== '';
+    });
+  });
+}
+
+/**
  * The first modem that can do messaging, or null when ModemManager is absent or has no modem.
  * A modem without messaging (no SIM, locked, failed) rejects with the reason: ModemManager
  * exports `Messaging` only on a modem that got past its SIM.
