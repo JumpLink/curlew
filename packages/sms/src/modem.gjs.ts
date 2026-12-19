@@ -9,7 +9,7 @@
 import Gio from 'gi://Gio?version=2.0';
 import GLib from 'gi://GLib?version=2.0';
 import { dialingCodeOfOperator } from './number.ts';
-import { ModemUnusableError, unusableReason } from './port.ts';
+import { ModemUnusableError, SmsState, unusableReason } from './port.ts';
 import type { ModemPort, ModemSms } from './port.ts';
 
 const NAME = 'org.freedesktop.ModemManager1';
@@ -138,20 +138,48 @@ export async function openModemManager(
     };
   };
 
+  // A long text is announced by `Added` when its first part comes, still RECEIVING; when the last
+  // part joins, ModemManager only changes its State. These are the ones to look at again then.
+  const partials = new Set<string>();
+  const notePartial = (sms: ModemSms): ModemSms => {
+    if (sms.state === SmsState.RECEIVING) partials.add(sms.path);
+    return sms;
+  };
   return {
     async list() {
       const reply = await call(bus, modem, MESSAGING, 'List', null);
       const [paths] = reply.recursiveUnpack() as [string[]];
-      return Promise.all(paths.map((p) => readSms(bus, p)));
+      return Promise.all(paths.map(async (p) => notePartial(await readSms(bus, p))));
     },
     onAdded(listener) {
       const id = bus.signal_subscribe(NAME, MESSAGING, 'Added', modem, null, Gio.DBusSignalFlags.NONE, (...args) => {
         const params = args[5] as GLib.Variant;
         const [path, received] = params.recursiveUnpack() as [string, boolean];
         if (!received) return;
-        readSms(bus, path).then(listener, () => {});
+        readSms(bus, path).then((sms) => listener(notePartial(sms)), () => {});
       });
-      return subscribe(id);
+      const changed = bus.signal_subscribe(
+        NAME,
+        'org.freedesktop.DBus.Properties',
+        'PropertiesChanged',
+        null,
+        SMS,
+        Gio.DBusSignalFlags.NONE,
+        (...args) => {
+          const path = args[2] as string;
+          if (!partials.has(path)) return;
+          const [, props] = (args[5] as GLib.Variant).recursiveUnpack() as [string, Record<string, unknown>];
+          if (props.State === undefined || Number(props.State) === SmsState.RECEIVING) return;
+          partials.delete(path);
+          readSms(bus, path).then(listener, () => {});
+        },
+      );
+      const offAdded = subscribe(id);
+      const offChanged = subscribe(changed);
+      return () => {
+        offAdded();
+        offChanged();
+      };
     },
     onGone(listener) {
       let fired = false;

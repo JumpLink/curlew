@@ -83,7 +83,10 @@ export interface ModemSms {
 export interface ModemPort {
   /** Every SMS the modem holds right now. */
   list(): Promise<ModemSms[]>;
-  /** A new SMS appeared. `received` is true for one that arrived over the air. Returns an unsubscribe. */
+  /**
+   * An SMS arrived over the air — and once more when a text first seen in parts (`RECEIVING`) is
+   * complete, since the modem announces only its first part. Returns an unsubscribe.
+   */
   onAdded(listener: (sms: ModemSms) => void): () => void;
   /**
    * Hand the text to the network, asking for a delivery report. Resolves once the modem reports
