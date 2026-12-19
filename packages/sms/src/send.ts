@@ -1,13 +1,14 @@
 /**
  * The SMS sender: one plain text to one number, behind a saved `sms.send` grant.
  *
- * The address is a phone number; the permit names it, and it is compared in the canonical form
- * (`normalizeAddress('phone', …)`), so `+49 000 0000000` and `+490000000000` are one grant.
+ * The address is a phone number; the permit names it, and both are compared in the form
+ * `smsNumber` gives them: `+49 151 5550100`, `+491515550100` and, on a German modem,
+ * `0151 5550100` are one grant.
  * A short code is sent as it is. A national number takes the modem's country; with none known it
  * is refused rather than guessed, because a text to a wrong country costs money.
  */
 
-import { _, fmt, normalizeAddress } from '@curlew/protocol';
+import { _, fmt } from '@curlew/protocol';
 import type { MessageSender, SendingMessage, SendPermit, SenderFeatures, SentMessage } from '@curlew/protocol';
 import { remoteIdOf } from './map.ts';
 import { smsNumber } from './number.ts';
@@ -63,7 +64,8 @@ export class SmsSender implements MessageSender {
   }
 
   async send(message: SendingMessage): Promise<SentMessage> {
-    const target = smsNumber(message.to, (await this.port.dialingCode?.()) ?? null);
+    const dialingCode = (await this.port.dialingCode?.()) ?? null;
+    const target = smsNumber(message.to, dialingCode);
     if (target === null) {
       throw new Error(
         fmt(_('{to} is not a number Curlew can send to — use a country code or a short code — nothing was sent'), {
@@ -71,7 +73,9 @@ export class SmsSender implements MessageSender {
         }),
       );
     }
-    const granted = this.permit.addresses.some((a) => normalizeAddress('phone', a) === target);
+    // The grant names the number as the person saw it, often national (`0151 …`); the target has
+    // the modem's country by now. Both take the same country, so the comparison stays exact.
+    const granted = this.permit.addresses.some((a) => smsNumber(a, dialingCode) === target);
     if (!granted) {
       throw new Error(
         fmt(_('{to} is not an address the {account} grant names — nothing was sent'), {
