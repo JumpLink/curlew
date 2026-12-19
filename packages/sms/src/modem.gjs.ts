@@ -230,8 +230,17 @@ export async function openModemManager(
       };
       try {
         const sim = await get(modem, 'org.freedesktop.ModemManager1.Modem', 'Sim');
-        if (sim === '' || sim === '/') return null;
-        return dialingCodeOfOperator(await get(sim, 'org.freedesktop.ModemManager1.Sim', 'OperatorIdentifier'));
+        if (sim !== '' && sim !== '/') {
+          const home = dialingCodeOfOperator(await get(sim, 'org.freedesktop.ModemManager1.Sim', 'OperatorIdentifier'));
+          if (home !== null) return home;
+        }
+      } catch {
+        // No SIM details: the network below is the next best guess.
+      }
+      // Some SIMs report no home network; the network the phone is on is right at home, and only
+      // abroad picks the visited country.
+      try {
+        return dialingCodeOfOperator(await get(modem, 'org.freedesktop.ModemManager1.Modem.Modem3gpp', 'OperatorCode'));
       } catch {
         return null;
       }
