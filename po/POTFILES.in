@@ -347,6 +347,7 @@ packages/signal/src/schema.ts
 packages/signal/src/send.ts
 packages/signal/src/upload.ts
 packages/sms/src/backend.ts
+packages/sms/src/calling-codes.ts
 packages/sms/src/index.ts
 packages/sms/src/manifest.ts
 packages/sms/src/map.ts

@@ -19,6 +19,7 @@ import type {
   SendPermit,
 } from '@curlew/protocol';
 import { SMS_ACCOUNT_ID, SMS_MANIFEST } from './manifest.ts';
+import { dialingCodeOfLocale } from './number.ts';
 import { ModemUnusableError } from './port.ts';
 import type { ModemOpener, ModemPort, ModemWatcher } from './port.ts';
 import { fileReferences, type SentReferences } from './references.ts';
@@ -132,6 +133,12 @@ export class SmsBackend implements DeliveryBackend, SendBackend {
   }
 
   async openSender(accountId: string, permit: SendPermit): Promise<MessageSender> {
-    return new SmsSender(await this.modem(accountId), permit, Date.now, this.references);
+    return new SmsSender(
+      await this.modem(accountId),
+      permit,
+      Date.now,
+      this.references,
+      dialingCodeOfLocale(this.context.env),
+    );
   }
 }

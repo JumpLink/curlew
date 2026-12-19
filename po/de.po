@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-19 14:36+0100\n"
+"POT-Creation-Date: 2026-12-19 15:17+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -4967,15 +4967,15 @@ msgstr ""
 "der Dateiserver hat keinen Ort zum Hochladen genannt — es wurde nichts "
 "gesendet"
 
-#: packages/sms/src/backend.ts:50
+#: packages/sms/src/backend.ts:51
 msgid "No modem with text messaging found on this device"
 msgstr "Auf diesem Gerät gibt es kein Modem für Textnachrichten"
 
-#: packages/sms/src/backend.ts:97 packages/sms/src/backend.ts:120
+#: packages/sms/src/backend.ts:98 packages/sms/src/backend.ts:121
 msgid "there is no such SMS account"
 msgstr "Es gibt kein solches SMS-Konto"
 
-#: packages/sms/src/backend.ts:108
+#: packages/sms/src/backend.ts:109
 msgid "no modem found — is ModemManager running and a SIM inserted?"
 msgstr "Kein Modem gefunden — läuft ModemManager und steckt eine SIM-Karte?"
 
@@ -5010,7 +5010,7 @@ msgstr "Das Modem ist ausgeschaltet"
 msgid "The modem is still starting"
 msgstr "Das Modem startet noch"
 
-#: packages/sms/src/send.ts:71
+#: packages/sms/src/send.ts:76
 msgid ""
 "{to} is not a number Curlew can send to — use a country code or a short code "
 "— nothing was sent"
@@ -5018,21 +5018,21 @@ msgstr ""
 "An {to} kann Curlew nichts senden — nutze eine Ländervorwahl oder eine "
 "Kurzwahl — es wurde nichts gesendet"
 
-#: packages/sms/src/send.ts:81
+#: packages/sms/src/send.ts:86
 msgid "{to} is not an address the {account} grant names — nothing was sent"
 msgstr ""
 "{to} ist keine Adresse, die die Freigabe für {account} nennt — es wurde "
 "nichts gesendet"
 
-#: packages/sms/src/send.ts:87
+#: packages/sms/src/send.ts:92
 msgid "an SMS needs a text — nothing was sent"
 msgstr "Eine SMS braucht einen Text — es wurde nichts gesendet"
 
-#: packages/sms/src/send.ts:90
+#: packages/sms/src/send.ts:95
 msgid "the text is longer than {max} characters — nothing was sent"
 msgstr "Der Text ist länger als {max} Zeichen — es wurde nichts gesendet"
 
-#: packages/sms/src/send.ts:101
+#: packages/sms/src/send.ts:106
 msgid ""
 "the modem did not answer, so the text to {to} may or may not have gone out — "
 "not sent again"
