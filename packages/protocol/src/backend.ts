@@ -847,6 +847,15 @@ export interface DeliveryBackend extends MessageBackend {
    * `signal` aborts; a rejection counts as "no hint". Optional: without it the loop only waits.
    */
   whenMayConnect?(accountId: string, signal: AbortSignal): Promise<void>;
+  /**
+   * Resolves when `listAccounts` may answer differently now: a modem that was still probing when
+   * the daemon started at boot has come up. A follow run lists again and starts the accounts it
+   * did not have; an account it already follows is never stopped by this.
+   *
+   * A hint, not a promise, with the same contract as `whenMayConnect`: stop watching when `signal`
+   * aborts; a rejection ends the watching. Optional: without it the account list of a run is fixed.
+   */
+  whenAccountsMayChange?(signal: AbortSignal): Promise<void>;
 }
 
 /** Narrow a registry entry to the delivery driver. */

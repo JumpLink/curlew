@@ -288,6 +288,24 @@ export default async () => {
       expect(seen.length).toBe(1);
     });
 
+    await it('watches for a late modem only while it lists no account', async () => {
+      let modem: ModemPort | null = null;
+      let watches = 0;
+      const backend = new SmsBackend(
+        { settings: {}, env: {}, secretsDir: '/nonexistent' },
+        async () => modem,
+        async () => void watches++,
+      );
+      const stop = new AbortController();
+      // Booted before ModemManager probed the modem (#629): no account yet, so it watches.
+      await backend.whenAccountsMayChange(stop.signal);
+      expect(watches).toBe(1);
+      modem = new FakeModem();
+      const done = await backend.whenAccountsMayChange(stop.signal).catch((e: unknown) => e);
+      expect(done instanceof Error).toBe(true);
+      expect(watches).toBe(1);
+    });
+
     await it('names why a modem cannot carry texts', async () => {
       const reasons = [
         unusableReason(ModemState.FAILED, ModemFailedReason.SIM_MISSING),

@@ -847,6 +847,42 @@ async function backoff(
   }
 }
 
+/**
+ * List the accounts again each time the backend hints the list may have changed, until the run
+ * stops: a daemon started at boot, before ModemManager had probed the modem, listed no SMS account
+ * and never followed one (#629). At most one listing per first backoff step, so a modem that
+ * announces state after state cannot turn this into a loop. Without a hint, or without a signal
+ * that ends the run, there is nothing to watch and this returns at once.
+ */
+async function watchAccounts(
+  backend: DeliveryBackend,
+  options: DeliverySyncOptions,
+  found: (accounts: Awaited<ReturnType<DeliveryBackend['listAccounts']>>) => void,
+): Promise<void> {
+  const signal = options.signal;
+  if (backend.whenAccountsMayChange === undefined || signal === undefined) return;
+  const sleep = options.sleep ?? ((ms: number) => abortableSleep(ms, signal));
+  // A watcher that stops on abort may never settle (the SMS one does not), so the stop is raced in.
+  const stopped = new Promise<void>((resolve) => {
+    if (signal.aborted) resolve();
+    else signal.addEventListener('abort', () => resolve(), { once: true });
+  });
+  while (!signal.aborted) {
+    try {
+      await Promise.race([backend.whenAccountsMayChange(signal), stopped]);
+    } catch {
+      return;
+    }
+    if (signal.aborted) return;
+    try {
+      found((await backend.listAccounts()).filter((a) => !options.accountId || a.id === options.accountId));
+    } catch {
+      // A listing that fails now may work on the next hint.
+    }
+    await sleep(RECONNECT_FIRST_MS);
+  }
+}
+
 /** One session of one account, from connect to close. Reports into `result` as it goes. */
 async function runSession(
   db: IndexDatabase,
@@ -1211,11 +1247,22 @@ export async function receiveDeliveries(
   if (mode === 'follow') {
     // Every account at once: a follow session ends only when it is closed, so a queue would
     // starve every account behind the first.
-    await Promise.all(
-      accounts.map(async (account) => {
-        settled.set(account.id, await receiveAccount(db, backend, account, options));
-      }),
-    );
+    const running = new Map<string, Promise<void>>();
+    const start = (account: (typeof accounts)[number]): void => {
+      if (running.has(account.id)) return;
+      if (!accounts.includes(account)) accounts.push(account);
+      running.set(
+        account.id,
+        receiveAccount(db, backend, account, options).then((result) => void settled.set(account.id, result)),
+      );
+    };
+    for (const account of accounts) start(account);
+    const watching = watchAccounts(backend, options, (listed) => {
+      for (const account of listed) start(account);
+    });
+    await watching;
+    // `start` may have added accounts while the watch ran; each one is awaited.
+    while (settled.size < running.size) await Promise.all(running.values());
   } else {
     // `catch-up` stays sequential: a bounded run reports per account, and one slow account must
     // not eat the whole budget.
