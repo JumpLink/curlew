@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-19 14:36+0100\n"
+"POT-Creation-Date: 2026-12-19 15:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4439,15 +4439,15 @@ msgstr ""
 msgid "the file server named no place to upload to — nothing was sent"
 msgstr ""
 
-#: packages/sms/src/backend.ts:50
+#: packages/sms/src/backend.ts:51
 msgid "No modem with text messaging found on this device"
 msgstr ""
 
-#: packages/sms/src/backend.ts:97 packages/sms/src/backend.ts:120
+#: packages/sms/src/backend.ts:98 packages/sms/src/backend.ts:121
 msgid "there is no such SMS account"
 msgstr ""
 
-#: packages/sms/src/backend.ts:108
+#: packages/sms/src/backend.ts:109
 msgid "no modem found — is ModemManager running and a SIM inserted?"
 msgstr ""
 
@@ -4479,25 +4479,25 @@ msgstr ""
 msgid "The modem is still starting"
 msgstr ""
 
-#: packages/sms/src/send.ts:71
+#: packages/sms/src/send.ts:76
 msgid ""
 "{to} is not a number Curlew can send to — use a country code or a short code "
 "— nothing was sent"
 msgstr ""
 
-#: packages/sms/src/send.ts:81
+#: packages/sms/src/send.ts:86
 msgid "{to} is not an address the {account} grant names — nothing was sent"
 msgstr ""
 
-#: packages/sms/src/send.ts:87
+#: packages/sms/src/send.ts:92
 msgid "an SMS needs a text — nothing was sent"
 msgstr ""
 
-#: packages/sms/src/send.ts:90
+#: packages/sms/src/send.ts:95
 msgid "the text is longer than {max} characters — nothing was sent"
 msgstr ""
 
-#: packages/sms/src/send.ts:101
+#: packages/sms/src/send.ts:106
 msgid ""
 "the modem did not answer, so the text to {to} may or may not have gone out — "
 "not sent again"

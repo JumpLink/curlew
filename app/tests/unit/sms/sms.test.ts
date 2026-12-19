@@ -8,6 +8,7 @@ import { isDeliveryBackend, isSendBackend, validateManifest } from '@curlew/prot
 import {
   classify,
   deliveryOutcome,
+  dialingCodeOfLocale,
   dialingCodeOfOperator,
   fileReferences,
   MAX_REFERENCES,
@@ -174,6 +175,30 @@ export default async () => {
       expect(dialingCodeOfOperator('26201')).toBe('+49');
       expect(dialingCodeOfOperator('')).toBe(null);
       expect(dialingCodeOfOperator('99999')).toBe(null);
+      // The full table, an IMSI too; an MCC two calling codes share stays unknown.
+      expect(dialingCodeOfOperator('20404')).toBe('+31');
+      expect(dialingCodeOfOperator('262021234567890')).toBe('+49');
+      expect(dialingCodeOfOperator('50501')).toBe('+61');
+      expect(dialingCodeOfOperator('425010')).toBe(null);
+    });
+
+    await it('drops the trunk prefix the country uses, and keeps it where it is part of the number', async () => {
+      expect(smsNumber('06 5550100', '+39')).toBe('+39065550100');
+      expect(smsNumber('06 30 5550100', '+36')).toBe('+36305550100');
+      expect(smsNumber('8 912 5550100', '+7')).toBe('+79125550100');
+      expect(smsNumber('1 202 5550100', '+1')).toBe('+12025550100');
+      expect(smsNumber('202 5550100', '+1')).toBe('+12025550100');
+    });
+
+    await it('reads the calling code from the locale region, never the language', async () => {
+      expect(dialingCodeOfLocale({ LANG: 'de_DE.UTF-8' })).toBe('+49');
+      expect(dialingCodeOfLocale({ LANG: 'de_AT.UTF-8' })).toBe('+43');
+      expect(dialingCodeOfLocale({ LANG: 'de_DE.UTF-8', LC_TELEPHONE: 'de_CH.UTF-8' })).toBe('+41');
+      expect(dialingCodeOfLocale({ LC_ALL: 'en_GB.UTF-8', LC_TELEPHONE: 'de_CH.UTF-8' })).toBe('+44');
+      expect(dialingCodeOfLocale({ LC_ALL: '', LANG: 'fr_FR' })).toBe('+33');
+      expect(dialingCodeOfLocale({ LANG: 'C.UTF-8' })).toBe(null);
+      expect(dialingCodeOfLocale({ LANG: 'de' })).toBe(null);
+      expect(dialingCodeOfLocale({})).toBe(null);
     });
   });
 
@@ -381,6 +406,24 @@ export default async () => {
       expect(sent.chatRemoteId).toBe('+491555550101');
       // A national number of another line is still not granted.
       expect((await failure(() => sender.send({ to: '0155 5550102', text: 'x' }))).length > 0).toBe(true);
+    });
+
+    await it('falls back to the locale region when the modem names no country', async () => {
+      const modem = new FakeModem();
+      const backend = new SmsBackend(
+        { settings: {}, env: { LANG: 'de_DE.UTF-8' }, secretsDir: '/nonexistent' },
+        async () => modem,
+      );
+      const sender = await backend.openSender(SMS_ACCOUNT_ID, {
+        account: SMS_ACCOUNT_ID,
+        addresses: ['0155 5550101'],
+      });
+      await sender.send({ to: '0155 5550101', text: 'x' });
+      expect(modem.sent).toStrictEqual([{ number: '+491555550101', text: 'x' }]);
+      // The modem's own country wins over the locale.
+      modem.country = '+43';
+      expect((await failure(() => sender.send({ to: '0155 5550101', text: 'y' }))).length > 0).toBe(false);
+      expect(modem.sent[1]).toStrictEqual({ number: '+431555550101', text: 'y' });
     });
 
     await it('sends to a short code as it is, when the permit names it', async () => {

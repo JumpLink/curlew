@@ -4,8 +4,9 @@
  * The address is a phone number; the permit names it, and both are compared in the form
  * `smsNumber` gives them: `+49 151 5550100`, `+491515550100` and, on a German modem,
  * `0151 5550100` are one grant.
- * A short code is sent as it is. A national number takes the modem's country; with none known it
- * is refused rather than guessed, because a text to a wrong country costs money.
+ * A short code is sent as it is. A national number takes the modem's country (SIM, then network),
+ * else the locale region's; with none known it is refused rather than guessed, because a text to
+ * a wrong country costs money.
  */
 
 import { _, fmt } from '@curlew/protocol';
@@ -50,21 +51,25 @@ export class SmsSender implements MessageSender {
   private readonly permit: SendPermit;
   private readonly now: () => number;
   private readonly references: SentReferences;
+  /** The locale region's calling code: the last resort when the modem names no country. */
+  private readonly localeDialingCode: string | null;
 
   constructor(
     port: ModemPort,
     permit: SendPermit,
     now: () => number = Date.now,
     references: SentReferences = memoryReferences(now),
+    localeDialingCode: string | null = null,
   ) {
     this.port = port;
     this.permit = permit;
     this.now = now;
     this.references = references;
+    this.localeDialingCode = localeDialingCode;
   }
 
   async send(message: SendingMessage): Promise<SentMessage> {
-    const dialingCode = (await this.port.dialingCode?.()) ?? null;
+    const dialingCode = (await this.port.dialingCode?.()) ?? this.localeDialingCode;
     const target = smsNumber(message.to, dialingCode);
     if (target === null) {
       throw new Error(
