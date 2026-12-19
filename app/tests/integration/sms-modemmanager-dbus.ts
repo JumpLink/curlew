@@ -32,6 +32,8 @@ const XML = `<node>
     <property name="Text" type="s" access="read"/>
     <property name="Data" type="ay" access="read"/>
     <property name="Timestamp" type="s" access="read"/>
+    <property name="MessageReference" type="u" access="read"/>
+    <property name="DeliveryState" type="u" access="read"/>
   </interface>
 </node>`;
 
@@ -49,6 +51,8 @@ interface FakeSms {
   text: string;
   data: number[];
   timestamp: string;
+  messageReference?: number;
+  deliveryState?: number;
 }
 
 async function main(): Promise<void> {
@@ -76,6 +80,9 @@ async function main(): Promise<void> {
         if (method === 'Send') {
           const m2 = messages.get(p)!;
           sentTexts.push({ number: m2.number, text: m2.text });
+          // The network numbers what it accepted: TP-MR, one byte.
+          m2.state = 5;
+          m2.messageReference = 16 + sentTexts.length;
           inv.return_value(null);
         }
       }) as never,
@@ -95,6 +102,10 @@ async function main(): Promise<void> {
             return new GLib.Variant('ay', Uint8Array.from(m2.data));
           case 'Timestamp':
             return new GLib.Variant('s', m2.timestamp);
+          case 'MessageReference':
+            return new GLib.Variant('u', m2.messageReference ?? 0);
+          case 'DeliveryState':
+            return new GLib.Variant('u', m2.deliveryState ?? 0x100);
         }
         return null;
       }) as never,
@@ -233,6 +244,51 @@ async function main(): Promise<void> {
   // Two stay from before (partial, MMS notification); the sent copy is created and deleted again.
   check('the sent copy is deleted afterwards', messages.size === 2);
   await sender.close();
+
+  // A delivery report: the sender keeps the TP-MR the modem gave the text, the session
+  // matches the status report to it — through a file, as two processes would.
+  const secrets = GLib.dir_make_tmp('curlew-sms-dbus-XXXXXX');
+  const reporting = new SmsBackend(
+    { settings: {}, env: {}, secretsDir: secrets },
+    () => openModemManager(conn),
+    (signal) => watchModemManager(signal, conn),
+  );
+  const reportSender = await reporting.openSender(SMS_ACCOUNT_ID, {
+    account: SMS_ACCOUNT_ID,
+    addresses: ['+490000000001'],
+  });
+  const tracked = await reportSender.send({ to: '+49 000 0000001', text: 'are you there' });
+  await reportSender.close();
+  const watching = await reporting.connect(SMS_ACCOUNT_ID, { mode: 'follow' });
+  const reportBatch = watching.nextBatch();
+  const statusReport = add({
+    state: 3,
+    pduType: 3,
+    number: '+490000000001',
+    text: '',
+    data: [],
+    timestamp: '',
+    messageReference: 18,
+    deliveryState: 0,
+  });
+  conn.emit_signal(null, MODEM, MESSAGING, 'Added', new GLib.Variant('(ob)', [statusReport, true]));
+  const reported = (await reportBatch) ?? [];
+  check(
+    'a status report marks the sent text delivered',
+    reported.some(
+      (e) =>
+        e.type === 'peer-delivery' &&
+        e.delivered &&
+        e.remoteIds.join() === tracked.id &&
+        e.chatRemoteId === '+490000000001',
+    ),
+  );
+  const afterReport = watching.nextBatch();
+  await watching.close();
+  await afterReport;
+  check('the status report is deleted', deleted.includes(statusReport));
+  GLib.unlink(`${secrets}/sms-references.json`);
+  GLib.rmdir(secrets);
 
   // ModemManager re-probes the modem (a SIM change): the old object loses its interfaces.
   const reprobed = await backend.connect(SMS_ACCOUNT_ID, { mode: 'follow' });

@@ -1,10 +1,18 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from '@gjsify/unit';
 
 import type { DeliveryEvent, SendPermit } from '@curlew/protocol';
 import { isDeliveryBackend, isSendBackend, validateManifest } from '@curlew/protocol';
 import {
   classify,
+  deliveryOutcome,
   dialingCodeOfOperator,
+  fileReferences,
+  MAX_REFERENCES,
+  memoryReferences,
+  REFERENCE_TTL_MS,
   isShortCode,
   ModemFailedReason,
   modemReady,
@@ -50,6 +58,8 @@ class FakeModem implements ModemPort {
   closed = false;
   country: string | null = null;
   failWith: unknown = null;
+  /** The TP-MR the next send reports. */
+  reference: number | null = null;
   private listener: ((s: ModemSms) => void) | null = null;
   private goneListener: (() => void) | null = null;
   constructor(held: ModemSms[] = []) {
@@ -67,6 +77,7 @@ class FakeModem implements ModemPort {
   async send(number: string, text: string) {
     if (this.failWith !== null) throw this.failWith;
     this.sent.push({ number, text });
+    return this.reference;
   }
   onGone(listener: () => void) {
     this.goneListener = listener;
@@ -433,6 +444,142 @@ export default async () => {
         throw new ModemUnusableError(NO_SIM);
       }).catch((err: Error) => void (reason = err.message));
       expect(reason).toBe(NO_SIM);
+    });
+  });
+  await describe('sms delivery reports', async () => {
+    const permit: SendPermit = { account: SMS_ACCOUNT_ID, addresses: [ANNA_CANON] };
+    const report = (path: string, messageReference: number, deliveryState: number, number = ANNA) =>
+      sms(path, { pduType: SmsPduType.STATUS_REPORT, text: '', number, messageReference, deliveryState });
+    const deliveries = (events: DeliveryEvent[] | null) =>
+      (events ?? []).flatMap((e) => (e.type === 'peer-delivery' ? [e] : []));
+
+    await it('reads the delivery state ranges of 3GPP TS 23.040', async () => {
+      expect([0x00, 0x01, 0x02].map(deliveryOutcome).join()).toBe('delivered,delivered,delivered');
+      expect([0x20, 0x25].map(deliveryOutcome).join()).toBe('pending,pending');
+      expect([0x40, 0x49, 0x60, 0x65].map(deliveryOutcome).join()).toBe('failed,failed,failed,failed');
+      expect([0x100, 0x200].map(deliveryOutcome).join()).toBe('pending,pending');
+    });
+
+    await it('matches a report by number and reference, the newest send first', async () => {
+      let now = 1_000;
+      const table = memoryReferences(() => now);
+      table.remember({ number: ANNA_CANON, reference: 7, id: 'out-a', chatRemoteId: ANNA_CANON, at: now });
+      now += 1;
+      table.remember({
+        number: '+490000000002',
+        reference: 7,
+        id: 'out-b',
+        chatRemoteId: '+490000000002',
+        at: now,
+      });
+      expect(table.find(ANNA, 7)?.id).toBe('out-a');
+      expect(table.find('+490000000002', 7)?.id).toBe('out-b');
+      // An empty number in the report: the reference is all there is.
+      expect(table.find('', 7)?.id).toBe('out-b');
+      expect(table.find(ANNA, 8)).toBe(null);
+      now += REFERENCE_TTL_MS;
+      expect(table.find(ANNA, 7)).toBe(null);
+    });
+
+    await it('keeps no more references than TP-MR can tell apart', async () => {
+      const table = memoryReferences(() => 5_000);
+      for (let i = 0; i <= MAX_REFERENCES; i++) {
+        table.remember({
+          number: `+49000000${1000 + i}`,
+          reference: i % 256,
+          id: `out-${i}`,
+          chatRemoteId: 'x',
+          at: i,
+        });
+      }
+      expect(table.find('+490000001000', 0)).toBe(null);
+      expect(table.find(`+49000000${1000 + MAX_REFERENCES}`, MAX_REFERENCES % 256)?.id).toBe(
+        `out-${MAX_REFERENCES}`,
+      );
+    });
+
+    await it('keeps the table in a file another process can read, and survives a broken one', async () => {
+      const dir = mkdtempSync(join(tmpdir(), 'curlew-sms-refs-'));
+      try {
+        const entry = {
+          number: ANNA_CANON,
+          reference: 3,
+          id: 'out-f',
+          chatRemoteId: ANNA_CANON,
+          at: Date.now(),
+        };
+        fileReferences(dir).remember(entry);
+        expect(fileReferences(dir).find(ANNA, 3)?.id).toBe('out-f');
+        fileReferences(dir).forget(entry);
+        expect(fileReferences(dir).find(ANNA, 3)).toBe(null);
+        expect(fileReferences(join(dir, 'missing')).find(ANNA, 3)).toBe(null);
+        // A directory that cannot be written loses the reference, never the send.
+        writeFileSync(join(dir, 'plain'), '');
+        fileReferences(join(dir, 'plain', 'sub')).remember(entry);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    });
+
+    await it('marks a sent text delivered when its report comes, and deletes the report', async () => {
+      const modem = new FakeModem();
+      modem.reference = 42;
+      const backend = new SmsBackend(
+        { settings: {}, env: {}, secretsDir: '/nonexistent' },
+        async () => modem,
+        undefined,
+        memoryReferences(),
+      );
+      const sent = await (
+        await backend.openSender(SMS_ACCOUNT_ID, permit)
+      ).send({ to: ANNA, text: 'on my way' });
+      modem.held = [report('r1', 42, 0x00), report('r2', 99, 0x00)];
+      const session = await backend.connect(SMS_ACCOUNT_ID, { mode: 'catch-up' });
+      const events = deliveries(await session.nextBatch());
+      expect(events).toStrictEqual([
+        { type: 'peer-delivery', chatRemoteId: ANNA_CANON, remoteIds: [sent.id], delivered: true },
+      ]);
+      await session.nextBatch();
+      // The report on an unknown send is deleted too: it can never be matched.
+      expect(modem.removed.sort().join()).toBe('r1,r2');
+      await session.close();
+    });
+
+    await it('waits through "still trying" and marks the final failure', async () => {
+      const modem = new FakeModem();
+      modem.reference = 5;
+      const backend = new SmsBackend(
+        { settings: {}, env: {}, secretsDir: '/nonexistent' },
+        async () => modem,
+        undefined,
+        memoryReferences(),
+      );
+      const sent = await (await backend.openSender(SMS_ACCOUNT_ID, permit)).send({ to: ANNA, text: 'x' });
+      modem.held = [report('t1', 5, 0x21)];
+      const first = await backend.connect(SMS_ACCOUNT_ID, { mode: 'catch-up' });
+      expect(deliveries(await first.nextBatch()).length).toBe(0);
+      await first.nextBatch();
+      await first.close();
+      expect(modem.removed.join()).toBe('t1');
+      modem.held = [report('t2', 5, 0x41)];
+      const second = await backend.connect(SMS_ACCOUNT_ID, { mode: 'catch-up' });
+      expect(deliveries(await second.nextBatch())).toStrictEqual([
+        { type: 'peer-delivery', chatRemoteId: ANNA_CANON, remoteIds: [sent.id], delivered: false },
+      ]);
+      await second.close();
+    });
+
+    await it('remembers nothing for a modem that gives no reference', async () => {
+      const modem = new FakeModem();
+      const table = memoryReferences();
+      const backend = new SmsBackend(
+        { settings: {}, env: {}, secretsDir: '/nonexistent' },
+        async () => modem,
+        undefined,
+        table,
+      );
+      await (await backend.openSender(SMS_ACCOUNT_ID, permit)).send({ to: ANNA, text: 'x' });
+      expect(table.find(ANNA, 0)).toBe(null);
     });
   });
 };

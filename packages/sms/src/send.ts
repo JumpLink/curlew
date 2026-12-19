@@ -12,6 +12,7 @@ import type { MessageSender, SendingMessage, SendPermit, SenderFeatures, SentMes
 import { remoteIdOf } from './map.ts';
 import { smsNumber } from './number.ts';
 import type { ModemPort } from './port.ts';
+import { memoryReferences, type SentReferences } from './references.ts';
 
 /** Curlew's own cap, not the network's: the modem splits a longer text into parts and each is billed. */
 export const SMS_MAX_MESSAGE_CHARS = 1000;
@@ -47,11 +48,18 @@ export class SmsSender implements MessageSender {
   private readonly port: ModemPort;
   private readonly permit: SendPermit;
   private readonly now: () => number;
+  private readonly references: SentReferences;
 
-  constructor(port: ModemPort, permit: SendPermit, now: () => number = Date.now) {
+  constructor(
+    port: ModemPort,
+    permit: SendPermit,
+    now: () => number = Date.now,
+    references: SentReferences = memoryReferences(now),
+  ) {
     this.port = port;
     this.permit = permit;
     this.now = now;
+    this.references = references;
   }
 
   async send(message: SendingMessage): Promise<SentMessage> {
@@ -78,8 +86,9 @@ export class SmsSender implements MessageSender {
         fmt(_('the text is longer than {max} characters — nothing was sent'), { max: SMS_MAX_MESSAGE_CHARS }),
       );
     }
+    let reference: number | null;
     try {
-      await this.port.send(target, message.text);
+      reference = await this.port.send(target, message.text);
     } catch (error) {
       // A send the modem never answered may have reached the network; another try could send it
       // twice, so the person decides.
@@ -95,9 +104,11 @@ export class SmsSender implements MessageSender {
       throw new SmsTransientError(error instanceof Error ? error.message : String(error), { cause: error });
     }
     const at = this.now();
+    const id = `out-${remoteIdOf({ number: target, text: message.text } as never, at)}`;
+    if (reference !== null) this.references.remember({ number: target, reference, id, chatRemoteId: target, at });
     return {
       target: message.to,
-      id: `out-${remoteIdOf({ number: target, text: message.text } as never, at)}`,
+      id,
       sentAt: new Date(at).toISOString(),
       chatRemoteId: target,
       encrypted: false,

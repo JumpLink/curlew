@@ -383,6 +383,27 @@ export function reactionChip(reaction: MessageReaction): { text: string; tooltip
   return { text, tooltip };
 }
 
+/** The mark beside the time of the user's own message: what the network last reported about it. */
+export interface DeliveryMark {
+  icon: string;
+  /** One style class: `accent` for read, `dim-label` for delivered, `error` for not delivered. */
+  style: 'accent' | 'dim-label' | 'error';
+  /** Tooltip and accessible name. */
+  label: string;
+}
+
+/** Read beats delivered, and both beat a failure report: a message the other side read did arrive. */
+export function deliveryMark(
+  message: Pick<ConversationMessage, 'readByPeer' | 'deliveredToPeer'>,
+): DeliveryMark | null {
+  if (message.readByPeer) return { icon: 'object-select-symbolic', style: 'accent', label: _('Read') };
+  if (message.deliveredToPeer === true)
+    return { icon: 'object-select-symbolic', style: 'dim-label', label: _('Delivered') };
+  if (message.deliveredToPeer === false)
+    return { icon: 'dialog-warning-symbolic', style: 'error', label: _('Not delivered') };
+  return null;
+}
+
 /** Who wrote a message and the first line of it, as a quote or the reply bar names it. */
 function describeQuoted(quoted: ShownMessage): Omit<Quote, 'id'> {
   const line = quoted.bodyText
@@ -628,6 +649,7 @@ export function foldAlbums(messages: readonly ShownMessage[]): ShownMessage[] {
       bodyTruncated: captioned.bodyTruncated,
       editedAt: message.editedAt ?? previous.editedAt,
       readByPeer: message.readByPeer,
+      deliveredToPeer: message.deliveredToPeer,
     };
   }
   return folded;

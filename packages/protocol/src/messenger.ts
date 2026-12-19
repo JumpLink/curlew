@@ -346,6 +346,12 @@ export interface ConversationMessage {
   /** The album this message belongs to (chat backends that group media), shared by its messages. */
   groupId?: string | null;
   readByPeer?: boolean;
+  /**
+   * The user's own chat messages, on networks that report delivery (SMS status reports): true once
+   * the other side's device has the message, false once the network gave up delivering it, absent
+   * while nothing is known.
+   */
+  deliveredToPeer?: boolean;
   /** Chat backends only: the reactions under the message, in the order they were first given. */
   reactions?: MessageReaction[];
   /** A notice's text (presentation `notice`) — always present for a notice, bodies or not. */

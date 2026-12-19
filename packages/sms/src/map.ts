@@ -10,7 +10,7 @@ export type SmsClass =
   | 'incoming'
   /** Still arriving in parts: look again when the modem says it is complete. */
   | 'partial'
-  /** A delivery report: consumed, never shown. */
+  /** A delivery report: marks our sent text delivered or failed, then deleted. */
   | 'status-report'
   /** A WAP push (an MMS notification): not ours, left for the MMS daemon. */
   | 'binary'

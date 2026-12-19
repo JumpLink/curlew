@@ -9,6 +9,7 @@ import type {
 } from '@curlew/protocol';
 import { chatConversationId } from './chat-sync.ts';
 import type { SqlValue } from './db.ts';
+import { LOCAL_ECHO_PREFIX } from './local-echo.ts';
 import { thumbnailColumns } from './thumbnails.ts';
 import { stableId } from './threads.ts';
 
@@ -46,6 +47,8 @@ export interface PendingMessage {
   message: ChatMessage;
   seen: boolean;
   peerRead: boolean;
+  /** A delivery report that came in the same batch as the message: true delivered, false given up. */
+  peerDelivered: boolean | null;
 }
 
 /** One batch folded into the statements it needs, in event order. */
@@ -70,6 +73,14 @@ export class DeliveryBatch {
    * them. Kept apart from `peerRead` because their row ids are not known until the write.
    */
   readonly peerReadByRemoteId = new Set<string>();
+  /**
+   * Delivery reports on stored messages, by row id → delivered. Each remote id stands for two rows,
+   * the network's copy and curlew's local echo: a network that never hands the sent message back
+   * (SMS) leaves the echo as the only copy.
+   */
+  readonly peerDelivery = new Map<string, boolean>();
+  /** Delivery reports that named no chat, by remote id → delivered; resolved at the write, like `peerReadByRemoteId`. */
+  readonly peerDeliveryByRemoteId = new Map<string, boolean>();
   readonly chatRead = new Map<string, number>();
   /**
    * The messages in this batch that carry a sender-given id, by that id → the row id they will be
@@ -192,6 +203,7 @@ export class DeliveryBatch {
           // A blocked sender's text is kept but never unread, so nothing announces it.
           seen: message.fromSelf || event.seen || this.blocked.has(chatRemoteId),
           peerRead: false,
+          peerDelivered: null,
         });
         if (message.attachments) {
           for (let i = 0; i < message.attachments.length; i++) {
@@ -258,6 +270,28 @@ export class DeliveryBatch {
             pendingAny = true;
           }
           if (!pendingAny) this.peerReadByRemoteId.add(remoteId);
+        }
+        if (chatRemoteId !== null && this.state.chats.has(chatRemoteId)) this.touchedChats.add(chatRemoteId);
+        return;
+      }
+      case 'peer-delivery': {
+        const { chatRemoteId, delivered } = event;
+        for (const remoteId of event.remoteIds) {
+          let pendingAny = false;
+          for (const pending of this.messages.values()) {
+            if (pending.message.remoteId !== remoteId || !pending.message.fromSelf) continue;
+            if (chatRemoteId !== null && pending.chatRemoteId !== chatRemoteId) continue;
+            pending.peerDelivered = pending.peerDelivered === true || delivered;
+            pendingAny = true;
+          }
+          if (pendingAny) continue;
+          if (chatRemoteId === null) {
+            this.peerDeliveryByRemoteId.set(remoteId, this.peerDeliveryByRemoteId.get(remoteId) === true || delivered);
+            continue;
+          }
+          for (const id of [this.rowId(chatRemoteId, remoteId), this.rowId(chatRemoteId, `${LOCAL_ECHO_PREFIX}${remoteId}`)]) {
+            this.peerDelivery.set(id, this.peerDelivery.get(id) === true || delivered);
+          }
         }
         if (chatRemoteId !== null && this.state.chats.has(chatRemoteId)) this.touchedChats.add(chatRemoteId);
         return;

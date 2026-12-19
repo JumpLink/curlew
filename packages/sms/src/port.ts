@@ -44,6 +44,17 @@ export function unusableReason(state: number, failedReason: number): string {
 /** `MMSmsState` */
 export const SmsState = { UNKNOWN: 0, STORED: 1, RECEIVING: 2, RECEIVED: 3, SENDING: 4, SENT: 5 } as const;
 
+/**
+ * `MMSmsDeliveryState` (3GPP TS 23.040 §9.2.3.15), as ranges: 0x00–0x1F the text was delivered,
+ * 0x20–0x3F the network is still trying, 0x40–0x7F it gave up. Above that ModemManager has
+ * `UNKNOWN` (0x100) and the CDMA codes, which say nothing final here.
+ */
+export function deliveryOutcome(state: number): 'delivered' | 'failed' | 'pending' {
+  if (state >= 0 && state < 0x20) return 'delivered';
+  if (state >= 0x40 && state < 0x80) return 'failed';
+  return 'pending';
+}
+
 /** `MMSmsPduType` */
 export const SmsPduType = { UNKNOWN: 0, DELIVER: 1, SUBMIT: 2, STATUS_REPORT: 3 } as const;
 
@@ -60,6 +71,13 @@ export interface ModemSms {
   data: Uint8Array;
   /** ISO 8601 with a short offset, as ModemManager prints it; may be empty. */
   timestamp: string;
+  /**
+   * TP-MR: on a status report, the reference of the sent text it is about. Absent on a port that
+   * does not read it.
+   */
+  messageReference?: number;
+  /** `MMSmsDeliveryState`, on a status report. Absent on a port that does not read it. */
+  deliveryState?: number;
 }
 
 export interface ModemPort {
@@ -68,10 +86,12 @@ export interface ModemPort {
   /** A new SMS appeared. `received` is true for one that arrived over the air. Returns an unsubscribe. */
   onAdded(listener: (sms: ModemSms) => void): () => void;
   /**
-   * Hand the text to the network. Resolves once the modem reports it sent; the stored copy is deleted.
-   * A rejection with `outcomeUnknown: true` means the modem never answered: the text may have gone out.
+   * Hand the text to the network, asking for a delivery report. Resolves once the modem reports
+   * it sent, with the message reference (TP-MR) the report will carry, or null when the modem
+   * gave none; the stored copy is deleted. A rejection with `outcomeUnknown: true` means the
+   * modem never answered: the text may have gone out.
    */
-  send(number: string, text: string): Promise<void>;
+  send(number: string, text: string): Promise<number | null>;
   /** The SIM's home country as a calling code (`+49`), or null when unknown. Absent on a port that cannot tell. */
   dialingCode?(): Promise<string | null>;
   /** Delete one SMS from the modem. */

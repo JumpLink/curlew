@@ -10,7 +10,9 @@
 import { _, errText } from '@curlew/protocol';
 import type { DeliveryEvent, DeliveryMode, DeliveryOutcome, DeliverySession } from '@curlew/protocol';
 import { classify, incomingEvents } from './map.ts';
+import { deliveryOutcome } from './port.ts';
 import type { ModemPort, ModemSms } from './port.ts';
+import { memoryReferences, type SentReferences } from './references.ts';
 
 export class SmsSession implements DeliverySession {
   private readonly port: ModemPort;
@@ -29,10 +31,18 @@ export class SmsSession implements DeliverySession {
   /** The modem went away under the session; the engine reconnects, which finds it again. */
   private gone = false;
 
-  constructor(port: ModemPort, mode: DeliveryMode, now: () => number = Date.now) {
+  private readonly references: SentReferences;
+
+  constructor(
+    port: ModemPort,
+    mode: DeliveryMode,
+    now: () => number = Date.now,
+    references: SentReferences = memoryReferences(now),
+  ) {
     this.port = port;
     this.mode = mode;
     this.now = now;
+    this.references = references;
     // Subscribed before the first list, so a text arriving in between is not missed; a text seen
     // twice has the same remote id and lands on one stored message.
     this.unsubscribe = port.onAdded((sms) => {
@@ -55,14 +65,37 @@ export class SmsSession implements DeliverySession {
           events.push(...incomingEvents(sms, this.now()));
           this.pending.push(sms.path);
           break;
-        case 'status-report':
+        case 'status-report': {
+          const event = this.report(sms);
+          if (event) events.push(event);
           this.pending.push(sms.path);
           break;
+        }
         default:
           break;
       }
     }
     return events.length > 0 ? events : null;
+  }
+
+  /**
+   * A status report on one of our sends, as the event that marks it delivered or failed. Null for
+   * a report on a send this device does not know, or one that says the network is still trying:
+   * deleted all the same, because a later report on the same text brings the final word.
+   */
+  private report(sms: ModemSms): DeliveryEvent | null {
+    if (sms.messageReference === undefined || sms.deliveryState === undefined) return null;
+    const outcome = deliveryOutcome(sms.deliveryState);
+    if (outcome === 'pending') return null;
+    const sent = this.references.find(sms.number, sms.messageReference);
+    if (sent === null) return null;
+    this.references.forget(sent);
+    return {
+      type: 'peer-delivery',
+      chatRemoteId: sent.chatRemoteId,
+      remoteIds: [sent.id],
+      delivered: outcome === 'delivered',
+    };
   }
 
   private async acknowledge(): Promise<void> {

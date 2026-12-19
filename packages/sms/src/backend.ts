@@ -21,6 +21,7 @@ import type {
 import { SMS_ACCOUNT_ID, SMS_MANIFEST } from './manifest.ts';
 import { ModemUnusableError } from './port.ts';
 import type { ModemOpener, ModemPort, ModemWatcher } from './port.ts';
+import { fileReferences, type SentReferences } from './references.ts';
 import { SmsSender, SmsTransientError } from './send.ts';
 import { SmsSession } from './session.ts';
 
@@ -56,11 +57,19 @@ export class SmsBackend implements DeliveryBackend, SendBackend {
   private readonly context: BackendContext;
   private readonly open: ModemOpener;
   private readonly watch: ModemWatcher;
+  /** Which sent text a delivery report is about; shared by the sender and the session through a file. */
+  private readonly references: SentReferences;
 
-  constructor(context: BackendContext, open: ModemOpener = openSystemModem, watch: ModemWatcher = watchSystemModem) {
+  constructor(
+    context: BackendContext,
+    open: ModemOpener = openSystemModem,
+    watch: ModemWatcher = watchSystemModem,
+    references: SentReferences = fileReferences(context.secretsDir),
+  ) {
     this.context = context;
     this.open = open;
     this.watch = watch;
+    this.references = references;
   }
 
   async listAccounts(options?: ListAccountsOptions): Promise<BackendAccount[]> {
@@ -103,7 +112,7 @@ export class SmsBackend implements DeliveryBackend, SendBackend {
   }
 
   async connect(accountId: string, options: DeliveryConnectOptions): Promise<DeliverySession> {
-    return new SmsSession(await this.modem(accountId), options.mode);
+    return new SmsSession(await this.modem(accountId), options.mode, Date.now, this.references);
   }
 
   /** The modem came back, changed state, or ModemManager restarted: worth a connect now (#627). */
@@ -123,6 +132,6 @@ export class SmsBackend implements DeliveryBackend, SendBackend {
   }
 
   async openSender(accountId: string, permit: SendPermit): Promise<MessageSender> {
-    return new SmsSender(await this.modem(accountId), permit);
+    return new SmsSender(await this.modem(accountId), permit, Date.now, this.references);
   }
 }
