@@ -226,11 +226,33 @@ async function main(): Promise<void> {
     batch.some((e) => e.type === 'message' && e.message.text === 'later'),
   );
 
+  // The last part of the long text joins: ModemManager announces nothing new, it only changes the
+  // State of the object the first part made.
+  const fourth = session.nextBatch();
+  const halfDone = messages.get(partial)!;
+  halfDone.state = 3;
+  halfDone.text = 'half and the rest';
+  conn.emit_signal(
+    null,
+    partial,
+    'org.freedesktop.DBus.Properties',
+    'PropertiesChanged',
+    new GLib.Variant('(sa{sv}as)', [SMS, { State: new GLib.Variant('u', 3) }, []]),
+  );
+  const joined = (await fourth) ?? [];
+  check(
+    'a long text arrives once its last part joins',
+    joined.some((e) => e.type === 'message' && e.message.text === 'half and the rest'),
+  );
+
   const third = session.nextBatch();
   await session.close();
   await third;
-  check('delivered texts were deleted', deleted.includes(held) && deleted.includes(live));
-  check('a partial text and an MMS notification stay', !deleted.includes(partial) && !deleted.includes(mms));
+  check(
+    'delivered texts were deleted',
+    deleted.includes(held) && deleted.includes(live) && deleted.includes(partial),
+  );
+  check('an MMS notification stays', !deleted.includes(mms));
 
   const sender = await backend.openSender(SMS_ACCOUNT_ID, {
     account: SMS_ACCOUNT_ID,
@@ -241,8 +263,8 @@ async function main(): Promise<void> {
     'a send hands the text to the modem',
     sentTexts.length === 1 && sentTexts[0].number === '+490000000001' && sentTexts[0].text === 'on my way',
   );
-  // Two stay from before (partial, MMS notification); the sent copy is created and deleted again.
-  check('the sent copy is deleted afterwards', messages.size === 2);
+  // The MMS notification stays from before; the sent copy is created and deleted again.
+  check('the sent copy is deleted afterwards', messages.size === 1);
   await sender.close();
 
   // A delivery report: the sender keeps the TP-MR the modem gave the text, the session
