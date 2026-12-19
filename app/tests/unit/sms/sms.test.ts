@@ -369,6 +369,20 @@ export default async () => {
       expect(modem.sent.length).toBe(0);
     });
 
+    await it('sends to a number the permit names in national form, as the address book has it', async () => {
+      const modem = new FakeModem();
+      modem.country = '+49';
+      const sender = await backendOf(modem).openSender(SMS_ACCOUNT_ID, {
+        account: SMS_ACCOUNT_ID,
+        addresses: ['0155 5550101'],
+      });
+      const sent = await sender.send({ to: '01555550101', text: 'unterwegs' });
+      expect(modem.sent).toStrictEqual([{ number: '+491555550101', text: 'unterwegs' }]);
+      expect(sent.chatRemoteId).toBe('+491555550101');
+      // A national number of another line is still not granted.
+      expect((await failure(() => sender.send({ to: '0155 5550102', text: 'x' }))).length > 0).toBe(true);
+    });
+
     await it('sends to a short code as it is, when the permit names it', async () => {
       const modem = new FakeModem();
       const sender = await backendOf(modem).openSender(SMS_ACCOUNT_ID, {
