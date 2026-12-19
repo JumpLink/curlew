@@ -555,6 +555,79 @@ export default async () => {
       }
     });
 
+    await it('follows an account that shows up after the run started, once the backend hints it', async () => {
+      const db = freshDb();
+      const controller = new AbortController();
+      try {
+        // A daemon started at boot, before the modem was probed: no account at first (#629).
+        const ids: string[] = [];
+        const backend = new FollowBackend(ids);
+        const hints: Array<() => void> = [];
+        const watched: AbortSignal[] = [];
+        Object.assign(backend, {
+          listAccounts: async () => ids.map((id) => ({ id, identity: id, provider: 'Fake' })),
+          // Never settles on abort, like the SMS watcher: the run must end anyway.
+          whenAccountsMayChange: (signal: AbortSignal) => {
+            watched.push(signal);
+            return new Promise<void>((resolve) => hints.push(resolve));
+          },
+        });
+        const received = receiveDeliveries(db, backend, {
+          mode: 'follow',
+          signal: controller.signal,
+          sleep: () => Promise.resolve(),
+        });
+        await settle();
+        expect(backend.connects.length).toBe(0);
+        ids.push('modem');
+        hints.shift()?.();
+        await settle();
+        await settle();
+        expect(backend.connects).toStrictEqual(['modem']);
+        // A second hint lists the same account: it is not started twice.
+        hints.shift()?.();
+        await settle();
+        await settle();
+        expect(backend.connects).toStrictEqual(['modem']);
+        controller.abort();
+        const result = await received;
+        expect(result.accounts.map((a) => a.accountId)).toStrictEqual(['modem']);
+        expect(watched.every((s) => s === controller.signal)).toBe(true);
+      } finally {
+        controller.abort();
+        db.close();
+      }
+    });
+
+    await it('stops watching the account list when the hint rejects, and keeps what it follows', async () => {
+      const db = freshDb();
+      const controller = new AbortController();
+      try {
+        const backend = new FollowBackend(['a-1']);
+        let asked = 0;
+        Object.assign(backend, {
+          whenAccountsMayChange: async () => {
+            asked++;
+            throw new Error('nothing to watch');
+          },
+        });
+        const received = receiveDeliveries(db, backend, {
+          mode: 'follow',
+          signal: controller.signal,
+          sleep: () => Promise.resolve(),
+        });
+        await settle();
+        await settle();
+        expect(asked).toBe(1);
+        expect(backend.connects).toStrictEqual(['a-1']);
+        controller.abort();
+        await received;
+      } finally {
+        controller.abort();
+        db.close();
+      }
+    });
+
     await it('keeps a peer out of the reason even when the runtime error type carries one', async () => {
       const db = freshDb();
       const controller = new AbortController();

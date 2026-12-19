@@ -112,6 +112,16 @@ export class SmsBackend implements DeliveryBackend, SendBackend {
     return this.watch(signal);
   }
 
+  /**
+   * At boot the daemon can start before ModemManager has probed the modem, and then lists no
+   * account (#629). Watched only while there is none: once the modem account is listed it stays
+   * (a missing SIM keeps it), so the rejection ends the watching for good.
+   */
+  async whenAccountsMayChange(signal: AbortSignal): Promise<void> {
+    if ((await this.listAccounts()).length > 0) throw new Error('the modem account is already listed');
+    return this.watch(signal);
+  }
+
   async openSender(accountId: string, permit: SendPermit): Promise<MessageSender> {
     return new SmsSender(await this.modem(accountId), permit);
   }
