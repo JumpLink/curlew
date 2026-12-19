@@ -32,7 +32,7 @@ function modemWith(held: ModemSms[]): ModemPort {
   return {
     list: async () => [...held],
     onAdded: () => () => {},
-    send: async () => {},
+    send: async () => null,
     dialingCode: async () => '+49',
     remove: async () => {},
     close: async () => {},

@@ -323,6 +323,7 @@ function messageRow(batch: DeliveryBatch, id: string, pending: PendingMessage): 
     m.threadRemoteId,
     pending.peerRead ? 1 : 0,
     mentionsToJson(m.mentions),
+    pending.peerDelivered === null ? null : pending.peerDelivered ? 1 : 0,
   ];
 }
 
@@ -332,7 +333,8 @@ function messageRow(batch: DeliveryBatch, id: string, pending: PendingMessage): 
  */
 const MESSAGE_COLUMNS = `id, conversation_id, backend, account_id, presentation, sender_name, sender_kind,
   sender_address, from_self, sent_at, seen, has_attachments, classification, classification_reason,
-  remote_id, body, remote_seq, sender_peer_id, edited_at, reply_to_remote_id, thread_remote_id, peer_read, reply_to_client_id, client_id, mentions_json`;
+  remote_id, body, remote_seq, sender_peer_id, edited_at, reply_to_remote_id, thread_remote_id, peer_read, reply_to_client_id, client_id, mentions_json,
+  peer_delivered`;
 
 /**
  * Move a chat stored under `from` into `into` — one chat the network addressed two ways (a
@@ -553,7 +555,8 @@ function writeBatchRows(db: IndexDatabase, batch: DeliveryBatch, syncedAt: strin
       `INSERT OR REPLACE INTO conversation_messages
          (id, conversation_id, backend, account_id, presentation, sender_name, sender_kind,
           sender_address, from_self, sent_at, seen, has_attachments, classification, classification_reason,
-          remote_id, body, remote_seq, sender_peer_id, edited_at, reply_to_remote_id, thread_remote_id, peer_read, mentions_json)`,
+          remote_id, body, remote_seq, sender_peer_id, edited_at, reply_to_remote_id, thread_remote_id, peer_read, mentions_json,
+          peer_delivered)`,
       [...batch.messages].map(([id, pending]) => messageRow(batch, id, pending)),
     );
     insertMany(
@@ -593,6 +596,19 @@ function writeBatchRows(db: IndexDatabase, batch: DeliveryBatch, syncedAt: strin
       backend,
       accountId,
     );
+    // A failure report never undoes a delivery: the device had it, whatever came after.
+    for (const [id, delivered] of batch.peerDelivery) {
+      db.prepare(
+        `UPDATE conversation_messages SET peer_delivered = CASE WHEN peer_delivered = 1 THEN 1 ELSE ? END
+          WHERE from_self = 1 AND id = ?`,
+      ).run(delivered ? 1 : 0, id);
+    }
+    for (const [remoteId, delivered] of batch.peerDeliveryByRemoteId) {
+      db.prepare(
+        `UPDATE conversation_messages SET peer_delivered = CASE WHEN peer_delivered = 1 THEN 1 ELSE ? END
+          WHERE from_self = 1 AND backend = ? AND account_id = ? AND remote_id IN (?, ?)`,
+      ).run(delivered ? 1 : 0, backend, accountId, remoteId, `${LOCAL_ECHO_PREFIX}${remoteId}`);
+    }
     // Read on another device: everything but the newest `unread` incoming messages is read.
     for (const [chatRemoteId, unread] of batch.chatRead) {
       const id = conv(chatRemoteId);
@@ -674,7 +690,9 @@ function writeBatchRows(db: IndexDatabase, batch: DeliveryBatch, syncedAt: strin
         conversationId,
       })),
       // A receipt that named no chat: it changed some message, the account is all we know.
-      ...(batch.peerReadByRemoteId.size > 0 ? [{ kind: 'messages' as const, backend, accountId }] : []),
+      ...(batch.peerReadByRemoteId.size > 0 || batch.peerDeliveryByRemoteId.size > 0
+        ? [{ kind: 'messages' as const, backend, accountId }]
+        : []),
     ]);
   }
 }

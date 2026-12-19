@@ -51,6 +51,8 @@ async function readSms(bus: Gio.DBusConnection, path: string): Promise<ModemSms>
     text: String(props.Text ?? ''),
     data: Uint8Array.from((props.Data as ArrayLike<number> | undefined) ?? []),
     timestamp: String(props.Timestamp ?? ''),
+    messageReference: Number(props.MessageReference ?? 0),
+    deliveryState: Number(props.DeliveryState ?? 0x100),
   };
 }
 
@@ -203,6 +205,15 @@ export async function openModemManager(
           }
           throw error;
         });
+        // The reference the network gave the text, read before the copy goes; a report carries it back.
+        try {
+          const args = new GLib.Variant('(ss)', [SMS, 'MessageReference']);
+          const reply = await call(bus, path, 'org.freedesktop.DBus.Properties', 'Get', args);
+          const [value] = reply.recursiveUnpack() as [unknown];
+          return typeof value === 'number' ? value : null;
+        } catch {
+          return null;
+        }
       } finally {
         // Sent or failed, the stored copy is not kept: a failed one would otherwise sit on the modem.
         await call(bus, modem, MESSAGING, 'Delete', new GLib.Variant('(o)', [path])).catch(() => {});

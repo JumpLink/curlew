@@ -31,6 +31,7 @@ import {
   reactionsOfferedIn,
   changesOfferedFor,
   reactionChip,
+  deliveryMark,
   protocolDividers,
   protocolRunStarts,
   replyDraftOf,
@@ -382,6 +383,16 @@ export default async () => {
         expect(folded.length).toBe(3);
         expect(folded[0]).toBe(plain[0]);
       });
+    });
+  });
+
+  await describe('deliveryMark', async () => {
+    await it('shows read over delivered over not delivered, and nothing unreported', async () => {
+      expect(deliveryMark({})).toBe(null);
+      expect(deliveryMark({ readByPeer: false })).toBe(null);
+      expect(deliveryMark({ deliveredToPeer: true })?.style).toBe('dim-label');
+      expect(deliveryMark({ deliveredToPeer: false })?.style).toBe('error');
+      expect(deliveryMark({ readByPeer: true, deliveredToPeer: false })?.style).toBe('accent');
     });
   });
 

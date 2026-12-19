@@ -723,7 +723,15 @@ export type DeliveryEvent =
    * messages, and they are looked up across the account's own messages. A remote id that no
    * stored message carries is dropped.
    */
-  | { type: 'peer-read'; chatRemoteId: string | null; remoteIds: string[] };
+  | { type: 'peer-read'; chatRemoteId: string | null; remoteIds: string[] }
+  /**
+   * The network's word on whether these messages of the user reached the other side: `delivered`
+   * true once they did (an SMS status report "received"), false once the network gave up on them
+   * for good. A temporary state ("still trying") is no event. A remote id may be the id the sender
+   * returned (`SentMessage.id`) for a message the network never hands back (SMS): the store finds
+   * its local copy by it. Like `peer-read`, `chatRemoteId` null means the remote ids alone locate them.
+   */
+  | { type: 'peer-delivery'; chatRemoteId: string | null; remoteIds: string[]; delivered: boolean };
 
 /**
  * How long a delivery session runs.

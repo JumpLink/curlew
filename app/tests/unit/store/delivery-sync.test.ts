@@ -441,6 +441,59 @@ export default async () => {
       }
     });
 
+    await it('marks own messages delivered or not delivered, on the local copy too', async () => {
+      const db = freshDb();
+      try {
+        // A network that never hands the sent message back (SMS): the local echo is the only copy.
+        for (const [clientId, at] of [
+          ['out-1', '2026-11-08T10:00:00.000Z'],
+          ['out-2', '2026-11-08T10:01:00.000Z'],
+        ]) {
+          recordSentChatMessage(db, {
+            backend: BACKEND,
+            account: { id: ACCOUNT, identity: 'fake', provider: 'Fake' },
+            chatRemoteId: 'd-anna',
+            clientId,
+            text: `unterwegs ${clientId}`,
+            sentAt: at,
+          });
+        }
+        const delivery = (
+          remoteIds: string[],
+          delivered: boolean,
+          chatRemoteId: string | null = 'd-anna',
+        ) => ({
+          type: 'peer-delivery' as const,
+          chatRemoteId,
+          remoteIds,
+          delivered,
+        });
+        await receiveDeliveries(
+          db,
+          fakeBackend([
+            [
+              delivery(['out-1'], true),
+              delivery(['out-2'], false, null),
+              // A message and its report in one batch, and a report on nothing known.
+              incoming('d-anna', msg('own/3', 3, 'direkt', { fromSelf: true, sender: null })),
+              delivery(['own/3', 'out-9'], true),
+            ],
+          ]),
+        );
+        const states = () =>
+          getConversation(db, conv('d-anna'))
+            ?.messages.map((m) => String(m.deliveredToPeer ?? '-'))
+            .join(' ');
+        expect(states()).toBe('true true false');
+        // A failure report never undoes a delivery; a later delivery does undo a failure.
+        await receiveDeliveries(db, fakeBackend([[delivery(['out-1'], false), delivery(['out-2'], true)]]));
+        expect(states()).toBe('true true true');
+        expect(listConversations(db).length).toBe(1);
+      } finally {
+        db.close();
+      }
+    });
+
     await it('clears a chat, and deletes one with everything in it', async () => {
       const db = freshDb();
       try {

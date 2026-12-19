@@ -39,6 +39,7 @@ import {
   cursorOf,
   dayOf,
   dayStarts,
+  deliveryMark,
   carrierForFeature,
   defaultProtocolChoice,
   changesOfferedFor,
@@ -1517,13 +1518,14 @@ export function createConversationView(
       meta.append(edited);
     }
     meta.append(time);
-    // Only where the network reports it; "sent" and "delivered" would be guesses, so they show nothing.
-    if (message.fromSelf && message.readByPeer) {
-      const read = new Gtk.Image({ iconName: 'object-select-symbolic', pixelSize: 12 });
-      read.add_css_class('accent');
-      read.set_tooltip_text(_('Read'));
-      read.update_property([Gtk.AccessibleProperty.LABEL], [_('Read')]);
-      meta.append(read);
+    // Only where the network reports it; a state no report gave would be a guess, so it shows nothing.
+    const peerState = message.fromSelf ? deliveryMark(message) : null;
+    if (peerState) {
+      const mark = new Gtk.Image({ iconName: peerState.icon, pixelSize: 12 });
+      mark.add_css_class(peerState.style);
+      mark.set_tooltip_text(peerState.label);
+      mark.update_property([Gtk.AccessibleProperty.LABEL], [peerState.label]);
+      meta.append(mark);
     }
     bubble.append(padded(meta));
     padTop(bubble);
