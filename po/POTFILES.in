@@ -353,6 +353,7 @@ packages/sms/src/manifest.ts
 packages/sms/src/map.ts
 packages/sms/src/modem.gjs.ts
 packages/sms/src/number.ts
+packages/sms/src/parts.ts
 packages/sms/src/port.ts
 packages/sms/src/references.ts
 packages/sms/src/send.ts

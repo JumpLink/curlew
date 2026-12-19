@@ -20,10 +20,10 @@ export const RETRY_MAX_DELAY_MS = 2 * 60 * 60 * 1000;
 export const RETRY_GIVE_UP_MS = 20 * 60 * 1000;
 /**
  * How long one process owns an attempt; a crashed owner frees the row when it lapses. Longer than
- * one attempt can take — the SMS modem waits up to 5 minutes for the network — because a claim
+ * one attempt can take — a 15-part SMS waits up to 26 minutes for the network — because a claim
  * that lapses mid-attempt lets a second process send the same text again.
  */
-export const OUTBOX_CLAIM_MS = 10 * 60 * 1000;
+export const OUTBOX_CLAIM_MS = 30 * 60 * 1000;
 /** Settled rows are kept this long so a waiter can still read the outcome, then pruned. */
 export const OUTBOX_KEEP_MS = 7 * 24 * 60 * 60 * 1000;
 

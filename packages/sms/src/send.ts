@@ -13,6 +13,7 @@ import { _, fmt } from '@curlew/protocol';
 import type { MessageSender, SendingMessage, SendPermit, SenderFeatures, SentMessage } from '@curlew/protocol';
 import { remoteIdOf } from './map.ts';
 import { smsNumber } from './number.ts';
+import { SMS_MAX_PARTS, smsParts } from './parts.ts';
 import type { ModemPort } from './port.ts';
 import { memoryReferences, type SentReferences } from './references.ts';
 
@@ -93,6 +94,12 @@ export class SmsSender implements MessageSender {
     if ([...message.text].length > SMS_MAX_MESSAGE_CHARS) {
       throw new Error(
         fmt(_('the text is longer than {max} characters — nothing was sent'), { max: SMS_MAX_MESSAGE_CHARS }),
+      );
+    }
+    const { parts } = smsParts(message.text);
+    if (parts > SMS_MAX_PARTS) {
+      throw new Error(
+        fmt(_('the text would go out as {parts} SMS, more than {max} — nothing was sent'), { parts, max: SMS_MAX_PARTS }),
       );
     }
     let reference: number | null;

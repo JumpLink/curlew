@@ -88,6 +88,14 @@ own segmentation (Chatty passes the whole text, `chatty-mm-account.c:1679`) and 
 character counter; keep a hard refusal only past a sane safety cap. Depends on: Q4 (does a long
 send arrive concatenated on the peer phone). Test: unit — the cap logic; live — a 300-char
 send to a second phone arrives as one text.
+Measured on the 6T (2026-12-19): ModemManager splits and sends, but over IMS each part takes
+about 63 s, so a 9-part text needs minutes. The fixed 5-minute send timeout fired mid-send:
+the text arrived whole, but Curlew had reported it as "may or may not have gone out", and the
+copy was deleted while still sending, which risks cutting off the rest. Now the wait grows with the part
+count (`packages/sms/src/parts.ts`), a timed-out copy is deleted only once ModemManager reports
+it sent, and the cap is 15 parts as well as 1000 characters. Still open: the soft counter in
+the composer, and a received partial whose last parts never come stays `RECEIVING` on the
+modem for good.
 
 **3. Reachable senders: short codes and names (S) — built.** The number rules live in `packages/sms/src/number.ts`; the national form takes the SIM's home country from `Sim.OperatorIdentifier`. Not measured on a phone. A number without `+` is refused today
 (`send.ts:38–41`), which blocks short codes; take the modem's country for formatting instead
@@ -161,6 +169,9 @@ in code.
    that `MessageReference` gave the send, and the report matched.
 4. **Multipart**: does a >160-char send through this ModemManager/modem pair arrive on the
    peer as one concatenated text? Gates step 2.
+   **Partly answered (2026-12-19, OnePlus 6T, Vodafone.de):** the parts go out (UCS-2, a UDH
+   per part) about 63 s apart over IMS; the 6T's own receiver joined all 9 under one reference
+   and the 601 characters arrived whole (shown only after a daemon restart: fixed in #636).
 5. **mmsd-tng**: is it present and running on the phone image, and what APN settings does it
    need? Gates steps 5–7.
 6. **The other reader**: does Atoll's own messaging app read and delete texts concurrently

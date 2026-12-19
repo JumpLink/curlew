@@ -25,6 +25,9 @@ import {
   SMS_ACCOUNT_ID,
   SMS_MANIFEST,
   SMS_MAX_MESSAGE_CHARS,
+  SMS_MAX_PARTS,
+  sendTimeoutMs,
+  smsParts,
   SmsBackend,
   SmsPduType,
   smsNumber,
@@ -32,6 +35,7 @@ import {
   SmsTransientError,
   unusableReason,
 } from '@curlew/sms';
+import { OUTBOX_CLAIM_MS } from '@curlew/store';
 import { SMS_MAX_MESSAGE_CHARS as CORE_LIMIT } from '../../../src/core/actions/messaging.ts';
 
 // A fake modem in memory. All numbers and texts are synthetic.
@@ -199,6 +203,28 @@ export default async () => {
       expect(dialingCodeOfLocale({ LANG: 'C.UTF-8' })).toBe(null);
       expect(dialingCodeOfLocale({ LANG: 'de' })).toBe(null);
       expect(dialingCodeOfLocale({})).toBe(null);
+    });
+
+    await it('counts parts as ModemManager encodes them', async () => {
+      expect(smsParts('')).toStrictEqual({ encoding: 'gsm7', parts: 0, remaining: 160 });
+      expect(smsParts('a'.repeat(160))).toStrictEqual({ encoding: 'gsm7', parts: 1, remaining: 0 });
+      expect(smsParts('a'.repeat(161))).toStrictEqual({ encoding: 'gsm7', parts: 2, remaining: 145 });
+      // Umlauts are in the GSM alphabet; the euro sign takes two septets.
+      expect(smsParts('ä'.repeat(160)).encoding).toBe('gsm7');
+      expect(smsParts('€'.repeat(80))).toStrictEqual({ encoding: 'gsm7', parts: 1, remaining: 0 });
+      // One character outside it, and the whole text is UCS-2; an emoji is two units.
+      expect(smsParts(`„${'a'.repeat(69)}`)).toStrictEqual({ encoding: 'ucs2', parts: 1, remaining: 0 });
+      expect(smsParts(`„${'a'.repeat(70)}`)).toStrictEqual({ encoding: 'ucs2', parts: 2, remaining: 63 });
+      expect(smsParts('🙂'.repeat(35)).parts).toBe(1);
+      // The text measured on the 6T: 601 UCS-2 units went out as 9 parts.
+      expect(smsParts(`—${'a'.repeat(600)}`).parts).toBe(9);
+    });
+
+    await it('waits longer for a longer text, never past the outbox claim', async () => {
+      expect(sendTimeoutMs(1)).toBe(300_000);
+      expect(sendTimeoutMs(9) > 9 * 63_000).toBe(true);
+      expect(sendTimeoutMs(SMS_MAX_PARTS) < OUTBOX_CLAIM_MS).toBe(true);
+      expect(smsParts('„'.repeat(SMS_MAX_MESSAGE_CHARS)).parts).toBe(SMS_MAX_PARTS);
     });
   });
 
@@ -480,6 +506,8 @@ export default async () => {
         (await failure(() => sender.send({ to: ANNA, text: 'a'.repeat(SMS_MAX_MESSAGE_CHARS + 1) }))).length >
           0,
       ).toBe(true);
+      // Under the character cap, over the part cap: emoji are two UCS-2 units each.
+      expect((await failure(() => sender.send({ to: ANNA, text: '🙂'.repeat(600) }))).length > 0).toBe(true);
       expect(modem.sent.length).toBe(0);
     });
 
