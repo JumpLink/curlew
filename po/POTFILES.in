@@ -399,6 +399,7 @@ packages/store/src/mail-reply.ts
 packages/store/src/outbox.ts
 packages/store/src/paths.ts
 packages/store/src/read-receipts.ts
+packages/store/src/rebuild-state.ts
 packages/store/src/receive-lease.ts
 packages/store/src/row.ts
 packages/store/src/schema.ts
