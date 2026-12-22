@@ -22,6 +22,7 @@ import type { IndexDatabase } from './db.ts';
 import { insertMany, type SqlValue, withTransaction } from './db.ts';
 import { fillSearchKeys } from './search-key-fill.ts';
 import { messageBody } from './index-store.ts';
+import { builtFrom, finishBuild, startBuild } from './rebuild-state.ts';
 import { buildThreads, normalizeSubject, stableId, type ThreadMember } from './threads.ts';
 import { parseParticipantAddresses, str } from './row.ts';
 import { loadLocalReadStates, readLocally } from './local-read.ts';
@@ -535,6 +536,40 @@ export function relinkChats(db: IndexDatabase, onChunk?: () => void): void {
 }
 
 /**
+ * Everything `rebuildConversations` reads besides the mail rows, as one value. Read positions of chats
+ * are left out: only those of mail conversations go into the rebuild.
+ */
+function smallInputs(db: IndexDatabase, options: RebuildOptions): string {
+  const rows = (sql: string, ...params: SqlValue[]) => db.prepare(sql).all(...params);
+  const oldest = new Date(Date.now() - PENDING_DELETE_TTL_MS).toISOString();
+  return stableId(
+    '',
+    JSON.stringify([
+      options.contacts ?? [],
+      options.selfAddresses ?? [],
+      rows('SELECT id, identity FROM accounts ORDER BY id'),
+      rows('SELECT key, value FROM schema_meta WHERE key LIKE ? AND value > ? ORDER BY key', `${PENDING_DELETE}%`, oldest),
+      rows(
+        `SELECT r.conversation_id, r.read_through, r.marked_unread FROM conversation_read_state r
+           JOIN conversations c ON c.id = r.conversation_id WHERE c.backend = ? ORDER BY r.conversation_id`,
+        MAIL_BACKEND,
+      ),
+    ]),
+    chatPeersKey(db),
+  );
+}
+
+/**
+ * Would `rebuildConversations` with these options read what the last finished one read? Then only new
+ * chat messages are left to link (`relinkChats`). It says nothing about the code: a newer curlew may
+ * derive something else from the same rows, so each process does one full rebuild first.
+ */
+export function conversationsCurrent(db: IndexDatabase, options: RebuildOptions = {}): boolean {
+  const built = builtFrom(db);
+  return built !== null && built === smallInputs(db, options);
+}
+
+/**
  * Rewrite the mail conversations, their messages and the participant directory from the index,
  * and re-link the chat conversations to that directory.
  *
@@ -544,6 +579,8 @@ export function relinkChats(db: IndexDatabase, onChunk?: () => void): void {
  * Idempotent: running it twice yields the same rows and the same ids.
  */
 export function rebuildConversations(db: IndexDatabase, options: RebuildOptions = {}): RebuildResult {
+  const build = startBuild(db);
+  const inputs = smallInputs(db, options);
   const all = loadMailRows(db);
   const self = new SelfAddresses(db, options.selfAddresses ?? []);
   // A reaction, edit or delete mail is no message of the thread: it acts on its target.
@@ -738,6 +775,7 @@ export function rebuildConversations(db: IndexDatabase, options: RebuildOptions 
 
   // One row per rebuild that changed something: which conversations is not worth computing.
   if (changes > 0) appendChangesTransaction(db, [{ kind: 'conversations' }]);
+  finishBuild(db, build, inputs);
 
   return { conversations: threads.length, messages: messageRows.length, participants: participants.length };
 }

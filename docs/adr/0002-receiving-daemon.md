@@ -132,7 +132,9 @@ second set of bugs.
 **Addendum (2026-12-22).** The daemon writes chats only, and a full rebuild reads the whole mailbox
 while nothing else in the process runs. So it does a full rebuild only when the people in the chats
 changed since its last one (`chatPeersKey`), and else links the new messages to the participants that
-are there (`relinkChats`, `createChatRebuild`).
+are there (`relinkChats`). After a pull sync the full rebuild is left out as well when nothing it reads
+changed: triggers on `messages` note every mail write by any process, and the few other inputs are
+compared (`conversationsCurrent`). Both live in `createRebuilds`; each process starts with a full one.
 
 ### 6. Logs: one line per state change, and no content at all
 

@@ -23,7 +23,7 @@ import {
   syncStatus,
 } from '@curlew/store';
 import { ANNA, BEN, chatMessage, FakeChatBackend, telegramFixture } from './chat-fixtures.ts';
-import { createChatRebuild } from '../../../src/core/actions/index-sync.ts';
+import { createRebuilds } from '../../../src/core/actions/index-sync.ts';
 import { AT, FakeBackend, freshDb, message } from './fixtures.ts';
 
 /**
@@ -469,7 +469,7 @@ export default async () => {
     await it('rebuilds in full only when the people in the chats changed', async () => {
       const db = freshDb();
       let full = 0;
-      const rebuild = createChatRebuild(async (index) => {
+      const { afterChats: rebuild } = createRebuilds(async (index) => {
         full++;
         return { ...rebuildConversations(index), contacts: null };
       });
