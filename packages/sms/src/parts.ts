@@ -4,7 +4,9 @@
  * A text whose every character is in the GSM 7-bit default alphabet (3GPP TS 23.038) goes as
  * GSM-7: 160 septets in one SMS, 153 per part once a header joins the parts; a character of the
  * extension table (`€`, `[`, …) takes two. Any other character (`„`, `—`, an emoji) switches the
- * whole text to UCS-2: 70 UTF-16 units in one SMS, 67 per part.
+ * whole text to UTF-16: 70 units in one SMS, 67 per part; an emoji takes two. ModemManager never
+ * cuts a character in two (`mm_charset_util_split_text`), so a part may go out one unit short, and
+ * the length alone does not give the number of parts.
  */
 
 const GSM7_BASIC =
@@ -24,22 +26,28 @@ export interface SmsParts {
 }
 
 export function smsParts(text: string): SmsParts {
-  let septets = 0;
-  let gsm7 = true;
-  for (const char of text) {
-    if (BASIC.has(char)) septets += 1;
-    else if (EXTENSION.has(char)) septets += 2;
-    else {
-      gsm7 = false;
-      break;
+  const chars = [...text];
+  const gsm7 = chars.every((char) => BASIC.has(char) || EXTENSION.has(char));
+  const encoding = gsm7 ? 'gsm7' : 'ucs2';
+  const [single, multi] = gsm7 ? [160, 153] : [70, 67];
+  let total = 0;
+  let full = 0;
+  let last = 0;
+  for (const char of chars) {
+    const width = gsm7 ? (EXTENSION.has(char) ? 2 : 1) : char.length;
+    total += width;
+    if (last + width > multi) {
+      full += 1;
+      last = 0;
     }
+    last += width;
   }
-  const [length, single, multi] = gsm7 ? [septets, 160, 153] : [text.length, 70, 67];
-  if (length === 0) return { encoding: gsm7 ? 'gsm7' : 'ucs2', parts: 0, remaining: single };
-  const parts = length <= single ? 1 : Math.ceil(length / multi);
-  const capacity = parts === 1 ? single : parts * multi;
-  return { encoding: gsm7 ? 'gsm7' : 'ucs2', parts, remaining: capacity - length };
+  if (total <= single) return { encoding, parts: total === 0 ? 0 : 1, remaining: single - total };
+  return { encoding, parts: full + 1, remaining: multi - last };
 }
+
+/** Curlew's own cap, not the network's: the modem splits a longer text into parts and each is billed. */
+export const SMS_MAX_MESSAGE_CHARS = 1000;
 
 /**
  * Curlew's cap in parts: 1000 characters outside the GSM alphabet. More is refused, because every

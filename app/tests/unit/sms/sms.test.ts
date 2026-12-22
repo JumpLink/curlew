@@ -22,6 +22,9 @@ import {
   ModemUnusableError,
   type ModemSms,
   parseTimestamp,
+  PARTIAL_GRACE_MS,
+  PARTIAL_KEEP_MS,
+  partialDeadline,
   SMS_ACCOUNT_ID,
   SMS_MANIFEST,
   SMS_MAX_MESSAGE_CHARS,
@@ -29,6 +32,7 @@ import {
   sendTimeoutMs,
   smsParts,
   SmsBackend,
+  SmsSession,
   SmsPduType,
   smsNumber,
   SmsState,
@@ -216,6 +220,14 @@ export default async () => {
       expect(smsParts(`„${'a'.repeat(69)}`)).toStrictEqual({ encoding: 'ucs2', parts: 1, remaining: 0 });
       expect(smsParts(`„${'a'.repeat(70)}`)).toStrictEqual({ encoding: 'ucs2', parts: 2, remaining: 63 });
       expect(smsParts('🙂'.repeat(35)).parts).toBe(1);
+      // No character is cut in two, so a part may go out one unit short.
+      expect(smsParts('🙂'.repeat(100))).toStrictEqual({ encoding: 'ucs2', parts: 4, remaining: 65 });
+      expect(smsParts(`${'a'.repeat(152)}€${'a'.repeat(151)}`)).toStrictEqual({
+        encoding: 'gsm7',
+        parts: 2,
+        remaining: 0,
+      });
+      expect(smsParts(`${'a'.repeat(152)}€${'a'.repeat(152)}`).parts).toBe(3);
       // The text measured on the 6T: 601 UCS-2 units went out as 9 parts.
       expect(smsParts(`—${'a'.repeat(600)}`).parts).toBe(9);
     });
@@ -292,6 +304,67 @@ export default async () => {
       await session.close();
       expect(await last).toBe(null);
       expect(modem.removed).toStrictEqual(['/s/5']);
+    });
+
+    await it('leaves a note for a text whose missing parts never came, and deletes it', async () => {
+      const partial = sms('/s/6', { state: SmsState.RECEIVING, text: '' });
+      const modem = new FakeModem([partial]);
+      let clock = Date.parse('2026-11-08T00:02:04Z');
+      const session = new SmsSession(modem, 'follow', () => clock);
+      const pending = session.nextBatch();
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      // Something else arrives after the deadline: the overdue text is looked at then, too.
+      clock += PARTIAL_KEEP_MS;
+      modem.arrive(sms('/s/7', { text: 'later' }));
+      expect(messagesOf((await pending) ?? [])[0].message.text).toBe('later');
+      const [note] = messagesOf((await session.nextBatch()) ?? []);
+      expect(note.chatRemoteId).toBe(ANNA_CANON);
+      expect((note.message.text ?? '').length > 0).toBe(true);
+      expect(note.message.sentAt).toBe('2026-11-08T00:02:03.000Z');
+      expect(modem.removed).toStrictEqual(['/s/7']);
+      const last = session.nextBatch();
+      await session.close();
+      expect(await last).toBe(null);
+      expect(modem.removed).toStrictEqual(['/s/7', '/s/6']);
+    });
+
+    await it('wakes by itself when a text in parts is overdue', async () => {
+      const seen = Date.parse('2026-12-01T00:00:00Z');
+      const modem = new FakeModem([sms('/s/6', { state: SmsState.RECEIVING, text: '' })]);
+      // The parts are weeks late, but this session has seen the text for less than an hour.
+      const started = Date.now();
+      let asked = 0;
+      const session = new SmsSession(modem, 'follow', () =>
+        asked++ === 0 ? seen : seen + PARTIAL_GRACE_MS - 40 + (Date.now() - started),
+      );
+      expect(messagesOf((await session.nextBatch()) ?? []).length).toBe(1);
+      expect(Date.now() - started >= 40).toBe(true);
+      await session.close();
+    });
+
+    await it('gives the rest of an old text an hour to come', async () => {
+      const text = sms('/s/6', { state: SmsState.RECEIVING });
+      const seen = Date.parse('2026-12-01T00:00:00Z');
+      expect(partialDeadline(text, seen)).toBe(seen + PARTIAL_GRACE_MS);
+      const sent = Date.parse('2026-11-08T00:02:03Z');
+      expect(partialDeadline(text, sent + 1000)).toBe(sent + PARTIAL_KEEP_MS);
+      expect(partialDeadline({ ...text, timestamp: '' }, seen)).toBe(seen + PARTIAL_KEEP_MS);
+    });
+
+    await it('hands over a text in parts once it is complete, without a note', async () => {
+      const modem = new FakeModem([sms('/s/6', { state: SmsState.RECEIVING, text: '' })]);
+      let clock = Date.parse('2026-11-08T00:02:04Z');
+      const session = new SmsSession(modem, 'follow', () => clock);
+      const pending = session.nextBatch();
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      modem.held = [];
+      modem.arrive(sms('/s/6', { text: 'whole' }));
+      expect(messagesOf((await pending) ?? [])[0].message.text).toBe('whole');
+      clock += 2 * PARTIAL_KEEP_MS;
+      const last = session.nextBatch();
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      await session.close();
+      expect(await last).toBe(null);
     });
 
     await it('ends with the reason when the modem goes away, and keeps what it handed over', async () => {

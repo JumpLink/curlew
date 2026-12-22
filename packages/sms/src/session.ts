@@ -9,10 +9,13 @@
 
 import { _, errText } from '@curlew/protocol';
 import type { DeliveryEvent, DeliveryMode, DeliveryOutcome, DeliverySession } from '@curlew/protocol';
-import { classify, incomingEvents } from './map.ts';
+import { classify, incomingEvents, incompleteEvents, partialDeadline } from './map.ts';
 import { deliveryOutcome } from './port.ts';
 import type { ModemPort, ModemSms } from './port.ts';
 import { memoryReferences, type SentReferences } from './references.ts';
+
+/** The longest sleep while a text waits for its parts; timers stand still while a phone sleeps. */
+const PARTIAL_CHECK_MS = 60 * 60 * 1000;
 
 export class SmsSession implements DeliverySession {
   private readonly port: ModemPort;
@@ -25,6 +28,8 @@ export class SmsSession implements DeliverySession {
   private readonly queue: ModemSms[] = [];
   /** Handed over (or consumed) and not yet acknowledged. */
   private pending: string[] = [];
+  /** Texts still missing parts, by path: when each counts as never coming complete. */
+  private readonly partials = new Map<string, number>();
   private wake: (() => void) | null = null;
   private readonly unsubscribe: () => void;
   private readonly unsubscribeGone: () => void;
@@ -62,6 +67,7 @@ export class SmsSession implements DeliverySession {
     for (const sms of all) {
       switch (classify(sms)) {
         case 'incoming':
+          this.partials.delete(sms.path);
           events.push(...incomingEvents(sms, this.now()));
           this.pending.push(sms.path);
           break;
@@ -71,11 +77,45 @@ export class SmsSession implements DeliverySession {
           this.pending.push(sms.path);
           break;
         }
+        case 'partial':
+          if (!this.partials.has(sms.path)) this.partials.set(sms.path, partialDeadline(sms, this.now()));
+          break;
         default:
           break;
       }
     }
     return events.length > 0 ? events : null;
+  }
+
+  /**
+   * The texts whose missing parts are overdue, as notes in their place, to be deleted like any
+   * other: left on the modem they fill its store until no new text gets in. The modem is asked
+   * again first, since one may have completed or gone meanwhile.
+   */
+  private async takeOverdue(): Promise<DeliveryEvent[] | null> {
+    const overdue = new Set([...this.partials].filter(([, due]) => due <= this.now()).map(([path]) => path));
+    if (overdue.size === 0) return null;
+    const events: DeliveryEvent[] = [];
+    for (const sms of await this.port.list()) {
+      if (!overdue.has(sms.path) || classify(sms) !== 'partial') continue;
+      events.push(...incompleteEvents(sms, this.now()));
+      this.pending.push(sms.path);
+    }
+    for (const path of overdue) this.partials.delete(path);
+    return events.length > 0 ? events : null;
+  }
+
+  /** Until something arrives, the session ends, or a text in parts may be overdue. */
+  private async sleep(): Promise<void> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    await new Promise<void>((resolve) => {
+      this.wake = resolve;
+      if (this.partials.size === 0) return;
+      const wait = Math.min(...this.partials.values()) - this.now();
+      timer = setTimeout(resolve, Math.min(PARTIAL_CHECK_MS, Math.max(0, wait)));
+    });
+    this.wake = null;
+    clearTimeout(timer);
   }
 
   /**
@@ -139,10 +179,15 @@ export class SmsSession implements DeliverySession {
         await this.acknowledge();
         continue;
       }
-      await new Promise<void>((resolve) => {
-        this.wake = resolve;
-      });
-      this.wake = null;
+      try {
+        const overdue = await this.takeOverdue();
+        if (overdue) return overdue;
+      } catch (err) {
+        this.error = errText(err);
+        return null;
+      }
+      // Something may have come while the modem was asked.
+      if (this.queue.length === 0 && !this.closed && !this.gone) await this.sleep();
     }
     return null;
   }

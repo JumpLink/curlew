@@ -102,6 +102,7 @@ import { currentOffer, probeOffer, workerInstall, workerTranscribe } from './tra
 import { loadCachedTranscript, recordTranscript } from './conversation-store.ts';
 import { fetchAttachment } from './attachment-store.ts';
 import { createEmojiButton } from './composer-input.ts';
+import { smsCounterLine } from './sms-counter-model.ts';
 import { timed } from './stall-probe.ts';
 import type { PickedFile } from './composer-files-model.ts';
 
@@ -726,6 +727,10 @@ export function createConversationView(
     input.grabFocus();
   });
 
+  const updateSmsCounter = (): void =>
+    composer.setStatus(smsCounterLine(selectedChoice?.backend, input.getText()));
+  (input as GObject.Object).connect('changed' as never, updateSmsCounter);
+
   const selectChoice = (choice: ProtocolChoice): void => {
     // A reply is a link inside one network: another carrier cannot send it.
     if (reply && !sameCarrier(reply.choice, choice)) clearReply();
@@ -740,6 +745,7 @@ export function createConversationView(
     );
     updateSelectedIcon();
     updateAttachable();
+    updateSmsCounter();
   };
 
   // A new-content feature the selected carrier lacks goes through the person's capable one, and the
@@ -2211,7 +2217,10 @@ export function createConversationView(
       }
       carriers = choices.length > 0 ? choices : only ? [only] : [];
       if (selectedChoice) selectChoice(selectedChoice);
-      else updateAttachable();
+      else {
+        updateAttachable();
+        updateSmsCounter();
+      }
       const subjects = subjectLabels(messages);
       const starts = dayStarts(messages);
       const senders = senderRunStarts(messages, nextEntry.kind === 'group');

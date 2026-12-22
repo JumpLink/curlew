@@ -93,9 +93,12 @@ about 63 s, so a 9-part text needs minutes. The fixed 5-minute send timeout fire
 the text arrived whole, but Curlew had reported it as "may or may not have gone out", and the
 copy was deleted while still sending, which risks cutting off the rest. Now the wait grows with the part
 count (`packages/sms/src/parts.ts`), a timed-out copy is deleted only once ModemManager reports
-it sent, and the cap is 15 parts as well as 1000 characters. Still open: the soft counter in
-the composer, and a received partial whose last parts never come stays `RECEIVING` on the
-modem for good.
+it sent, and the cap is 15 parts as well as 1000 characters. The composer counts the parts
+(`app/src/window/sms-counter-model.ts`) once the first SMS is nearly full. A received text whose
+last parts never come would stay `RECEIVING` on the modem for good; after three days, and at least
+an hour after the daemon first saw it, the daemon puts a note in the chat and deletes it
+(`packages/sms/src/session.ts`). ModemManager shows who wrote it, not the parts it has. Chatty
+deletes such a text silently after a week.
 
 **3. Reachable senders: short codes and names (S) — built.** The number rules live in `packages/sms/src/number.ts`; the national form takes the SIM's home country from `Sim.OperatorIdentifier`. Not measured on a phone. A number without `+` is refused today
 (`send.ts:38–41`), which blocks short codes; take the modem's country for formatting instead
