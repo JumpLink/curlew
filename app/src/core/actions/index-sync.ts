@@ -28,7 +28,9 @@ import {
   migrate,
   openIndexDb,
   probeFts5,
+  chatPeersKey,
   rebuildConversations,
+  relinkChats,
   receiveDeliveries,
   refreshReceiveLease,
   releaseReceiveLease,
@@ -224,6 +226,31 @@ export async function rebuildWithAddressBook(
   // rebuild: that took days on a 163k-message index (#581). Search uses LIKE until it is done.
   await backfillSearchIndex(db);
   return { ...result, contacts: contacts?.length ?? null };
+}
+
+/**
+ * The rebuild for a process that only writes chats, the receiving daemon: a full one when the people
+ * in the chats changed since its last, else only the links of the new messages (null). A full
+ * rebuild reads the whole mailbox and blocks the daemon meanwhile: 13 s on a desktop with 113 000
+ * mails, about 30 s on a OnePlus 6T. The address book is read by the full rebuild only; the pull
+ * sync does one on every tick, so a new contact shows up with that at the latest.
+ */
+export function createChatRebuild(
+  full: typeof rebuildWithAddressBook = rebuildWithAddressBook,
+): (db: IndexDatabase) => Promise<Awaited<ReturnType<typeof rebuildWithAddressBook>> | null> {
+  let linkedPeers: string | null = null;
+  return async (db) => {
+    // Read before the rebuild: peers written while it waits for the address book count as new.
+    const peers = chatPeersKey(db);
+    if (peers !== linkedPeers) {
+      const result = await full(db);
+      linkedPeers = peers;
+      return result;
+    }
+    relinkChats(db);
+    await backfillSearchIndex(db);
+    return null;
+  };
 }
 
 export type SyncPhase = 'mail' | 'chat' | 'delivery' | 'rebuild';

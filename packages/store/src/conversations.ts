@@ -33,8 +33,10 @@ import { parseParticipantAddresses, str, tri } from './row.ts';
 import { MAIL_BACKEND, PENDING_DELETE, setOwnReaction } from './conversations-shared.ts';
 export { setOwnReaction };
 export {
+  chatPeersKey,
   contactPersonId,
   rebuildConversations,
+  relinkChats,
   type RebuildOptions,
   type RebuildResult,
 } from './conversations-rebuild.ts';

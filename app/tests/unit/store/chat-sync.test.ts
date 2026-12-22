@@ -6,6 +6,7 @@ import type { ContactDTO } from '@curlew/protocol';
 import { ChatRateLimitedError } from '@curlew/protocol';
 import {
   chatConversationId,
+  chatPeersKey,
   deletedBy,
   getConversation,
   listConversations,
@@ -14,13 +15,15 @@ import {
   rebuildConversations,
   setOwnReaction,
   recordSentChatMessage,
+  relinkChats,
   releaseReceiveLease,
   syncChats,
   syncIndex,
   takeReceiveLease,
   syncStatus,
 } from '@curlew/store';
-import { BEN, chatMessage, FakeChatBackend, telegramFixture } from './chat-fixtures.ts';
+import { ANNA, BEN, chatMessage, FakeChatBackend, telegramFixture } from './chat-fixtures.ts';
+import { createChatRebuild } from '../../../src/core/actions/index-sync.ts';
 import { AT, FakeBackend, freshDb, message } from './fixtures.ts';
 
 /**
@@ -418,6 +421,77 @@ export default async () => {
         const anna = listConversations(db).find((c) => c.id === DIRECT)?.participants[0];
         expect(anna?.contactUid).toBe('contact-anna');
         expect(anna?.displayName).toBe('Anna E.');
+      } finally {
+        db.close();
+      }
+    });
+
+    await it('links new messages of known people without a rebuild, and as a rebuild would', async () => {
+      const linked = freshDb();
+      const rebuilt = freshDb();
+      const derived = (db: ReturnType<typeof freshDb>) =>
+        [
+          'SELECT id, sender_participant_id, classification, classification_reason FROM conversation_messages ORDER BY id',
+          'SELECT * FROM conversation_participants ORDER BY conversation_id, participant_id',
+          'SELECT * FROM participants ORDER BY id',
+          'SELECT * FROM participant_addresses ORDER BY kind, value',
+          'SELECT * FROM chat_peer_links ORDER BY backend, account_id, peer_id',
+        ].map((sql) => JSON.stringify(db.prepare(sql).all()));
+      try {
+        for (const db of [linked, rebuilt]) {
+          const backend = telegramFixture();
+          const mail = new FakeBackend();
+          mail.put('INBOX', [
+            message(1, 'Hallo', 'Mail-Text', { from: [{ name: 'Anna', email: 'anna@example.org' }] }),
+          ]);
+          await syncIndex(db, mail);
+          await syncChats(db, backend);
+          rebuildConversations(db, { contacts: CONTACTS });
+          const key = chatPeersKey(db);
+          backend.post('1001', chatMessage('1001', 90, ANNA, 'one more'));
+          backend.post('-4001', chatMessage('-4001', 91, BEN, 'and one here'));
+          await syncChats(db, backend);
+          const unlinked = 'sender_peer_id IS NOT NULL AND sender_participant_id IS NULL';
+          expect(count(db, `SELECT count(*) AS n FROM conversation_messages WHERE ${unlinked}`)).toBe(2);
+          expect(chatPeersKey(db)).toBe(key);
+        }
+        relinkChats(linked);
+        rebuildConversations(rebuilt, { contacts: CONTACTS });
+        expect(derived(linked)).toStrictEqual(derived(rebuilt));
+        const newest = getConversation(linked, DIRECT)?.messages.at(-1);
+        expect(newest?.classificationReason).toBe('known-contact');
+      } finally {
+        linked.close();
+        rebuilt.close();
+      }
+    });
+
+    await it('rebuilds in full only when the people in the chats changed', async () => {
+      const db = freshDb();
+      let full = 0;
+      const rebuild = createChatRebuild(async (index) => {
+        full++;
+        return { ...rebuildConversations(index), contacts: null };
+      });
+      try {
+        const backend = telegramFixture();
+        await syncChats(db, backend);
+        expect((await rebuild(db)) !== null).toBe(true);
+        backend.post('1001', chatMessage('1001', 90, ANNA, 'one more'));
+        await syncChats(db, backend);
+        expect(await rebuild(db)).toBe(null);
+        expect(full).toBe(1);
+        const renamed = { ...BEN, displayName: 'Ben Renamed' };
+        backend.post('-4001', chatMessage('-4001', 92, renamed, 'new name'));
+        await syncChats(db, backend);
+        expect((await rebuild(db)) !== null).toBe(true);
+        expect(full).toBe(2);
+        const dora = { ...BEN, remoteId: '1009', displayName: 'Dora Example', addresses: [] };
+        backend.post('-4001', chatMessage('-4001', 93, dora, 'hello'));
+        await syncChats(db, backend);
+        expect((await rebuild(db)) !== null).toBe(true);
+        expect(await rebuild(db)).toBe(null);
+        expect(full).toBe(3);
       } finally {
         db.close();
       }

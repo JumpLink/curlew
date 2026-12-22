@@ -118,7 +118,7 @@ import { followAccount, type FollowLink, type FollowResult } from './follow.ts';
 import {
   indexSync,
   openIndex,
-  rebuildWithAddressBook,
+  createChatRebuild,
   type IndexSyncResult,
   type SyncParams,
 } from './index-sync.ts';
@@ -185,8 +185,8 @@ export interface DaemonParams {
   changePollMs?: number;
   /** Where the write log goes; injected by tests. */
   writeLogPath?: string;
-  /** Injected by tests; the address-book rebuild `indexSync` also uses. */
-  rebuild?: (db: IndexDatabase) => Promise<RebuildResult & { contacts: number | null }>;
+  /** Injected by tests; null when linking the new chat messages was enough (`createChatRebuild`). */
+  rebuild?: (db: IndexDatabase) => Promise<(RebuildResult & { contacts: number | null }) | null>;
   /**
    * The pull sync the daemon runs on its own timer — `indexSync`, i.e. exactly what
    * `curlew sync` runs. Injected by tests, which have no mail account and no second index.
@@ -901,7 +901,7 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
     telegramAccounts.length === 0;
 
   const db = openIndex(params.dbPath);
-  const rebuild = params.rebuild ?? rebuildWithAddressBook;
+  const rebuild = params.rebuild ?? createChatRebuild();
   const debounce = params.rebuildDebounceMs ?? REBUILD_DEBOUNCE_MS;
   // Conversations are derived from what was written, so they are rebuilt when the writes stop —
   // a burst of batches is one rebuild, not one per batch (ADR 0002 §5).
@@ -921,7 +921,9 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
       timer = null;
     }
     dirty = false;
-    conversations = await rebuild(db);
+    const full = await rebuild(db);
+    if (full === null) return;
+    conversations = full;
     log(
       `curlew-daemon: conversations rebuilt (${conversations.conversations} conversations, ` +
         `${conversations.participants} participants)`,
