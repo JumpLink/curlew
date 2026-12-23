@@ -209,6 +209,27 @@ export function carrierForFeature(
   return mostTrustedChoice(choices.filter((c) => can(c.backend)));
 }
 
+/**
+ * The carrier `carrierForFeature` would switch to, or null while the selected one carries the feature
+ * itself or none can.
+ */
+export function borrowedCarrier(
+  selected: ProtocolChoice | null,
+  choices: readonly ProtocolChoice[],
+  can: (backend: string) => boolean,
+): ProtocolChoice | null {
+  const target = carrierForFeature(selected, choices, can);
+  if (!target || !selected) return null;
+  return target.backend === selected.backend && target.accountId === selected.accountId ? null : target;
+}
+
+/** The label of a control for new content; it names the network when that is not the selected one (ADR 0028 §4). */
+export function viaLabel(action: string, borrowed: ProtocolChoice | null): string {
+  if (!borrowed) return action;
+  // TRANSLATORS: the button for something the chosen network cannot carry, e.g. "Attach a file · via Telegram".
+  return fmt(_('{action} · via {protocol}'), { action, protocol: protocolLabel(borrowed.backend) });
+}
+
 export function dayOf(message: ConversationMessage): string {
   return message.sentAt?.slice(0, 10) ?? '';
 }
