@@ -1,4 +1,4 @@
-import { geoUri, locationText } from '@curlew/protocol';
+import { geoUri, locationLinkText, locationText, parseLocationText } from '@curlew/protocol';
 import { describe, expect, it } from '@gjsify/unit';
 
 export default async () => {
@@ -25,6 +25,31 @@ export default async () => {
       expect(locationText({ ...point, name: ' ', address: null })).toBe('📍 geo:52.5,13.4');
       expect(locationText({ name: 'Café', latitude: null, longitude: null })).toBe('📍 Café');
       expect(locationText({ latitude: null, longitude: null })).toBeNull();
+    });
+
+    await it('reads back a message that is only a place, and nothing else', async () => {
+      expect(parseLocationText(locationText({ latitude: -33.5, longitude: 13.4 }) ?? '')).toStrictEqual({
+        latitude: -33.5,
+        longitude: 13.4,
+        uri: 'geo:-33.5,13.4',
+      });
+      for (const text of [
+        'geo:1,2',
+        'Here: 📍 geo:1,2',
+        '📍 geo:1,2 ok?',
+        '📍 Café (geo:1,2)',
+        '📍 geo:91,2',
+        '',
+      ]) {
+        expect(parseLocationText(text)).toBeNull();
+      }
+    });
+
+    await it('links a map for a network without a location message', async () => {
+      expect(locationLinkText(52.5, 13.4)).toBe(
+        '📍 https://www.openstreetmap.org/?mlat=52.5&mlon=13.4#map=17/52.5/13.4',
+      );
+      expect(locationLinkText(91, 0)).toBeNull();
     });
   });
 };

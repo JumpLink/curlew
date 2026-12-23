@@ -63,6 +63,8 @@ export interface BackendCapabilities {
   avatars?: boolean;
   /** Can send a recorded voice note: the network's own voice note, or an audio file where it has none; a thread narrows it further. */
   voiceNotes?: boolean;
+  /** The network has a location message; a place goes out as one (`parseLocationText`). Absent = false. */
+  locations?: boolean;
   /**
    * The network keeps a per-chat mute the person can read and write (ADR 0020). Absent = false.
    * An upper bound: the mute action is always offered, locally; this only says whether the network

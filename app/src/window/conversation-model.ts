@@ -1,7 +1,7 @@
 /** Presentation rules for reading a conversation as a chat, without changing mail threading. */
 
 import type { ConversationMessage, MessageReaction, MessageRef, ReplyTarget } from '@curlew/protocol';
-import { _, fmt, _n } from '@curlew/protocol';
+import { _, fmt, _n, parseLocationText } from '@curlew/protocol';
 import { normalizeSubject, type MessageCursor } from '@curlew/store';
 
 import { protocolLabel, type ProtocolChoice } from './conversation-list-model.ts';
@@ -558,8 +558,11 @@ export function editHandleOf<C extends { backend: string; accountId: string }>(
   choices: readonly C[],
   canEdit: (backend: string) => boolean,
 ): MessageHandle<C> | null {
-  // Only text is edited: a message with a file keeps its file.
-  return message.fromSelf && !message.hasAttachments && message.bodyText?.trim()
+  // Only text is edited: a message with a file keeps its file, and a place is no text to its network.
+  return message.fromSelf &&
+    !message.hasAttachments &&
+    message.bodyText?.trim() &&
+    !parseLocationText(message.bodyText)
     ? handleOf(message, choices, canEdit)
     : null;
 }

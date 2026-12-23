@@ -41,6 +41,7 @@ export default async () => {
         attachments: true,
         readReceipts: false,
         voiceNotes: true,
+        locations: true,
       });
     });
 

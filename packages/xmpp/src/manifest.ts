@@ -40,6 +40,7 @@ export const XMPP_MANIFEST: BackendManifest = {
     // A recording goes out as the network's voice note where it has one (Ogg Opus mono, see
     // probeMediaFile), else as an audio file.
     voiceNotes: true,
+    locations: true,
     attachmentsRead: true,
     // The picture in a contact's vCard (XEP-0054).
     avatars: true,

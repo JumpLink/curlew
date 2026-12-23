@@ -24,6 +24,8 @@ export interface ThreadCapabilities {
   readReceipts: boolean;
   /** Send a recorded voice note as a voice message. */
   voiceNotes: boolean;
+  /** A shared place is a location message here, not a link. Every network takes the link, so none is borrowed. */
+  locations: boolean;
 }
 
 export type ThreadFeature = keyof ThreadCapabilities;
@@ -36,6 +38,7 @@ export const THREAD_FEATURES: readonly ThreadFeature[] = [
   'attachments',
   'readReceipts',
   'voiceNotes',
+  'locations',
 ];
 
 /** Features that address one existing message in its own network: never redirected. */
@@ -85,6 +88,7 @@ export function upperBoundOf(capabilities: BackendCapabilities): ThreadCapabilit
     attachments: capabilities.attachments,
     readReceipts: capabilities.readReceipts,
     voiceNotes: capabilities.voiceNotes === true && capabilities.attachments,
+    locations: capabilities.locations === true,
   };
 }
 
@@ -97,6 +101,7 @@ export const NO_THREAD_CAPABILITIES: ThreadCapabilities = Object.freeze({
   attachments: false,
   readReceipts: false,
   voiceNotes: false,
+  locations: false,
 });
 
 /**

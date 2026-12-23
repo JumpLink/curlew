@@ -35,3 +35,22 @@ export function locationText(place: SharedPlace): string | null {
   if (words) return geo ? `📍 ${words} (${geo})` : `📍 ${words}`;
   return geo && `📍 ${geo}`;
 }
+
+/**
+ * The point of a message that is nothing but a place, as `locationText` writes it without a name. A
+ * network with a location message of its own sends that instead of the text, so a place needs no field
+ * of its own on the way from the window through the daemon to the network.
+ */
+export function parseLocationText(text: string): { latitude: number; longitude: number; uri: string } | null {
+  const [, uri, latitude, longitude] = /^📍 (geo:(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?))$/u.exec(text.trim()) ?? [];
+  if (uri === undefined || geoUri(Number(latitude), Number(longitude)) === null) return null;
+  return { latitude: Number(latitude), longitude: Number(longitude), uri };
+}
+
+/** The same place for a network without a location message: a link everyone can open. */
+export function locationLinkText(latitude: number, longitude: number): string | null {
+  const point = geoUri(latitude, longitude)?.slice('geo:'.length).split(',');
+  if (!point) return null;
+  const [lat, lon] = point;
+  return `📍 https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`;
+}

@@ -461,6 +461,15 @@ export default async () => {
       });
     });
 
+    await it('sends a message that is only a place as a location event with a readable body', async () => {
+      await withRig(granted, async (rig) => {
+        await send(rig, ROOM, '📍 geo:52.5,13.4');
+        expect(rig.http.puts()[0].body).toBe(
+          JSON.stringify({ msgtype: 'm.location', body: '📍 geo:52.5,13.4', geo_uri: 'geo:52.5,13.4' }),
+        );
+      });
+    });
+
     await it('uploads a file and posts it as m.file, the text as its caption', async () => {
       await withRig(granted, async (rig) => {
         const file = join(rig.dir, 'report.pdf');

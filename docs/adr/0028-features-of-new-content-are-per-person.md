@@ -72,6 +72,15 @@ who chooses.
 - ADR 0015's tests for "a merged contact's reaction never goes to another protocol" stay and must
   keep passing.
 
+## Addendum: a location is never borrowed (2026-12-23)
+
+The context above names the location as the first borrowed feature: Signal has none, so Telegram would
+carry it. Built, it works the other way round. A place can be written as a link that every network takes,
+so the network the person chose carries it: as a location message where there is one
+(`capabilities.locations`), else as an OpenStreetMap link. Borrowing would have moved the most sensitive
+content there is from an end-to-end encrypted chat to another network's servers, for a nicer bubble. §2
+and §3 stay as they are for files and voice notes, which cannot be written as text.
+
 ## Open
 
 - Whether an own-message action that creates new content on the same network, such as a quote

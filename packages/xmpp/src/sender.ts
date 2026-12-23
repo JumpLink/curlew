@@ -20,7 +20,7 @@ import type {
   SendingReadSync,
   SentMessage,
 } from '@curlew/protocol';
-import { probeMediaFile } from '@curlew/protocol';
+import { parseLocationText, probeMediaFile } from '@curlew/protocol';
 import { inspectSendFiles } from '@curlew/store';
 import { attachmentsOfLinks } from './attachment-link.ts';
 import type { GrantedXmppSession, SentChat } from './granted.ts';
@@ -108,8 +108,10 @@ export class XmppSender implements MessageSender {
     if (answers && files.length > 0 && message.text.trim().length === 0) {
       throw new Error(MESSAGES.replyNeedsText);
     }
+    // Clients such as Conversations show a body that is a bare `geo:` URI as a place.
+    const text = parseLocationText(message.text)?.uri ?? message.text;
     if (files.length === 0)
-      return sent(await this.session.send(message.to, message.text, undefined, answers, message.clientId));
+      return sent(await this.session.send(message.to, text, undefined, answers, message.clientId));
     let first: SentMessage | undefined;
     for (const file of files) {
       const chat = await this.session.sendFile(message.to, {
