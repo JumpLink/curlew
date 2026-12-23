@@ -21,10 +21,11 @@
 
 import { type IndexDatabase, withTransaction } from './db.ts';
 import { LOCAL_ECHO_PREFIX } from './local-echo.ts';
+import { MAIL_CHANGED_TRIGGERS } from './rebuild-state.ts';
 import { SEARCH_KEY_MISSING_INDEX } from './search-key-fill.ts';
 import { SEARCH_FTS_STATEMENTS, startSearchIndexBackfill } from './search-index.ts';
 
-export const SCHEMA_VERSION = 35;
+export const SCHEMA_VERSION = 36;
 
 /**
  * The FTS5 DDL. Defined once so the baseline and any future rebuild cannot drift.
@@ -582,6 +583,9 @@ const UPGRADES: Record<number, readonly UpgradeStep[]> = {
   // v35: whether the user's own message reached the other side (SMS status reports): NULL
   // unknown, 1 delivered, 0 the network gave up.
   35: [{ table: 'conversation_messages', column: 'peer_delivered', type: 'INTEGER' }],
+  // v36: any write to a mail row marks the derived conversations as out of date, whichever process
+  // made it (`conversationsCurrent`).
+  36: MAIL_CHANGED_TRIGGERS,
 };
 
 function columnsOf(db: IndexDatabase, table: string): Set<string> {

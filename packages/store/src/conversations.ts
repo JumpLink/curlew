@@ -35,6 +35,7 @@ export { setOwnReaction };
 export {
   chatPeersKey,
   contactPersonId,
+  conversationsCurrent,
   rebuildConversations,
   relinkChats,
   type RebuildOptions,

@@ -115,13 +115,7 @@ import {
   startPullSync,
 } from '../lib/pull-sync.ts';
 import { followAccount, type FollowLink, type FollowResult } from './follow.ts';
-import {
-  indexSync,
-  openIndex,
-  createChatRebuild,
-  type IndexSyncResult,
-  type SyncParams,
-} from './index-sync.ts';
+import { indexSync, openIndex, createRebuilds, type IndexSyncResult, type SyncParams } from './index-sync.ts';
 import { deleteThrough } from './delete.ts';
 import { editThrough } from './edit.ts';
 import { reactThrough } from './react.ts';
@@ -185,7 +179,7 @@ export interface DaemonParams {
   changePollMs?: number;
   /** Where the write log goes; injected by tests. */
   writeLogPath?: string;
-  /** Injected by tests; null when linking the new chat messages was enough (`createChatRebuild`). */
+  /** Injected by tests; null when linking the new chat messages was enough (`Rebuilds.afterChats`). */
   rebuild?: (db: IndexDatabase) => Promise<(RebuildResult & { contacts: number | null }) | null>;
   /**
    * The pull sync the daemon runs on its own timer — `indexSync`, i.e. exactly what
@@ -901,7 +895,8 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
     telegramAccounts.length === 0;
 
   const db = openIndex(params.dbPath);
-  const rebuild = params.rebuild ?? createChatRebuild();
+  const rebuilds = createRebuilds();
+  const rebuild = params.rebuild ?? rebuilds.afterChats;
   const debounce = params.rebuildDebounceMs ?? REBUILD_DEBOUNCE_MS;
   // Conversations are derived from what was written, so they are rebuilt when the writes stop —
   // a burst of batches is one rebuild, not one per batch (ADR 0002 §5).
@@ -1030,7 +1025,11 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
   const pullInterval = params.pullSyncIntervalMs ?? PULL_SYNC_INTERVAL_MS;
   const runPullSync = async (): Promise<void> => {
     if (pullSync === null) return;
-    const result = await pullSync({ configPath: params.configPath, dbPath: params.dbPath });
+    const result = await pullSync({
+      configPath: params.configPath,
+      dbPath: params.dbPath,
+      rebuild: rebuilds.afterSync,
+    });
     if (result.heldBy !== undefined) {
       log(
         `curlew-daemon: pull sync stood down — the index is written by ${result.heldBy ?? 'another process'}`,

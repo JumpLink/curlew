@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-23 09:16+0100\n"
+"POT-Creation-Date: 2026-12-23 10:51+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -256,7 +256,7 @@ msgid "systemctl --user {verb} exited {code}"
 msgstr "systemctl --user {verb} endete mit {code}"
 
 #: app/src/core/actions/chat-attachment.ts:140
-#: app/src/core/actions/daemon.ts:728
+#: app/src/core/actions/daemon.ts:722
 msgid "the attachment was not found in the index"
 msgstr "Der Anhang wurde im Index nicht gefunden"
 
@@ -276,16 +276,16 @@ msgstr "{backend} kann keine Anhänge abrufen"
 
 #: app/src/core/actions/chat-thumbnail.ts:109
 #: app/src/core/actions/chat-thumbnail.ts:150
-#: app/src/core/actions/daemon.ts:703
+#: app/src/core/actions/daemon.ts:697
 msgid "the attachment has no thumbnail to fetch"
 msgstr "Der Anhang hat kein abrufbares Vorschaubild"
 
-#: app/src/core/actions/daemon.ts:424
+#: app/src/core/actions/daemon.ts:418
 msgid "this account is paused — switch it on in Accounts to send from it"
 msgstr ""
 "dieses Konto ist pausiert — schalte es unter Konten ein, um davon zu senden"
 
-#: app/src/core/actions/daemon.ts:447
+#: app/src/core/actions/daemon.ts:441
 msgid ""
 "{account} lost its connection and is reconnecting — nothing was sent; send "
 "again in a moment"
@@ -293,13 +293,13 @@ msgstr ""
 "{account} hat die Verbindung verloren und verbindet sich neu — es wurde "
 "nichts gesendet; versuche es gleich noch einmal"
 
-#: app/src/core/actions/daemon.ts:462
+#: app/src/core/actions/daemon.ts:456
 msgid "{capability} is not what {backend} sends under — nothing was sent"
 msgstr ""
 "{capability} ist nicht die Berechtigung, unter der {backend} sendet — es "
 "wurde nichts gesendet"
 
-#: app/src/core/actions/daemon.ts:484
+#: app/src/core/actions/daemon.ts:478
 msgid ""
 "the running curlew daemon could not open a sender ({reason}) — nothing was "
 "sent"
@@ -307,11 +307,11 @@ msgstr ""
 "Der laufende curlew-Daemon konnte keinen Sender öffnen ({reason}) — es wurde "
 "nichts gesendet"
 
-#: app/src/core/actions/daemon.ts:553 app/src/core/actions/daemon.ts:593
+#: app/src/core/actions/daemon.ts:547 app/src/core/actions/daemon.ts:587
 msgid "this account is paused"
 msgstr "Dieses Konto ist pausiert"
 
-#: app/src/core/actions/daemon.ts:641
+#: app/src/core/actions/daemon.ts:635
 msgid "the download stalled — try again"
 msgstr "Der Download ist hängen geblieben — versuche es noch einmal"
 
@@ -331,7 +331,7 @@ msgstr "{backend} kann keine Nachricht bearbeiten"
 msgid "only your own messages can be edited"
 msgstr "nur eigene Nachrichten können bearbeitet werden"
 
-#: app/src/core/actions/index-sync.ts:271
+#: app/src/core/actions/index-sync.ts:301
 msgid ""
 "the index stayed locked by another process during the {phase} phase "
 "({message})"
@@ -339,7 +339,7 @@ msgstr ""
 "der Download ist hängen geblieben – versuche es noch einmalDer Index blieb "
 "während der Phase „{phase}“ von einem anderen Prozess gesperrt ({message})"
 
-#: app/src/core/actions/index-sync.ts:290
+#: app/src/core/actions/index-sync.ts:320
 msgid ""
 "no backend is enabled — `curlew backends list` shows them, `backends enable "
 "<name>` turns one on"
@@ -347,7 +347,7 @@ msgstr ""
 "Kein Backend ist aktiviert — `curlew backends list` zeigt sie an, `backends "
 "enable <name>` schaltet eines ein"
 
-#: app/src/core/actions/index-sync.ts:354
+#: app/src/core/actions/index-sync.ts:384
 msgid ""
 "backend {name} uses the {kind} driver, which this curlew cannot sync yet"
 msgstr ""
@@ -4182,15 +4182,15 @@ msgstr ""
 "Kein Mobilfunkmodem eingerichtet, daher geht dieser Text über ein anderes "
 "Netz"
 
-#: app/src/window/window.ts:792
+#: app/src/window/window.ts:793
 msgid "Curlew (demo)"
 msgstr "Curlew (Demo)"
 
-#: app/src/window/window.ts:795
+#: app/src/window/window.ts:796
 msgid "Demo data — nothing here is real"
 msgstr "Demo-Daten – nichts hier ist echt"
 
-#: app/src/window/window.ts:957
+#: app/src/window/window.ts:958
 msgid "No contacts to merge"
 msgstr "Keine Kontakte zum Zusammenführen"
 

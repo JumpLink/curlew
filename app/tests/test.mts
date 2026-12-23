@@ -45,6 +45,7 @@ import storeChatFlags from './unit/store/chat-flags.test.ts';
 import storeReadReceipts from './unit/store/read-receipts.test.ts';
 import storeConversationTotals from './unit/store/conversation-totals.test.ts';
 import storeChatSync from './unit/store/chat-sync.test.ts';
+import storeRebuildState from './unit/store/rebuild-state.test.ts';
 import storeChatBackfill from './unit/store/chat-backfill.test.ts';
 import storeDeliverySync from './unit/store/delivery-sync.test.ts';
 import storeDeliveryFollow from './unit/store/delivery-follow.test.ts';
@@ -254,6 +255,7 @@ run({
   storeChatFlags,
   storeConversationTotals,
   storeChatSync,
+  storeRebuildState,
   storeChatBackfill,
   storeDeliverySync,
   storeDeliveryFollow,

@@ -209,7 +209,7 @@ export default async () => {
         expect(chunks > 3).toBe(true);
         expect(probe(follower)).toBe(`sent-${chunks}`);
 
-        // Nothing changed since: a steady-state rebuild opens no write transaction at all.
+        // Nothing changed since: a steady-state rebuild rewrites no rows.
         let again = 0;
         rebuildConversations(follower, { onChunk: () => again++ });
         expect(again).toBe(0);

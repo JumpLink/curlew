@@ -29,6 +29,7 @@ import {
   openIndexDb,
   probeFts5,
   chatPeersKey,
+  conversationsCurrent,
   rebuildConversations,
   relinkChats,
   receiveDeliveries,
@@ -97,6 +98,8 @@ export interface SyncParams {
    * to a renderer, so a frontend never has to guess when the next thing will appear.
    */
   onProgress?: (event: SyncProgress) => void;
+  /** The rebuild after the writes; a process that syncs again and again passes `Rebuilds.afterSync`. */
+  rebuild?: (db: IndexDatabase) => Promise<IndexSyncResult['conversations']>;
   /** Who takes the index-writer lease; the default is this process. Tests pass their own. */
   holder?: string;
   /** Short only in tests: how often the index-writer lease is refreshed. */
@@ -217,8 +220,9 @@ async function addressBook(): Promise<ContactDTO[] | null> {
  */
 export async function rebuildWithAddressBook(
   db: IndexDatabase,
+  known?: ContactDTO[] | null,
 ): Promise<RebuildResult & { contacts: number | null }> {
-  const contacts = await addressBook();
+  const contacts = known === undefined ? await addressBook() : known;
   // Sync and rebuild write in multi-row batches — one wide statement per few rows rather than
   // one per row (see `insertMany` in `@curlew/store`).
   const result = rebuildConversations(db, { contacts: contacts ?? [] });
@@ -228,28 +232,54 @@ export async function rebuildWithAddressBook(
   return { ...result, contacts: contacts?.length ?? null };
 }
 
+type FullRebuild = Awaited<ReturnType<typeof rebuildWithAddressBook>>;
+
 /**
- * The rebuild for a process that only writes chats, the receiving daemon: a full one when the people
- * in the chats changed since its last, else only the links of the new messages (null). A full
- * rebuild reads the whole mailbox and blocks the daemon meanwhile: 13 s on a desktop with 113 000
- * mails, about 30 s on a OnePlus 6T. The address book is read by the full rebuild only; the pull
- * sync does one on every tick, so a new contact shows up with that at the latest.
+ * The rebuilds of a process that stays, which runs one after every burst of chat messages and one
+ * after every pull sync. A full rebuild reads the whole mailbox and blocks the process meanwhile:
+ * 13 s on a desktop with 113 000 mails, about 30 s on a OnePlus 6T. So both only link the new chat
+ * messages when that is all a full one would do.
  */
-export function createChatRebuild(
+export interface Rebuilds {
+  /**
+   * After chat writes: full when the people in the chats changed, else null. Mail and address book
+   * are not looked at; the next pull sync brings those.
+   */
+  afterChats(db: IndexDatabase): Promise<FullRebuild | null>;
+  /** After a pull sync: full when an input changed; else the numbers of the last full one. */
+  afterSync(db: IndexDatabase): Promise<FullRebuild>;
+}
+
+export function createRebuilds(
   full: typeof rebuildWithAddressBook = rebuildWithAddressBook,
-): (db: IndexDatabase) => Promise<Awaited<ReturnType<typeof rebuildWithAddressBook>> | null> {
-  let linkedPeers: string | null = null;
-  return async (db) => {
+  contactsNow: typeof addressBook = addressBook,
+): Rebuilds {
+  let last: { peers: string; result: FullRebuild } | null = null;
+  const rebuild = async (db: IndexDatabase, contacts?: ContactDTO[] | null): Promise<FullRebuild> => {
     // Read before the rebuild: peers written while it waits for the address book count as new.
     const peers = chatPeersKey(db);
-    if (peers !== linkedPeers) {
-      const result = await full(db);
-      linkedPeers = peers;
-      return result;
-    }
+    const result = await full(db, contacts);
+    last = { peers, result };
+    return result;
+  };
+  const linkOnly = async (db: IndexDatabase): Promise<void> => {
     relinkChats(db);
     await backfillSearchIndex(db);
-    return null;
+  };
+  return {
+    afterChats: async (db) => {
+      if (last === null || last.peers !== chatPeersKey(db)) return rebuild(db);
+      await linkOnly(db);
+      return null;
+    },
+    afterSync: async (db) => {
+      const contacts = await contactsNow();
+      if (last === null || !conversationsCurrent(db, { contacts: contacts ?? [] }))
+        return rebuild(db, contacts);
+      const { result } = last;
+      await linkOnly(db);
+      return result;
+    },
   };
 }
 
@@ -358,7 +388,7 @@ export async function indexSync(params: SyncParams = {}): Promise<IndexSyncResul
         );
       }
     }
-    const conversations = await inPhase('rebuild', () => rebuildWithAddressBook(db));
+    const conversations = await inPhase('rebuild', () => (params.rebuild ?? rebuildWithAddressBook)(db));
     const folders = results.flatMap((r) => r.folders);
     const chatAccounts = chats.flatMap((c) => c.accounts);
     const deliveryAccounts = deliveries.flatMap((d) => d.accounts);
