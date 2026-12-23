@@ -16,7 +16,7 @@ export const WHATSAPP_MANIFEST: BackendManifest = {
   // reads, so none of this is a promise that curlew can SEND it.
   capabilities: {
     edits: true,
-    // Reactions are read and sent (direct chats; curlew sends to no group).
+    // Reactions are read and sent, in a group only to the person's own messages (ADR 0023).
     reactions: true,
     // Sent too: an `edit` and a revoking `delete` of the person's own message (direct chats).
     editsOwn: true,

@@ -10,9 +10,19 @@
 
 ## Context
 
-Stories are short-lived posts: a photo or a clip, visible for a day. Telegram has them, Pixelfed has
-them, and other networks will. Pascal's rule: if Curlew supports Pixelfed stories, it supports the
-stories of the other protocols too, and the person only chooses where a story is published.
+Stories are short-lived posts: a photo or a clip, visible for a day. Pascal's rule: if Curlew supports
+Pixelfed stories, it supports the stories of the other protocols too, and the person only chooses where a
+story is published.
+
+The first version of this text knew only Telegram and Pixelfed. Four networks Curlew speaks or plans to
+speak have them (corrected 2026-12-23):
+
+| Network | What it has | What Curlew has to post one |
+|---|---|---|
+| Signal | [Stories](https://support.signal.org/hc/en-us/articles/5008009166234-Stories), end-to-end encrypted, for chosen people | nothing yet: the story message and the audience lists, which live in the storage service (#417) |
+| WhatsApp | Status, a message to `status@broadcast` | Baileys sends it (`statusJidList` names the audience); Curlew refuses the address today and drops received ones |
+| Telegram | [`stories.sendStory`](https://core.telegram.org/method/stories.sendStory) | mtcute has `sendStory` and `canSendStory` |
+| Pixelfed | stories outside the Mastodon API | nothing yet: needs the backend of ADR 0029 |
 
 A story has no recipient chat. It goes to an audience, so ADR 0028's "carrier by person" does not
 apply directly. The choice here is a set of **accounts**, not one.
@@ -44,14 +54,17 @@ apply directly. The choice here is a set of **accounts**, not one.
    people's stories is a later, separate decision, because it needs a place in the UI that is not a
    chat.
 
-7. **First targets: Telegram and Pixelfed.** The shared port is `publishStory(account, media,
+7. **First target: Telegram**, because the library is there and the account is not at risk. Then Signal, the
+   only end-to-end encrypted one besides WhatsApp, once #417 gives Curlew the audience lists; Pixelfed
+   with its backend; WhatsApp last, because an unofficial client that posts to an audience is what gets an
+   account banned. The shared port is `publishStory(account, media,
    options)` returning a remote id and an expiry time. Other networks join by reporting the
    capability.
 
 ## To verify before building
 
-- Telegram's story API in the library Curlew uses (`stories.sendStory`, period, privacy rules) and
-  whether the account needs Premium to post.
+- Telegram: a story of an account without Premium stays 24 hours, and the number per week and month is
+  limited by the server's configuration. Verify with `canSendStory` on a real account, and the privacy rules.
 - Pixelfed's story endpoints, which sit outside the Mastodon API. GoToSocial has no stories, so the
   live test needs a Pixelfed account.
 

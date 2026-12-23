@@ -109,7 +109,7 @@ export default async () => {
       expect(XMPP_MANIFEST.syncModel).toBe('server-archive');
       expect(XMPP_MANIFEST.addressKinds.join(',')).toBe('jid');
       expect(XMPP_MANIFEST.terms).toBe(null);
-      expect(XMPP_MANIFEST.capabilities.e2ee).toBe(false);
+      expect(XMPP_MANIFEST.capabilities.e2ee).toBe(true);
       expect(XMPP_MANIFEST.capabilities.edits).toBe(true);
       expect(XMPP_MANIFEST.capabilities.groups).toBe(true);
     });

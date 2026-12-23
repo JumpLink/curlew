@@ -29,8 +29,8 @@ export const XMPP_MANIFEST: BackendManifest = {
     readReceipts: false,
     // Multi-user chats (XEP-0045), their history through the room's own archive.
     groups: true,
-    // OMEMO (XEP-0384) is not implemented: an encrypted message is indexed without its text.
-    e2ee: false,
+    // OMEMO (XEP-0384), read and sent, in rooms too (ADR 0006, ADR 0022). A peer without it gets plaintext.
+    e2ee: true,
     subject: false,
     folders: false,
     // Out-of-band links (XEP-0066), which HTTP File Upload (XEP-0363) produces, and OMEMO's
