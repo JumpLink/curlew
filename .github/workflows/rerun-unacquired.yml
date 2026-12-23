@@ -1,0 +1,44 @@
+name: Rerun unacquired jobs
+
+# GitHub sometimes finds no runner for a job (mostly macOS arm64) and cancels it before its first
+# step, which leaves `main` red without a word about the code. This starts such jobs again. A run
+# with any other failed or cancelled job stays as it is, for a person to look at.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  rerun:
+    # `branches` also matches a pull request from a fork's `main`, hence the event. Three attempts at most.
+    if: >-
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion != 'success' &&
+      github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN: ${{ github.event.workflow_run.id }}
+      ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+    steps:
+      - name: Rerun when every unsuccessful job never got a runner
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | "\(.id) \(.name)"' >jobs
+          [ -s jobs ] || { echo "no unsuccessful job"; exit 0; }
+          while read -r id name; do
+            if ! gh api "repos/$REPO/check-runs/$id/annotations" --jq '.[].message' | grep -q 'not acquired by Runner'; then
+              echo "left alone: $name failed on its own"
+              exit 0
+            fi
+            echo "never got a runner: $name"
+          done <jobs
+          gh run rerun "$RUN" --failed --repo "$REPO"
