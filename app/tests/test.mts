@@ -18,6 +18,8 @@ import mutf7 from './unit/protocol/mutf7.test.ts';
 import abort from './unit/protocol/abort.test.ts';
 import rfc2231 from './unit/protocol/rfc2231.test.ts';
 import listParse from './unit/protocol/list-parse.test.ts';
+import location from './unit/protocol/location.test.ts';
+import testRegistry from './unit/test-registry.test.ts';
 import searchPlan from './unit/protocol/search-plan.test.ts';
 import bodyStructure from './unit/protocol/bodystructure.test.ts';
 import safeFilename from './unit/protocol/safe-filename.test.ts';
@@ -157,6 +159,10 @@ import windowPreviewCache from './unit/window/preview-cache-model.test.ts';
 import windowBlurHash from './unit/window/blur-hash.test.ts';
 import windowComposerEmoji from './unit/window/composer-emoji.test.ts';
 import windowRichText from './unit/window/rich-text-model.test.ts';
+import windowShareLocation from './unit/window/share-location-model.test.ts';
+import windowBubbleMenu from './unit/window/bubble-menu-model.test.ts';
+import windowSidebarWidth from './unit/window/sidebar-width.test.ts';
+import storeSearchKey from './unit/store/search-key.test.ts';
 import windowViewer from './unit/window/viewer-model.test.ts';
 import windowAppearance from './unit/window/appearance.test.ts';
 import windowChatMotifs from './unit/window/chat-motifs.test.ts';
@@ -232,6 +238,12 @@ run({
   abort,
   rfc2231,
   listParse,
+  location,
+  testRegistry,
+  windowShareLocation,
+  windowBubbleMenu,
+  windowSidebarWidth,
+  storeSearchKey,
   searchPlan,
   bodyStructure,
   safeFilename,

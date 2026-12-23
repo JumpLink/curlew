@@ -58,6 +58,37 @@ export interface TgMedia {
 }
 
 /**
+ * The media Telegram sends instead of a text, as mtcute names their fields. Kept apart from
+ * `TgMedia`, because the same name means different things (`title` is a string or a styled text).
+ */
+export type TgSpokenMedia =
+  | { readonly type: 'location' | 'live_location'; readonly latitude: number; readonly longitude: number }
+  | {
+      readonly type: 'venue';
+      readonly title: string;
+      readonly address: string;
+      readonly location: { readonly latitude: number; readonly longitude: number };
+    }
+  | {
+      readonly type: 'contact';
+      readonly firstName: string;
+      readonly lastName: string;
+      readonly phoneNumber: string;
+    }
+  | {
+      readonly type: 'poll';
+      readonly question: string;
+      readonly answers: ReadonlyArray<{ readonly text: string }>;
+    }
+  | {
+      readonly type: 'todo';
+      readonly title: { readonly text: string };
+      readonly items: ReadonlyArray<{ readonly text: { readonly text: string }; readonly isCompleted: boolean }>;
+    }
+  | { readonly type: 'dice'; readonly emoji: string; readonly value: number }
+  | { readonly type: 'game' | 'invoice'; readonly title: string };
+
+/**
  * One preview size of a media, as mtcute's `Thumbnail` reports it: `type` is Telegram's size letter
  * (`s`, `m`, `x`, … for a picture, `v` for a video preview) and `raw` the TL object, whose
  * `photoStrippedSize` carries the inline JPEG bytes.

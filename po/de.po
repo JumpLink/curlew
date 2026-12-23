@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-23 12:17+0100\n"
+"POT-Creation-Date: 2026-12-23 13:17+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -2761,6 +2761,7 @@ msgid "Remove {file}"
 msgstr "{file} entfernen"
 
 #: app/src/window/composer-files.ts app/src/window/conversation-view.ts
+#: app/src/window/share-location-model.ts
 msgid "Attach a file"
 msgstr "Datei anhängen"
 
@@ -2775,6 +2776,10 @@ msgstr "{file} lässt sich nicht anhängen"
 #: app/src/window/composer-files.ts
 msgid "Attach files"
 msgstr "Dateien anhängen"
+
+#: app/src/window/composer-files.ts
+msgid "Your location"
+msgstr "Dein Standort"
 
 #: app/src/window/composer-files.ts
 msgid "The picture could not be read"
@@ -3829,6 +3834,48 @@ msgstr ""
 #: app/src/window/selection-model.ts
 msgid "Select at least two people to merge"
 msgstr "Wähle mindestens zwei Personen zum Zusammenführen"
+
+#: app/src/window/share-location-model.ts
+msgid "Accuracy unknown"
+msgstr "Genauigkeit unbekannt"
+
+#. TRANSLATORS: how exact a position is, e.g. "Accurate to 3 km".
+#: app/src/window/share-location-model.ts
+msgid "Accurate to {distance} km"
+msgstr "Auf {distance} km genau"
+
+#. TRANSLATORS: how exact a position is, e.g. "Accurate to 20 m".
+#: app/src/window/share-location-model.ts
+msgid "Accurate to {distance} m"
+msgstr "Auf {distance} m genau"
+
+#: app/src/window/share-location-model.ts
+msgid "Attach a file or your location"
+msgstr "Datei oder Standort anhängen"
+
+#: app/src/window/share-location-model.ts app/src/window/share-location.ts
+msgid "Share your location"
+msgstr "Standort teilen"
+
+#: app/src/window/share-location.ts
+msgid "Finding your position…"
+msgstr "Position wird ermittelt …"
+
+#: app/src/window/share-location.ts
+msgid "Show on Map"
+msgstr "Auf der Karte zeigen"
+
+#: app/src/window/share-location.ts
+msgid "Indoors this can take a few minutes, or not work at all."
+msgstr "In Gebäuden kann das einige Minuten dauern oder gar nicht klappen."
+
+#: app/src/window/share-location.ts
+msgid "Your position is not available"
+msgstr "Position nicht verfügbar"
+
+#: app/src/window/share-location.ts
+msgid "Turn on location services in the settings and allow Curlew to use them."
+msgstr "Schalte in den Einstellungen die Ortungsdienste ein und erlaube Curlew, sie zu nutzen."
 
 #: app/src/window/sms-counter-model.ts
 msgid "Too long to send as SMS"

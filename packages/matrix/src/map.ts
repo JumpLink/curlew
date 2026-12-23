@@ -22,7 +22,7 @@ import type {
   ChatPeer,
   Mention,
 } from '@curlew/protocol';
-import { normalizeAddress, normalizeMentions } from '@curlew/protocol';
+import { locationText, normalizeAddress, normalizeMentions } from '@curlew/protocol';
 import type { MxEvent, MxRoom } from './api.ts';
 import { type EncryptedFile, parseEncryptedFile } from './attachment-crypto.ts';
 
@@ -221,7 +221,20 @@ export function messageText(content: Content, reply: boolean): string | null {
     const filename = str(content.filename);
     return filename !== null && filename !== body ? body : null;
   }
+  if (msgtype === 'm.location') return placeText(content) ?? body;
   return reply ? stripReplyFallback(body) : body;
+}
+
+/**
+ * `m.location`: the point is in `geo_uri`. `body` is a sentence for clients that show no map, which
+ * Element fills with the coordinates and the time; the name a person gave is in MSC3488's block.
+ */
+function placeText(content: Content): string | null {
+  const [, latitude, longitude] = /^geo:(-?[\d.]+),(-?[\d.]+)/i.exec(str(content.geo_uri) ?? '') ?? [];
+  if (latitude === undefined || longitude === undefined) return null;
+  const block = content['m.location'] ?? content['org.matrix.msc3488.location'];
+  const name = str((block as { description?: unknown } | null | undefined)?.description);
+  return locationText({ name, latitude: Number(latitude), longitude: Number(longitude) });
 }
 
 const HTML_ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' };

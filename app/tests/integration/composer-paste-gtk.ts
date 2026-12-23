@@ -71,6 +71,7 @@ const files = createComposerFiles({
   onChange: () => {},
   dropOn: column,
   pasteInto: view,
+  onLocation: () => {},
 });
 column.append(files.strip);
 column.append(view);

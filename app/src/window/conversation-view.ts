@@ -81,6 +81,9 @@ import { createSilentVideoHost } from './video-preview.ts';
 import { anchoredValue, isAtEnd } from './scroll-anchor-model.ts';
 import { isStickerOnly, leadsWithMedia, shownAttachments, type AttachmentKind } from './attachment-model.ts';
 import { hasRichText, richMarkup } from './rich-text-model.ts';
+import { canLocate } from './locate.ts';
+import { openShareLocation } from './share-location.ts';
+import { positionMessage } from './share-location-model.ts';
 import type { AttachmentSource } from './attachment-store.ts';
 import { fadedOverlay } from './fade-bin.ts';
 import { bubbleMenuEntries, type BubbleMenuEntry } from './bubble-menu-model.ts';
@@ -426,6 +429,12 @@ export function createConversationView(
     },
     dropOn: content,
     pasteInto: input.textView,
+    onLocation: () => shareLocation(),
+  });
+  let locatable = false;
+  void canLocate().then((can) => {
+    locatable = can;
+    if (can) updateAttachable();
   });
   composer.addStart(files.button);
   const microphone = createMicrophone({
@@ -685,8 +694,11 @@ export function createConversationView(
       dictate: !composerBlocked,
     });
     const dropped = carrying ? 0 : files.setAttachable(false);
+    // An edit replaces a text, and a place goes out alone.
+    const location = locatable && !composerBlocked && !edit && selectedChoice !== null;
     files.setAttachable(
       !composerBlocked && anyCarrierCan('attachments'),
+      location,
       viaLabel(_('Attach a file'), lent('attachments')),
     );
     if (dropped > 0) {
@@ -2060,26 +2072,56 @@ export function createConversationView(
     if ((!text && picked.length === 0) || !entry || !selectedChoice) return;
     // The bubble appears now and the composer is free again at once (ADR 0021 §4): the person can
     // write the next message while this one is still on its way out. Nothing waits on the network.
-    const pending: PendingSend<ProtocolChoice> = {
-      clientId: GLib.uuid_string_random(),
-      choice: selectedChoice,
-      backend: selectedChoice.backend,
-      accountId: selectedChoice.accountId,
-      conversations: entry.conversationIds.length > 0 ? [...entry.conversationIds] : [entry.id],
-      text,
-      // Taken over from the composer: a pasted picture must outlive the chip it was shown as.
-      files: files.release(),
-      ...(reply && sameCarrier(reply.choice, selectedChoice) ? { replyTo: reply.target } : {}),
-      startedAt: new Date().toISOString(),
-      state: 'pending',
-    };
-    pendingSends.set(pending.clientId, pending);
-    appendMessage(pendingRow(pending));
+    const replyTo = reply && sameCarrier(reply.choice, selectedChoice) ? reply.target : undefined;
+    // Taken over from the composer: a pasted picture must outlive the chip it was shown as.
+    const pending = pendingFor(entry, selectedChoice, text, files.release(), replyTo);
     input.setText('');
     clearReply();
-    scrollToEnd();
+    showPending(pending);
     input.grabFocus();
     runPending(pending);
+  };
+  const pendingFor = (
+    to: ListEntry,
+    choice: ProtocolChoice,
+    text: string,
+    withFiles: PendingSend<ProtocolChoice>['files'] = [],
+    replyTo?: ReplyTarget,
+  ): PendingSend<ProtocolChoice> => ({
+    clientId: GLib.uuid_string_random(),
+    choice,
+    backend: choice.backend,
+    accountId: choice.accountId,
+    conversations: to.conversationIds.length > 0 ? [...to.conversationIds] : [to.id],
+    text,
+    files: withFiles,
+    ...(replyTo ? { replyTo } : {}),
+    startedAt: new Date().toISOString(),
+    state: 'pending',
+  });
+  const showPending = (pending: PendingSend<ProtocolChoice>): void => {
+    pendingSends.set(pending.clientId, pending);
+    if (!entry || !belongsTo(pending, entry)) return;
+    appendMessage(pendingRow(pending));
+    scrollToEnd();
+  };
+  // A place goes out alone: the typed text, its files and a reply stay in the composer. Chat and
+  // network are the ones the dialog named, whatever is open when the position arrives.
+  const shareLocation = (): void => {
+    const [to, choice] = [entry, selectedChoice];
+    if (!to || !choice) return;
+    const native = threadCan('locations')(choice.backend);
+    openShareLocation({
+      parent: page,
+      sendLabel: fmt(_('Send via {protocol}'), { protocol: protocolLabel(choice.backend) }),
+      onSend: (position) => {
+        const text = positionMessage(position, native);
+        if (text === null) return;
+        const pending = pendingFor(to, choice, text);
+        showPending(pending);
+        runPending(pending);
+      },
+    });
   };
   send.connect('clicked', submit);
   // A signal registered through `registerClass` is not in the generated signatures.

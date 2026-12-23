@@ -169,7 +169,22 @@ export default async () => {
       expect(extractContent({ reactionMessage: {} })).toBe(null);
       expect(
         extractContent({ locationMessage: { degreesLatitude: 52.5, degreesLongitude: 13.4 } })?.text,
-      ).toBe('geo:52.5,13.4');
+      ).toBe('📍 geo:52.5,13.4');
+      expect(
+        extractContent({
+          locationMessage: {
+            name: 'Café',
+            address: 'Main St 1',
+            degreesLatitude: 52.5,
+            degreesLongitude: 13.4,
+          },
+        })?.text,
+      ).toBe('📍 Café, Main St 1 (geo:52.5,13.4)');
+      expect(
+        extractContent({
+          liveLocationMessage: { caption: 'On my way', degreesLatitude: 52.5, degreesLongitude: 13.4 },
+        })?.text,
+      ).toBe('📍 On my way (geo:52.5,13.4)');
     });
 
     await it('maps incoming, own and group messages; drops stubs, reactions and status updates', async () => {

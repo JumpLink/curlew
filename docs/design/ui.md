@@ -202,6 +202,15 @@ it is hidden when the composer is read-only. The bubble menu keeps its six quick
 as a reaction (Telegram allows a fixed set), so the full chooser is not offered there.
 Screenshot hook: `CURLEW_WINDOW_OPEN_EMOJI=1`.
 
+**Location** (`share-location.ts`, `locate.ts`). Where the desktop has the Location portal, the paperclip
+opens a menu with the file entry and *Your location*; a chat that takes no files keeps the button for the
+location alone. The dialog asks the portal, shows the position and how exact it is, and names the network on
+its Send button. Nothing leaves before that press, and the source is off once the dialog is closed. A
+coarser position does not replace a better one. The message is the text `📍 geo:…`: Telegram, WhatsApp,
+Matrix and XMPP turn it into their own location message in `sendText`; Signal, SMS and mail get an
+OpenStreetMap link. Received places read the same and link to the maps app. Not built: live location, a map
+in the dialog. Test: `test:share-location`.
+
 **Voice notes and stickers** (Delta Chat threads only). The composer shows a record button next
 to the paperclip when the thread offers `voiceNotes` (a mail thread whose peer sent
 `Chat-Version`; the manifest flag is the upper bound). It records Ogg/Opus through GStreamer

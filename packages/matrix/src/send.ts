@@ -40,6 +40,7 @@ import {
   type SendPermit,
   type SenderFeatures,
   type SentMessage,
+  parseLocationText,
 } from '@curlew/protocol';
 import { inspectSendFiles, type SendFile } from '@curlew/store';
 
@@ -345,7 +346,11 @@ export function matrixSendApi(session: MatrixSendSession, encrypt?: MatrixEncryp
     canEncrypt: encrypt !== undefined,
     isEncrypted,
     async sendText(roomId, text, txnId, replyTo) {
-      return putMessage(roomId, { msgtype: 'm.text', body: text, ...relation(replyTo) }, txnId);
+      const place = parseLocationText(text);
+      const content = place
+        ? { msgtype: 'm.location', body: text.trim(), geo_uri: place.uri }
+        : { msgtype: 'm.text', body: text };
+      return putMessage(roomId, { ...content, ...relation(replyTo) }, txnId);
     },
     async sendPrivateReadReceipt(roomId, eventId) {
       const response = await session.fetch(

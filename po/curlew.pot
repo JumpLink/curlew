@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-23 12:17+0100\n"
+"POT-Creation-Date: 2026-12-23 13:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2433,6 +2433,7 @@ msgid "Remove {file}"
 msgstr ""
 
 #: app/src/window/composer-files.ts app/src/window/conversation-view.ts
+#: app/src/window/share-location-model.ts
 msgid "Attach a file"
 msgstr ""
 
@@ -2446,6 +2447,10 @@ msgstr ""
 
 #: app/src/window/composer-files.ts
 msgid "Attach files"
+msgstr ""
+
+#: app/src/window/composer-files.ts
+msgid "Your location"
 msgstr ""
 
 #: app/src/window/composer-files.ts
@@ -3466,6 +3471,48 @@ msgstr ""
 
 #: app/src/window/selection-model.ts
 msgid "Select at least two people to merge"
+msgstr ""
+
+#: app/src/window/share-location-model.ts
+msgid "Accuracy unknown"
+msgstr ""
+
+#. TRANSLATORS: how exact a position is, e.g. "Accurate to 3 km".
+#: app/src/window/share-location-model.ts
+msgid "Accurate to {distance} km"
+msgstr ""
+
+#. TRANSLATORS: how exact a position is, e.g. "Accurate to 20 m".
+#: app/src/window/share-location-model.ts
+msgid "Accurate to {distance} m"
+msgstr ""
+
+#: app/src/window/share-location-model.ts
+msgid "Attach a file or your location"
+msgstr ""
+
+#: app/src/window/share-location-model.ts app/src/window/share-location.ts
+msgid "Share your location"
+msgstr ""
+
+#: app/src/window/share-location.ts
+msgid "Finding your position…"
+msgstr ""
+
+#: app/src/window/share-location.ts
+msgid "Show on Map"
+msgstr ""
+
+#: app/src/window/share-location.ts
+msgid "Indoors this can take a few minutes, or not work at all."
+msgstr ""
+
+#: app/src/window/share-location.ts
+msgid "Your position is not available"
+msgstr ""
+
+#: app/src/window/share-location.ts
+msgid "Turn on location services in the settings and allow Curlew to use them."
 msgstr ""
 
 #: app/src/window/sms-counter-model.ts

@@ -188,6 +188,7 @@ app/src/window/fade-bin.ts
 app/src/window/idle-work-model.ts
 app/src/window/idle-work.ts
 app/src/window/list-diff-model.ts
+app/src/window/locate.ts
 app/src/window/main.ts
 app/src/window/media-grid-model.ts
 app/src/window/media-viewer.ts
@@ -211,6 +212,8 @@ app/src/window/rich-text-model.ts
 app/src/window/scroll-anchor-model.ts
 app/src/window/selection-model.ts
 app/src/window/settings-map.ts
+app/src/window/share-location-model.ts
+app/src/window/share-location.ts
 app/src/window/sidebar-width.ts
 app/src/window/signed-out-model.ts
 app/src/window/skeleton-rows.ts
@@ -307,6 +310,7 @@ packages/protocol/src/i18n.ts
 packages/protocol/src/imap-parse.ts
 packages/protocol/src/index.ts
 packages/protocol/src/list-parse.ts
+packages/protocol/src/location.ts
 packages/protocol/src/mail-forward.ts
 packages/protocol/src/mail-headers.ts
 packages/protocol/src/media-probe.ts

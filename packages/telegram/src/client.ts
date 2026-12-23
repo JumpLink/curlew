@@ -6,7 +6,7 @@
  * that constructs mtcute, so the tests never need the network.
  */
 
-import { _, fmt } from '@curlew/protocol';
+import { _, fmt, parseLocationText } from '@curlew/protocol';
 import {
   FileLocation,
   InputMedia,
@@ -210,8 +210,13 @@ export const createMtcuteClient: ClientFactory = ({ credentials, storage, live }
       const photo = peer?.photo?.small;
       return photo ? client.downloadAsIterable(photo) : null;
     },
-    sendText: (chatId, text, replyTo) =>
-      client.sendText(chatId, text, replyTo === undefined ? undefined : { replyTo }),
+    sendText: (chatId, text, replyTo) => {
+      const place = parseLocationText(text);
+      const more = replyTo === undefined ? undefined : { replyTo };
+      return place
+        ? client.sendMedia(chatId, InputMedia.geo(place.latitude, place.longitude), more)
+        : client.sendText(chatId, text, more);
+    },
     sendReaction: async (chatId, messageId, emoji) => {
       await client.sendReaction({ chatId, message: messageId, emoji });
     },

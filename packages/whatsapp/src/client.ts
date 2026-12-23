@@ -35,7 +35,7 @@
  * and nothing of that may reach a terminal scrollback or an MCP transcript.
  */
 
-import { _, fmt } from '@curlew/protocol';
+import { _, fmt, parseLocationText } from '@curlew/protocol';
 import { Buffer } from 'node:buffer';
 import { downloadContentFromMessage, makeWASocket, type GroupMetadata, type proto } from 'baileys';
 import type { WaMediaDownloader, WaSendSocketHandle, WaSocketHandle } from './api.ts';
@@ -254,9 +254,12 @@ export const createBaileysConnection: ConnectionFactory = ({ auth, fullHistory =
         // `linkPreview: null`. `generateWAMessageContent` calls `generateLinkPreviewIfRequired`
         // only when the field is `undefined`, and that would fetch a URL found in the message
         // text over plain HTTP from this machine. `null` is the documented way to say no preview.
+        const place = parseLocationText(text);
         const sent = await sock.sendMessage(
           jid,
-          { text, linkPreview: null },
+          place
+            ? { location: { degreesLatitude: place.latitude, degreesLongitude: place.longitude } }
+            : { text, linkPreview: null },
           quote
             ? {
                 quoted: {

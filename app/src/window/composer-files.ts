@@ -28,6 +28,7 @@ import {
   type ClipboardHolds,
   type PickedFile,
 } from './composer-files-model.ts';
+import { attachLabel } from './share-location-model.ts';
 
 /** What another program offers a picture as; a texture of this program is a subtype GDK does not match by type. */
 const IMAGE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/bmp', 'image/tiff'];
@@ -45,6 +46,8 @@ export interface ComposerFilesOptions {
   dropOn: Gtk.Widget;
   /** Pasting into this entry may bring a file or a picture. */
   pasteInto: Gtk.TextView;
+  /** The person chose to share where they are; offered while `setAttachable` says so. */
+  onLocation(): void;
 }
 
 export interface ComposerFiles {
@@ -70,10 +73,11 @@ export interface ComposerFiles {
   dispose(files: readonly PickedFile[]): void;
   /**
    * False for a carrier that cannot attach: the paperclip goes and so does everything picked.
-   * `label` names the paperclip when another network would carry the file.
+   * `location` offers the own position beside or instead of files. `fileLabel` names the entry for
+   * files, with the network when another one would carry them.
    * Returns how many files that dropped, so the caller can say so.
    */
-  setAttachable(on: boolean, label?: string): number;
+  setAttachable(on: boolean, location?: boolean, fileLabel?: string): number;
   /** Adds a file the app made itself (a recorded voice note); the paperclip's own rules do not apply. */
   addRecorded(file: PickedFile): void;
 }
@@ -255,7 +259,7 @@ export function createComposerFiles(options: ComposerFilesOptions): ComposerFile
 
   const addFiles = (files: Gio.File[]) => add(files.map(describe).filter((f): f is PickedFile => f !== null));
 
-  button.connect('clicked', () => {
+  const pickFiles = () => {
     const dialog = new Gtk.FileDialog({ title: _('Attach files') });
     dialog.open_multiple(options.parent(), null, (_source, result) => {
       try {
@@ -267,7 +271,37 @@ export function createComposerFiles(options: ComposerFilesOptions): ComposerFile
         if (!dismissed(err)) options.toast(errorMessage(err));
       }
     });
+  };
+
+  // One thing to add: the button does it. Two: it opens a menu.
+  let place = false;
+  let fileEntry = '';
+  const attach = new Gio.SimpleActionGroup();
+  for (const [name, run] of [
+    ['file', pickFiles],
+    ['location', options.onLocation],
+  ] as const) {
+    const action = new Gio.SimpleAction({ name });
+    action.connect('activate', () => run());
+    attach.add_action(action);
+  }
+  button.insert_action_group('attach', attach);
+  let menu: Gtk.PopoverMenu | null = null;
+  button.connect('clicked', () => {
+    if (!place) return pickFiles();
+    if (!attachable) return options.onLocation();
+    const model = new Gio.Menu();
+    model.append(fileEntry, 'attach.file');
+    model.append(_('Your location'), 'attach.location');
+    if (menu) menu.set_menu_model(model);
+    else {
+      menu = Gtk.PopoverMenu.new_from_model(model);
+      menu.set_position(Gtk.PositionType.TOP);
+      menu.set_parent(button);
+    }
+    menu.popup();
   });
+  button.connect('destroy', () => menu?.unparent());
 
   const drop = new Gtk.DropTarget({ actions: Gdk.DragAction.COPY });
   drop.set_gtypes([Gdk.FileList.$gtype]);
@@ -490,12 +524,15 @@ export function createComposerFiles(options: ComposerFilesOptions): ComposerFile
       render();
       options.onChange();
     },
-    setAttachable(on, label = _('Attach a file')) {
+    setAttachable(on, location = false, fileLabel = _('Attach a file')) {
       attachable = on;
+      place = location;
+      fileEntry = fileLabel;
+      const label = location ? attachLabel(on, location) : fileLabel;
       button.set_tooltip_text(label);
       button.update_property([Gtk.AccessibleProperty.LABEL], [label]);
       syncPasteImage();
-      button.set_visible(on);
+      button.set_visible(on || location);
       const dropped = on ? 0 : picked.length;
       if (dropped > 0) {
         for (const file of picked) discard(file);

@@ -46,6 +46,7 @@ export const TELEGRAM_MANIFEST: BackendManifest = {
     // A recording goes out as the network's voice note where it has one (Ogg Opus mono, see
     // probeMediaFile), else as an audio file.
     voiceNotes: true,
+    locations: true,
     attachmentsRead: true,
     // `openAvatars` fetches the small profile picture of a chat for the list.
     avatars: true,

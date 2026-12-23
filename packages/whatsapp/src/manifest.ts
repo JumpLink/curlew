@@ -38,6 +38,7 @@ export const WHATSAPP_MANIFEST: BackendManifest = {
     // A recording goes out as the network's voice note where it has one (Ogg Opus mono, see
     // probeMediaFile), else as an audio file.
     voiceNotes: true,
+    locations: true,
     attachmentsRead: true,
     // Asked on the receiver's own connection (a second login would collide with it).
     avatars: true,
