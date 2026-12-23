@@ -59,6 +59,16 @@ export default async () => {
       );
     });
 
+    await it('links a place for the maps app, and only a real one', async () => {
+      expect(richMarkup('📍 Café (geo:52.5,-13.4)')).toBe(
+        '📍 Café (<a href="geo:52.5,-13.4">geo:52.5,-13.4</a>)',
+      );
+      expect(richMarkup('geo:52.5,13.4;u=35.')).toBe('<a href="geo:52.5,13.4;u=35">geo:52.5,13.4;u=35</a>.');
+      expect(richMarkup('geo:home geo:1234,5 geo:1,2345 nogeo:1,2')).toBe(
+        'geo:home geo:1234,5 geo:1,2345 nogeo:1,2',
+      );
+    });
+
     await it('never lets a link end inside markup it did not open', async () => {
       expect(richMarkup('**https://example.org**')).toBe(
         '<b><a href="https://example.org">https://example.org</a></b>',

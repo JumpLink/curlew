@@ -107,6 +107,11 @@ export interface WaMessageContent {
     degreesLatitude?: number | null;
     degreesLongitude?: number | null;
   } | null;
+  liveLocationMessage?: {
+    caption?: string | null;
+    degreesLatitude?: number | null;
+    degreesLongitude?: number | null;
+  } | null;
   pollCreationMessage?: { name?: string | null } | null;
   pollCreationMessageV2?: { name?: string | null } | null;
   pollCreationMessageV3?: { name?: string | null } | null;

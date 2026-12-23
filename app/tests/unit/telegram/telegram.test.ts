@@ -211,6 +211,32 @@ export default async () => {
       ).toBe(0);
     });
 
+    await it('says in words what a message without text or file is: a place, a contact, a poll', async () => {
+      const said = (media: object) =>
+        toChatMessage(tgMessage(ANNA, 9, ANNA, '', { media: media as { type: string } }));
+      const point = { latitude: 52.5, longitude: 13.4 };
+      expect(said({ type: 'location', ...point })?.text).toBe('📍 geo:52.5,13.4');
+      expect(said({ type: 'location', ...point })?.hasAttachments).toBe(false);
+      expect(said({ type: 'live_location', ...point })?.text).toBe('📍 geo:52.5,13.4');
+      expect(said({ type: 'venue', title: 'Café', address: 'Main St 1', location: point })?.text).toBe(
+        '📍 Café, Main St 1 (geo:52.5,13.4)',
+      );
+      const contact = { type: 'contact', firstName: 'Ben', lastName: '', phoneNumber: '+4930123456' };
+      expect(said(contact)?.text).toBe('👤 Ben, +4930123456');
+      expect(
+        said({ type: 'poll', question: 'When?', answers: [{ text: 'Mon' }, { text: 'Tue' }] })?.text,
+      ).toBe('📊 When?\n• Mon\n• Tue');
+      const items = [
+        { text: { text: 'Milk' }, isCompleted: true },
+        { text: { text: 'Bread' }, isCompleted: false },
+      ];
+      expect(said({ type: 'todo', title: { text: 'Shopping' }, items })?.text).toBe(
+        '📋 Shopping\n☑ Milk\n☐ Bread',
+      );
+      expect(said({ type: 'dice', emoji: '🎲', value: 4 })?.text).toBe('🎲 4');
+      expect(said({ type: 'story' })?.text).toBe(null);
+    });
+
     await it('maps messages: own, attachments, link previews, replies, topics, service notices', async () => {
       const mine = toChatMessage(tgMessage(ANNA, 3, 'me', 'hi'));
       expect(mine?.fromSelf).toBe(true);

@@ -14,6 +14,7 @@ export * from './mutf7.ts';
 export * from './imap-parse.ts';
 export * from './mime-parse.ts';
 export * from './list-parse.ts';
+export * from './location.ts';
 export * from './search-plan.ts';
 export * from './bodystructure.ts';
 export * from './safe-filename.ts';

@@ -229,6 +229,14 @@ export default async () => {
         NAMES,
       );
       expect(captioned?.text).toBe('Die Rechnung');
+      const place = (more: object) =>
+        toChatMessage(text(ANNA, T0, 'Location was shared', { msgtype: 'm.location', ...more }), ME, NAMES)
+          ?.text;
+      expect(place({ geo_uri: 'geo:52.5,13.4;u=35' })).toBe('📍 geo:52.5,13.4');
+      expect(
+        place({ geo_uri: 'geo:52.5,13.4', 'org.matrix.msc3488.location': { description: 'Café' } }),
+      ).toBe('📍 Café (geo:52.5,13.4)');
+      expect(place({ geo_uri: 'nowhere' })).toBe('Location was shared');
       const sticker = toChatMessage(event('m.sticker', ANNA, T0, { body: 'cat' }), ME, NAMES);
       expect(sticker?.hasAttachments).toBe(true);
     });

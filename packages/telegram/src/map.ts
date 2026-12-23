@@ -15,8 +15,8 @@ import type {
   ChatReaction,
   ParticipantAddress,
 } from '@curlew/protocol';
-import { normalizeAddress, normalizeMentions } from '@curlew/protocol';
-import type { TgDialog, TgMedia, TgMessage, TgPeer, TgThumbnail } from './api.ts';
+import { locationText, normalizeAddress, normalizeMentions } from '@curlew/protocol';
+import type { TgDialog, TgMedia, TgMessage, TgPeer, TgSpokenMedia, TgThumbnail } from './api.ts';
 import { MUTE_FOREVER } from './api.ts';
 import { strippedToJpeg } from './stripped-jpeg.ts';
 
@@ -233,7 +233,6 @@ export function toChatReactions(message: TgMessage): ChatReaction[] {
   return out;
 }
 
-/** One message, or null for a service notice (joins, pins, title changes). */
 /**
  * The named people in a message: `text_mention` entities (a person without a handle, named by
  * id). A plain `@username` mention is a handle in the text, not an id, so it stays plain text.
@@ -249,6 +248,45 @@ export function mentionsOf(message: TgMessage, selfId: number | null): Mention[]
   return normalizeMentions(message.text, found);
 }
 
+/**
+ * What a message without a text or a file says: a place, a contact, a poll. The index keeps it as the
+ * message's text, so it holds no translated word.
+ */
+export function mediaText(media: TgMedia | null): string | null {
+  if (media === null) return null;
+  const said = media as TgSpokenMedia;
+  switch (said.type) {
+    case 'location':
+    case 'live_location':
+      return locationText(said);
+    case 'venue':
+      return locationText({
+        name: said.title,
+        address: said.address,
+        latitude: said.location.latitude,
+        longitude: said.location.longitude,
+      });
+    case 'contact':
+      return `👤 ${[`${said.firstName} ${said.lastName}`.trim(), said.phoneNumber].filter(Boolean).join(', ')}`;
+    case 'poll':
+      return [`📊 ${said.question}`, ...said.answers.map((answer) => `• ${answer.text}`)].join('\n');
+    case 'todo':
+      return [
+        `📋 ${said.title.text}`,
+        ...said.items.map((item) => `${item.isCompleted ? '☑' : '☐'} ${item.text.text}`),
+      ].join('\n');
+    case 'dice':
+      return `${said.emoji} ${said.value}`;
+    case 'game':
+      return `🎮 ${said.title}`;
+    case 'invoice':
+      return `🧾 ${said.title}`;
+    default:
+      return null;
+  }
+}
+
+/** One message, or null for a service notice (joins, pins, title changes). */
 export function toChatMessage(message: TgMessage, selfId: number | null = null): ChatMessage | null {
   if (message.isService) return null;
   const chatId = message.chat.id;
@@ -266,7 +304,7 @@ export function toChatMessage(message: TgMessage, selfId: number | null = null):
     // What `TelegramSender` returns as the sent id, so the next sync replaces curlew's local echo.
     // Chat-qualified: echoes are matched per account, and a channel's message ids repeat others'.
     clientId: fromSelf ? remoteMessageId(chatId, message.id) : null,
-    text: message.text || null,
+    text: message.text || mediaText(message.media),
     mentions: mentionsOf(message, selfId),
     hasAttachments: message.media !== null && FILE_MEDIA.has(message.media.type),
     attachments: toChatAttachments(message),

@@ -11,7 +11,7 @@
  */
 
 import { Buffer } from 'node:buffer';
-import { normalizeMentions } from '@curlew/protocol';
+import { locationText, normalizeMentions } from '@curlew/protocol';
 import type {
   AttachmentKind,
   ChatAttachment,
@@ -228,14 +228,16 @@ export function extractContent(
     hasAttachments = true;
     text ??= content.contactsArrayMessage.displayName ?? null;
   }
-  const location = content.locationMessage;
-  if (location) {
-    const place = [location.name, location.address].filter(Boolean).join(', ');
-    const geo =
-      typeof location.degreesLatitude === 'number' && typeof location.degreesLongitude === 'number'
-        ? `geo:${location.degreesLatitude},${location.degreesLongitude}`
-        : null;
-    text ??= place || geo;
+  const { locationMessage: place, liveLocationMessage: live } = content;
+  if (place) {
+    text ??= locationText({ ...place, latitude: place.degreesLatitude, longitude: place.degreesLongitude });
+  }
+  if (live) {
+    text ??= locationText({
+      name: live.caption,
+      latitude: live.degreesLatitude,
+      longitude: live.degreesLongitude,
+    });
   }
   const poll = content.pollCreationMessage ?? content.pollCreationMessageV2 ?? content.pollCreationMessageV3;
   if (poll) text ??= poll.name ?? null;

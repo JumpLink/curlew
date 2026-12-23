@@ -14,6 +14,8 @@ export function escapeMarkup(text: string): string {
 }
 
 const URL_AT = /https?:\/\/[^\s<>"]+/y;
+/** A place (RFC 5870), which the maps app opens. */
+const GEO_AT = /geo:-?\d{1,2}(?:\.\d+)?,-?\d{1,3}(?:\.\d+)?(?![\d.]*\d)(?:;[\w.=;-]*\w)?/y;
 const TRAILING = /[.,;:!?'"\]]$/;
 const DELIMITERS: ReadonlyArray<{ open: string; tag: string; word: boolean }> = [
   { open: '**', tag: 'b', word: false },
@@ -37,6 +39,11 @@ function linkAt(text: string, at: number): string | null {
   }
   // "https://" alone is not an address.
   return /^https?:\/\/[^/?#]+/.test(url) && url.length > 8 ? url : null;
+}
+
+function geoAt(text: string, at: number): string | null {
+  GEO_AT.lastIndex = at;
+  return GEO_AT.exec(text)?.[0] ?? null;
 }
 
 /** The index of the closing `delim` for an opener, on the same line, or -1. */
@@ -68,8 +75,8 @@ function inline(text: string): string {
         continue;
       }
     }
-    if (char === 'h' && !isWordChar(text[i - 1])) {
-      const url = linkAt(text, i);
+    if ((char === 'h' || char === 'g') && !isWordChar(text[i - 1])) {
+      const url = char === 'h' ? linkAt(text, i) : geoAt(text, i);
       if (url) {
         const shown = escapeMarkup(url);
         out += `<a href="${shown}">${shown}</a>`;
