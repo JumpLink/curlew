@@ -33,6 +33,7 @@ import {
   sectionRowKey,
   avatarSeed,
   initials,
+  isDraftShown,
   listSubtitle,
   entryCarrier,
   protocolIcon,
@@ -234,7 +235,7 @@ function entryRow(
     hexpand: true,
   });
   subtitle.add_css_class('caption');
-  subtitle.add_css_class('dim-label');
+  if (!isDraftShown(entry)) subtitle.add_css_class('dim-label');
   const subtitleLine = new Gtk.Box({ spacing: 6 });
   subtitleLine.append(subtitle);
   if (unreadTier(entry) === 'count') {

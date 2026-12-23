@@ -25,7 +25,7 @@ import { MAIL_CHANGED_TRIGGERS } from './rebuild-state.ts';
 import { SEARCH_KEY_MISSING_INDEX } from './search-key-fill.ts';
 import { SEARCH_FTS_STATEMENTS, startSearchIndexBackfill } from './search-index.ts';
 
-export const SCHEMA_VERSION = 36;
+export const SCHEMA_VERSION = 37;
 
 /**
  * The FTS5 DDL. Defined once so the baseline and any future rebuild cannot drift.
@@ -586,6 +586,15 @@ const UPGRADES: Record<number, readonly UpgradeStep[]> = {
   // v36: any write to a mail row marks the derived conversations as out of date, whichever process
   // made it (`conversationsCurrent`).
   36: MAIL_CHANGED_TRIGGERS,
+  // v37: text typed and not sent, one row per chat (`chat-drafts.ts`). It exists nowhere else.
+  37: [
+    `CREATE TABLE IF NOT EXISTS chat_drafts (
+       conversation_id TEXT PRIMARY KEY,
+       body TEXT NOT NULL,
+       backend TEXT,
+       account_id TEXT,
+       updated_at TEXT NOT NULL)`,
+  ],
 };
 
 function columnsOf(db: IndexDatabase, table: string): Set<string> {

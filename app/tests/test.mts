@@ -47,6 +47,8 @@ import storeConversationTotals from './unit/store/conversation-totals.test.ts';
 import storeChatSync from './unit/store/chat-sync.test.ts';
 import storeRebuildState from './unit/store/rebuild-state.test.ts';
 import rebuildChildTest from './unit/core/rebuild-child.test.ts';
+import storeChatDrafts from './unit/store/chat-drafts.test.ts';
+import draftModel from './unit/window/draft-model.test.ts';
 import storeChatBackfill from './unit/store/chat-backfill.test.ts';
 import storeDeliverySync from './unit/store/delivery-sync.test.ts';
 import storeDeliveryFollow from './unit/store/delivery-follow.test.ts';
@@ -258,6 +260,8 @@ run({
   storeChatSync,
   storeRebuildState,
   rebuildChildTest,
+  storeChatDrafts,
+  draftModel,
   storeChatBackfill,
   storeDeliverySync,
   storeDeliveryFollow,

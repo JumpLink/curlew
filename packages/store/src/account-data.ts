@@ -50,11 +50,18 @@ export function deleteAccountData(db: IndexDatabase, backend: string, accountId:
     db.prepare(`DELETE FROM message_reactions WHERE message_id IN (${msgs})`).run(backend, accountId);
     db.prepare('DELETE FROM conversation_messages WHERE backend = ? AND account_id = ?').run(backend, accountId);
     pruneTranscripts(db);
-    for (const table of ['conversation_participants', 'chat_members', 'chat_cursors']) {
+    for (const table of ['conversation_participants', 'chat_members', 'chat_cursors', 'chat_drafts']) {
       db.prepare(`DELETE FROM ${table} WHERE conversation_id IN (${convs})`).run(backend, accountId);
     }
     db.prepare('DELETE FROM conversations WHERE backend = ? AND account_id = ?').run(backend, accountId);
-    for (const table of ['chat_peers', 'chat_peer_links', 'chat_members', 'chat_cursors', 'receive_leases']) {
+    for (const table of [
+      'chat_peers',
+      'chat_peer_links',
+      'chat_members',
+      'chat_cursors',
+      'receive_leases',
+      'chat_drafts',
+    ]) {
       db.prepare(`DELETE FROM ${table} WHERE backend = ? AND account_id = ?`).run(backend, accountId);
     }
 
