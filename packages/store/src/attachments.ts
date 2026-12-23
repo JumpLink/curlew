@@ -2,6 +2,7 @@
 
 import type { AttachmentKind, MessageRef } from '@curlew/protocol';
 import type { IndexDatabase } from './db.ts';
+import { LOCAL_ECHO_PREFIX } from './local-echo.ts';
 import { mailAttachments, type MailAttachmentInfo } from './mail-reply.ts';
 import { num, str } from './row.ts';
 import { storedThumbPath } from './thumbnails.ts';
@@ -30,6 +31,28 @@ export interface AttachmentInfo {
   blurHash: string | null;
   /** The network offers a small preview to fetch (`thumb_handle`) that is not stored yet. */
   thumbFetchable: boolean;
+}
+
+/**
+ * The ref a message has NOW. A bubble may still name the local echo (`local:<id>`) of a message
+ * just sent while the sync has replaced that row with the network's copy, so an echo that is gone
+ * leads to the person's own message with the same client id. Any other ref comes back as it is.
+ */
+export function currentRef(db: IndexDatabase, ref: MessageRef): MessageRef {
+  if (!ref.remoteId?.startsWith(LOCAL_ECHO_PREFIX)) return ref;
+  const remoteIdOf = (where: string, id: string): string | null => {
+    const row = db
+      .prepare(
+        `SELECT remote_id FROM conversation_messages WHERE backend = ? AND account_id = ? AND from_self = 1 AND ${where} = ?`,
+      )
+      .get(ref.backend, ref.accountId, id) as { remote_id?: unknown } | undefined;
+    return str(row?.remote_id);
+  };
+  if (remoteIdOf('remote_id', ref.remoteId) !== null) return ref;
+  const clientId = ref.remoteId.slice(LOCAL_ECHO_PREFIX.length);
+  // On most networks the client id IS the remote id, and that lookup has an index.
+  const remoteId = remoteIdOf('remote_id', clientId) ?? remoteIdOf('client_id', clientId);
+  return remoteId === null ? ref : { ...ref, remoteId };
 }
 
 /** Load every attachment descriptor for a message; routes by `ref.backend`. */

@@ -196,6 +196,10 @@ export default async () => {
         expect(reply.mimeType).toBe('image/jpeg');
         expect(new Uint8Array(readFileSync(reply.path))).toStrictEqual(data);
         expect(lines.some((l) => l.includes('fetched attachment'))).toBe(true);
+        // The echo of a sent message leads to the same file once the network's copy has replaced it.
+        db.exec("UPDATE conversation_messages SET from_self = 1, client_id = 'sent-1'");
+        const echo = await handler(fetchRequest({ remoteId: 'local:sent-1' }));
+        expect(echo.kind === 'fetched' && echo.path).toBe(reply.path);
       } finally {
         if (previous === undefined) delete process.env.CURLEW_PREVIEWS_DIR;
         else process.env.CURLEW_PREVIEWS_DIR = previous;

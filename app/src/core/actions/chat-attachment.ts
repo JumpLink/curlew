@@ -22,6 +22,7 @@ import { loadConfig, type CurlewConfig } from '../config.ts';
 import { configPath, indexDbPath } from '@curlew/store';
 import {
   attachmentsDir,
+  currentRef,
   ensurePrivateDir,
   fallbackAttachmentName,
   FileSink,
@@ -116,11 +117,13 @@ async function routeThroughDaemon(
 /** Save one chat attachment to disk and report where it landed. */
 export async function chatSaveAttachment(params: ChatSaveAttachmentParams): Promise<SaveAttachmentResult> {
   const config = loadConfig(params.configPath ?? configPath());
+  let ref = params.ref;
   // The gate comes first: a denied agent must not learn whether the attachment exists.
   if (params.agent) {
     const gateDb = openIndex(params.dbPath ?? indexDbPath());
     try {
-      await requireChatMessageRead(gateDb, config, params.agent, params.ref);
+      ref = currentRef(gateDb, ref);
+      await requireChatMessageRead(gateDb, config, params.agent, ref);
     } finally {
       gateDb.close();
     }
@@ -130,9 +133,10 @@ export async function chatSaveAttachment(params: ChatSaveAttachmentParams): Prom
   let info;
   let handle: string | null = null;
   try {
-    const infos = loadAttachments(db, params.ref);
+    ref = currentRef(db, ref);
+    const infos = loadAttachments(db, ref);
     info = infos.find((a) => a.index === params.index);
-    handle = info === undefined ? null : loadAttachmentHandle(db, params.ref, params.index);
+    handle = info === undefined ? null : loadAttachmentHandle(db, ref, params.index);
   } finally {
     db.close();
   }
@@ -146,9 +150,9 @@ export async function chatSaveAttachment(params: ChatSaveAttachmentParams): Prom
   const maxBytes = capLimit(params.maxBytes, ATTACHMENT_BYTES);
   const request: DaemonFetchAttachmentRequest = {
     v: DAEMON_WIRE_VERSION,
-    backend: params.ref.backend,
-    account: params.ref.accountId,
-    remoteId: params.ref.remoteId ?? '',
+    backend: ref.backend,
+    account: ref.accountId,
+    remoteId: ref.remoteId ?? '',
     index: params.index,
     maxBytes,
   };
