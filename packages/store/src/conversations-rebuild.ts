@@ -449,6 +449,92 @@ function updateIfAny(db: IndexDatabase, where: string, set: string): boolean {
 }
 
 /**
+ * Point every chat message and membership at the participant its peer is linked to, and answer how
+ * much that changed. A chat conversation is one with a cursor — the store tells chat from mail by
+ * driver data, not by name. Each UPDATE names only rows whose value would change, so an unchanged
+ * directory writes nothing.
+ *
+ * `links` are rows of `chat_peer_links`; without any there is nothing to point at.
+ */
+function linkChats(db: IndexDatabase, links: readonly SqlValue[][], onChunk?: () => void): number {
+  if (links.length === 0) return 0;
+  let changes = 0;
+  const linked = `(SELECT l.participant_id FROM chat_peer_links l
+       WHERE l.backend = conversation_messages.backend AND l.account_id = conversation_messages.account_id
+         AND l.peer_id = conversation_messages.sender_peer_id)`;
+  if (
+    updateIfAny(
+      db,
+      `sender_peer_id IS NOT NULL AND COALESCE(sender_participant_id, '') != COALESCE(${linked}, '')`,
+      `sender_participant_id = ${linked}`,
+    )
+  ) {
+    changes++;
+  }
+  // A chat message from a contact is `known-contact`, from anyone else in the chat
+  // `chat-member`. Automated verdicts (broadcast, bot) are the network's own and stay.
+  const reason = `CASE
+       WHEN sender_participant_id IN (SELECT id FROM participants WHERE contact_uid IS NOT NULL) THEN 'known-contact'
+       ELSE 'chat-member' END`;
+  if (
+    updateIfAny(
+      db,
+      `sender_peer_id IS NOT NULL AND from_self = 0 AND classification = 'conversational' AND classification_reason != ${reason}`,
+      `classification_reason = ${reason}`,
+    )
+  ) {
+    changes++;
+  }
+  // Memberships are joined here, and written with REPLACE (two peers can resolve to one
+  // contact): libgda logs a warning for every insert that inserts nothing — an INSERT … SELECT
+  // of zero rows, an IGNORE that ignores — when it looks for the "last inserted row".
+  const linkOf = new Map(links.map((r) => [`${r[0]}\u0000${r[1]}\u0000${r[2]}`, r[3]]));
+  const memberRows: SqlValue[][] = [];
+  const members = db
+    .prepare('SELECT conversation_id, backend, account_id, peer_id FROM chat_members')
+    .all() as Array<Record<string, unknown>>;
+  for (const m of members) {
+    const participantId = linkOf.get(
+      `${String(m.backend)}\u0000${String(m.account_id)}\u0000${String(m.peer_id)}`,
+    );
+    if (participantId) memberRows.push([String(m.conversation_id), participantId]);
+  }
+  return (
+    changes +
+    syncTable(
+      db,
+      CONVERSATION_PARTICIPANTS,
+      memberRows,
+      'conversation_id IN (SELECT conversation_id FROM chat_cursors)',
+      [],
+      onChunk,
+    )
+  );
+}
+
+/**
+ * What the participant directory takes from the chats, as one value: while it stays the same, a
+ * chat write needs no new directory, and `relinkChats` does.
+ */
+export function chatPeersKey(db: IndexDatabase): string {
+  return stableId('', ...loadChatPeers(db).map((peer) => JSON.stringify(peer)));
+}
+
+/**
+ * The part of a rebuild that new chat messages need: their senders and members get the participants
+ * the last rebuild linked them to. Mail is neither read nor written, which on a large mailbox is
+ * nearly all of a rebuild. Only valid while `chatPeersKey` is what it was at that rebuild.
+ */
+export function relinkChats(db: IndexDatabase, onChunk?: () => void): void {
+  const links = (
+    db.prepare(`SELECT ${CHAT_PEER_LINKS.columns.join(', ')} FROM chat_peer_links`).all() as Array<
+      Record<string, SqlValue>
+    >
+  ).map((row) => CHAT_PEER_LINKS.columns.map((column) => row[column]));
+  if (linkChats(db, links, onChunk) > 0) appendChangesTransaction(db, [{ kind: 'conversations' }]);
+}
+
+/**
  * Rewrite the mail conversations, their messages and the participant directory from the index,
  * and re-link the chat conversations to that directory.
  *
@@ -605,23 +691,6 @@ export function rebuildConversations(db: IndexDatabase, options: RebuildOptions 
     peerLinkRows.push([peer.backend, peer.accountId, peer.peerId, participantId]);
   }
 
-  // Memberships are joined here, and written with REPLACE (two peers can resolve to one
-  // contact): libgda logs a warning for every insert that inserts nothing — an INSERT … SELECT
-  // of zero rows, an IGNORE that ignores — when it looks for the "last inserted row".
-  const linkOf = new Map(peerLinkRows.map((r) => [`${r[0]}\u0000${r[1]}\u0000${r[2]}`, r[3]]));
-  const chatMemberRows: SqlValue[][] = [];
-  if (peerLinkRows.length > 0) {
-    const members = db
-      .prepare('SELECT conversation_id, backend, account_id, peer_id FROM chat_members')
-      .all() as Array<Record<string, unknown>>;
-    for (const m of members) {
-      const participantId = linkOf.get(
-        `${String(m.backend)}\u0000${String(m.account_id)}\u0000${String(m.peer_id)}`,
-      );
-      if (participantId) chatMemberRows.push([String(m.conversation_id), participantId]);
-    }
-  }
-
   const participants = directory.participants();
   const participantRows = participants.map((p): SqlValue[] => [p.id, p.name, p.contactUid]);
   const addressRows = participants.flatMap((p) =>
@@ -665,43 +734,7 @@ export function rebuildConversations(db: IndexDatabase, options: RebuildOptions 
   }
   for (const [target, emoji] of reactions.own) setOwnReaction(db, target, emoji);
 
-  // Chats: point every message and membership at the rebuilt directory. A chat conversation
-  // is one with a cursor — the store tells chat from mail by driver data, not by name.
-  // Skipped without chat peers: nothing to link. Each UPDATE names only rows whose value
-  // would change, so an unchanged directory writes nothing.
-  if (peerLinkRows.length > 0) {
-    const linked = `(SELECT l.participant_id FROM chat_peer_links l
-         WHERE l.backend = conversation_messages.backend AND l.account_id = conversation_messages.account_id
-           AND l.peer_id = conversation_messages.sender_peer_id)`;
-    if (
-      updateIfAny(
-        db,
-        `sender_peer_id IS NOT NULL AND COALESCE(sender_participant_id, '') != COALESCE(${linked}, '')`,
-        `sender_participant_id = ${linked}`,
-      )
-    ) {
-      changes++;
-    }
-    // A chat message from a contact is `known-contact`, from anyone else in the chat
-    // `chat-member`. Automated verdicts (broadcast, bot) are the network's own and stay.
-    const reason = `CASE
-         WHEN sender_participant_id IN (SELECT id FROM participants WHERE contact_uid IS NOT NULL) THEN 'known-contact'
-         ELSE 'chat-member' END`;
-    if (
-      updateIfAny(
-        db,
-        `sender_peer_id IS NOT NULL AND from_self = 0 AND classification = 'conversational' AND classification_reason != ${reason}`,
-        `classification_reason = ${reason}`,
-      )
-    ) {
-      changes++;
-    }
-    sync(
-      CONVERSATION_PARTICIPANTS,
-      chatMemberRows,
-      'conversation_id IN (SELECT conversation_id FROM chat_cursors)',
-    );
-  }
+  changes += linkChats(db, peerLinkRows, options.onChunk);
 
   // One row per rebuild that changed something: which conversations is not worth computing.
   if (changes > 0) appendChangesTransaction(db, [{ kind: 'conversations' }]);

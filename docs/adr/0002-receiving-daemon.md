@@ -129,6 +129,11 @@ same address-book step `indexSync` performs; the address book is read once and t
 extracted into a shared helper, because a second copy of the classifier's address book is a
 second set of bugs.
 
+**Addendum (2026-12-22).** The daemon writes chats only, and a full rebuild reads the whole mailbox
+while nothing else in the process runs. So it does a full rebuild only when the people in the chats
+changed since its last one (`chatPeersKey`), and else links the new messages to the participants that
+are there (`relinkChats`, `createChatRebuild`).
+
 ### 6. Logs: one line per state change, and no content at all
 
 State changes — account connected, a batch with its counts, a reconnect in N s, a logout, a
