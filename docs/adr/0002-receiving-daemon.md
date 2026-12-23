@@ -136,6 +136,13 @@ are there (`relinkChats`). After a pull sync the full rebuild is left out as wel
 changed: triggers on `messages` note every mail write by any process, and the few other inputs are
 compared (`conversationsCurrent`). Both live in `createRebuilds`; each process starts with a full one.
 
+**Addendum (2026-12-23).** The full rebuild that is left runs in a process of its own, the hidden
+`curlew index rebuild` (`rebuildInChild`), for the daemon and for a window that receives by itself. The
+caller stays responsive, and hands its address book over on stdin, because a new process waits up to
+15 s for it. Where the child cannot start or fails, the rebuild runs in the caller as before. Others now
+write while a rebuild reads, so `rebuildConversations` reads the stored rows before the local read
+positions and edits, and writes only rows that differ from the stored ones.
+
 ### 6. Logs: one line per state change, and no content at all
 
 State changes — account connected, a batch with its counts, a reconnect in N s, a logout, a

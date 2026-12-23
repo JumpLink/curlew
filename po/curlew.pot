@@ -20,8 +20,8 @@ msgstr ""
 
 #: app-android/app/window.ts:18 app/src/window/about.ts:38
 #: app/src/window/appearance-rows.ts:126
-#: app/src/window/conversation-view.ts:295 app/src/window/window.ts:133
-#: app/src/window/window.ts:305
+#: app/src/window/conversation-view.ts:295 app/src/window/window.ts:134
+#: app/src/window/window.ts:306
 msgid "Curlew"
 msgstr ""
 
@@ -220,7 +220,7 @@ msgid "systemctl --user {verb} exited {code}"
 msgstr ""
 
 #: app/src/core/actions/chat-attachment.ts:140
-#: app/src/core/actions/daemon.ts:722
+#: app/src/core/actions/daemon.ts:730
 msgid "the attachment was not found in the index"
 msgstr ""
 
@@ -240,35 +240,35 @@ msgstr ""
 
 #: app/src/core/actions/chat-thumbnail.ts:109
 #: app/src/core/actions/chat-thumbnail.ts:150
-#: app/src/core/actions/daemon.ts:697
+#: app/src/core/actions/daemon.ts:705
 msgid "the attachment has no thumbnail to fetch"
 msgstr ""
 
-#: app/src/core/actions/daemon.ts:418
+#: app/src/core/actions/daemon.ts:426
 msgid "this account is paused — switch it on in Accounts to send from it"
 msgstr ""
 
-#: app/src/core/actions/daemon.ts:441
+#: app/src/core/actions/daemon.ts:449
 msgid ""
 "{account} lost its connection and is reconnecting — nothing was sent; send "
 "again in a moment"
 msgstr ""
 
-#: app/src/core/actions/daemon.ts:456
+#: app/src/core/actions/daemon.ts:464
 msgid "{capability} is not what {backend} sends under — nothing was sent"
 msgstr ""
 
-#: app/src/core/actions/daemon.ts:478
+#: app/src/core/actions/daemon.ts:486
 msgid ""
 "the running curlew daemon could not open a sender ({reason}) — nothing was "
 "sent"
 msgstr ""
 
-#: app/src/core/actions/daemon.ts:547 app/src/core/actions/daemon.ts:587
+#: app/src/core/actions/daemon.ts:555 app/src/core/actions/daemon.ts:595
 msgid "this account is paused"
 msgstr ""
 
-#: app/src/core/actions/daemon.ts:635
+#: app/src/core/actions/daemon.ts:643
 msgid "the download stalled — try again"
 msgstr ""
 
@@ -288,19 +288,19 @@ msgstr ""
 msgid "only your own messages can be edited"
 msgstr ""
 
-#: app/src/core/actions/index-sync.ts:301
+#: app/src/core/actions/index-sync.ts:310
 msgid ""
 "the index stayed locked by another process during the {phase} phase "
 "({message})"
 msgstr ""
 
-#: app/src/core/actions/index-sync.ts:320
+#: app/src/core/actions/index-sync.ts:329
 msgid ""
 "no backend is enabled — `curlew backends list` shows them, `backends enable "
 "<name>` turns one on"
 msgstr ""
 
-#: app/src/core/actions/index-sync.ts:384
+#: app/src/core/actions/index-sync.ts:393
 msgid ""
 "backend {name} uses the {kind} driver, which this curlew cannot sync yet"
 msgstr ""
@@ -1244,134 +1244,134 @@ msgstr ""
 msgid "curlew demo takes no arguments."
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:26
+#: app/src/frontends/cli/index-sync.ts:27
 msgid "  mail {done}/{folders} {folderName} · {added} new"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:33
+#: app/src/frontends/cli/index-sync.ts:34
 msgid "  mail: {accounts}, this one has {mailboxes}"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:34
+#: app/src/frontends/cli/index-sync.ts:35
 msgid "{n} account"
 msgid_plural "{n} accounts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/src/frontends/cli/index-sync.ts:35
-#: app/src/frontends/cli/index-sync.ts:39
+#: app/src/frontends/cli/index-sync.ts:36
+#: app/src/frontends/cli/index-sync.ts:40
 msgid "{n} mailbox"
 msgid_plural "{n} mailboxes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/src/frontends/cli/index-sync.ts:38
+#: app/src/frontends/cli/index-sync.ts:39
 msgid "  mail done: {mailboxes}, {added} new, {errors}"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:41
+#: app/src/frontends/cli/index-sync.ts:42
 msgid "{n} error"
 msgid_plural "{n} errors"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/src/frontends/cli/index-sync.ts:61
+#: app/src/frontends/cli/index-sync.ts:62
 msgid "  {backend}: rate limited, retry in {seconds}s"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:76
+#: app/src/frontends/cli/index-sync.ts:77
 msgid "  the index is being written by {holder} — nothing synced"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:77
+#: app/src/frontends/cli/index-sync.ts:78
 msgid "  the index is busy — nothing synced"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:85
+#: app/src/frontends/cli/index-sync.ts:86
 msgid "  {backend}: followed by the running daemon, left to it"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:86
+#: app/src/frontends/cli/index-sync.ts:87
 msgid "  {backend}: index busy, skipped"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:95
+#: app/src/frontends/cli/index-sync.ts:96
 msgid ""
 "Build or update the local full-text index (the only command that writes to "
 "it)"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:101
+#: app/src/frontends/cli/index-sync.ts:102
 msgid "Restrict to one account id (GOA, or e.g. telegram-…); omit for all"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:105
+#: app/src/frontends/cli/index-sync.ts:106
 msgid "Restrict to one mailbox (skips chat backends); omit for all"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:110
+#: app/src/frontends/cli/index-sync.ts:111
 msgid ""
 "Mail: force the flag/expunge pass. Chats: re-fetch the newest window, "
 "picking up edits and removing what was deleted"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:135
+#: app/src/frontends/cli/index-sync.ts:136
 msgid "Inspect or query the local index without touching the network"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:140
+#: app/src/frontends/cli/index-sync.ts:141
 msgid "Choose a subcommand: status, search"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:143
+#: app/src/frontends/cli/index-sync.ts:144
 msgid "What the index holds, and which folders are stale"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:150
+#: app/src/frontends/cli/index-sync.ts:160
 msgid "Search the index only — offline, no server contact"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:153
+#: app/src/frontends/cli/index-sync.ts:163
 msgid "Full text across subject, sender and body"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:154 app/src/frontends/cli/mail.ts:36
+#: app/src/frontends/cli/index-sync.ts:164 app/src/frontends/cli/mail.ts:36
 msgid "Sender contains"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:155 app/src/frontends/cli/mail.ts:39
+#: app/src/frontends/cli/index-sync.ts:165 app/src/frontends/cli/mail.ts:39
 msgid "Subject contains"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:156 app/src/frontends/cli/mail.ts:41
+#: app/src/frontends/cli/index-sync.ts:166 app/src/frontends/cli/mail.ts:41
 msgid "Date header on/after YYYY-MM-DD"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:157 app/src/frontends/cli/mail.ts:42
+#: app/src/frontends/cli/index-sync.ts:167 app/src/frontends/cli/mail.ts:42
 msgid "Date header before YYYY-MM-DD"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:158 app/src/frontends/cli/mail.ts:48
+#: app/src/frontends/cli/index-sync.ts:168 app/src/frontends/cli/mail.ts:48
 msgid "Only unseen messages"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:159 app/src/frontends/cli/mail.ts:49
+#: app/src/frontends/cli/index-sync.ts:169 app/src/frontends/cli/mail.ts:49
 msgid "Only flagged messages"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:160
+#: app/src/frontends/cli/index-sync.ts:170
 msgid "Only messages with an attachment"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:161
+#: app/src/frontends/cli/index-sync.ts:171
 msgid "Restrict to a GOA account id"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:162
+#: app/src/frontends/cli/index-sync.ts:172
 msgid "Restrict to one mailbox (wire path)"
 msgstr ""
 
-#: app/src/frontends/cli/index-sync.ts:165
+#: app/src/frontends/cli/index-sync.ts:175
 msgid "Max messages (max {max})"
 msgstr ""
 
@@ -1991,7 +1991,7 @@ msgstr ""
 
 #: app/src/window/accounts-dialog.ts:93 app/src/window/accounts-page.ts:206
 #: app/src/window/welcome-model.ts:104 app/src/window/welcome.ts:177
-#: app/src/window/window.ts:318
+#: app/src/window/window.ts:319
 msgid "Accounts"
 msgstr ""
 
@@ -2086,7 +2086,7 @@ msgstr ""
 msgid "Protocols"
 msgstr ""
 
-#: app/src/window/agent-access-dialog.ts:132 app/src/window/window.ts:323
+#: app/src/window/agent-access-dialog.ts:132 app/src/window/window.ts:324
 msgid "Agent access"
 msgstr ""
 
@@ -2435,7 +2435,7 @@ msgid "Could not play the attachment: {error}"
 msgstr ""
 
 #: app/src/window/blocked-dialog.ts:31 app/src/window/blocked-dialog.ts:78
-#: app/src/window/window.ts:320
+#: app/src/window/window.ts:321
 msgid "Blocked numbers"
 msgstr ""
 
@@ -3465,7 +3465,7 @@ msgstr ""
 msgid "AI"
 msgstr ""
 
-#: app/src/window/preferences-dialog.ts:126 app/src/window/window.ts:321
+#: app/src/window/preferences-dialog.ts:126 app/src/window/window.ts:322
 msgid "Preferences"
 msgstr ""
 
@@ -3473,7 +3473,7 @@ msgstr ""
 msgid "Accept and Turn On"
 msgstr ""
 
-#: app/src/window/protocols-page.ts:87 app/src/window/window.ts:499
+#: app/src/window/protocols-page.ts:87 app/src/window/window.ts:500
 msgid "Close"
 msgstr ""
 
@@ -3669,7 +3669,7 @@ msgid "On"
 msgstr ""
 
 #: app/src/window/welcome.ts:112 app/src/window/welcome.ts:130
-#: app/src/window/window.ts:326
+#: app/src/window/window.ts:327
 msgid "Welcome"
 msgstr ""
 
@@ -3723,48 +3723,48 @@ msgstr ""
 msgid "Start Using Curlew"
 msgstr ""
 
-#: app/src/window/window.ts:127
+#: app/src/window/window.ts:128
 msgid "Select a conversation"
 msgstr ""
 
-#: app/src/window/window.ts:128
+#: app/src/window/window.ts:129
 msgid "Pick a conversation from the list."
 msgstr ""
 
-#: app/src/window/window.ts:211
+#: app/src/window/window.ts:212
 msgid "Resize the conversation list"
 msgstr ""
 
-#: app/src/window/window.ts:212
+#: app/src/window/window.ts:213
 msgid "Drag to resize the conversation list. Double-click to reset."
 msgstr ""
 
-#: app/src/window/window.ts:319
+#: app/src/window/window.ts:320
 msgid "Merge contacts…"
 msgstr ""
 
-#: app/src/window/window.ts:328
+#: app/src/window/window.ts:329
 msgid "About Curlew"
 msgstr ""
 
-#: app/src/window/window.ts:329
+#: app/src/window/window.ts:330
 msgid "Quit"
 msgstr ""
 
-#: app/src/window/window.ts:378
+#: app/src/window/window.ts:379
 msgid "This conversation has no recipient address."
 msgstr ""
 
-#: app/src/window/window.ts:497
+#: app/src/window/window.ts:498
 msgid "No further details are known about this person."
 msgstr ""
 
-#: app/src/window/window.ts:568
+#: app/src/window/window.ts:569
 msgid ""
 "This network has no free pin left, so the favourite stays in Curlew only."
 msgstr ""
 
-#: app/src/window/window.ts:571
+#: app/src/window/window.ts:572
 msgid ""
 "This network allows {count} pinned chat, so the favourite stays in Curlew "
 "only."
@@ -3774,27 +3774,27 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/src/window/window.ts:678
+#: app/src/window/window.ts:679
 msgid "Curlew texts one number at a time; the first is open"
 msgstr ""
 
-#: app/src/window/window.ts:690
+#: app/src/window/window.ts:691
 msgid "No mobile modem is set up, so Curlew cannot send a text"
 msgstr ""
 
-#: app/src/window/window.ts:698
+#: app/src/window/window.ts:699
 msgid "No mobile modem is set up, so this text goes through another network"
 msgstr ""
 
-#: app/src/window/window.ts:793
+#: app/src/window/window.ts:794
 msgid "Curlew (demo)"
 msgstr ""
 
-#: app/src/window/window.ts:796
+#: app/src/window/window.ts:797
 msgid "Demo data — nothing here is real"
 msgstr ""
 
-#: app/src/window/window.ts:958
+#: app/src/window/window.ts:959
 msgid "No contacts to merge"
 msgstr ""
 

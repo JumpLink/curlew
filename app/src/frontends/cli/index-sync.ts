@@ -12,6 +12,7 @@ import type { SyncProgress } from '@curlew/store';
 import type { IndexSyncResult } from '../../core/actions/index.ts';
 import { indexSearchForAgent, indexStatus, indexSync } from '../../core/actions/index.ts';
 import { MAIL_LIMIT, capLimit } from '../../core/actions/index.ts';
+import { rebuildIndex } from '../../core/actions/rebuild-child.ts';
 import { pickArgv, runAndExit } from './output.ts';
 
 /**
@@ -143,6 +144,15 @@ export const indexCommand: CommandModule = {
         describe: _('What the index holds, and which folders are stale'),
         handler: () => {
           runAndExit(() => Promise.resolve(indexStatus()));
+        },
+      })
+      // Not for people: the daemon and the window run it (`rebuildInChild`), so it has no help text.
+      .command({
+        command: 'rebuild',
+        describe: false,
+        builder: (y) => y.option('schema', { type: 'number', demandOption: true }),
+        handler: (argv) => {
+          runAndExit(() => rebuildIndex(Number(argv.schema)));
         },
       })
       .command({

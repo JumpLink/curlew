@@ -203,7 +203,7 @@ const CONTACTS_FOR_CLASSIFIER = 1_000_000;
  * reached (Node, a headless session). Conversations are still built then, just without it; the
  * result says so rather than pretending the address book was empty.
  */
-async function addressBook(): Promise<ContactDTO[] | null> {
+export async function addressBook(): Promise<ContactDTO[] | null> {
   try {
     return await searchContacts({ limit: CONTACTS_FOR_CLASSIFIER });
   } catch {
@@ -232,13 +232,14 @@ export async function rebuildWithAddressBook(
   return { ...result, contacts: contacts?.length ?? null };
 }
 
-type FullRebuild = Awaited<ReturnType<typeof rebuildWithAddressBook>>;
+export type FullRebuild = Awaited<ReturnType<typeof rebuildWithAddressBook>>;
 
 /**
  * The rebuilds of a process that stays, which runs one after every burst of chat messages and one
  * after every pull sync. A full rebuild reads the whole mailbox and blocks the process meanwhile:
  * 13 s on a desktop with 113 000 mails, about 30 s on a OnePlus 6T. So both only link the new chat
- * messages when that is all a full one would do.
+ * messages when that is all a full one would do, and the daemon and the window pass `rebuildInChild`
+ * for the full one. The two run in turn: a full one no longer keeps the other from starting.
  */
 export interface Rebuilds {
   /**
@@ -266,20 +267,28 @@ export function createRebuilds(
     relinkChats(db);
     await backfillSearchIndex(db);
   };
+  let queue: Promise<unknown> = Promise.resolve();
+  const inTurn = <T>(run: () => Promise<T>): Promise<T> => {
+    const next = queue.then(run, run);
+    queue = next;
+    return next;
+  };
   return {
-    afterChats: async (db) => {
-      if (last === null || last.peers !== chatPeersKey(db)) return rebuild(db);
-      await linkOnly(db);
-      return null;
-    },
-    afterSync: async (db) => {
-      const contacts = await contactsNow();
-      if (last === null || !conversationsCurrent(db, { contacts: contacts ?? [] }))
-        return rebuild(db, contacts);
-      const { result } = last;
-      await linkOnly(db);
-      return result;
-    },
+    afterChats: (db) =>
+      inTurn(async () => {
+        if (last === null || last.peers !== chatPeersKey(db)) return rebuild(db);
+        await linkOnly(db);
+        return null;
+      }),
+    afterSync: (db) =>
+      inTurn(async () => {
+        const contacts = await contactsNow();
+        if (last === null || !conversationsCurrent(db, { contacts: contacts ?? [] }))
+          return rebuild(db, contacts);
+        const { result } = last;
+        await linkOnly(db);
+        return result;
+      }),
   };
 }
 
