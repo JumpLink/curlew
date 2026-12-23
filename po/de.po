@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-22 23:33+0100\n"
+"POT-Creation-Date: 2026-12-23 09:16+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -14,7 +14,7 @@ msgstr ""
 
 #: app-android/app/window.ts:18 app/src/window/about.ts:38
 #: app/src/window/appearance-rows.ts:126
-#: app/src/window/conversation-view.ts:294 app/src/window/window.ts:133
+#: app/src/window/conversation-view.ts:295 app/src/window/window.ts:133
 #: app/src/window/window.ts:305
 msgid "Curlew"
 msgstr "Curlew"
@@ -2163,7 +2163,7 @@ msgstr "Dieses Konto pausieren?"
 #: app/src/window/agent-access-page.ts:233
 #: app/src/window/conversation-list.ts:744
 #: app/src/window/conversation-list.ts:937
-#: app/src/window/conversation-view.ts:1081 app/src/window/protocols-page.ts:70
+#: app/src/window/conversation-view.ts:1087 app/src/window/protocols-page.ts:70
 #: app/src/window/protocols-page.ts:146 app/src/window/transcribe-ui.ts:23
 msgid "Cancel"
 msgstr "Abbrechen"
@@ -3251,7 +3251,7 @@ msgstr[0] "{count} mögliches Duplikat"
 msgstr[1] "{count} mögliche Duplikate"
 
 #: app/src/window/conversation-model.ts:144
-#: app/src/window/conversation-view.ts:1891
+#: app/src/window/conversation-view.ts:1897
 msgid "Continuing via {protocol}"
 msgstr "Weiter über {protocol}"
 
@@ -3287,7 +3287,7 @@ msgstr[1] "Du und {count} weitere Personen"
 
 #: app/src/window/conversation-model.ts:381
 #: app/src/window/conversation-model.ts:415
-#: app/src/window/conversation-view.ts:1065
+#: app/src/window/conversation-view.ts:1071
 msgid "You"
 msgstr "Du"
 
@@ -3299,180 +3299,180 @@ msgstr "Zugestellt"
 msgid "Not delivered"
 msgstr "Nicht zugestellt"
 
-#: app/src/window/conversation-view.ts:300
+#: app/src/window/conversation-view.ts:301
 msgid "Choose how to reach this person"
 msgstr "Erreichbarkeit dieser Person wählen"
 
-#: app/src/window/conversation-view.ts:313
-#: app/src/window/conversation-view.ts:2160
+#: app/src/window/conversation-view.ts:314
+#: app/src/window/conversation-view.ts:2166
 msgid "Contact details"
 msgstr "Kontaktdetails"
 
-#: app/src/window/conversation-view.ts:332
+#: app/src/window/conversation-view.ts:333
 msgid "No messages yet"
 msgstr "Noch keine Nachrichten"
 
-#: app/src/window/conversation-view.ts:343
 #: app/src/window/conversation-view.ts:344
-#: app/src/window/conversation-view.ts:720
+#: app/src/window/conversation-view.ts:345
+#: app/src/window/conversation-view.ts:721
 msgid "Write a message"
 msgstr "Nachricht schreiben"
 
-#: app/src/window/conversation-view.ts:358
+#: app/src/window/conversation-view.ts:359
 msgid "Send message"
 msgstr "Nachricht senden"
 
-#: app/src/window/conversation-view.ts:374
+#: app/src/window/conversation-view.ts:375
 msgid "Cancel reply"
 msgstr "Antwort abbrechen"
 
-#: app/src/window/conversation-view.ts:387
+#: app/src/window/conversation-view.ts:388
 msgid "Cancel editing"
 msgstr "Bearbeiten abbrechen"
 
-#: app/src/window/conversation-view.ts:400
+#: app/src/window/conversation-view.ts:401
 msgid "Got It"
 msgstr "Verstanden"
 
-#: app/src/window/conversation-view.ts:480
-#: app/src/window/conversation-view.ts:484
+#: app/src/window/conversation-view.ts:481
+#: app/src/window/conversation-view.ts:485
 msgid "Next match"
 msgstr "Nächster Treffer"
 
-#: app/src/window/conversation-view.ts:487
-#: app/src/window/conversation-view.ts:491
+#: app/src/window/conversation-view.ts:488
+#: app/src/window/conversation-view.ts:492
 msgid "Previous match"
 msgstr "Vorheriger Treffer"
 
-#: app/src/window/conversation-view.ts:494
-#: app/src/window/conversation-view.ts:498
+#: app/src/window/conversation-view.ts:495
+#: app/src/window/conversation-view.ts:499
 msgid "Stop stepping through matches"
 msgstr "Trefferliste beenden"
 
-#: app/src/window/conversation-view.ts:506
+#: app/src/window/conversation-view.ts:507
 msgid "Conversation"
 msgstr "Unterhaltung"
 
-#: app/src/window/conversation-view.ts:685
+#: app/src/window/conversation-view.ts:686
 msgid "{protocol} cannot send files; the attached files were removed"
 msgstr ""
 "{protocol} kann keine Dateien senden; die angehängten Dateien wurden entfernt"
 
-#: app/src/window/conversation-view.ts:739
+#: app/src/window/conversation-view.ts:744
 msgid "Send via {protocol}"
 msgstr "Senden über {protocol}"
 
-#: app/src/window/conversation-view.ts:754
+#: app/src/window/conversation-view.ts:760
 msgid "Sending via {protocol}: {other} cannot send this"
 msgstr "Senden über {protocol}: {other} kann das nicht senden"
 
-#: app/src/window/conversation-view.ts:862
+#: app/src/window/conversation-view.ts:868
 msgid "Show the quoted message"
 msgstr "Zitierte Nachricht anzeigen"
 
-#: app/src/window/conversation-view.ts:869
-#: app/src/window/conversation-view.ts:1010
+#: app/src/window/conversation-view.ts:875
+#: app/src/window/conversation-view.ts:1016
 msgid "Reply to {author}: {excerpt}"
 msgstr "Antwort auf {author}: {excerpt}"
 
-#: app/src/window/conversation-view.ts:884
+#: app/src/window/conversation-view.ts:890
 msgid "The quoted message is no longer in the history"
 msgstr "Die zitierte Nachricht ist nicht mehr im Verlauf"
 
-#: app/src/window/conversation-view.ts:948
+#: app/src/window/conversation-view.ts:954
 msgid "{current} of {total}"
 msgstr "{current} von {total}"
 
-#: app/src/window/conversation-view.ts:1035
+#: app/src/window/conversation-view.ts:1041
 msgid "Reaction not sent: {error}"
 msgstr "Reaktion nicht gesendet: {error}"
 
-#: app/src/window/conversation-view.ts:1064
+#: app/src/window/conversation-view.ts:1070
 msgid "Edit message"
 msgstr "Nachricht bearbeiten"
 
-#: app/src/window/conversation-view.ts:1068
+#: app/src/window/conversation-view.ts:1074
 msgid "Editing your message: {excerpt}"
 msgstr "Eigene Nachricht bearbeiten: {excerpt}"
 
-#: app/src/window/conversation-view.ts:1076
+#: app/src/window/conversation-view.ts:1082
 msgid "Delete message?"
 msgstr "Nachricht löschen?"
 
-#: app/src/window/conversation-view.ts:1077
+#: app/src/window/conversation-view.ts:1083
 msgid "This will remove the message for everyone in the chat."
 msgstr "Dadurch wird die Nachricht für alle im Chat entfernt."
 
-#: app/src/window/conversation-view.ts:1082
+#: app/src/window/conversation-view.ts:1088
 msgid "Delete for everyone"
 msgstr "Für alle löschen"
 
-#: app/src/window/conversation-view.ts:1099
+#: app/src/window/conversation-view.ts:1105
 msgid "Message not deleted: {error}"
 msgstr "Nachricht nicht gelöscht: {error}"
 
-#: app/src/window/conversation-view.ts:1198
+#: app/src/window/conversation-view.ts:1204
 msgid "Reply"
 msgstr "Antworten"
 
-#: app/src/window/conversation-view.ts:1199
+#: app/src/window/conversation-view.ts:1205
 msgid "Edit"
 msgstr "Bearbeiten"
 
-#: app/src/window/conversation-view.ts:1200
+#: app/src/window/conversation-view.ts:1206
 msgid "Copy"
 msgstr "Kopieren"
 
-#: app/src/window/conversation-view.ts:1201
+#: app/src/window/conversation-view.ts:1207
 msgid "Delete"
 msgstr "Löschen"
 
-#: app/src/window/conversation-view.ts:1202
+#: app/src/window/conversation-view.ts:1208
 msgid "Retry"
 msgstr "Erneut versuchen"
 
-#: app/src/window/conversation-view.ts:1204
+#: app/src/window/conversation-view.ts:1210
 msgid "Discard"
 msgstr "Verwerfen"
 
-#: app/src/window/conversation-view.ts:1205
+#: app/src/window/conversation-view.ts:1211
 msgid "Transcribe"
 msgstr "Transkribieren"
 
-#: app/src/window/conversation-view.ts:1444
+#: app/src/window/conversation-view.ts:1450
 msgid "Forwarded from {sender}"
 msgstr "Weitergeleitet von {sender}"
 
-#: app/src/window/conversation-view.ts:1445
+#: app/src/window/conversation-view.ts:1451
 msgid "Forwarded"
 msgstr "Weitergeleitet"
 
-#: app/src/window/conversation-view.ts:1459
+#: app/src/window/conversation-view.ts:1465
 msgid "Encrypted message: it cannot be shown here"
 msgstr "Verschlüsselte Nachricht: Sie kann hier nicht angezeigt werden"
 
-#: app/src/window/conversation-view.ts:1460
+#: app/src/window/conversation-view.ts:1466
 msgid "No text body"
 msgstr "Kein Textinhalt"
 
-#: app/src/window/conversation-view.ts:1515
-#: app/src/window/conversation-view.ts:1682
+#: app/src/window/conversation-view.ts:1521
+#: app/src/window/conversation-view.ts:1688
 msgid "edited"
 msgstr "bearbeitet"
 
-#: app/src/window/conversation-view.ts:1780
+#: app/src/window/conversation-view.ts:1786
 msgid "Could not load older messages: {error}"
 msgstr "Ältere Nachrichten konnten nicht geladen werden: {error}"
 
-#: app/src/window/conversation-view.ts:1938
+#: app/src/window/conversation-view.ts:1944
 msgid "Message not sent: {error}"
 msgstr "Nachricht nicht gesendet: {error}"
 
-#: app/src/window/conversation-view.ts:2009
+#: app/src/window/conversation-view.ts:2015
 msgid "Message not edited: {error}"
 msgstr "Nachricht nicht bearbeitet: {error}"
 
-#: app/src/window/conversation-view.ts:2160
+#: app/src/window/conversation-view.ts:2166
 msgid "Group details"
 msgstr "Gruppendetails"
 
@@ -3877,6 +3877,16 @@ msgstr ""
 #: app/src/window/selection-model.ts:49
 msgid "Select at least two people to merge"
 msgstr "Wähle mindestens zwei Personen zum Zusammenführen"
+
+#: app/src/window/sms-counter-model.ts:20
+msgid "Too long to send as SMS"
+msgstr "Zu lang für den Versand als SMS"
+
+#: app/src/window/sms-counter-model.ts:24
+msgid "{parts} SMS, {remaining} character left"
+msgid_plural "{parts} SMS, {remaining} characters left"
+msgstr[0] "{parts} SMS, noch {remaining} Zeichen"
+msgstr[1] "{parts} SMS, noch {remaining} Zeichen"
 
 #: app/src/window/terms-widgets.ts:13
 msgid "{protocol} Terms of Service"
@@ -4979,6 +4989,14 @@ msgstr "Es gibt kein solches SMS-Konto"
 msgid "no modem found — is ModemManager running and a SIM inserted?"
 msgstr "Kein Modem gefunden — läuft ModemManager und steckt eine SIM-Karte?"
 
+#: packages/sms/src/map.ts:98
+msgid ""
+"Part of this message never arrived, so it cannot be shown. Ask for it to be "
+"sent again."
+msgstr ""
+"Ein Teil dieser Nachricht ist nie angekommen, deshalb kann sie nicht "
+"angezeigt werden. Lass sie dir noch einmal schicken."
+
 #: packages/sms/src/port.ts:30
 msgid "No SIM card in the modem"
 msgstr "Keine SIM-Karte im Modem"
@@ -5010,7 +5028,7 @@ msgstr "Das Modem ist ausgeschaltet"
 msgid "The modem is still starting"
 msgstr "Das Modem startet noch"
 
-#: packages/sms/src/send.ts:77
+#: packages/sms/src/send.ts:74
 msgid ""
 "{to} is not a number Curlew can send to — use a country code or a short code "
 "— nothing was sent"
@@ -5018,26 +5036,26 @@ msgstr ""
 "An {to} kann Curlew nichts senden — nutze eine Ländervorwahl oder eine "
 "Kurzwahl — es wurde nichts gesendet"
 
-#: packages/sms/src/send.ts:87
+#: packages/sms/src/send.ts:84
 msgid "{to} is not an address the {account} grant names — nothing was sent"
 msgstr ""
 "{to} ist keine Adresse, die die Freigabe für {account} nennt — es wurde "
 "nichts gesendet"
 
-#: packages/sms/src/send.ts:93
+#: packages/sms/src/send.ts:90
 msgid "an SMS needs a text — nothing was sent"
 msgstr "Eine SMS braucht einen Text — es wurde nichts gesendet"
 
-#: packages/sms/src/send.ts:96
+#: packages/sms/src/send.ts:93
 msgid "the text is longer than {max} characters — nothing was sent"
 msgstr "Der Text ist länger als {max} Zeichen — es wurde nichts gesendet"
 
-#: packages/sms/src/send.ts:102
+#: packages/sms/src/send.ts:99
 msgid ""
 "the text would go out as {parts} SMS, more than {max} — nothing was sent"
 msgstr "Der Text ergäbe {parts} SMS, mehr als {max} — es wurde nichts gesendet"
 
-#: packages/sms/src/send.ts:113
+#: packages/sms/src/send.ts:110
 msgid ""
 "the modem did not answer, so the text to {to} may or may not have gone out — "
 "not sent again"
@@ -5045,7 +5063,7 @@ msgstr ""
 "das Modem hat nicht geantwortet, der Text an {to} ist also vielleicht "
 "rausgegangen, vielleicht nicht — nicht erneut gesendet"
 
-#: packages/sms/src/session.ts:55
+#: packages/sms/src/session.ts:60
 msgid "the modem went away — waiting for it to come back"
 msgstr "das Modem ist weg — warte, bis es wieder da ist"
 

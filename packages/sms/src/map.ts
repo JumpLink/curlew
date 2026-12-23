@@ -2,7 +2,7 @@
  * Turn what a modem holds into what the index stores. Pure.
  */
 
-import { type ChatPeer, type DeliveryEvent, normalizeAddress } from '@curlew/protocol';
+import { _, type ChatPeer, type DeliveryEvent, normalizeAddress } from '@curlew/protocol';
 import { type ModemSms, SmsPduType, SmsState } from './port.ts';
 
 export type SmsClass =
@@ -71,6 +71,33 @@ export function peerOf(number: string): ChatPeer {
     addresses: reachable ? [{ kind: 'phone', value: chatRemoteId }] : [],
     bot: false,
   };
+}
+
+/**
+ * How long the missing parts of a text may take, from the network's timestamp of the first: a
+ * network keeps trying a phone it cannot reach for days.
+ */
+export const PARTIAL_KEEP_MS = 3 * 24 * 60 * 60 * 1000;
+/**
+ * And at least this long under our eyes: a phone that was off for a week gets the rest only after
+ * it is back on, when the timestamp alone would call the text lost already.
+ */
+export const PARTIAL_GRACE_MS = 60 * 60 * 1000;
+
+/** When a text still in parts, first seen at `seenAt`, counts as never coming complete. */
+export function partialDeadline(sms: ModemSms, seenAt: number): number {
+  return Math.max((parseTimestamp(sms.timestamp) ?? seenAt) + PARTIAL_KEEP_MS, seenAt + PARTIAL_GRACE_MS);
+}
+
+/**
+ * The events of a text whose missing parts never came: a note in its place, because the modem
+ * tells who wrote it but not the parts it has, and the person can only ask for it again.
+ */
+export function incompleteEvents(sms: ModemSms, now: number): DeliveryEvent[] {
+  return incomingEvents(
+    { ...sms, text: _('Part of this message never arrived, so it cannot be shown. Ask for it to be sent again.') },
+    now,
+  );
 }
 
 /** The events of one complete incoming SMS. `now` stands in for a timestamp the modem did not give. */

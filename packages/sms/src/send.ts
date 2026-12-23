@@ -13,12 +13,9 @@ import { _, fmt } from '@curlew/protocol';
 import type { MessageSender, SendingMessage, SendPermit, SenderFeatures, SentMessage } from '@curlew/protocol';
 import { remoteIdOf } from './map.ts';
 import { smsNumber } from './number.ts';
-import { SMS_MAX_PARTS, smsParts } from './parts.ts';
+import { SMS_MAX_MESSAGE_CHARS, SMS_MAX_PARTS, smsParts } from './parts.ts';
 import type { ModemPort } from './port.ts';
 import { memoryReferences, type SentReferences } from './references.ts';
-
-/** Curlew's own cap, not the network's: the modem splits a longer text into parts and each is billed. */
-export const SMS_MAX_MESSAGE_CHARS = 1000;
 
 /**
  * The modem did not take the text. Marked `transient`: the one failure class a later try may fix

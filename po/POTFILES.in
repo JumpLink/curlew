@@ -212,6 +212,7 @@ app/src/window/settings-map.ts
 app/src/window/sidebar-width.ts
 app/src/window/signed-out-model.ts
 app/src/window/skeleton-rows.ts
+app/src/window/sms-counter-model.ts
 app/src/window/sms-link-model.ts
 app/src/window/stall-probe-model.ts
 app/src/window/stall-probe.ts
