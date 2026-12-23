@@ -66,6 +66,7 @@ import {
 } from '@curlew/protocol';
 import type { DeliveryProgress, DeliverySyncResult, IndexDatabase, RebuildResult } from '@curlew/store';
 import {
+  currentRef,
   ensurePrivateDir,
   FileSink,
   fallbackAttachmentName,
@@ -678,11 +679,11 @@ export function createDaemonFetchHandler(options: DaemonFetchHandlerOptions): Da
       log(`curlew-daemon: an attachment fetch for ${who} is not this daemon's to make — the caller keeps it`);
       return { v: DAEMON_WIRE_VERSION, kind: 'not-followed' };
     }
-    const ref: MessageRef = {
+    const ref = currentRef(db, {
       backend: request.backend,
       accountId: request.account,
       remoteId: request.remoteId,
-    };
+    });
     if (request.thumb === true) {
       try {
         const stored = await withStallDeadline(stallTimeoutMs, NO_SINK, async (guarded, signal) => {

@@ -180,6 +180,35 @@ export default async () => {
       });
     });
 
+    await it('fetches a message just sent whose bubble still names the local echo', async () => {
+      await withWorld(async (world) => {
+        const db = openIndex(world.dbPath);
+        try {
+          seedMessage(db, HANDLE);
+          db.exec("UPDATE conversation_messages SET from_self = 1, client_id = 'sent-1'");
+        } finally {
+          db.close();
+        }
+        const asked: string[] = [];
+        const saved = await chatSaveAttachment({
+          ref: { backend: BACKEND, accountId: ACCOUNT, remoteId: 'local:sent-1' },
+          index: 0,
+          configPath: world.configPath,
+          dbPath: world.dbPath,
+          backend: fakeBackend(fakeFetcher(new TextEncoder().encode('voice'), 'audio/ogg')),
+          daemon: {
+            ...fakeDaemon(null),
+            fetchAttachment: async (request) => {
+              asked.push(request.remoteId);
+              return null;
+            },
+          },
+        });
+        expect(saved.bytes).toBe(5);
+        expect(asked.join()).toBe(REMOTE_ID);
+      });
+    });
+
     await it('falls back to the direct backend path when the daemon does not hold the account', async () => {
       await withWorld(async (world) => {
         const db = openIndex(world.dbPath);

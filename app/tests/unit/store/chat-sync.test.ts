@@ -10,6 +10,7 @@ import {
   deletedBy,
   getConversation,
   listConversations,
+  currentRef,
   loadAttachmentHandle,
   loadAttachments,
   rebuildConversations,
@@ -897,6 +898,22 @@ export default async () => {
         const conversation = listConversations(db).find((c) => c.id === conversationId);
         expect(conversation?.participants.length).toBe(1);
         expect(conversation?.participants[0].addresses.map((a) => a.kind)).toStrictEqual(['telegram']);
+      } finally {
+        db.close();
+      }
+    });
+
+    await it('leads a bubble that still names the echo to the delivered message', async () => {
+      const { db } = await sendThenSync('gesendet');
+      try {
+        const echo = { backend: 'telegram', accountId: ACCOUNT, remoteId: 'local:oid-7' };
+        expect(currentRef(db, echo).remoteId).toBe('1002/1');
+        const unknown = { ...echo, remoteId: 'local:oid-8' };
+        expect(currentRef(db, unknown).remoteId).toBe('local:oid-8');
+        expect(currentRef(db, { ...echo, remoteId: '1002/1' }).remoteId).toBe('1002/1');
+        // Another sender may pick any client id: only the person's own message can stand for an echo.
+        db.exec('UPDATE conversation_messages SET from_self = 0');
+        expect(currentRef(db, echo).remoteId).toBe('local:oid-7');
       } finally {
         db.close();
       }
