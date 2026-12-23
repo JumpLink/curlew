@@ -40,7 +40,7 @@ import {
   dayOf,
   dayStarts,
   deliveryMark,
-  carrierForFeature,
+  borrowedCarrier,
   defaultProtocolChoice,
   changesOfferedFor,
   type MessageChange,
@@ -63,6 +63,7 @@ import {
   type ShownMessage,
   subjectLabels,
   toggleOwnReaction,
+  viaLabel,
   withOwnReaction,
   withPendingEdits,
   type PendingEdit,
@@ -674,12 +675,18 @@ export function createConversationView(
   const updateAttachable = (): void => {
     const carrying =
       selectedChoice !== null && !composerBlocked && threadCan('attachments')(selectedChoice.backend);
+    const lent = (feature: ThreadFeature) =>
+      borrowedCarrier(selectedChoice, candidates(), threadCan(feature));
     microphone.setAvailable({
       voice: !composerBlocked && anyCarrierCan('voiceNotes'),
+      voiceLabel: (action) => viaLabel(action, lent('voiceNotes')),
       dictate: !composerBlocked,
     });
     const dropped = carrying ? 0 : files.setAttachable(false);
-    files.setAttachable(!composerBlocked && anyCarrierCan('attachments'));
+    files.setAttachable(
+      !composerBlocked && anyCarrierCan('attachments'),
+      viaLabel(_('Attach a file'), lent('attachments')),
+    );
     if (dropped > 0) {
       overlay.add_toast(
         new Adw.Toast({
@@ -752,8 +759,8 @@ export function createConversationView(
   // picker and a toast show the switch before anything is sent (ADR 0028 §3, §4).
   const borrow = (feature: ThreadFeature): void => {
     const from = selectedChoice;
-    const target = carrierForFeature(from, candidates(), threadCan(feature));
-    if (!target || (from && sameCarrier(target, from))) return;
+    const target = borrowedCarrier(from, candidates(), threadCan(feature));
+    if (!target) return;
     selectChoice(target);
     overlay.add_toast(
       new Adw.Toast({

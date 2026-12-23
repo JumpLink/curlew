@@ -17,7 +17,9 @@ import {
   composeMailReply,
   cursorOf,
   dayStarts,
+  borrowedCarrier,
   carrierForFeature,
+  viaLabel,
   defaultProtocolChoice,
   trustRank,
   deleteHandleOf,
@@ -261,6 +263,26 @@ export default async () => {
       expect(carrierForFeature(signal, [signal, whatsapp], (b) => b !== 'signal')).toBe(whatsapp);
       expect(carrierForFeature(signal, [signal, whatsapp], () => false)).toBeNull();
       expect(carrierForFeature(null, [signal], () => true)).toBe(signal);
+    });
+
+    await it('names the network on a control only when another one than the selected carries it', async () => {
+      const choice = (backend: string, accountId = `${backend}-1`) => ({
+        backend,
+        accountId,
+        target: 't',
+        label: backend,
+        icon: '',
+      });
+      const sms = choice('sms');
+      const signal = choice('signal');
+      const files = (backend: string) => backend !== 'sms';
+      expect(borrowedCarrier(sms, [sms, signal], files)).toBe(signal);
+      expect(borrowedCarrier(signal, [sms, signal], files)).toBeNull();
+      expect(borrowedCarrier({ ...signal }, [sms, signal], files)).toBeNull();
+      expect(borrowedCarrier(sms, [sms], files)).toBeNull();
+      expect(borrowedCarrier(null, [sms, signal], files)).toBeNull();
+      expect(viaLabel('Attach a file', signal)).toBe('Attach a file · via Signal');
+      expect(viaLabel('Attach a file', null)).toBe('Attach a file');
     });
 
     await it('starts a first contact on the most trusted protocol', async () => {

@@ -39,8 +39,11 @@ export interface Microphone {
   widget: Gtk.Widget;
   /** Timer, level, cancel and finish of a voice message; visible only while recording. */
   bar: Gtk.Widget;
-  /** Which modes this chat offers: voice notes by the protocol, dictation by the composer. */
-  setAvailable(offer: { voice: boolean; dictate: boolean }): void;
+  /**
+   * Which modes this chat offers: voice notes by the protocol, dictation by the composer. `voiceLabel`
+   * adds to the label of a voice message, for one that another network would carry.
+   */
+  setAvailable(offer: { voice: boolean; dictate: boolean; voiceLabel?: (action: string) => string }): void;
 }
 
 const readMode = (): MicMode | undefined => {
@@ -66,6 +69,7 @@ export function createMicrophone(options: MicrophoneOptions): Microphone {
   let busyLook: MicBusy = null;
   let wantVoice = false;
   let wantDictate = false;
+  let voiceLabel = (action: string): string => action;
 
   // eslint-disable-next-line prefer-const -- both controllers call back into `refresh`, which needs them.
   let recorder: VoiceRecorder;
@@ -101,7 +105,7 @@ export function createMicrophone(options: MicrophoneOptions): Microphone {
     stack.set_visible(layout !== 'none' && mode !== null);
     if (mode === null) return;
     const look = busyLook ?? micLook(mode);
-    const label = busyLook ? busyLook.label : look.label;
+    const label = busyLook ? busyLook.label : mode === 'voice' ? voiceLabel(look.label) : look.label;
     for (const part of [split, plain]) {
       part.set_tooltip_text(label);
       part.update_property([Gtk.AccessibleProperty.LABEL], [label]);
@@ -190,6 +194,7 @@ export function createMicrophone(options: MicrophoneOptions): Microphone {
     setAvailable(offer) {
       wantVoice = offer.voice;
       wantDictate = offer.dictate;
+      voiceLabel = offer.voiceLabel ?? ((action) => action);
       recorder.setAvailable(offer.voice);
       dictation.setAvailable(offer.dictate);
       refresh();
