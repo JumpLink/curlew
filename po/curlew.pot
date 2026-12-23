@@ -919,7 +919,7 @@ msgid "no Background portal on this system"
 msgstr ""
 
 #: app/src/core/lib/autostart-portal.ts:84
-#: app/src/window/accounts-daemon.ts:128
+#: app/src/window/accounts-daemon.ts:130
 msgid "Keep receiving messages while the window is closed"
 msgstr ""
 
@@ -1985,7 +1985,7 @@ msgstr ""
 msgid "Delete Messages and Remove"
 msgstr ""
 
-#: app/src/window/accounts-daemon.ts:121 app/src/window/accounts-daemon.ts:131
+#: app/src/window/accounts-daemon.ts:123 app/src/window/accounts-daemon.ts:133
 msgid "Could not start the background service: {reason}"
 msgstr ""
 

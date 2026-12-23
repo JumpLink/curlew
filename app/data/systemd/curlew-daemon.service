@@ -1,0 +1,25 @@
+# The receiving daemon for an installed package (.deb, .rpm). It is not enabled by the package:
+# "Start" in Curlew's Accounts dialog does that, or `systemctl --user enable --now curlew-daemon`,
+# or a distribution that wants it on. `curlew setup` writes a unit of the same name to
+# ~/.config/systemd/user, which then wins over this one.
+#
+# The same unit as contrib/systemd/curlew-daemon.service (the reasons for each line are there),
+# except for where the command is; setup-unit.test.ts compares the two.
+[Unit]
+Description=curlew — receive Signal, WhatsApp and XMPP into the local index
+Documentation=https://github.com/jumplink/curlew/blob/main/docs/adr/0002-receiving-daemon.md
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+WorkingDirectory=%h
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/curlew daemon
+Restart=on-failure
+RestartPreventExitStatus=2
+RestartSec=30
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

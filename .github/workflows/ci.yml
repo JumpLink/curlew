@@ -958,6 +958,14 @@ jobs:
           curlew --version
           curlew conversations list
 
+      # No systemd runs in the image, so this checks the file and that its command is there.
+      - name: The package brings the daemon's user unit
+        run: |
+          set -eu
+          unit=/usr/lib/systemd/user/curlew-daemon.service
+          command=$(sed -n 's/^ExecStart=\([^ ]*\) daemon$/\1/p' "$unit")
+          [ -n "$command" ] && [ -x "$command" ]
+
       # Priel rides in the package as a bundled typelib (`gjsify.ship.bundledTypelibs`), which the
       # launcher puts on GI_TYPELIB_PATH and LD_LIBRARY_PATH. Starting the window needs a
       # compositor this image lacks, so load the namespace the way the window's seam does and
@@ -1008,6 +1016,14 @@ jobs:
           export HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share" XDG_CACHE_HOME="$home/.cache"
           curlew --version
           curlew conversations list
+
+      # No systemd runs in the image, so this checks the file and that its command is there.
+      - name: The package brings the daemon's user unit
+        run: |
+          set -eu
+          unit=/usr/lib/systemd/user/curlew-daemon.service
+          command=$(sed -n 's/^ExecStart=\([^ ]*\) daemon$/\1/p' "$unit")
+          [ -n "$command" ] && [ -x "$command" ]
 
       # Priel rides in the package as a bundled typelib (`gjsify.ship.bundledTypelibs`), which the
       # launcher puts on GI_TYPELIB_PATH and LD_LIBRARY_PATH. Starting the window needs a

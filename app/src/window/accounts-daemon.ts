@@ -103,7 +103,9 @@ export async function startDaemon(): Promise<void> {
   // Nothing to start: the window receives while it is open.
   if (backgroundService() === 'while-open') return;
   if (inSandbox()) return startDaemonThroughPortal();
-  const started = await systemctl(['start', UNIT_NAME]);
+  // Enabled, not only started: the package brings a unit nobody has enabled yet, and one that was
+  // merely started would be gone after the next boot.
+  const started = await systemctl(['enable', '--now', UNIT_NAME]);
   if (started.ok) return;
   let reason = started.reason;
   try {
