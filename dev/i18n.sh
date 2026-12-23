@@ -15,6 +15,9 @@ POT="po/$DOMAIN.pot"
 
 case "${1:-}" in
 extract)
+    # `--add-location=file`: with line numbers every code change rewrites the catalogue, and two
+    # branches that touch the same file always conflict in it.
+    #
     # `--from-code` matters: without it xgettext refuses any non-ASCII msgid, and an English
     # source string with a typographic dash in it is already non-ASCII.
     find app/src app-android/app packages/*/src -type f -name '*.ts' \
@@ -27,6 +30,7 @@ extract)
         --keyword=_ \
         --keyword=_n:1,2 \
         --keyword=_p:1c,2 \
+        --add-location=file \
         --add-comments=TRANSLATORS \
         --package-name="$DOMAIN" \
         --msgid-bugs-address='https://github.com/JumpLink/curlew/issues'
@@ -34,7 +38,7 @@ extract)
         [ -n "$lang" ] || continue
         # `--previous` keeps the old msgid next to a fuzzy match, which is the only thing that
         # makes a reworded string reviewable instead of guesswork.
-        msgmerge --update --previous --backup=none "po/$lang.po" "$POT"
+        msgmerge --update --previous --backup=none --add-location=file "po/$lang.po" "$POT"
     done < po/LINGUAS
     printf 'extracted %s msgids\n' "$(grep -c '^msgid "' "$POT")"
     ;;

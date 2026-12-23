@@ -66,6 +66,8 @@ export interface ListEntry {
    * it from the index; it is never part of `Conversation`, so agents do not get it.
    */
   preview?: string;
+  /** The preview when it is the person's unsent text (`withDrafts`); a search replaces the preview only. */
+  draft?: string;
   /** True for the merged "Note to self" row: every chat in it is the person's own. */
   self?: boolean;
   /**
@@ -516,7 +518,7 @@ export interface PreviewSource {
 
 const PREVIEW_CHARS = 120;
 
-const oneLine = (text: string | null): string =>
+export const oneLine = (text: string | null): string =>
   (text ?? '')
     .split('\n')
     .map((line) => line.replace(/\s+/g, ' ').trim())
@@ -1030,6 +1032,10 @@ export function avatarSeed(entry: Pick<ListEntry, 'title' | 'self'>): string {
   return entry.self === true || entry.title === _('Note to self') ? NOTE_TO_SELF_ID : entry.title;
 }
 
+/** The row's line is the person's unsent text, which it marks. */
+export const isDraftShown = (entry: ListEntry): boolean =>
+  entry.draft !== undefined && entry.preview === entry.draft;
+
 /**
  * Everything a conversation row draws, in one string: two rows with the same key render the same
  * pixels, so a refresh keeps the widget instead of building it again (`list-diff-model.ts`).
@@ -1056,6 +1062,7 @@ export function entryRowKey(
     muteTooltip(entry) ?? '',
     // The row has a tooltip only once it has a preview, so no preview and an empty one differ.
     entry.preview === undefined ? '' : `=${entry.preview}`,
+    isDraftShown(entry) ? 'draft' : '',
     listSubtitle(entry, accountLabels),
     avatarSeed(entry),
     initials(entry.title),

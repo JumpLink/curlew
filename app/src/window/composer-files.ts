@@ -70,9 +70,10 @@ export interface ComposerFiles {
   dispose(files: readonly PickedFile[]): void;
   /**
    * False for a carrier that cannot attach: the paperclip goes and so does everything picked.
+   * `label` names the paperclip when another network would carry the file.
    * Returns how many files that dropped, so the caller can say so.
    */
-  setAttachable(on: boolean): number;
+  setAttachable(on: boolean, label?: string): number;
   /** Adds a file the app made itself (a recorded voice note); the paperclip's own rules do not apply. */
   addRecorded(file: PickedFile): void;
 }
@@ -489,8 +490,10 @@ export function createComposerFiles(options: ComposerFilesOptions): ComposerFile
       render();
       options.onChange();
     },
-    setAttachable(on) {
+    setAttachable(on, label = _('Attach a file')) {
       attachable = on;
+      button.set_tooltip_text(label);
+      button.update_property([Gtk.AccessibleProperty.LABEL], [label]);
       syncPasteImage();
       button.set_visible(on);
       const dropped = on ? 0 : picked.length;

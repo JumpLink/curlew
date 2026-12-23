@@ -40,7 +40,7 @@ import {
   dayOf,
   dayStarts,
   deliveryMark,
-  carrierForFeature,
+  borrowedCarrier,
   defaultProtocolChoice,
   changesOfferedFor,
   type MessageChange,
@@ -63,6 +63,7 @@ import {
   type ShownMessage,
   subjectLabels,
   toggleOwnReaction,
+  viaLabel,
   withOwnReaction,
   withPendingEdits,
   type PendingEdit,
@@ -103,6 +104,7 @@ import { loadCachedTranscript, recordTranscript } from './conversation-store.ts'
 import { fetchAttachment } from './attachment-store.ts';
 import { createEmojiButton } from './composer-input.ts';
 import { smsCounterLine } from './sms-counter-model.ts';
+import { type Drafts, prefilled } from './draft-model.ts';
 import { timed } from './stall-probe.ts';
 import type { PickedFile } from './composer-files-model.ts';
 
@@ -233,6 +235,7 @@ export function createConversationView(
     nameOf: (backend: string, mention: Mention) => string | null;
     open: (backend: string, mention: Mention, name: string) => void;
   },
+  drafts: Pick<Drafts, 'of' | 'set'>,
 ): ConversationView {
   let entry: ListEntry | null = null;
   const mentionHooks = (message: ShownMessage): MentionHooks => ({
@@ -674,12 +677,18 @@ export function createConversationView(
   const updateAttachable = (): void => {
     const carrying =
       selectedChoice !== null && !composerBlocked && threadCan('attachments')(selectedChoice.backend);
+    const lent = (feature: ThreadFeature) =>
+      borrowedCarrier(selectedChoice, candidates(), threadCan(feature));
     microphone.setAvailable({
       voice: !composerBlocked && anyCarrierCan('voiceNotes'),
+      voiceLabel: (action) => viaLabel(action, lent('voiceNotes')),
       dictate: !composerBlocked,
     });
     const dropped = carrying ? 0 : files.setAttachable(false);
-    files.setAttachable(!composerBlocked && anyCarrierCan('attachments'));
+    files.setAttachable(
+      !composerBlocked && anyCarrierCan('attachments'),
+      viaLabel(_('Attach a file'), lent('attachments')),
+    );
     if (dropped > 0) {
       overlay.add_toast(
         new Adw.Toast({
@@ -721,9 +730,27 @@ export function createConversationView(
     input.setPlaceholder(_('Write a message'));
     updateAttachable();
   };
+  // What is typed is the chat's draft, except while the entry holds a sent message being edited.
+  let restoring = false;
+  const keepDraft = (): void => {
+    if (restoring || edit || !entry) return;
+    drafts.set(entry, {
+      text: input.getText(),
+      backend: selectedChoice?.backend ?? null,
+      accountId: selectedChoice?.accountId ?? null,
+    });
+  };
+  (input as GObject.Object).connect('changed' as never, keepDraft);
+  /** Fill the entry with something that is not the chat's draft, or already is. */
+  const fill = (text: string): void => {
+    restoring = true;
+    input.setText(text);
+    restoring = false;
+  };
+  const showDraft = (): void => fill((entry && drafts.of(entry)?.text) ?? '');
   editClose.connect('clicked', () => {
     clearEdit();
-    input.setText('');
+    showDraft();
     input.grabFocus();
   });
 
@@ -752,8 +779,8 @@ export function createConversationView(
   // picker and a toast show the switch before anything is sent (ADR 0028 §3, §4).
   const borrow = (feature: ThreadFeature): void => {
     const from = selectedChoice;
-    const target = carrierForFeature(from, candidates(), threadCan(feature));
-    if (!target || (from && sameCarrier(target, from))) return;
+    const target = borrowedCarrier(from, candidates(), threadCan(feature));
+    if (!target) return;
     selectChoice(target);
     overlay.add_toast(
       new Adw.Toast({
@@ -830,6 +857,7 @@ export function createConversationView(
       button.add_css_class('flat');
       button.connect('clicked', () => {
         selectChoice(choice);
+        keepDraft();
         pickerPopover.popdown();
       });
       pickerBox.append(button);
@@ -1994,6 +2022,7 @@ export function createConversationView(
       send.set_sensitive(false);
       send.set_child(new Adw.Spinner());
       const { message, originalText, handle } = edit;
+      const editedIn = entry?.id;
       const next = { ...message, bodyText: text, editedAt: new Date().toISOString() };
       pendingEdits.set(message.id, { bodyText: text, editedAt: next.editedAt });
       updateBubbleText(next);
@@ -2003,13 +2032,13 @@ export function createConversationView(
           pendingEdits.delete(message.id);
           message.bodyText = text;
           message.editedAt = next.editedAt;
-          input.setText('');
+          if (entry?.id === editedIn) showDraft();
         })
         .catch((err: unknown) => {
           pendingEdits.delete(message.id);
           const shownNow = messages.find((m) => m.id === message.id) ?? message;
           updateBubbleText({ ...shownNow, bodyText: originalText, editedAt: message.editedAt });
-          input.setText(text);
+          if (entry?.id === editedIn) fill(text);
           overlay.add_toast(
             new Adw.Toast({
               title: fmt(_('Message not edited: {error}'), {
@@ -2150,7 +2179,7 @@ export function createConversationView(
     prefill(text, backend) {
       const choice = backend === undefined ? undefined : carriers.find((c) => c.backend === backend);
       if (choice) selectChoice(choice);
-      if (text !== '') input.setText(text);
+      if (text !== '') input.setText(prefilled(input.getText(), text));
       input.grabFocus();
     },
     show(nextEntry, nextMessages, nextLabels, keepComposer = false) {
@@ -2193,19 +2222,22 @@ export function createConversationView(
       send.set_sensitive(blocked === null);
       composerBlocked = blocked !== null;
       // A rebuild of the same chat (live update) keeps what the person is writing and the
-      // protocol they picked; opening a chat starts from an empty composer.
+      // protocol they picked; opening a chat brings back what was typed there and not sent.
       const picked =
         keepComposer && selectedChoice
           ? choices.find((c) => JSON.stringify(c) === JSON.stringify(selectedChoice))
           : undefined;
+      const draft = keepComposer ? null : drafts.of(nextEntry);
       if (!keepComposer) {
-        input.setText('');
         files.clear();
         clearReply();
         clearEdit();
+        showDraft();
       }
       if (choices.length > 1) {
-        selectedChoice = picked ?? defaultProtocolChoice(messages, choices);
+        const drafted =
+          draft && choices.find((c) => c.backend === draft.backend && c.accountId === draft.accountId);
+        selectedChoice = picked ?? drafted ?? defaultProtocolChoice(messages, choices);
         rebuildPicker(choices);
         picker.set_visible(true);
       } else if (only) {

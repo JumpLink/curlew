@@ -146,6 +146,13 @@ the rows the list already holds; only the message text goes to the index. Mail r
 `ui.showAllEmails` as before, so chats and mails are searched together only when all mail is shown.
 Known limits: SQLite folds only ASCII case ("ä" does not find "Ä"), and mail bodies live in the
 full-text index and are not searched here, except the body of an unsent draft (a mail in a folder with the `drafts` role); a merged chat-and-mail search is contacts.md question 6.
+
+**Unsent text.** Each chat keeps what was typed and not sent, with the network picked for it, across
+a chat switch and a restart (`draft-model.ts`, table `chat_drafts`, schema v37). The row shows
+"Draft: …" instead of the newest message once the chat is left. A merged person has one draft. Picked
+files and the reply target are not kept, and the text of a sent message being edited is never a draft.
+Only the window reads the table; no CLI command and no MCP tool returns a draft.
+
 `CURLEW_WINDOW_SEARCH=<text>` opens the search with that text and `CURLEW_WINDOW_OPEN_SCOPE=1` also
 opens the scope menu, for screenshots.
 

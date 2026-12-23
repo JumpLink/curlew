@@ -34,7 +34,7 @@ import {
   loadConversationEntriesAsync,
   searchConversationText,
 } from './conversation-list-store.ts';
-import { loadSearchMatchIds } from './conversation-store.ts';
+import { loadSearchMatchIds, readDrafts, recordDraft } from './conversation-store.ts';
 import { blockable, choiceOfEntry, type ListEntry } from './conversation-list-model.ts';
 import { aiEnabled, deltaChatAccountIds, loadConfig, saveConfig } from '../core/config.ts';
 import { DEFAULT_SEARCH_SCOPE } from '../core/lib/search-scope.ts';
@@ -54,6 +54,7 @@ import {
 import { lookAfter, lookOf } from '../core/contact-choices.ts';
 import { createConversationList } from './conversation-list.ts';
 import { composeMailReply, senderNameOf } from './conversation-model.ts';
+import { createDrafts, withDrafts } from './draft-model.ts';
 import {
   threadCapabilitiesFor,
   recordConversationRead,
@@ -114,6 +115,8 @@ import { pollFiles, watchFiles } from './watch.ts';
 const COLLAPSE_AT = 'max-width: 720sp';
 /** At most one list reload per this many ms while the daemon writes. */
 const INDEX_WATCH_MS = 2_000;
+/** How long the typing pauses before the unsent text is written. */
+const DRAFT_WRITE_MS = 800;
 async function accountLabels(): Promise<Map<string, string>> {
   try {
     return await loadAccountLabels(loadAgentAccess(configPath()).backends, configPath());
@@ -370,6 +373,22 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
   };
 
   let currentEntry: ListEntry | null = null;
+  let draftWrite = 0;
+  const drafts = createDrafts(readDrafts(), recordDraft, (write) => {
+    if (draftWrite !== 0) GLib.source_remove(draftWrite);
+    draftWrite = GLib.timeout_add(GLib.PRIORITY_DEFAULT_IDLE, DRAFT_WRITE_MS, () => {
+      draftWrite = 0;
+      write();
+      return GLib.SOURCE_REMOVE;
+    });
+  });
+  // The list shows a draft once the chat is left, not after every key.
+  let draftsMoved = false;
+  const listDrafts = (): void => {
+    if (!draftsMoved) return;
+    draftsMoved = false;
+    timed('list drafts', () => sidebar.setEntries(withDrafts(shown, drafts), labels));
+  };
   // The open chat the person marked unread by hand stays unread until another one is opened.
   let keptUnread: string | null = null;
   let currentMessages: ConversationMessage[] = [];
@@ -501,6 +520,13 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
         dialog.present(window);
       },
     },
+    {
+      of: drafts.of,
+      set: (chat, draft) => {
+        drafts.set(chat, draft);
+        draftsMoved = true;
+      },
+    },
   );
   // The local read position is the window's; the network half goes out after a quiet moment (#441).
   const readSync = createReadSyncScheduler(
@@ -629,6 +655,7 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
       split.set_show_content(true);
     });
     timed('confirmRead', () => confirmRead(currentMessages));
+    listDrafts();
   };
   // A contact with no conversation opens as a draft row; the index gets the real one with the first send.
   const selectDraft = (entry: ListEntry) => {
@@ -639,6 +666,7 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
     conversation.setLook(lookOf(choiceOfEntry(loadConfig().contactChoices, entry)?.choice));
     split.set_content(conversation.page);
     split.set_show_content(true);
+    listDrafts();
   };
   const currentRoutes = () => {
     const config = loadConfig();
@@ -885,7 +913,7 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
       }
       if (loaded === null) return;
       shown = loaded;
-      timed('set entries', () => sidebar.setEntries(shown, labels));
+      timed('set entries', () => sidebar.setEntries(withDrafts(shown, drafts), labels));
       // The duplicate scan is only a banner: it runs when the loop is idle, once per burst of
       // refreshes, and the name folding that is nearly all of its cost runs in budgeted turns.
       scanning();
@@ -1078,7 +1106,12 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
     }
   })();
   // The index changes as the daemon syncs; coming back to the window is the cheap moment to look.
+  // On a phone the way back to the list is the moment the chat is left.
+  split.connect('notify::show-content', () => {
+    if (!split.show_content) listDrafts();
+  });
   window.connect('notify::is-active', () => {
+    if (!window.is_active) drafts.flush();
     // `loading` also covers the very first load, whose stamp is still the empty one: becoming
     // active then started a SECOND full read of the list on top of the first (#501).
     if (!window.is_active || loading || listStamp() === stamp || activationIdle) return;
@@ -1137,7 +1170,8 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
   );
   window.connect('destroy', () => {
     // Nothing may fire into the destroyed window: the poll, the retries and the pending idles.
-    for (const id of [readPoll, liveRetry, searchHook, scriptHook, activationIdle, liveIdle])
+    drafts.flush();
+    for (const id of [draftWrite, readPoll, liveRetry, searchHook, scriptHook, activationIdle, liveIdle])
       if (id !== 0) GLib.source_remove(id);
     scanning();
     readSync.cancelAll();

@@ -30,6 +30,7 @@
     "test:notifications-dbus": "gjsify build tests/integration/message-notifications-dbus.ts --app gjs --outfile dist/message-notifications-dbus.gjs.mjs && dbus-run-session -- gjsify run dist/message-notifications-dbus.gjs.mjs",
     "test:access-dbus": "gjsify build tests/integration/daemon-access-dbus.ts --app gjs --outfile dist/daemon-access-dbus.gjs.mjs && dbus-run-session -- gjsify run dist/daemon-access-dbus.gjs.mjs",
     "test:composer-paste": "gjsify build tests/integration/composer-paste-gtk.ts --app gjs --outfile dist/composer-paste-gtk.gjs.mjs && gjsify run dist/composer-paste-gtk.gjs.mjs",
+    "test:chat-drafts": "gjsify build tests/integration/chat-drafts-gtk.ts --app gjs --external jimp,sharp --outfile dist/chat-drafts-gtk.gjs.mjs && gjsify run dist/chat-drafts-gtk.gjs.mjs",
     "test:voice-pipeline": "gjsify build tests/integration/voice-pipeline.ts --app gjs --outfile dist/voice-pipeline.gjs.mjs && gjsify run dist/voice-pipeline.gjs.mjs",
     "test:relocation": "node tests/integration/bundle-relocation.mjs",
     "test:telegram-network": "gjsify build tests/integration/telegram-handshake.ts --app gjs --outfile dist/telegram-handshake.gjs.mjs && gjsify run dist/telegram-handshake.gjs.mjs",

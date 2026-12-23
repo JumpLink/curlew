@@ -179,6 +179,7 @@ app/src/window/conversation-model.ts
 app/src/window/conversation-store.ts
 app/src/window/conversation-view.ts
 app/src/window/dictation.ts
+app/src/window/draft-model.ts
 app/src/window/email-chat-model.ts
 app/src/window/emoji-data.ts
 app/src/window/emoji-model.ts
@@ -377,6 +378,7 @@ packages/store/src/blocked.ts
 packages/store/src/build-profile.ts
 packages/store/src/changes.ts
 packages/store/src/chat-backfill.ts
+packages/store/src/chat-drafts.ts
 packages/store/src/chat-flags.ts
 packages/store/src/chat-sync.ts
 packages/store/src/classify.ts

@@ -10,12 +10,16 @@ import {
 import {
   configPath,
   deleteOwnMessage,
+  type ChatDraft,
   getMessagesByRemoteId,
   getRecentMessages,
   type MessageCursor,
   indexDbPath,
   loadAttachments,
+  loadChatDrafts,
   loadTranscript,
+  pruneChatDrafts,
+  saveChatDraft,
   saveTranscript,
   type TranscriptInput,
   mailReplyTarget,
@@ -83,6 +87,32 @@ export function recordConversationRead(ids: readonly string[], read: boolean, db
       if (read) markConversationRead(db, id);
       else markConversationUnread(db, id);
     }
+  } finally {
+    db.close();
+  }
+}
+
+/** The unsent text of every chat; none when there is no index or it is busy. */
+export function readDrafts(dbPath = indexDbPath()): Map<string, ChatDraft> {
+  if (!existsSync(dbPath)) return new Map();
+  try {
+    const db = openIndexDb(dbPath, { busyTimeoutMs: 300 });
+    try {
+      pruneChatDrafts(db);
+      return loadChatDrafts(db);
+    } finally {
+      db.close();
+    }
+  } catch {
+    return new Map();
+  }
+}
+
+/** Keeps or, with null, removes the unsent text of one chat. Throws when the index is busy. */
+export function recordDraft(ids: readonly string[], draft: ChatDraft | null, dbPath = indexDbPath()): void {
+  const db = openIndexDb(dbPath, { busyTimeoutMs: 300 });
+  try {
+    saveChatDraft(db, ids, draft);
   } finally {
     db.close();
   }

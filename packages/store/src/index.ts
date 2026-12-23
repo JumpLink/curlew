@@ -24,6 +24,7 @@ export * from './search-key-fill.ts';
 export * from './search-index.ts';
 export * from './read-receipts.ts';
 export * from './local-read.ts';
+export * from './chat-drafts.ts';
 export * from './chat-flags.ts';
 export * from './conversation-totals.ts';
 export * from './secret-files.ts';
