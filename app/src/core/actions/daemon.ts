@@ -115,7 +115,15 @@ import {
   startPullSync,
 } from '../lib/pull-sync.ts';
 import { followAccount, type FollowLink, type FollowResult } from './follow.ts';
-import { indexSync, openIndex, createRebuilds, type IndexSyncResult, type SyncParams } from './index-sync.ts';
+import { rebuildInChild, RebuildStoppedError } from './rebuild-child.ts';
+import {
+  indexSync,
+  openIndex,
+  createRebuilds,
+  rebuildWithAddressBook,
+  type IndexSyncResult,
+  type SyncParams,
+} from './index-sync.ts';
 import { deleteThrough } from './delete.ts';
 import { editThrough } from './edit.ts';
 import { reactThrough } from './react.ts';
@@ -895,7 +903,8 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
     telegramAccounts.length === 0;
 
   const db = openIndex(params.dbPath);
-  const rebuilds = createRebuilds();
+  // The child opens the index at its normal path, so another one is rebuilt here.
+  const rebuilds = createRebuilds(params.dbPath === undefined ? rebuildInChild : rebuildWithAddressBook);
   const rebuild = params.rebuild ?? rebuilds.afterChats;
   const debounce = params.rebuildDebounceMs ?? REBUILD_DEBOUNCE_MS;
   // Conversations are derived from what was written, so they are rebuilt when the writes stop —
@@ -1296,7 +1305,13 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
       clearTimeout(timer);
       timer = null;
     }
-    while (inFlight !== null) await inFlight;
+    // Stopping the service stops a rebuild process too. That is no failed run: the next start does a
+    // full rebuild first.
+    while (inFlight !== null) {
+      await inFlight.catch((err: unknown) => {
+        if (!(err instanceof RebuildStoppedError)) throw err;
+      });
+    }
     if (dirty) await rebuildNow();
     const accounts: DaemonAccountResult[] = [
       ...results.flatMap((r) =>

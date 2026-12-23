@@ -24,6 +24,7 @@ import { createUpdateBanner } from './update-banner.ts';
 import { presentAccounts } from './accounts-dialog.ts';
 import { runDeliveryDaemon } from '../core/actions/daemon.ts';
 import { createRebuilds, indexSync } from '../core/actions/index-sync.ts';
+import { rebuildInChild } from '../core/actions/rebuild-child.ts';
 import { hostReceiveLoop } from '../core/lib/in-process-receive.ts';
 import { currentPlatform } from '../core/platform.ts';
 import { presentAgentAccess } from './agent-access-dialog.ts';
@@ -778,7 +779,7 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
   // No systemd or session bus here: the window receives while it is open (ADR 0002 stays the loop)
   // and runs the periodic pull sync itself (ADR 0002 §8) — the action's own ticker is off, because
   // two tickers in one process would hold the index-writer lease under the same holder.
-  const rebuild = createRebuilds().afterSync;
+  const rebuild = createRebuilds(rebuildInChild).afterSync;
   const receiver = demoActive()
     ? null
     : hostReceiveLoop(

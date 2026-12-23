@@ -375,8 +375,6 @@ const MAIL_MESSAGES: SyncedTable = {
   key: [0],
 };
 
-type Sync = (table: SyncedTable, rows: SqlValue[][], scope?: string, params?: SqlValue[]) => number;
-
 /** Rows per write transaction: a few milliseconds of lock, however large the table. */
 const WRITE_CHUNK = 500;
 
@@ -384,19 +382,33 @@ const cell = (v: unknown): string => (v === null || v === undefined ? '\u0000' :
 const tuple = (row: readonly unknown[], at?: readonly number[]): string =>
   (at ? at.map((i) => cell(row[i])) : row.map(cell)).join('\u0001');
 
+/** The rows of a derived table as they were read: primary key and whole row, by key. */
+type StoredRows = Map<string, { key: SqlValue[]; row: string }>;
+
+function readStored(db: IndexDatabase, def: SyncedTable, scope = '1', params: SqlValue[] = []): StoredRows {
+  const stored: StoredRows = new Map();
+  const rows = db
+    .prepare(`SELECT ${def.columns.join(', ')} FROM ${def.table} WHERE ${scope}`)
+    .all(...params) as Array<Record<string, unknown>>;
+  for (const r of rows) {
+    const row = def.columns.map((c) => r[c]);
+    stored.set(tuple(row, def.key), { key: def.key.map((i) => row[i] as SqlValue), row: tuple(row) });
+  }
+  return stored;
+}
+
 /**
- * Make the rows of `table` inside `scope` equal `wanted`: delete what is gone, replace what is
- * new or changed, leave the rest. Each chunk is its own transaction, so no writer waits longer
- * than a chunk; the reads need no lock at all (WAL). An unchanged table opens no transaction.
- * Returns how many rows it deleted or replaced, so the caller can tell a rebuild that changed
- * something from one that did not (the change journal, ADR 0007).
+ * Turn the `stored` rows of a table into `wanted`: delete what is gone, replace what is new or
+ * changed, leave the rest. Each chunk is its own transaction, so no writer waits longer than a
+ * chunk; the reads need no lock at all (WAL). An unchanged table opens no transaction. Returns how
+ * many rows it deleted or replaced, so the caller can tell a rebuild that changed something from one
+ * that did not (the change journal, ADR 0007).
  */
-function syncTable(
+function writeDifference(
   db: IndexDatabase,
   def: SyncedTable,
+  stored: StoredRows,
   wanted: readonly SqlValue[][],
-  scope = '1',
-  params: SqlValue[] = [],
   onChunk?: () => void,
 ): number {
   const want = new Map<string, SqlValue[]>();
@@ -404,19 +416,10 @@ function syncTable(
     const key = tuple(row, def.key);
     if (!want.has(key)) want.set(key, row);
   }
-  const have = new Map<string, string>();
   const gone: SqlValue[][] = [];
-  const stored = db
-    .prepare(`SELECT ${def.columns.join(', ')} FROM ${def.table} WHERE ${scope}`)
-    .all(...params) as Array<Record<string, unknown>>;
-  for (const r of stored) {
-    const row = def.columns.map((c) => r[c]);
-    const key = tuple(row, def.key);
-    have.set(key, tuple(row));
-    if (!want.has(key)) gone.push(def.key.map((i) => row[i] as SqlValue));
-  }
+  for (const [key, have] of stored) if (!want.has(key)) gone.push(have.key);
   const changed: SqlValue[][] = [];
-  for (const [key, row] of want) if (have.get(key) !== tuple(row)) changed.push(row);
+  for (const [key, row] of want) if (stored.get(key)?.row !== tuple(row)) changed.push(row);
 
   const where = def.key.map((i) => `${def.columns[i]} = ?`).join(' AND ');
   for (let i = 0; i < gone.length; i += WRITE_CHUNK) {
@@ -489,6 +492,9 @@ function linkChats(db: IndexDatabase, links: readonly SqlValue[][], onChunk?: ()
   // Memberships are joined here, and written with REPLACE (two peers can resolve to one
   // contact): libgda logs a warning for every insert that inserts nothing — an INSERT … SELECT
   // of zero rows, an IGNORE that ignores — when it looks for the "last inserted row".
+  const inChats = 'conversation_id IN (SELECT conversation_id FROM chat_cursors)';
+  // Before the members, as in `rebuildConversations`: a chat may be written meanwhile.
+  const stored = readStored(db, CONVERSATION_PARTICIPANTS, inChats);
   const linkOf = new Map(links.map((r) => [`${r[0]}\u0000${r[1]}\u0000${r[2]}`, r[3]]));
   const memberRows: SqlValue[][] = [];
   const members = db
@@ -500,17 +506,7 @@ function linkChats(db: IndexDatabase, links: readonly SqlValue[][], onChunk?: ()
     );
     if (participantId) memberRows.push([String(m.conversation_id), participantId]);
   }
-  return (
-    changes +
-    syncTable(
-      db,
-      CONVERSATION_PARTICIPANTS,
-      memberRows,
-      'conversation_id IN (SELECT conversation_id FROM chat_cursors)',
-      [],
-      onChunk,
-    )
-  );
+  return changes + writeDifference(db, CONVERSATION_PARTICIPANTS, stored, memberRows, onChunk);
 }
 
 /**
@@ -577,11 +573,18 @@ export function conversationsCurrent(db: IndexDatabase, options: RebuildOptions 
  * too large to rebuild on every sync). Their links are: a set-based handful of statements, so a
  * contact added to the address book turns a chat peer into that contact on the next sync.
  * Idempotent: running it twice yields the same rows and the same ids.
+ *
+ * Other processes write while it runs: the person reads, edits or deletes a mail. So the stored
+ * messages and conversations are read first and those inputs after them. A write in between is then
+ * part of the inputs, and a later one is left alone, since only a row that differs from the stored
+ * one is written.
  */
 export function rebuildConversations(db: IndexDatabase, options: RebuildOptions = {}): RebuildResult {
   const build = startBuild(db);
   const inputs = smallInputs(db, options);
   const all = loadMailRows(db);
+  const storedMessages = readStored(db, MAIL_MESSAGES, 'backend = ?', [MAIL_BACKEND]);
+  const storedConversations = readStored(db, CONVERSATIONS, 'backend = ?', [MAIL_BACKEND]);
   const self = new SelfAddresses(db, options.selfAddresses ?? []);
   // A reaction, edit or delete mail is no message of the thread: it acts on its target.
   const controls = mailControls(db, all);
@@ -740,11 +743,11 @@ export function rebuildConversations(db: IndexDatabase, options: RebuildOptions 
   // writer) timed out against the daemon. A steady-state rebuild now changes nothing.
   // Readers never see an empty table; they may see the directory a step ahead of the messages.
   let changes = 0;
-  const sync: Sync = (table, rows, scope, params) => {
-    const n = syncTable(db, table, rows, scope, params, options.onChunk);
-    changes += n;
-    return n;
+  const write = (table: SyncedTable, stored: StoredRows, rows: SqlValue[][]): void => {
+    changes += writeDifference(db, table, stored, rows, options.onChunk);
   };
+  const sync = (table: SyncedTable, rows: SqlValue[][], scope?: string, params?: SqlValue[]): void =>
+    write(table, readStored(db, table, scope, params), rows);
   sync(PARTICIPANTS, participantRows);
   sync(PARTICIPANT_ADDRESSES, addressRows);
   sync(CHAT_PEER_LINKS, peerLinkRows);
@@ -755,7 +758,7 @@ export function rebuildConversations(db: IndexDatabase, options: RebuildOptions 
     'conversation_id IN (SELECT id FROM conversations WHERE backend = ?)',
     [MAIL_BACKEND],
   );
-  sync(CONVERSATIONS, conversationRows, 'backend = ?', [MAIL_BACKEND]);
+  write(CONVERSATIONS, storedConversations, conversationRows);
   const reactions = mailReactions(db, all.filter((row) => row.reaction), idByMessageId, self);
   // Before the messages: a deleted message is still in the scope subquery, so its reactions go too.
   sync(
@@ -764,7 +767,7 @@ export function rebuildConversations(db: IndexDatabase, options: RebuildOptions 
     "reactor != '' AND message_id IN (SELECT id FROM conversation_messages WHERE backend = ?)",
     [MAIL_BACKEND],
   );
-  sync(MAIL_MESSAGES, messageRows, 'backend = ?', [MAIL_BACKEND]);
+  write(MAIL_MESSAGES, storedMessages, messageRows);
   // Replaced rows came back without a search key; compute them in short transactions too.
   for (let n = 1; n > 0; ) {
     n = withTransaction(db, () => fillSearchKeys(db, 500));

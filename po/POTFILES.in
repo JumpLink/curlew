@@ -37,6 +37,7 @@ app/src/core/actions/people.ts
 app/src/core/actions/react.ts
 app/src/core/actions/read-receipt.ts
 app/src/core/actions/read-sync.ts
+app/src/core/actions/rebuild-child.ts
 app/src/core/actions/search-access.ts
 app/src/core/actions/send.ts
 app/src/core/actions/sender-write.ts

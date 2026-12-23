@@ -160,6 +160,35 @@ export default async () => {
       }
     });
 
+    await it('keeps what the person reads while a rebuild runs', async () => {
+      const { db } = await builtIndex();
+      try {
+        const [kept, changed] = db
+          .prepare("SELECT id, title FROM conversations WHERE backend = 'mail' ORDER BY title")
+          .all() as Array<{ id: string; title: string }>;
+        expect([kept!.title, changed!.title]).toStrictEqual(['One', 'Two']);
+        updateFlagsBatch(db, 'acct', 'INBOX', [{ uid: 2, seen: true, flagged: false }]);
+        let read = false;
+        rebuildConversations(db, {
+          // The first chunk writes the other conversation; the messages are still to come.
+          onChunk: () => {
+            if (!read) read = markConversationRead(db, kept!.id);
+          },
+        });
+        expect(read).toBe(true);
+        const state = db
+          .prepare(
+            `SELECT c.unread_count, m.seen FROM conversations c
+               JOIN conversation_messages m ON m.conversation_id = c.id WHERE c.id = ?`,
+          )
+          .get(kept!.id) as { unread_count: number; seen: number };
+        expect([Number(state.unread_count), Number(state.seen)]).toStrictEqual([0, 1]);
+        expect(conversationsCurrent(db)).toBe(false);
+      } finally {
+        db.close();
+      }
+    });
+
     await it('is out of date when a rebuild was cut off', async () => {
       const { db } = await builtIndex();
       try {
