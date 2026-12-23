@@ -24,7 +24,14 @@ or unlinked** is not retried — the daemon stops that account and says so, beca
 the credentials are gone and every retry would fail the same way while messages
 queue up on the network.
 
-Run it as a user service (the unit ships in
+An installed `.deb` or `.rpm` brings the unit as `/usr/lib/systemd/user/curlew-daemon.service`, not
+enabled. "Start" in the window's Accounts dialog enables it, or:
+
+```bash
+systemctl --user enable --now curlew-daemon
+```
+
+From a checkout, run it as a user service (the unit ships in
 [`contrib/systemd/curlew-daemon.service`](../../contrib/systemd/curlew-daemon.service)):
 
 ```bash

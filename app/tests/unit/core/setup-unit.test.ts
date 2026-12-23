@@ -72,6 +72,20 @@ export default async function setupUnit(): Promise<void> {
       expect(unitDirectives(rendered).join('\n')).toBe(unitDirectives(shippedUnit()).join('\n'));
     });
 
+    it('ships the same unit in the packages, for the installed command', () => {
+      const packaged = readFileSync(join(repoRoot(), 'app/data/systemd', UNIT_NAME), 'utf8');
+      const shipped = unitDirectives(shippedUnit());
+      const lines = unitDirectives(packaged);
+      expect(lines.length).toBe(shipped.length);
+      expect(lines.filter((line, i) => line !== shipped[i]).join('\n')).toBe(
+        [
+          'WorkingDirectory=%h',
+          'Environment=PATH=/usr/local/bin:/usr/bin:/bin',
+          'ExecStart=/usr/bin/curlew daemon',
+        ].join('\n'),
+      );
+    });
+
     it('changes ONLY the three substituted lines when the paths are real ones', () => {
       const placeholder = unitDirectives(
         renderUnit({

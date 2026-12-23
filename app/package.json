@@ -90,6 +90,18 @@
         "share/icons/hicolor/scalable/apps/curlew-protocol-whatsapp.svg": "data/protocol-icons/hicolor/scalable/apps/curlew-protocol-whatsapp.svg",
         "share/icons/hicolor/scalable/apps/curlew-protocol-xmpp.svg": "data/protocol-icons/hicolor/scalable/apps/curlew-protocol-xmpp.svg"
       },
+      "formats": {
+        "deb": {
+          "extraFiles": {
+            "lib/systemd/user/curlew-daemon.service": "data/systemd/curlew-daemon.service"
+          }
+        },
+        "rpm": {
+          "extraFiles": {
+            "lib/systemd/user/curlew-daemon.service": "data/systemd/curlew-daemon.service"
+          }
+        }
+      },
       "homepageUrl": "https://jumplink.eu/curlew/",
       "bugtrackerUrl": "https://github.com/JumpLink/curlew/issues",
       "vcsBrowserUrl": "https://github.com/JumpLink/curlew",
