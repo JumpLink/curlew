@@ -4,7 +4,11 @@ import type { BuildProfile } from '@curlew/store';
 
 import { hasWindowBundle, pickHandover as pick, windowLink } from '../../src/dispatch.ts';
 
-const show = (args: string[], runtime: { gjs: boolean; platform: string }, profile: BuildProfile = 'default') => {
+const show = (
+  args: string[],
+  runtime: { gjs: boolean; platform: string },
+  profile: BuildProfile = 'default',
+) => {
   const h = pick(args, { ...runtime, profile });
   return h ? `${h.bundle} demo=${h.demo}` : null;
 };
