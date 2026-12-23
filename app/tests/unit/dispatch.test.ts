@@ -1,9 +1,15 @@
 import { describe, expect, it } from '@gjsify/unit';
 
+import type { BuildProfile } from '@curlew/store';
+
 import { hasWindowBundle, pickHandover as pick, windowLink } from '../../src/dispatch.ts';
 
-const show = (args: string[], runtime: { gjs: boolean; platform: string }) => {
-  const h = pick(args, runtime);
+const show = (
+  args: string[],
+  runtime: { gjs: boolean; platform: string },
+  profile: BuildProfile = 'default',
+) => {
+  const h = pick(args, { ...runtime, profile });
   return h ? `${h.bundle} demo=${h.demo}` : null;
 };
 const gjs = { gjs: true, platform: 'linux' };
@@ -25,6 +31,13 @@ export default async () => {
         expect(show(['window'], runtime)).toBe('./window.node.mjs demo=false');
         expect(show(['demo'], runtime)).toBe('./window.node.mjs demo=true');
       }
+    });
+
+    await it('opens the window of its own profile from a development build', async () => {
+      expect(show(['window'], gjs, 'development')).toBe('./window-dev.gjs.mjs demo=false');
+      expect(show(['demo'], gjs, 'development')).toBe('./window-dev.gjs.mjs demo=true');
+      expect(show([], nodeMac, 'development')).toBe('./window-dev.node.mjs demo=false');
+      expect(show([], gjs, 'development')).toBe(null);
     });
 
     await it('changes nothing on Node under Linux', async () => {

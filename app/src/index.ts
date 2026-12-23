@@ -2,6 +2,8 @@ import 'dotenv/config';
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
 
+import { buildProfile } from '@curlew/store';
+
 import { pickHandover } from './dispatch.ts';
 import { initI18n } from './core/lib/i18n.ts';
 import { VERSION } from './core/version.ts';
@@ -50,6 +52,7 @@ if (hideBin(process.argv)[0] !== 'mcp') initI18n();
 const handover = pickHandover(hideBin(process.argv), {
   gjs: typeof (globalThis as { imports?: unknown }).imports !== 'undefined',
   platform: process.platform,
+  profile: buildProfile,
 });
 if (handover) {
   if (handover.demo) process.env.CURLEW_DEMO = '1';
