@@ -4,6 +4,7 @@ import {
   IndexTooNewError,
   IN_CHUNK,
   insertMany,
+  keepTempFilesBeside,
   migrate,
   openIndexDb,
   runIn,
@@ -251,6 +252,26 @@ export default async () => {
         runIn(db, (p) => `DELETE FROM t WHERE ns = ? AND id IN (${p})`, [...ids, 'other'], 'a');
         expect(remaining(db)).toBe(1);
       });
+    });
+  });
+
+  await describe('the place of temporary files', async () => {
+    await it('is the directory of the database, not the system partition', async () => {
+      const env: NodeJS.ProcessEnv = {};
+      keepTempFilesBeside('/home/me/.local/share/curlew/index.db', env);
+      expect(env.SQLITE_TMPDIR).toBe('/home/me/.local/share/curlew');
+    });
+
+    await it("keeps the person's own choice, and the first database's", async () => {
+      const env: NodeJS.ProcessEnv = { SQLITE_TMPDIR: '/mnt/big' };
+      keepTempFilesBeside('/home/me/index.db', env);
+      expect(env.SQLITE_TMPDIR).toBe('/mnt/big');
+    });
+
+    await it('stays open for a database in memory', async () => {
+      const env: NodeJS.ProcessEnv = {};
+      keepTempFilesBeside(':memory:', env);
+      expect(env.SQLITE_TMPDIR).toBe(undefined);
     });
   });
 };

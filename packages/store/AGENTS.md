@@ -40,6 +40,8 @@ Two more, smaller:
   again.
 - **`remove_diacritics 2` folds diacritics, not `ß`.** `Grüße` indexes as `gruße`, so `grusse`
   finds nothing. Pinned by a test so it is not mistaken for a bug.
+- **Temporary files go beside the database**, not to `/var/tmp`, which may be a small, full partition
+  (`keepTempFilesBeside()`, called before every open; SQLite reads the variable once per process).
 
 Because of (b) the FTS table is maintained by application code, in the same transaction as the
 `messages` write. That is better than a trigger anyway: an `AFTER UPDATE` trigger would fire on

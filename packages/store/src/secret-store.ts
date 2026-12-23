@@ -19,6 +19,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { dirname } from 'node:path';
 import { INDEX_BUSY_TIMEOUT_MS, insertMany, runIn, withTransaction } from './db.ts';
 import { type SecretFiles, secretFiles } from './secret-files.ts';
+import { keepTempFilesBeside } from './temp-dir.ts';
 
 /** One change: a value to write, or null to delete the key. */
 export interface SecretChange {
@@ -55,6 +56,7 @@ export class SecretStore {
       files.prepareDir(dirname(path));
       files.create(path);
     }
+    keepTempFilesBeside(path);
     // The old daemon may still hold the file while its replacement starts: wait, do not abort.
     const db = new DatabaseSync(path, { timeout: INDEX_BUSY_TIMEOUT_MS });
     db.exec(

@@ -413,6 +413,7 @@ packages/store/src/secret-files.ts
 packages/store/src/secret-store.ts
 packages/store/src/send-files.ts
 packages/store/src/sync.ts
+packages/store/src/temp-dir.ts
 packages/store/src/threads.ts
 packages/store/src/thumbnails.ts
 packages/store/src/transcripts.ts
