@@ -6,7 +6,7 @@
  * "is this Signal?"; the backend name only picks the badge and the filter chip.
  */
 
-import type { AddressKind, Conversation } from '@curlew/protocol';
+import type { AddressKind, Conversation, ThreadFacts } from '@curlew/protocol';
 import { _, _n, fmt } from '@curlew/protocol';
 import { chatConversationId } from '@curlew/store';
 
@@ -433,6 +433,24 @@ export function protocolChoices(entry: ListEntry): ProtocolChoice[] {
       label: protocolLabel(m.backend),
       icon: protocolIcon(m.backend),
     }));
+}
+
+/**
+ * What is known about the row's thread on `backend`. A merged row keeps the facts on its members, and
+ * with two accounts of one network only what BOTH peers answered counts, since the caller names no account.
+ */
+export function threadFactsOf(entry: ListEntry, backend: string): ThreadFacts {
+  const own = entry.members.filter((m) => m.backend === backend);
+  const threads = own.length > 0 ? own : [entry];
+  const known = threads.map((t) => t.peerFeatures);
+  const peerFeatures = known.reduce((a, b) => a?.filter((feature) => b?.includes(feature)));
+  return {
+    backend,
+    emailChat: threads.some((t) => t.emailChat),
+    self: entry.self === true,
+    kind: entry.kind,
+    ...(peerFeatures ? { peerFeatures } : {}),
+  };
 }
 
 /** The single carrier for a non-merged row, or the only member of a merged one. */

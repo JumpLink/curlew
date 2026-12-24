@@ -56,8 +56,9 @@ who chooses.
    network of the person has.
 
 7. **Agents follow the person, too.** The MCP and CLI send tools take an explicit account and address,
-   so they never borrow. `messaging_capabilities` reports per-person new-content features, so an
-   agent sees what the window would offer.
+   so they never borrow. `messaging_capabilities` with a `conversation_id` reports per-person
+   new-content features, read from the same row the window shows, so an agent sees what the window
+   would offer.
 
 ## Consequences
 
