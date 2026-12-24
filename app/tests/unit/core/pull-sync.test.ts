@@ -3,6 +3,7 @@ import { describe, expect, it } from '@gjsify/unit';
 import {
   PULL_SYNC_INTERVAL_MS,
   PULL_SYNC_START_DELAY_MS,
+  PULL_SYNC_STOP_LIMIT_MS,
   pullSyncFailures,
   startPullSync,
 } from '../../../src/core/lib/pull-sync.ts';
@@ -38,6 +39,8 @@ export default async () => {
     await it('keeps the interval the sync timer used', () => {
       expect(PULL_SYNC_INTERVAL_MS).toBe(15 * 60_000);
       expect(PULL_SYNC_START_DELAY_MS < PULL_SYNC_INTERVAL_MS).toBe(true);
+      // systemd kills the daemon after 90 s, and the last rebuild still has to fit in.
+      expect(PULL_SYNC_STOP_LIMIT_MS <= 45_000).toBe(true);
     });
 
     await it('skips a tick instead of queueing it while a sync is still running', async () => {
@@ -103,6 +106,22 @@ export default async () => {
       expect(finished).toBe(true);
       // Twice is allowed: the daemon stops it before the rebuild flush and again in `finally`.
       await ticker.stop();
+    });
+
+    await it('stops without a sync that hangs, and waits for it only once', async () => {
+      const logs: string[] = [];
+      const ticker = startPullSync({
+        run: () => new Promise<void>(() => {}),
+        log: (line) => logs.push(line),
+        who: 'test',
+        delayMs: 1,
+        intervalMs: 10_000,
+        stopLimitMs: 30,
+      });
+      await wait(10);
+      await ticker.stop();
+      await ticker.stop();
+      expect(logs.filter((l) => l.includes('stopping without it')).length).toBe(1);
     });
 
     await it('logs a failed sync and goes on ticking', async () => {

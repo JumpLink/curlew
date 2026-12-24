@@ -33,6 +33,7 @@
     "test:share-location": "gjsify build tests/integration/share-location-gtk.ts --app gjs --external jimp,sharp --outfile dist/share-location-gtk.gjs.mjs && gjsify run dist/share-location-gtk.gjs.mjs",
     "test:chat-drafts": "gjsify build tests/integration/chat-drafts-gtk.ts --app gjs --external jimp,sharp --outfile dist/chat-drafts-gtk.gjs.mjs && gjsify run dist/chat-drafts-gtk.gjs.mjs",
     "test:voice-pipeline": "gjsify build tests/integration/voice-pipeline.ts --app gjs --outfile dist/voice-pipeline.gjs.mjs && gjsify run dist/voice-pipeline.gjs.mjs",
+    "test:mail-silence": "gjsify build tests/integration/mail-silence-gjs.ts --app gjs --outfile dist/mail-silence.gjs.mjs && gjsify run dist/mail-silence.gjs.mjs",
     "test:relocation": "node tests/integration/bundle-relocation.mjs",
     "test:telegram-network": "gjsify build tests/integration/telegram-handshake.ts --app gjs --outfile dist/telegram-handshake.gjs.mjs && gjsify run dist/telegram-handshake.gjs.mjs",
     "test:signal-network": "gjsify build tests/integration/signal-provisioning.ts --app gjs --outfile dist/signal-provisioning.gjs.mjs && gjsify run dist/signal-provisioning.gjs.mjs",

@@ -251,6 +251,7 @@ packages/imap/src/attachments.ts
 packages/imap/src/autoconfig.ts
 packages/imap/src/backend.ts
 packages/imap/src/client.ts
+packages/imap/src/idle-limit.ts
 packages/imap/src/index.gjs.ts
 packages/imap/src/index.node.ts
 packages/imap/src/manifest.ts
