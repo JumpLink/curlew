@@ -7,6 +7,7 @@ export * from './paths.ts';
 export * from './desktop-paths.ts';
 export * from './download.ts';
 export * from './db.ts';
+export * from './temp-dir.ts';
 export * from './schema.ts';
 export * from './fts.ts';
 export * from './index-store.ts';

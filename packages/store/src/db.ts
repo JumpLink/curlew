@@ -10,6 +10,8 @@
 
 import { DatabaseSync } from 'node:sqlite';
 
+import { keepTempFilesBeside } from './temp-dir.ts';
+
 export type IndexDatabase = DatabaseSync;
 
 /**
@@ -42,6 +44,7 @@ export function openIndexDb(path: string, options: OpenIndexOptions = {}): Datab
   if (path !== ':memory:' && !path.endsWith('.db')) {
     throw new Error(`index path must end in .db (naming rule of this repo): ${path}`);
   }
+  keepTempFilesBeside(path);
   const db = new DatabaseSync(path, { timeout: options.busyTimeoutMs ?? INDEX_BUSY_TIMEOUT_MS });
   // One statement per exec(): gjsify's wrapper splits multi-statement strings itself and its
   // splitter is not a SQL parser. WAL is a no-op for in-memory databases.
