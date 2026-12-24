@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import net, { type AddressInfo } from 'node:net';
 import tls from 'node:tls';
-import type { AddressInfo } from 'node:net';
 
 import { describe, expect, it } from '@gjsify/unit';
 
@@ -123,6 +123,36 @@ export default async () => {
         await stream.close();
         await server.close();
       }
+    });
+
+    await it('ends a read, and everything after it, when the server falls silent', async () => {
+      const server = await serve('127.0.0.1');
+      const stream = await openTlsStream(targetFor('localhost', server.port), { ca: CA, idleMs: 500 });
+      try {
+        await readText(stream, '* OK test\r\n'.length);
+        // Silence nobody waits through is no failure.
+        await new Promise((resolve) => setTimeout(resolve, 700));
+        await stream.write(new TextEncoder().encode('a1 NOOP\r\n'));
+        await readText(stream, 'echo:a1 NOOP\r\n'.length);
+        expect(/silent/.test(String((await failure(() => stream.read(10)))?.message))).toBe(true);
+        const later = Date.now();
+        expect(
+          /silent/.test(String((await failure(() => stream.write(new Uint8Array([10]))))?.message)),
+        ).toBe(true);
+        expect(Date.now() - later < 200).toBe(true);
+      } finally {
+        await stream.close();
+        await server.close();
+      }
+    });
+
+    await it('gives up on a server that never answers the handshake', async () => {
+      const mute = net.createServer(() => {});
+      await new Promise<void>((resolve) => mute.listen(0, '127.0.0.1', resolve));
+      const { port } = mute.address() as AddressInfo;
+      const err = await failure(() => openTlsStream(targetFor('localhost', port), { ca: CA, idleMs: 200 }));
+      mute.close();
+      expect(/silent/.test(String(err?.message))).toBe(true);
     });
   });
 };

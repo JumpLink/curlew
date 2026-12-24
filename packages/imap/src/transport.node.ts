@@ -15,12 +15,21 @@ import {
   type MailTarget,
   type UpgradableByteStream,
 } from '@curlew/protocol';
+import { IMAP_IDLE_LIMIT_MS, SMTP_IDLE_LIMIT_MS } from './idle-limit.ts';
+
+const silent = (idleMs: number) => new GnomeError(`the mail server was silent for ${Math.round(idleMs / 1000)} s`);
+
+/** Limits connecting and the handshake; the stream takes this off again and limits its own waits. */
+function limitSilence(socket: net.Socket, idleMs: number): void {
+  socket.setTimeout(idleMs, () => socket.destroy(silent(idleMs)));
+}
 
 class SocketByteStream implements UpgradableByteStream {
   private socket: net.Socket;
   private encrypted: boolean;
   private readonly host: string;
   private readonly ca: string | undefined;
+  private readonly idleMs: number;
   private readonly chunks: Uint8Array[] = [];
   private ended = false;
   private failure: Error | null = null;
@@ -39,15 +48,31 @@ class SocketByteStream implements UpgradableByteStream {
     this.finish();
   };
 
-  constructor(socket: net.Socket, encrypted: boolean, host = '', ca?: string) {
+  constructor(socket: net.Socket, encrypted: boolean, idleMs: number, host = '', ca?: string) {
     this.socket = socket;
     this.encrypted = encrypted;
     this.host = host;
     this.ca = ca;
+    this.idleMs = idleMs;
     this.attach(socket);
   }
 
+  /** Only a wait is limited: a connection nobody reads from at the moment may stay silent. */
+  private async limited(wait: Promise<void>): Promise<void> {
+    const timer = setTimeout(() => {
+      this.failure = silent(this.idleMs);
+      this.finish();
+      this.socket.destroy();
+    }, this.idleMs);
+    try {
+      await wait;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   private attach(socket: net.Socket): void {
+    socket.setTimeout(0);
     socket.on('data', this.onData);
     socket.on('end', this.onEnd);
     socket.on('close', this.onEnd);
@@ -87,14 +112,17 @@ class SocketByteStream implements UpgradableByteStream {
       }
       if (this.failure) throw this.failure;
       if (this.ended) return new Uint8Array(0);
-      await new Promise<void>((resolve) => (this.wake = resolve));
+      await this.limited(new Promise<void>((resolve) => (this.wake = resolve)));
     }
   }
 
   async write(bytes: Uint8Array): Promise<void> {
-    await new Promise<void>((resolve, reject) => {
-      this.socket.write(bytes, (err) => (err ? reject(err) : resolve()));
-    });
+    if (this.failure) throw this.failure;
+    await this.limited(
+      new Promise<void>((resolve, reject) => {
+        this.socket.write(bytes, (err) => (err ? reject(this.failure ?? err) : resolve()));
+      }),
+    );
   }
 
   async upgradeTls(): Promise<void> {
@@ -109,6 +137,7 @@ class SocketByteStream implements UpgradableByteStream {
     if (this.ca) options.ca = this.ca;
     const secure = await new Promise<tls.TLSSocket>((resolve, reject) => {
       const s = tls.connect(options, () => resolve(s));
+      limitSilence(s, this.idleMs);
       s.once('error', reject);
     });
     this.socket = secure;
@@ -124,6 +153,8 @@ class SocketByteStream implements UpgradableByteStream {
 /** Test seam: extra trust anchors (PEM). Production callers pass nothing and get Node's defaults. */
 export interface TlsStreamOptions {
   ca?: string;
+  /** Short only in tests: how long the server may stay silent. */
+  idleMs?: number;
 }
 
 /** Open a TLS connection to the target's IMAP port. */
@@ -138,26 +169,32 @@ export async function openTlsStream(target: MailTarget, options: TlsStreamOption
       { host: target.host, port: target.port, servername: target.host, ...(options.ca ? { ca: options.ca } : {}) },
       () => resolve(s),
     );
+    limitSilence(s, options.idleMs ?? IMAP_IDLE_LIMIT_MS);
     s.once('error', reject);
   });
-  return new SocketByteStream(socket, true);
+  return new SocketByteStream(socket, true, options.idleMs ?? IMAP_IDLE_LIMIT_MS);
 }
 
 /** Open a connection to an endpoint: TLS from the first byte, or plain and upgradable (SMTP). */
-export async function openEndpointStream(endpoint: MailEndpoint): Promise<UpgradableByteStream> {
+export async function openEndpointStream(
+  endpoint: MailEndpoint,
+  { idleMs = SMTP_IDLE_LIMIT_MS }: { idleMs?: number } = {},
+): Promise<UpgradableByteStream> {
   const { host, port, ca } = endpoint;
   if (endpoint.tls === 'implicit') {
     const socket = await new Promise<tls.TLSSocket>((resolve, reject) => {
       const options: tls.ConnectionOptions = { host, port, ...(net.isIP(host) ? {} : { servername: host }) };
       if (ca) options.ca = ca;
       const s = tls.connect(options, () => resolve(s));
+      limitSilence(s, idleMs);
       s.once('error', reject);
     });
-    return new SocketByteStream(socket, true, host, ca);
+    return new SocketByteStream(socket, true, idleMs, host, ca);
   }
   const socket = await new Promise<net.Socket>((resolve, reject) => {
     const s = net.connect({ host, port }, () => resolve(s));
+    limitSilence(s, idleMs);
     s.once('error', reject);
   });
-  return new SocketByteStream(socket, false, host, ca);
+  return new SocketByteStream(socket, false, idleMs, host, ca);
 }

@@ -12,6 +12,8 @@
  *     collect ticks and then run them back to back forever.
  *   - the stop waits for a tick in flight. `db.close()` under a running sync tears the handle out
  *     from under a run that is mid-batch, and that batch is a write that was already fetched.
+ *     It does not wait for ever: a sync that hangs would hold the stop until systemd kills the
+ *     process, with the rest of the shutdown undone.
  *
  * Across processes the lock is the index-writer lease (`withIndexLease`), not this ticker: a
  * `curlew sync` typed by hand — or the `curlew-sync.timer` of an older install — stands down for
@@ -35,8 +37,14 @@ export const PULL_SYNC_INTERVAL_MS = 15 * 60_000;
  */
 export const PULL_SYNC_START_DELAY_MS = 20_000;
 
+/**
+ * How long a stop waits for a sync in flight. Well under systemd's 90 s, because the last rebuild
+ * comes after it. What a cut-off sync did not write is fetched again by the next one.
+ */
+export const PULL_SYNC_STOP_LIMIT_MS = 30_000;
+
 export interface PullSyncTicker {
-  /** Stop ticking and resolve once a sync in flight has finished. Safe to call twice. */
+  /** Stop ticking and resolve once a sync in flight has finished or the limit is up. Safe to call twice. */
   stop(): Promise<void>;
 }
 
@@ -53,6 +61,8 @@ export interface PullSyncParams {
   delayMs?: number;
   /** Short only in tests: how long between syncs. */
   intervalMs?: number;
+  /** Short only in tests: how long a stop waits for a sync in flight. */
+  stopLimitMs?: number;
 }
 
 /** The parts of a sync result that name a failed source; structural, so this module stays free of the store. */
@@ -82,14 +92,19 @@ export function startPullSync(params: PullSyncParams): PullSyncTicker {
   const { run, log, who, signal } = params;
   const interval = params.intervalMs ?? PULL_SYNC_INTERVAL_MS;
   const delay = params.delayMs ?? PULL_SYNC_START_DELAY_MS;
+  const stopLimit = params.stopLimitMs ?? PULL_SYNC_STOP_LIMIT_MS;
   let inFlight: Promise<void> | null = null;
+  let startedAt = 0;
+  let givenUp = false;
   let timer: ReturnType<typeof setTimeout> | null = null;
   const tick = (): void => {
     timer = null;
     if (signal?.aborted) return;
     if (inFlight !== null) {
-      log(`${who}: the previous pull sync is still running — skipping this tick`);
+      const minutes = Math.round((Date.now() - startedAt) / 60_000);
+      log(`${who}: the previous pull sync is still running — skipping this tick (${minutes} min)`);
     } else {
+      startedAt = Date.now();
       const next = run()
         .catch((err: unknown) => log(`${who}: the pull sync failed: ${errText(err)}`))
         .finally(() => {
@@ -106,7 +121,16 @@ export function startPullSync(params: PullSyncParams): PullSyncTicker {
         clearTimeout(timer);
         timer = null;
       }
-      while (inFlight !== null) await inFlight;
+      if (inFlight === null || givenUp) return;
+      let limit: ReturnType<typeof setTimeout> | null = null;
+      const late = new Promise<'late'>((resolve) => {
+        limit = setTimeout(() => resolve('late'), stopLimit);
+      });
+      const outcome = await Promise.race([inFlight, late]);
+      if (limit !== null) clearTimeout(limit);
+      if (outcome !== 'late') return;
+      givenUp = true;
+      log(`${who}: the pull sync did not end within ${Math.round(stopLimit / 1000)} s — stopping without it`);
     },
   };
 }

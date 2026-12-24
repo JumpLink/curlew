@@ -52,6 +52,14 @@ export default async () => {
       await expect(connected(() => undefined, '* BYE busy\r\n')).rejects.toThrow(/unexpected IMAP greeting/);
     });
 
+    await it('closes a connection that never got as far as a greeting', async () => {
+      const refused = new ScriptedStream('* BYE busy\r\n', () => undefined);
+      await expect(new ImapClient(async () => refused).connect(TARGET)).rejects.toThrow(
+        /unexpected IMAP greeting/,
+      );
+      expect(refused.closed).toBe(1);
+    });
+
     await it('opens a mailbox read-only and reads its cursor', async () => {
       const { client, stream } = await connected((w) =>
         w.includes('EXAMINE')

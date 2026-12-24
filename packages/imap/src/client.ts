@@ -67,9 +67,16 @@ export class ImapClient {
   async connect(target: MailTarget): Promise<void> {
     this.conn = await this.open(target);
     this.reader = new ByteReader(this.conn);
-    const greeting = await this.reader.readLine();
-    if (!greeting || !/^\*\s+(OK|PREAUTH)/i.test(greeting)) {
-      throw new GnomeError(`unexpected IMAP greeting from ${target.host}`);
+    let greeting: string | null;
+    try {
+      greeting = await this.reader.readLine();
+      if (!greeting || !/^\*\s+(OK|PREAUTH)/i.test(greeting)) {
+        throw new GnomeError(`unexpected IMAP greeting from ${target.host}`);
+      }
+    } catch (err) {
+      // The caller has no session to log out of yet, so nobody else would close this.
+      await this.conn.close();
+      throw err;
     }
     this.collectCapabilities(greeting);
   }
