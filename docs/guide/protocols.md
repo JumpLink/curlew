@@ -387,11 +387,12 @@ A body over 32000 UTF-8 bytes is refused rather than split, and there is no Mark
 and no image. The sent message is stored in the index as your own message and replaced
 by the homeserver's copy on the next sync.
 
-**An end-to-end encrypted room is refused.** Curlew reads encrypted rooms — it decrypts
-what it holds the key for — but it does not encrypt, so it will not put a cleartext
-message into a room whose members chose encryption. Before every send it reads the
-room's `m.room.encryption` state; if the homeserver cannot answer, the send is refused
-too, never attempted in the dark:
+**An end-to-end encrypted room needs the [daemon](daemon.md).** The running daemon holds the
+account's keys and encrypts the message
+([ADR 0019](../adr/0019-one-process-encrypts-matrix-sends.md)). Without it the send is refused, with a
+sentence that names the daemon: Curlew never puts a cleartext message into a room whose members chose
+encryption. Before every send it reads the room's `m.room.encryption` state; if the homeserver cannot
+answer, the send is refused too, never attempted in the dark:
 
 ```bash
 curlew send --account matrix-0123456789abcd --to '!room:example.org' "Build is green"
