@@ -2,6 +2,7 @@ import { describe, expect, it } from '@gjsify/unit';
 
 import {
   IndexTooNewError,
+  IndexTooOldError,
   IN_CHUNK,
   insertMany,
   keepTempFilesBeside,
@@ -217,6 +218,43 @@ export default async () => {
         expect(thrown).not.toBeNull();
         expect(thrown!.found).toBe(999);
         expect(thrown!.supported).toBe(SCHEMA_VERSION);
+      });
+    });
+
+    await it('leaves an older index untouched for a development build on live data', async () => {
+      withDb((db) => {
+        migrate(db, true);
+        db.prepare("UPDATE schema_meta SET value = '1' WHERE key = 'schema_version'").run();
+        let thrown: unknown = null;
+        try {
+          migrate(db, true);
+        } catch (err) {
+          thrown = err;
+        }
+        expect(thrown instanceof IndexTooOldError).toBe(true);
+        const row = db.prepare("SELECT value FROM schema_meta WHERE key = 'schema_version'").get();
+        expect((row as { value: string }).value).toBe('1');
+      });
+    });
+
+    await it('refuses the older index too when the first look at its version failed', async () => {
+      withDb((db) => {
+        migrate(db);
+        db.prepare("UPDATE schema_meta SET value = '1' WHERE key = 'schema_version'").run();
+        let looks = 0;
+        const busyOnce = new Proxy(db, {
+          get(target, key) {
+            const value = Reflect.get(target, key, target) as unknown;
+            if (typeof value !== 'function') return value;
+            return (...args: unknown[]) => {
+              if (key === 'prepare' && looks++ === 0) throw new Error('database is locked');
+              return (value as (...a: unknown[]) => unknown).apply(target, args);
+            };
+          },
+        });
+        expect(() => migrate(busyOnce, true)).toThrow('live index is schema version 1');
+        const row = db.prepare("SELECT value FROM schema_meta WHERE key = 'schema_version'").get();
+        expect((row as { value: string }).value).toBe('1');
       });
     });
   });

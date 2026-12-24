@@ -22,13 +22,13 @@
 
 import { basename } from 'node:path';
 import { _, fmt, safeFileName } from '@curlew/protocol';
-import { APP_ID_NOW } from '@curlew/store';
+import { DAEMON_APP_ID_NOW } from '@curlew/store';
 import type { AccessAsk, AccessReply } from '../access.ts';
 import type { AnswerChoice, PromptAsk } from '../access-prompt.ts';
 
-export const DAEMON_BUS_NAME = `${APP_ID_NOW}.Daemon`;
-export const DAEMON_OBJECT_PATH = `/${APP_ID_NOW.replaceAll('.', '/')}/Daemon`;
-export const DAEMON_INTERFACE = `${APP_ID_NOW}.Daemon1`;
+export const DAEMON_BUS_NAME = `${DAEMON_APP_ID_NOW}.Daemon`;
+export const DAEMON_OBJECT_PATH = `/${DAEMON_APP_ID_NOW.replaceAll('.', '/')}/Daemon`;
+export const DAEMON_INTERFACE = `${DAEMON_APP_ID_NOW}.Daemon1`;
 
 export const DAEMON_INTERFACE_XML = `<node>
   <interface name="${DAEMON_INTERFACE}">

@@ -19,6 +19,7 @@
  * a SQL parser. Documentation belongs in JS comments like this one.
  */
 
+import { LIVE_DATA_NOW } from './build-profile.ts';
 import { type IndexDatabase, withTransaction } from './db.ts';
 import { LOCAL_ECHO_PREFIX } from './local-echo.ts';
 import { MAIL_CHANGED_TRIGGERS } from './rebuild-state.ts';
@@ -627,6 +628,22 @@ export class IndexTooNewError extends Error {
   }
 }
 
+/** Thrown when a development build on live data would have to upgrade the person's real index. */
+export class IndexTooOldError extends Error {
+  readonly found: number;
+  readonly needed: number;
+
+  constructor(found: number, needed: number) {
+    super(
+      `the live index is schema version ${found}, this development build needs ${needed} — ` +
+        'update the everyday curlew and its daemon first; the index was left untouched',
+    );
+    this.name = 'IndexTooOldError';
+    this.found = found;
+    this.needed = needed;
+  }
+}
+
 function readVersion(db: IndexDatabase): number {
   try {
     const row = db.prepare(`SELECT value FROM schema_meta WHERE key = 'schema_version'`).get() as
@@ -646,20 +663,26 @@ function readVersion(db: IndexDatabase): number {
  * Refuses an index from a NEWER curlew and leaves it untouched: writing our own, lower
  * version into it would make the newer binary replay its upgrades on the next open.
  *
+ * `keepOld` (a development build on live data) refuses an older index too: upgrading it would lock
+ * the everyday curlew and its running daemon out of their own index.
+ *
  * An index that is already current is NOT written to. Every command and the MCP server open the
  * index through here, so a write on each open would make a reader queue behind (or, before the
  * busy timeout, fail against) the daemon's batch. A real upgrade takes the write lock up front
  * and re-reads the version under it, because another process may have migrated while this one
  * waited.
  */
-export function migrate(db: IndexDatabase): void {
+export function migrate(db: IndexDatabase, keepOld: boolean = LIVE_DATA_NOW): void {
   const seen = readVersion(db);
   if (seen > SCHEMA_VERSION) throw new IndexTooNewError(seen, SCHEMA_VERSION);
   if (seen === SCHEMA_VERSION) return;
+  if (keepOld && seen > 0) throw new IndexTooOldError(seen, SCHEMA_VERSION);
   withTransaction(db, () => {
     const from = readVersion(db);
     if (from > SCHEMA_VERSION) throw new IndexTooNewError(from, SCHEMA_VERSION);
     if (from === SCHEMA_VERSION) return;
+    // Again under the lock: the first read answers 0 for a database it could not read just then.
+    if (keepOld && from > 0) throw new IndexTooOldError(from, SCHEMA_VERSION);
     for (const statement of STATEMENTS) db.exec(statement);
     for (let v = from + 1; v <= SCHEMA_VERSION; v++) {
       for (const step of UPGRADES[v] ?? []) applyStep(db, step);

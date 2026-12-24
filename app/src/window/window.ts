@@ -103,6 +103,7 @@ import {
   configPath,
   contactPersonId,
   indexDbPath,
+  mayClearPreviews,
   openIndexDb,
   setChatFavourite,
   setChatMuted,
@@ -334,7 +335,7 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
   menu.append_section(null, appSection);
 
   // Fetched attachments are message content; an earlier run's leftovers go before this one's.
-  if (!process.env.CURLEW_PREVIEWS_DIR) clearPreviews();
+  if (mayClearPreviews()) clearPreviews();
   // A logged-out account's attachments say so without a fetch; the mark goes when the daemon reports it again.
   const stopAccountWatch = gioAccountsDaemonSource().start((state) =>
     applyDaemonAccounts(state.accounts.values()),
