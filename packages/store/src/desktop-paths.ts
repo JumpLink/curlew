@@ -10,6 +10,7 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
+import { LIVE_DATA_NOW } from './build-profile.ts';
 import { envValue, homeSubdir, storePaths, type StoreDirs } from './paths.ts';
 
 const absolute = (value: string | undefined): string | undefined => {
@@ -82,6 +83,15 @@ export function attachmentsDir(env: NodeJS.ProcessEnv = process.env): string {
  */
 export function previewsDir(env: NodeJS.ProcessEnv = process.env): string {
   return desktop(env).previewsDir;
+}
+
+/**
+ * Whether a starting window may empty `previewsDir`. Not one somebody set by hand, and not on live
+ * data: there the directory belongs to the everyday window, with voice notes and pasted files it
+ * has not sent yet.
+ */
+export function mayClearPreviews(env: NodeJS.ProcessEnv = process.env, live: boolean = LIVE_DATA_NOW): boolean {
+  return !env.CURLEW_PREVIEWS_DIR && !live;
 }
 
 /**

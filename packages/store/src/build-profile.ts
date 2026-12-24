@@ -30,10 +30,28 @@ export function appIdFor(profile: BuildProfile, id: string = BASE_APP_ID): strin
   return profile === 'development' && !id.endsWith('.Devel') ? `${id}.Devel` : id;
 }
 
-/** `curlew-devel` under development, `curlew` otherwise — what a dev build never shares. */
+/** `curlew-devel` under development, `curlew` otherwise. Shared only on request ({@link usesLiveData}). */
 export function dirNameFor(profile: BuildProfile): string {
   return profile === 'development' ? `${BASE_DIR_NAME}-devel` : BASE_DIR_NAME;
 }
 
+/**
+ * Whether a development build works on the person's real accounts (`CURLEW_LIVE_DATA=1`): the
+ * directories AND the daemon of the default profile. Always both: real sessions without the running
+ * daemon would open a second connection per account. The app id stays `.Devel`, so both windows can
+ * run side by side. Opt-in, so a plain dev build never touches real data; the default profile
+ * ignores it.
+ */
+export function usesLiveData(profile: BuildProfile, env: Record<string, string | undefined>): boolean {
+  return profile === 'development' && env.CURLEW_LIVE_DATA?.trim() === '1';
+}
+
+export const LIVE_DATA_NOW = usesLiveData(buildProfile, globalThis.process?.env ?? {});
+
+/** The profile whose directories and daemon this process uses; `buildProfile` unless on live data. */
+export const dataProfile: BuildProfile = LIVE_DATA_NOW ? 'default' : buildProfile;
+
 export const APP_ID_NOW = appIdFor(buildProfile);
-export const DIR_NAME_NOW = dirNameFor(buildProfile);
+/** The id the daemon's bus name, path and interface hang off. */
+export const DAEMON_APP_ID_NOW = appIdFor(dataProfile);
+export const DIR_NAME_NOW = dirNameFor(dataProfile);

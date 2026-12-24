@@ -49,7 +49,7 @@ export function envValue(env: NodeJS.ProcessEnv, name: string): string | undefin
   return env[`CURLEW_${name}`]?.trim() || undefined;
 }
 
-/** `<home>/curlew`, or `<home>/curlew-devel` for a development build. */
+/** `<home>/curlew`, or `<home>/curlew-devel` for a development build without `CURLEW_LIVE_DATA=1`. */
 export function homeSubdir(home: string, name: string = DIR_NAME_NOW): string {
   return join(home, name);
 }

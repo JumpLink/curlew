@@ -14,6 +14,7 @@
  */
 
 import { _, fmt } from '@curlew/protocol';
+import { LIVE_DATA_NOW } from '@curlew/store';
 import type { CommandModule } from 'yargs';
 
 import { daemonExitCode, REBUILD_DEBOUNCE_MS, runDeliveryDaemon } from '../../core/actions/daemon.ts';
@@ -39,6 +40,12 @@ export const daemonCommand: CommandModule = {
         }),
       }),
   handler: (argv) => {
+    if (LIVE_DATA_NOW) {
+      // It would take the bus name and the connections of the everyday daemon it is meant to use.
+      console.error('curlew-daemon: a development build on live data uses the everyday daemon; not started');
+      process.exitCode = 1;
+      return;
+    }
     const raw = argv as Record<string, unknown>;
     const controller = new AbortController();
     for (const signal of ['SIGTERM', 'SIGINT'] as const) {
