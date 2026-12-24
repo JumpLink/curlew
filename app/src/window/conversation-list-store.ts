@@ -11,8 +11,6 @@ import {
   type MessagePreview,
   indexDbPath,
   latestMessagePreviews,
-  listChatRooms,
-  listPeerFeatures,
   listConversations,
   newestSeq,
   openIndexDb,
@@ -23,45 +21,9 @@ import type { Conversation } from '@curlew/protocol';
 import { existsSync, statSync } from 'node:fs';
 
 import { loadConfig } from '../core/config.ts';
-import { chatOnlyAccountIds, hiddenAccountIds } from '../core/visibility.ts';
 import { timed } from './stall-probe.ts';
-import { type ListEntry, toEntries, withPreviews } from './conversation-list-model.ts';
-
-// Mail is two orders of magnitude bigger than chat: one shared limit let 480 newsletters push every
-// chat but a handful out of the list. Chats are listed whole, mail by its own limit.
-/**
- * The chat rows the list needs: Matrix rooms, Telegram, WhatsApp, XMPP and Signal groups, whose
- * composer sends to the chat id rather than to a participant's address (`group:<id>` for Signal,
- * ADR 0024), and SMS threads, whose chat id is the one number of a contact that may have several.
- */
-function chatRooms(db: IndexDatabase) {
-  return new Map([
-    ...listChatRooms(db, 'matrix'),
-    ...listChatRooms(db, 'telegram'),
-    ...listChatRooms(db, 'whatsapp'),
-    ...listChatRooms(db, 'xmpp'),
-    ...listChatRooms(db, 'signal'),
-    ...listChatRooms(db, 'sms'),
-  ]);
-}
-
-const CHAT_LIMIT = 5000;
-const MAIL_LIMIT = 500;
-
-/**
- * Account id → the address the account is known by, for recognising the chat with oneself: the
- * stored own address when the backend wrote one (WhatsApp, whose identity is a display name),
- * else the identity.
- */
-function accountIdentities(db: IndexDatabase): Map<string, string> {
-  const rows = db.prepare('SELECT id, identity, address FROM accounts').all() as Array<{
-    id: string;
-    identity: string | null;
-    address: string | null;
-  }>;
-  const known = rows.map((r) => [r.id, r.address?.trim() || r.identity?.trim() || ''] as const);
-  return new Map(known.filter(([, value]) => value !== ''));
-}
+import { entriesOf, listFacts, listQueries, readEntries } from './conversation-entries.ts';
+import { type ListEntry, withPreviews } from './conversation-list-model.ts';
 
 /**
  * A cheap fingerprint of what the list is built from: the index (a write lands in the WAL file
@@ -116,43 +78,7 @@ export function loadConversationEntries(dbPath = indexDbPath(), cfgPath = config
   try {
     const db = openIndexDb(dbPath, { busyTimeoutMs: 300 });
     try {
-      const config = loadConfig(cfgPath);
-      const { senders, ui, mergedPeople, pins, contactChoices, backends } = config;
-      const excludeAccounts = hiddenAccountIds(config);
-      const chatOnlyAccounts = chatOnlyAccountIds(config);
-      // Only an explicit `enabled: false` hides a protocol: a config that never mentions one still
-      // shows what the index holds, and the person switched this off on purpose.
-      const switchedOff = (backend: string): boolean => backends[backend]?.enabled === false;
-      const convs = timed('q conversations', () =>
-        [
-          ...listConversations(db, {
-            limit: CHAT_LIMIT,
-            excludeBackend: 'mail',
-            excludeAccounts,
-            overrides: senders,
-          }),
-          ...listConversations(db, {
-            limit: MAIL_LIMIT,
-            backend: 'mail',
-            excludeAccounts,
-            chatOnlyAccounts,
-            emailChat: !ui.showAllEmails,
-            overrides: senders,
-          }),
-        ].filter((conversation) => !switchedOff(conversation.backend)),
-      );
-      const entries = timed('toEntries', () =>
-        toEntries(
-          convs,
-          ui.showAllEmails,
-          accountIdentities(db),
-          chatRooms(db),
-          mergedPeople,
-          pins,
-          contactChoices,
-          listPeerFeatures(db, 'xmpp'),
-        ),
-      );
+      const entries = timed('read entries', () => readEntries(db, loadConfig(cfgPath)));
       // The text of the newest message is read here and kept on the row: the `Conversation` the
       // agents get stays free of other people's words.
       return withPreviews(
@@ -208,9 +134,6 @@ export async function loadConversationEntriesAsync(
     const db = openIndexDb(dbPath, { busyTimeoutMs: 300 });
     try {
       const config = loadConfig(cfgPath);
-      const { senders, ui, mergedPeople, pins, contactChoices, backends } = config;
-      const excludeAccounts = hiddenAccountIds(config);
-      const switchedOff = (backend: string): boolean => backends[backend]?.enabled === false;
       const conversations: Conversation[] = [];
       const slices = async (query: ConversationQuery, limit: number): Promise<void> => {
         for (let offset = 0; offset < limit; offset += SLICE) {
@@ -221,30 +144,16 @@ export async function loadConversationEntriesAsync(
           if (isStale()) return;
         }
       };
-      await slices({ excludeBackend: 'mail', excludeAccounts, overrides: senders }, CHAT_LIMIT);
-      if (isStale()) return null;
-      await slices(
-        { backend: 'mail', excludeAccounts, emailChat: !ui.showAllEmails, overrides: senders },
-        MAIL_LIMIT,
-      );
-      if (isStale()) return null;
+      for (const { query, limit } of listQueries(config)) {
+        await slices(query, limit);
+        if (isStale()) return null;
+      }
       // The three lookups are read before the fold, so the reads and the fold are two dispatches
       // rather than one long one.
-      const identities = accountIdentities(db);
-      const rooms = chatRooms(db);
-      const features = listPeerFeatures(db, 'xmpp');
+      const facts = listFacts(db);
       await nextTurn();
       if (isStale()) return null;
-      const entries = toEntries(
-        conversations.filter((conversation) => !switchedOff(conversation.backend)),
-        ui.showAllEmails,
-        identities,
-        rooms,
-        mergedPeople,
-        pins,
-        contactChoices,
-        features,
-      );
+      const entries = entriesOf(conversations, config, facts);
       const ids = entries.flatMap((e) => e.conversationIds);
       const previews = new Map<string, MessagePreview>();
       for (let i = 0; i < ids.length; i += SLICE) {

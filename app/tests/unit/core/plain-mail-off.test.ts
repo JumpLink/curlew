@@ -10,7 +10,10 @@ import { indexSearch, openIndex } from '../../../src/core/actions/index-sync.ts'
 import { defaultConfig, loadConfig, parseConfig, saveConfig } from '../../../src/core/config.ts';
 import { carrierOf, chatOnlyAccountIds } from '../../../src/core/visibility.ts';
 import { showAllEmailsSubtitle } from '../../../src/window/email-chat-model.ts';
-import { loadConversationEntries } from '../../../src/window/conversation-list-store.ts';
+import {
+  loadConversationEntries,
+  loadConversationEntriesAsync,
+} from '../../../src/window/conversation-list-store.ts';
 import { applyPlainMailChoice, welcomeSummary } from '../../../src/window/welcome-model.ts';
 import { freshDb } from '../store/fixtures.ts';
 
@@ -121,6 +124,8 @@ export default async () => {
             .sort(),
         ).toStrictEqual(['c2', 'c3']);
         expect(loadConversationEntries(dbPath, cfg).length).toBe(2);
+        // The window reads the list this way.
+        expect((await loadConversationEntriesAsync(() => false, dbPath, cfg))?.length).toBe(2);
         expect(indexSearch({ subject: 'needle' }, dbPath, cfg).messages.length).toBe(2);
         applyPlainMailChoice(config, 'a', true);
         saveConfig(config, cfg);

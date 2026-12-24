@@ -7,8 +7,10 @@
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { mcpSuccess } from '@gjsify/mcp';
+import { z } from 'zod';
 
 import { accountsList, messagingCapabilities } from '../../../core/actions/index.ts';
+import { personCapabilities } from '../../../window/person-capabilities.ts';
 import { mcpErrorFrom } from '../types.ts';
 
 export function registerAccountsTools(server: McpServer): void {
@@ -35,12 +37,26 @@ export function registerAccountsTools(server: McpServer): void {
     {
       title: 'Messaging Capabilities',
       description:
-        'Per messaging protocol: the account ids granted for sending, the maximum message length, the supported send formats (plain, markdown), how markdown is rendered, whether long texts are split, whether images are supported and the wait timeout of xmpp_wait_reply. Static facts and account ids only; no addresses or messages.',
+        'Per messaging protocol: the account ids granted for sending, the maximum message length, the supported send formats (plain, markdown), how markdown is rendered, whether long texts are split, whether files and image links are supported and the wait timeout of xmpp_wait_reply. With `conversation_id` the answer adds `person`: every network that reaches the person of that conversation (`carriers`, most trusted first, each with the account and address send_message takes and what it can do there) and, per kind of new content (`attachments`, `voiceNotes`), the protocols that carry it. `pinnedTo` names the only protocol the person may be written to on. send_message never switches the network by itself: you choose the account and address. No message text.',
+      inputSchema: {
+        conversation_id: z
+          .string()
+          .min(1)
+          .optional()
+          .describe(
+            'Conversation id from conversations_list: adds what its person can be sent, on every network',
+          ),
+      },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
-    async () => {
+    async (params) => {
       try {
-        return mcpSuccess(messagingCapabilities());
+        return mcpSuccess({
+          ...messagingCapabilities(),
+          ...(params.conversation_id === undefined
+            ? {}
+            : { person: personCapabilities(params.conversation_id) }),
+        });
       } catch (err) {
         return mcpErrorFrom(err);
       }

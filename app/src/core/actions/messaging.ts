@@ -43,6 +43,9 @@ export const WHATSAPP_MAX_MESSAGE_BYTES = 65_536;
 /** SMS's cap, as `SMS_MAX_MESSAGE_CHARS` in `@curlew/sms`; a unit test pins them together. */
 export const SMS_MAX_MESSAGE_CHARS = 1000;
 
+/** Every chat backend but SMS takes files; each goes out as its own message. */
+const FILES = { supported: true, max: 10 };
+
 export interface MessagingCapabilities {
   protocol: string;
   /** Account ids with a send grant; empty when none is granted. */
@@ -63,7 +66,10 @@ export interface MessagingCapabilities {
   markdownRendering: string;
   /** A long text is split into several messages (markdown only). */
   splitsLongText: boolean;
+  /** One image named by an https link (`image_url`); a picture as a file is an attachment. */
   images: { supported: boolean; how: string };
+  /** Files sent with `attachments`. */
+  attachments: { supported: boolean; max: number };
   waitTimeoutS: { default: number; max: number };
 }
 
@@ -85,6 +91,7 @@ export function messagingCapabilities(path = configPath()): { protocols: Messagi
         markdownRendering: 'XEP-0393 message styling',
         splitsLongText: true,
         images: { supported: true, how: 'https image_url as its own message (XEP-0066 OOB)' },
+        attachments: FILES,
         waitTimeoutS: { ...WAIT_TIMEOUT_S },
       },
       {
@@ -95,7 +102,8 @@ export function messagingCapabilities(path = configPath()): { protocols: Messagi
         formats: ['plain'],
         markdownRendering: 'none: the text goes out exactly as given',
         splitsLongText: false,
-        images: { supported: false, how: 'not supported' },
+        images: { supported: false, how: 'no image_url; send the picture as a file in `attachments`' },
+        attachments: FILES,
         waitTimeoutS: { ...WAIT_TIMEOUT_S },
       },
       {
@@ -107,7 +115,8 @@ export function messagingCapabilities(path = configPath()): { protocols: Messagi
         formats: ['plain'],
         markdownRendering: 'none: the text goes out exactly as given',
         splitsLongText: false,
-        images: { supported: false, how: 'not supported' },
+        images: { supported: false, how: 'no image_url; send the picture as a file in `attachments`' },
+        attachments: FILES,
         waitTimeoutS: { ...WAIT_TIMEOUT_S },
       },
       {
@@ -119,7 +128,8 @@ export function messagingCapabilities(path = configPath()): { protocols: Messagi
         formats: ['plain'],
         markdownRendering: 'none: the text goes out exactly as given',
         splitsLongText: false,
-        images: { supported: false, how: 'not supported' },
+        images: { supported: false, how: 'no image_url; send the picture as a file in `attachments`' },
+        attachments: FILES,
         waitTimeoutS: { ...WAIT_TIMEOUT_S },
       },
       {
@@ -133,7 +143,8 @@ export function messagingCapabilities(path = configPath()): { protocols: Messagi
         // not translated here: whatever is given goes out as the body, verbatim.
         markdownRendering: 'none: the text goes out exactly as given',
         splitsLongText: false,
-        images: { supported: false, how: 'not supported' },
+        images: { supported: false, how: 'no image_url; send the picture as a file in `attachments`' },
+        attachments: FILES,
         waitTimeoutS: { ...WAIT_TIMEOUT_S },
       },
       {
@@ -145,6 +156,7 @@ export function messagingCapabilities(path = configPath()): { protocols: Messagi
         markdownRendering: 'none: the text goes out exactly as given',
         splitsLongText: false,
         images: { supported: false, how: 'not supported' },
+        attachments: { supported: false, max: 0 },
         waitTimeoutS: { ...WAIT_TIMEOUT_S },
       },
     ],

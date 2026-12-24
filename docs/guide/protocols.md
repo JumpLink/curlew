@@ -328,6 +328,8 @@ refused. A markdown answer adds `parts` (how many messages went out) and `origin
 (every id, in order; `originId` is the first). The read-only tool `messaging_capabilities`
 reports per protocol the maximum message length, the formats, image support, the longest
 `timeout_s` and whether long texts are split — no addresses, no account data.
+With `conversation_id` it adds which networks reach the person of that conversation, with the
+account and address for each, and which of them carry files and voice notes.
 The message goes out as `type=chat` with an origin-id (XEP-0359), a receipt
 request (XEP-0184) and `markable`; it is stored in the index as your own
 message, and the archive's copy replaces that local echo on the next sync.

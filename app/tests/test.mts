@@ -143,6 +143,7 @@ import peopleMergeTest from './unit/core/people-merge.test.ts';
 import windowAccounts from './unit/window/accounts-model.test.ts';
 import windowMismatchRestart from './unit/window/mismatch-restart.test.ts';
 import windowConversationList from './unit/window/conversation-list-model.test.ts';
+import windowPersonCapabilities from './unit/window/person-capabilities.test.ts';
 import windowSearchScope from './unit/window/search-scope.test.ts';
 import windowCandidates from './unit/window/merge-candidates-model.test.ts';
 import windowListDiff from './unit/window/list-diff-model.test.ts';
@@ -364,6 +365,7 @@ run({
   plainMailOff,
   peopleMergeTest,
   windowConversationList,
+  windowPersonCapabilities,
   windowSearchScope,
   windowSelection,
   windowCandidates,
