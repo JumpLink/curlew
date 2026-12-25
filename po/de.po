@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-23 13:17+0100\n"
+"POT-Creation-Date: 2026-12-24 15:38+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -3559,6 +3559,18 @@ msgstr "Emoji suchen"
 msgid "Show more"
 msgstr "Mehr anzeigen"
 
+#: app/src/window/keyring-banner.ts
+msgid ""
+"The keyring is locked. Curlew cannot fetch or send email until it is "
+"unlocked."
+msgstr ""
+"Der Schlüsselbund ist gesperrt. Curlew kann bis zum Entsperren keine E-Mails "
+"abrufen oder senden."
+
+#: app/src/window/keyring-banner.ts
+msgid "Unlock"
+msgstr "Entsperren"
+
 #: app/src/window/media-viewer.ts
 msgid "Back"
 msgstr "Zurück"
@@ -3875,7 +3887,9 @@ msgstr "Position nicht verfügbar"
 
 #: app/src/window/share-location.ts
 msgid "Turn on location services in the settings and allow Curlew to use them."
-msgstr "Schalte in den Einstellungen die Ortungsdienste ein und erlaube Curlew, sie zu nutzen."
+msgstr ""
+"Schalte in den Einstellungen die Ortungsdienste ein und erlaube Curlew, sie "
+"zu nutzen."
 
 #: app/src/window/sms-counter-model.ts
 msgid "Too long to send as SMS"

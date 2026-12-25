@@ -20,12 +20,14 @@ import {
   SIDEBAR_STEP,
   clampSidebarWidth,
 } from './sidebar-width.ts';
+import { createKeyringBanner } from './keyring-banner.ts';
 import { createUpdateBanner } from './update-banner.ts';
 import { presentAccounts } from './accounts-dialog.ts';
 import { runDeliveryDaemon } from '../core/actions/daemon.ts';
 import { createRebuilds, indexSync } from '../core/actions/index-sync.ts';
 import { rebuildInChild } from '../core/actions/rebuild-child.ts';
 import { hostReceiveLoop } from '../core/lib/in-process-receive.ts';
+import { gioSyncNudges } from '../core/lib/sync-nudges.ts';
 import { currentPlatform } from '../core/platform.ts';
 import { presentAgentAccess } from './agent-access-dialog.ts';
 import {
@@ -803,6 +805,11 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
   const column = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
   toasts.set_vexpand(true);
   column.append(createUpdateBanner(app));
+  if (!demoActive()) {
+    const keyring = createKeyringBanner();
+    column.append(keyring.banner);
+    window.connect('destroy', keyring.stop);
+  }
   column.append(toasts);
   window.set_content(column);
   // No systemd or session bus here: the window receives while it is open (ADR 0002 stays the loop)
@@ -815,7 +822,10 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
         currentPlatform(),
         (params) => runDeliveryDaemon({ ...params, pullSync: null }),
         (line) => console.error(line),
-        { pullSync: () => indexSync({ rebuild }) },
+        {
+          pullSync: async () => ({ failed: (await indexSync({ rebuild })).errors > 0 }),
+          syncNudges: gioSyncNudges,
+        },
       );
   if (receiver) window.connect('destroy', () => void receiver.stop());
   // Demo data must never pass for a real inbox: say so once, then stay out of the way.

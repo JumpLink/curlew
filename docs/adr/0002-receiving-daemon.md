@@ -219,6 +219,14 @@ of several mail accounts can outlast the interval, and a queue would collect tic
 them back to back forever. The stop waits for a tick in flight, for the same reason §5's rebuild
 is awaited: `db.close()` under a running sync takes the handle away mid-batch.
 
+A timer counts only the time the device is awake, so a phone that slept all night fetched its mail
+up to 15 minutes after it woke. Three signals therefore **nudge** the ticker (`sync-nudges.ts`):
+logind's `PrepareForSleep`, the network coming back, and the keyring being unlocked. A nudge runs a
+sync when the last one began more than one interval ago on the wall clock, or when it failed. It
+never adds a sync to a recent good one, so a phone that wakes often does not sync more often. While
+the keyring is locked, the window says so and offers to unlock it; Curlew never opens that prompt
+by itself.
+
 ### 9. `indexSync` takes an index-writer lease
 
 `indexSync` used to have one caller a person started by hand, so SQLite's own locking was the

@@ -143,6 +143,108 @@ export default async () => {
       expect(logs.some((l) => l.includes('the pull sync failed: the index is locked'))).toBe(true);
     });
 
+    /** A ticker whose first pass has run; `results` says for each pass whether it fails. */
+    const nudgeable = async (
+      results: boolean[],
+      options: { intervalMs?: number; retryGapMs?: number } = {},
+    ) => {
+      const starts: number[] = [];
+      const logs: string[] = [];
+      const ticker = startPullSync({
+        run: async () => {
+          starts.push(Date.now());
+          return { failed: results[starts.length - 1] ?? false };
+        },
+        log: (line) => logs.push(line),
+        who: 'test',
+        delayMs: 1,
+        intervalMs: options.intervalMs ?? 60_000,
+        nudgeDelayMs: 1,
+        retryGapMs: options.retryGapMs ?? 1,
+      });
+      await wait(15);
+      return { ticker, starts, logs };
+    };
+
+    await it('ignores a nudge while the last good sync is recent', async () => {
+      const { ticker, starts } = await nudgeable([false]);
+      ticker.nudge('woke up');
+      await wait(20);
+      expect(starts.length).toBe(1);
+      await ticker.stop();
+    });
+
+    await it('syncs on a nudge once the interval has passed on the wall clock', async () => {
+      const { ticker, starts, logs } = await nudgeable([false], { intervalMs: 60_000 });
+      // The device slept for an hour: the timer did not move, the clock did.
+      const realNow = Date.now;
+      Date.now = () => realNow() + 3_600_000;
+      try {
+        ticker.nudge('woke up');
+        ticker.nudge('network is back');
+        await wait(20);
+      } finally {
+        Date.now = realNow;
+      }
+      expect(starts.length).toBe(2);
+      expect(logs.some((l) => l.includes('woke up — syncing now'))).toBe(true);
+      await ticker.stop();
+    });
+
+    await it('tries a failed sync again on a nudge, but not at once', async () => {
+      const { ticker, starts } = await nudgeable([true, false], { retryGapMs: 60 });
+      ticker.nudge('keyring unlocked');
+      await wait(120);
+      expect(starts.length).toBe(2);
+      expect(starts[1] - starts[0] >= 55).toBe(true);
+      // That one worked, so there is nothing left to try again.
+      ticker.nudge('network is back');
+      await wait(20);
+      expect(starts.length).toBe(2);
+      await ticker.stop();
+    });
+
+    await it('remembers a nudge that came during a sync, for the case that it fails', async () => {
+      let runs = 0;
+      const ticker = startPullSync({
+        run: async () => {
+          runs++;
+          await wait(20);
+          return { failed: runs === 1 };
+        },
+        log: () => {},
+        who: 'test',
+        delayMs: 1,
+        intervalMs: 60_000,
+        nudgeDelayMs: 1,
+        retryGapMs: 1,
+      });
+      await wait(10);
+      ticker.nudge('network is back');
+      await wait(80);
+      expect(runs).toBe(2);
+      await ticker.stop();
+    });
+
+    await it('does nothing on a nudge after the stop, or before the first sync', async () => {
+      let runs = 0;
+      const ticker = startPullSync({
+        run: async () => {
+          runs++;
+        },
+        log: () => {},
+        who: 'test',
+        delayMs: 60_000,
+        nudgeDelayMs: 1,
+      });
+      ticker.nudge('network is back');
+      await wait(10);
+      await ticker.stop();
+      ticker.nudge('woke up');
+      await wait(10);
+      expect(runs).toBe(0);
+    });
+
     await it('never starts when the signal is already aborted', async () => {
       const controller = new AbortController();
       controller.abort();
