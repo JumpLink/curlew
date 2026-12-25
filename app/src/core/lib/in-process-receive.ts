@@ -10,7 +10,8 @@
  */
 
 import { backgroundService, type PlatformName } from '../platform.ts';
-import { startPullSync, type PullSyncTicker } from './pull-sync.ts';
+import { startPullSync, type PullSyncPass, type PullSyncTicker } from './pull-sync.ts';
+import type { SyncNudgeSource } from './sync-nudges.ts';
 
 export interface InProcessReceiver {
   /** Ask the loop to end and resolve once its last batch is written. */
@@ -24,7 +25,9 @@ export interface HostReceiveOptions {
    * One pass of the pull sync — `indexSync`, i.e. exactly what `curlew sync` runs. Omitted, the
    * window only receives, which is what a test and the demo want.
    */
-  pullSync?: () => Promise<unknown>;
+  pullSync?: () => Promise<PullSyncPass | void>;
+  /** What asks for a pull sync before its interval is over. */
+  syncNudges?: SyncNudgeSource;
   /** Short only in tests: how long until the first pull sync. */
   pullSyncDelayMs?: number;
   /** Short only in tests: how long between pull syncs. */
@@ -51,17 +54,17 @@ export function hostReceiveLoop(
     options.pullSync === undefined
       ? null
       : startPullSync({
-          run: async () => {
-            await options.pullSync!();
-          },
+          run: options.pullSync,
           log,
           who: 'curlew-window',
           signal: controller.signal,
           delayMs: options.pullSyncDelayMs,
           intervalMs: options.pullSyncIntervalMs,
         });
+  const stopNudges = pull && options.syncNudges?.((reason) => pull.nudge(reason));
   return {
     stop: async () => {
+      stopNudges?.();
       controller.abort();
       // Both, and the sync first: it writes the index the receive loop's last batch also writes,
       // and the window closes its handle as soon as this resolves.

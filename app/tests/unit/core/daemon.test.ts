@@ -24,6 +24,7 @@ import {
   type DaemonAccountResult,
   runDeliveryDaemon,
 } from '../../../src/core/actions/daemon.ts';
+import type { SyncNudge } from '../../../src/core/lib/sync-nudges.ts';
 
 /**
  * The daemon action without a network and without a real address book: a scripted delivery
@@ -651,6 +652,38 @@ export default async () => {
       await settle();
       await settle();
       expect(syncs).toBe(after);
+    });
+
+    await it('listens for nudges while it runs, and stops with it', async () => {
+      const controller = new AbortController();
+      let nudge: (reason: SyncNudge) => void = () => {};
+      let listening = false;
+      const running = runDeliveryDaemon({
+        dbPath: ':memory:',
+        configPath: NO_CONFIG,
+        backends: [],
+        matrix: null,
+        xmpp: null,
+        publishSend: null,
+        rebuild: async () => REBUILD,
+        signal: controller.signal,
+        log: () => {},
+        pullSync: async () => syncResult({ errors: 1 }),
+        pullSyncDelayMs: 1,
+        syncNudges: (listener) => {
+          nudge = listener;
+          listening = true;
+          return () => {
+            listening = false;
+          };
+        },
+      });
+      await settle();
+      expect(listening).toBe(true);
+      nudge('keyring unlocked');
+      controller.abort();
+      await running;
+      expect(listening).toBe(false);
     });
 
     await it('waits for a pull sync in flight before it ends', async () => {

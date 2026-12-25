@@ -76,6 +76,7 @@ app/src/core/lib/daemon-watch.ts
 app/src/core/lib/date.ts
 app/src/core/lib/i18n.ts
 app/src/core/lib/in-process-receive.ts
+app/src/core/lib/keyring-lock.ts
 app/src/core/lib/keyring.gjs.ts
 app/src/core/lib/message-notices.ts
 app/src/core/lib/message-notifications.ts
@@ -84,6 +85,7 @@ app/src/core/lib/pull-sync.ts
 app/src/core/lib/restart-coalescer.ts
 app/src/core/lib/sandbox.ts
 app/src/core/lib/search-scope.ts
+app/src/core/lib/sync-nudges.ts
 app/src/core/lib/transcribe-local.ts
 app/src/core/lib/window-activate.ts
 app/src/core/lib/window-launch.ts
@@ -188,6 +190,7 @@ app/src/window/emoji-picker.ts
 app/src/window/fade-bin.ts
 app/src/window/idle-work-model.ts
 app/src/window/idle-work.ts
+app/src/window/keyring-banner.ts
 app/src/window/list-diff-model.ts
 app/src/window/locate.ts
 app/src/window/main.ts

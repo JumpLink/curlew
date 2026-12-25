@@ -53,6 +53,11 @@ on a GUI-only install (Flatpak, Windows, macOS) there is no terminal to type
 `curlew sync` into. On Windows and macOS there is no daemon either — the
 window runs the same timer while it is open.
 
+It also syncs early when the device wakes up, the network comes back or the
+keyring is unlocked, if the last sync is more than 15 minutes old or failed.
+After an automatic login the keyring with the mail passwords is often still
+locked; the window then says so and has a button to unlock it.
+
 A hand-typed `curlew sync` and the daemon's own run do not collide: both take
 the **index-writer lease**, and whichever is late stands down for this round
 and says who holds it. So the old timer, if you installed it, is harmless and

@@ -111,10 +111,12 @@ import {
 import {
   PULL_SYNC_INTERVAL_MS,
   PULL_SYNC_START_DELAY_MS,
+  type PullSyncPass,
   type PullSyncTicker,
   pullSyncFailures,
   startPullSync,
 } from '../lib/pull-sync.ts';
+import { gioSyncNudges, type SyncNudgeSource } from '../lib/sync-nudges.ts';
 import { followAccount, type FollowLink, type FollowResult } from './follow.ts';
 import { rebuildInChild, RebuildStoppedError } from './rebuild-child.ts';
 import {
@@ -204,6 +206,8 @@ export interface DaemonParams {
   pullSyncDelayMs?: number;
   /** Short only in tests: how long between pull syncs. */
   pullSyncIntervalMs?: number;
+  /** What asks for a pull sync before its interval is over; tests pass their own. */
+  syncNudges?: SyncNudgeSource;
   /**
    * How the send interface is published; injected by tests, which have no session bus. `null`
    * publishes nothing, which is also what the default does when there is no bus to publish on —
@@ -1033,7 +1037,7 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
    */
   const pullSync = params.pullSync === undefined ? indexSync : params.pullSync;
   const pullInterval = params.pullSyncIntervalMs ?? PULL_SYNC_INTERVAL_MS;
-  const runPullSync = async (): Promise<void> => {
+  const runPullSync = async (): Promise<PullSyncPass | void> => {
     if (pullSync === null) return;
     const result = await pullSync({
       configPath: params.configPath,
@@ -1052,10 +1056,14 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
     );
     for (const line of pullSyncFailures(result)) log(`curlew-daemon: pull sync failed for ${line}`);
     announce();
+    return { failed: result.errors > 0 };
   };
   let pullTicker: PullSyncTicker | null = null;
+  let stopNudges: (() => void) | null = null;
   /** Stop the ticker and let a sync that is running finish. Safe to call twice, and before start. */
   const stopPullSync = async (): Promise<void> => {
+    stopNudges?.();
+    stopNudges = null;
     await pullTicker?.stop();
   };
 
@@ -1090,8 +1098,8 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
     );
     // Armed inside the `try` so the `finally` below is what stops it: a throw between here and
     // the stop would otherwise leave a timer holding the event loop open with a closed index.
-    if (pullSync !== null)
-      pullTicker = startPullSync({
+    if (pullSync !== null) {
+      const ticker = startPullSync({
         run: runPullSync,
         log,
         who: 'curlew-daemon',
@@ -1099,6 +1107,9 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
         delayMs: params.pullSyncDelayMs ?? PULL_SYNC_START_DELAY_MS,
         intervalMs: pullInterval,
       });
+      pullTicker = ticker;
+      stopNudges = (params.syncNudges ?? gioSyncNudges)((reason) => ticker.nudge(reason));
+    }
     // The prompt service (ADR 0009). The policy is read afresh per request, so a rule edited by
     // hand applies at once; "Always" saves through the same path as every other config write.
     const accessConfigPath = params.configPath ?? configPath();

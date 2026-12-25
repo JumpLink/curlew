@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-23 13:17+0100\n"
+"POT-Creation-Date: 2026-12-24 15:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3209,6 +3209,16 @@ msgstr ""
 
 #: app/src/window/fade-bin.ts
 msgid "Show more"
+msgstr ""
+
+#: app/src/window/keyring-banner.ts
+msgid ""
+"The keyring is locked. Curlew cannot fetch or send email until it is "
+"unlocked."
+msgstr ""
+
+#: app/src/window/keyring-banner.ts
+msgid "Unlock"
 msgstr ""
 
 #: app/src/window/media-viewer.ts
