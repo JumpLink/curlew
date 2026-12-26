@@ -157,6 +157,12 @@
           "../node_modules/@gjsify/tls-native-linux-arm64/prebuilds/linux-arm64",
           "../node_modules/@gjsify/http2-native-linux-arm64/prebuilds/linux-arm64",
           "prebuilds/priel-linux-arm64"
+        ],
+        "darwin-arm64": [
+          "../node_modules/@gjsify/secret-store-native-darwin-arm64/prebuilds/darwin-arm64"
+        ],
+        "win32-x64": [
+          "../node_modules/@gjsify/secret-store-native-win32-x64/prebuilds/win32-x64"
         ]
       },
       "depends": {
