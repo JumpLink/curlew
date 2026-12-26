@@ -905,7 +905,15 @@ jobs:
                 tail -c 4000 trace.log
                 sleep 20
                 for r in "$HOME"/Library/Logs/DiagnosticReports/*.ips; do
-                  [ -f "$r" ] && echo "== $r" && head -c 9000 "$r"
+                  [ -f "$r" ] && echo "== $r" && python3 -I -c '
+              import json, sys
+              body = json.loads(open(sys.argv[1]).read().split("\n", 1)[1])
+              print(body.get("exception"), body.get("asi"))
+              images = body.get("usedImages", [])
+              for f in body["threads"][body.get("faultingThread", 0)]["frames"][:40]:
+                  image = images[f["imageIndex"]].get("name", "?")
+                  print(image, f.get("symbol", hex(f["imageOffset"])), f.get("symbolLocation", ""))
+              ' "$r"
                 done
               fi
               exit 1
