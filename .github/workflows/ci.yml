@@ -884,7 +884,7 @@ jobs:
       # made-up mail account, read its password back in a second process, remove it. No HOME
       # override here: macOS finds the login keychain through HOME, and the probe writes nothing
       # but its own directory and its own keyring item.
-      - name: Keyring (made-up mail account: add, read back, remove)
+      - name: Keyring (add, read back and remove a made-up mail account)
         timeout-minutes: 3
         run: |
           set -eu
