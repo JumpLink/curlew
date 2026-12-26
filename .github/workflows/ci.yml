@@ -890,31 +890,17 @@ jobs:
           set -eu
           work=$(mktemp -d)
           export CURLEW_CLI_ADDON_CANARY=1 CURLEW_KEYRING_CANARY_PASSWORD="made-up-$RANDOM$RANDOM"
-          # Into a file, not a pipe: on macOS Node writes a pipe asynchronously and the error of a
-          # failing step was lost when the process exited.
+          # On macOS node-gi re-executes the process and reports a child killed by a signal as a
+          # silent exit 1; the crash report is in ~/Library/Logs/DiagnosticReports.
           for step in write read remove; do
             code=0
             "$CURLEW_BIN" keyring-canary "$step" "$work" > keyring.log 2>&1 || code=$?
             cat keyring.log
             if [ "$code" -ne 0 ] || ! grep -q '"ok":true' keyring.log; then
               echo "::error::keyring-canary $step failed (exit $code)"
-              # node-gi re-executes itself on macOS and turns a child killed by a signal into a
-              # silent exit 1. Without the re-exec the shell shows the signal; macOS keeps a report.
-              if [ "$RUNNER_OS" = macOS ]; then
-                GJSIFY_GTK_REEXEC=1 "$CURLEW_BIN" keyring-canary "$step" "$work" > trace.log 2>&1 || echo "without re-exec: exit $?"
-                tail -c 4000 trace.log
-                sleep 20
-                for r in "$HOME"/Library/Logs/DiagnosticReports/*.ips; do
-                  [ -f "$r" ] && echo "== $r" && python3 -I -c '
-              import json, sys
-              body = json.loads(open(sys.argv[1]).read().split("\n", 1)[1])
-              print(body.get("exception"), body.get("asi"))
-              images = body.get("usedImages", [])
-              for f in body["threads"][body.get("faultingThread", 0)]["frames"][:40]:
-                  image = images[f["imageIndex"]].get("name", "?")
-                  print(image, f.get("symbol", hex(f["imageOffset"])), f.get("symbolLocation", ""))
-              ' "$r"
-                done
+              exit 1
+            fi
+          done
               fi
               exit 1
             fi
