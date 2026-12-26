@@ -898,6 +898,10 @@ jobs:
             cat keyring.log
             if [ "$code" -ne 0 ] || ! grep -q '"ok":true' keyring.log; then
               echo "::error::keyring-canary $step failed (exit $code)"
+              # Once more with the runtime telling who ended the process: a silent exit says nothing.
+              NODE_OPTIONS='--trace-exit --trace-uncaught --trace-warnings' G_MESSAGES_DEBUG=all \
+                "$CURLEW_BIN" keyring-canary "$step" "$work" > trace.log 2>&1 || echo "traced exit $?"
+              tail -c 20000 trace.log
               exit 1
             fi
           done
