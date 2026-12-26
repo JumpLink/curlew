@@ -138,6 +138,15 @@ jobs:
             app/dist/locale
           retention-days: 1
 
+      # Each bundle carries its own copy of `@gjsify/secret-store`; one without a driver starts
+      # and fails only when somebody adds a mail account.
+      - name: Both bundles install a keyring driver
+        run: |
+          set -eu
+          for f in app/dist/curlew.gjs.mjs app/dist/window.gjs.mjs; do
+            grep -q 'org\.gjsify\.SecretStore' "$f" || { echo "::error::no keyring driver in $f"; exit 1; }
+          done
+
       # Copies the bundle just built out of the tree and asks it to load libsignal from there.
       # It proves whether a built curlew is RELOCATABLE — right now it is not: `--app gjs`
       # bakes the ABSOLUTE prebuild path of the native addon into the bundle, so a build can only
@@ -289,15 +298,13 @@ jobs:
       # carries its own closure and needs no project on the other side. Tarred because
       # `upload-artifact` drops the executable bit and flattens symlinks, and a `.app` with either
       # gone does not launch.
-      - name: Stage macOS (arm64 + x64)
+      - name: Stage macOS (arm64)
         run: |
           set -eu
-          for arch in arm64 x64; do
-            gjsify install --os darwin --cpu "$arch" --immutable
-            (cd app && gjsify ship darwin --arch "$arch" --skip-build --stage \
-              --target macos-app-zip,macos-app-dmg --out "ship/stage-$arch")
-            tar -C "app/ship/stage-$arch" -cf "macos-stage-$arch.tar" stage
-          done
+          gjsify install --os darwin --cpu arm64 --immutable
+          (cd app && gjsify ship darwin --arch arm64 --skip-build --stage \
+            --target macos-app-zip,macos-app-dmg --out ship/stage-arm64)
+          tar -C app/ship/stage-arm64 -cf macos-stage-arm64.tar stage
 
       - uses: actions/upload-artifact@v4
         with:
@@ -628,7 +635,7 @@ jobs:
           compression-level: 0
 
   # ── macOS: pack, sign and notarise ───────────────────────────────────────────────────────────
-  # Packs the stages above into a `.zip` and a `.dmg` per arch. The identity is a Developer ID
+  # Packs the stage above into a `.zip` and a `.dmg` (Apple silicon). The identity is a Developer ID
   # Application certificate (direct distribution), the notary credential an App Store Connect API
   # key. Repo secrets:
   #   APPLE_DEVELOPER_ID_P12_BASE64   the certificate + private key, `base64 -w0`
@@ -637,7 +644,7 @@ jobs:
   #   APPLE_NOTARY_KEY_ID             the key id
   #   APPLE_NOTARY_ISSUER_ID          the issuer UUID
   # Read only when the caller passes `sign` (release.yml does): a push or a PR packs UNSIGNED, which
-  # still proves the stage packs on macOS without four notary submissions per commit. A RELEASE does
+  # still proves the stage packs on macOS without two notary submissions per commit. A RELEASE does
   # not run without them: an unsigned `.app` is refused by Gatekeeper on every Mac.
   macos:
     name: macOS packages
@@ -733,18 +740,16 @@ jobs:
             sign="--sign $SIGN_IDENTITY --notarize gjsify-notary"
           fi
           mkdir out
-          for arch in arm64 x64; do
-            mkdir "pack-$arch"
-            tar -C "pack-$arch" -xf "macos-stage-$arch.tar"
-            # shellcheck disable=SC2086
-            gjsify ship --from-stage "pack-$arch/stage" --expect-target "darwin-$arch" \
-              --target macos-app-zip,macos-app-dmg --out "ship-$arch" $sign
-            cp "ship-$arch"/out/*.zip "ship-$arch"/out/*.dmg "ship-$arch"/out/*.gjsify-release.json out/
-          done
+          mkdir pack
+          tar -C pack -xf macos-stage-arm64.tar
+          # shellcheck disable=SC2086
+          gjsify ship --from-stage pack/stage --expect-target darwin-arm64 \
+            --target macos-app-zip,macos-app-dmg --out ship $sign
+          cp ship/out/*.zip ship/out/*.dmg ship/out/*.gjsify-release.json out/
           ls -la out
 
       # Asserted by name because `ship` exits 0 after writing nothing when every target is filtered
-      # away. macOS labels x64 as `x86_64`. Signed, each `.app` and each `.dmg` is judged by
+      # away. Signed, each `.app` and each `.dmg` is judged by
       # Gatekeeper with the quarantine bit a browser download carries: a signed-but-not-notarised
       # app passes `codesign --verify` and is refused there. Unsigned, the dmg is still mounted
       # to prove it holds the app.
@@ -753,7 +758,7 @@ jobs:
           set -eu
           missing=0
           version=$(node -p "require('./app/package.json').version")
-          for arch in arm64 x86_64; do
+          for arch in arm64; do
             zip="out/curlew-$version-1.macos.$arch.zip"
             dmg="out/curlew-$version-1.$arch.dmg"
             for f in "$zip" "$dmg"; do
@@ -819,8 +824,6 @@ jobs:
         include:
           - os: macos-latest
             zip: "*.macos.arm64.zip"
-          - os: macos-15-intel
-            zip: "*.macos.x86_64.zip"
           - os: windows-latest
             zip: "*.windows.x64.zip"
             msi: "*.x64.msi"
@@ -876,6 +879,32 @@ jobs:
           export HOME="$home" USERPROFILE="$home" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share" XDG_CACHE_HOME="$home/.cache"
           "$CURLEW_BIN" --version
           "$CURLEW_BIN" conversations list
+
+      # The keyring of this OS (Keychain, Credential Manager) through the packaged app: add a
+      # made-up mail account, read its password back in a second process, remove it. No HOME
+      # override here: macOS finds the login keychain through HOME, and the probe writes nothing
+      # but its own directory and its own keyring item.
+      - name: Keyring (add, read back and remove a made-up mail account)
+        timeout-minutes: 3
+        run: |
+          set -eu
+          work=$(mktemp -d)
+          export CURLEW_CLI_ADDON_CANARY=1 CURLEW_KEYRING_CANARY_PASSWORD="made-up-$RANDOM$RANDOM"
+          # On macOS node-gi re-executes the process and reports a child killed by a signal as a
+          # silent exit 1; the crash report is in ~/Library/Logs/DiagnosticReports.
+          for step in write read remove; do
+            code=0
+            "$CURLEW_BIN" keyring-canary "$step" "$work" > keyring.log 2>&1 || code=$?
+            cat keyring.log
+            if [ "$code" -ne 0 ] || ! grep -q '"ok":true' keyring.log; then
+              echo "::error::keyring-canary $step failed (exit $code)"
+              exit 1
+            fi
+          done
+              fi
+              exit 1
+            fi
+          done
 
       # The window, headless-safe: demo data in a scratch directory (no account, no network), the
       # launcher's own no-argument start, and `CURLEW_WINDOW_QUIT_AFTER_MS` so the process ends

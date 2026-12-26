@@ -114,6 +114,7 @@ import mailSentCopy from './unit/mail/sent-copy.test.ts';
 import mailSystemTargets from './unit/mail/system-targets.test.ts';
 import mailAutoconfig from './unit/mail/autoconfig.test.ts';
 import mailOwnAccounts from './unit/mail/own-accounts.test.ts';
+import mailKeyringCanary from './unit/mail/keyring-canary.test.ts';
 import mailAddAccount from './unit/mail/add-account.test.ts';
 import mailTransportTls from './unit/mail/transport-tls.test.ts';
 import telegramSend from './unit/telegram/send.test.ts';
@@ -337,6 +338,7 @@ run({
   mailSystemTargets,
   mailAutoconfig,
   mailOwnAccounts,
+  mailKeyringCanary,
   mailAddAccount,
   mailTransportTls,
   telegramSend,

@@ -110,6 +110,7 @@ app/src/frontends/cli/deliveries.ts
 app/src/frontends/cli/demo.ts
 app/src/frontends/cli/index-sync.ts
 app/src/frontends/cli/index.ts
+app/src/frontends/cli/keyring-canary.ts
 app/src/frontends/cli/mail.ts
 app/src/frontends/cli/mcp.ts
 app/src/frontends/cli/omemo.ts

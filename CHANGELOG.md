@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+**Changed**
+
+- The macOS packages are for Apple silicon only; gjsify no longer builds for Intel Macs.
+- Built with gjsify 0.65.0.
+
+**Fixed**
+
+- Adding a mail account from the window on Linux failed: the window had no keyring driver.
+
 ## 0.3.0 — 2026-12-11
 
 Group chats, voice, search and a faster window.
