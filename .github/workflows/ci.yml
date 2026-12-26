@@ -890,9 +890,16 @@ jobs:
           set -eu
           work=$(mktemp -d)
           export CURLEW_CLI_ADDON_CANARY=1 CURLEW_KEYRING_CANARY_PASSWORD="made-up-$RANDOM$RANDOM"
+          # Into a file, not a pipe: on macOS Node writes a pipe asynchronously and the error of a
+          # failing step was lost when the process exited.
           for step in write read remove; do
-            "$CURLEW_BIN" keyring-canary "$step" "$work" | tee keyring.log
-            grep -q '"ok":true' keyring.log
+            code=0
+            "$CURLEW_BIN" keyring-canary "$step" "$work" > keyring.log 2>&1 || code=$?
+            cat keyring.log
+            if [ "$code" -ne 0 ] || ! grep -q '"ok":true' keyring.log; then
+              echo "::error::keyring-canary $step failed (exit $code)"
+              exit 1
+            fi
           done
 
       # The window, headless-safe: demo data in a scratch directory (no account, no network), the
