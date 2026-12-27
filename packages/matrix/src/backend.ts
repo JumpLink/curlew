@@ -29,7 +29,7 @@ import {
   readAccountRecord,
   secretStoreLedger,
 } from './accounts.ts';
-import { connectMatrixClient, isLoggedOutError, type MatrixConnector } from './client.ts';
+import { connectMatrixClient, isLoggedOutError, isTemporaryError, type MatrixConnector } from './client.ts';
 import { MatrixAttachments } from './attachments.ts';
 import { MatrixAvatars } from './avatars.ts';
 import { readOnlyFetch, sendFetch } from './guard.ts';
@@ -243,10 +243,20 @@ export class MatrixBackend implements ChatBackend, SendBackend {
       return { store, api, record };
     } catch (err) {
       store.close();
+      const reason = err instanceof Error ? err.message : String(err);
+      // Adding the account again would help nothing here, and costs the person their keys.
+      if (isTemporaryError(err)) {
+        throw new Error(
+          fmt(_('the Matrix account {account} cannot connect right now ({reason}) — the login is kept'), {
+            account: record.userId,
+            reason,
+          }),
+        );
+      }
       // M_UNKNOWN_TOKEN is a device logged out elsewhere.
       const message = fmt(_('the Matrix account {account} is not usable ({reason}) — {hint}'), {
         account: record.userId,
-        reason: err instanceof Error ? err.message : String(err),
+        reason,
         hint: reloginHint(),
       });
       throw isLoggedOutError(err) || (err as { loggedOut?: unknown } | null)?.loggedOut === true ? new MatrixLoggedOutError(message) : new Error(message);

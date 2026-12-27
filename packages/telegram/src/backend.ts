@@ -263,12 +263,22 @@ export class TelegramBackend implements ChatBackend, SendBackend {
       await client.getMe();
     } catch (err) {
       await api.destroy().catch(() => {});
+      const reason = err instanceof Error ? err.message : String(err);
+      // Only Telegram's own word ends a session; without a network the login is still good.
+      if (sessionGone(err) === null) {
+        throw new Error(
+          fmt(_('the Telegram session {account} cannot connect right now ({reason}) — the login is kept'), {
+            account: accountId,
+            reason,
+          }),
+        );
+      }
       const message = fmt(_('the Telegram session {account} is not usable ({reason}) — {hint}'), {
         account: accountId,
-        reason: err instanceof Error ? err.message : String(err),
+        reason,
         hint: reloginHint(),
       });
-      throw sessionGone(err) !== null ? new TelegramLoggedOutError(message) : new Error(message);
+      throw new TelegramLoggedOutError(message);
     }
     return { client, api };
   }

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-24 15:38+0100\n"
+"POT-Creation-Date: 2026-12-25 11:22+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4024,7 +4024,17 @@ msgid "the Matrix account file {account} is incomplete — {hint}"
 msgstr ""
 
 #: packages/matrix/src/backend.ts
+msgid ""
+"the Matrix account {account} cannot connect right now ({reason}) — the login "
+"is kept"
+msgstr ""
+
+#: packages/matrix/src/backend.ts
 msgid "the Matrix account {account} is not usable ({reason}) — {hint}"
+msgstr ""
+
+#: packages/matrix/src/client.ts
+msgid "the homeserver did not answer within {seconds} s"
 msgstr ""
 
 #: packages/matrix/src/client.ts
@@ -4615,6 +4625,12 @@ msgstr ""
 
 #: packages/telegram/src/backend.ts
 msgid "no Telegram session for {account} — {hint}"
+msgstr ""
+
+#: packages/telegram/src/backend.ts
+msgid ""
+"the Telegram session {account} cannot connect right now ({reason}) — the "
+"login is kept"
 msgstr ""
 
 #: packages/telegram/src/backend.ts

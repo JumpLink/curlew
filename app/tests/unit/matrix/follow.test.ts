@@ -10,6 +10,7 @@ import {
   connectMatrixClient,
   MatrixBackend,
   MatrixLoggedOutError,
+  MatrixSlowSyncError,
   readOnlyFetch,
   ReadOnlyViolation,
   SYNC_POLL_TIMEOUT_MS,
@@ -285,6 +286,35 @@ export default async () => {
         expect(held).toBe(1);
       } finally {
         controller.abort();
+        rmSync(fixture.dir, { recursive: true, force: true });
+      }
+    });
+
+    await it('asks nobody to add the account again when the server is slow or away', async () => {
+      const fixture = seeded();
+      try {
+        for (const cause of [
+          new MatrixSlowSyncError(120),
+          Object.assign(new Error('fetch failed'), { name: 'ConnectionError' }),
+          Object.assign(new Error('Bad gateway'), { httpStatus: 502 }),
+          Object.assign(new Error('slow down'), { errcode: 'M_LIMIT_EXCEEDED', httpStatus: 429 }),
+        ]) {
+          const backend = new MatrixBackend({ settings: {}, env: {}, secretsDir: fixture.dir }, async () => {
+            throw cause;
+          });
+          let thrown: unknown = null;
+          try {
+            await backend.connectLive(fixture.accountId);
+          } catch (err) {
+            thrown = err;
+          }
+          expect(thrown instanceof MatrixLoggedOutError).toBe(false);
+          const message = (thrown as Error).message;
+          expect(message.includes(cause.message)).toBe(true);
+          expect(message.includes('the login is kept')).toBe(true);
+          expect(message.includes('add the account again')).toBe(false);
+        }
+      } finally {
         rmSync(fixture.dir, { recursive: true, force: true });
       }
     });
