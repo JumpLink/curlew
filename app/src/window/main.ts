@@ -10,6 +10,7 @@ import Gtk from 'gi://Gtk?version=4.0';
 import system from 'system';
 import { AdwaitaApp, runApplication } from '@gjsify/adwaita-app';
 
+import '../core/lib/keyring.gjs.ts';
 import { initI18n } from '../core/lib/i18n.ts';
 import { APP_ID, installAboutAction } from './about.ts';
 import { configPath } from '@curlew/store';

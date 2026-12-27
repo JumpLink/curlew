@@ -158,6 +158,12 @@
           "../node_modules/@gjsify/tls-native-linux-arm64/prebuilds/linux-arm64",
           "../node_modules/@gjsify/http2-native-linux-arm64/prebuilds/linux-arm64",
           "prebuilds/priel-linux-arm64"
+        ],
+        "darwin-arm64": [
+          "../node_modules/@gjsify/secret-store-native-darwin-arm64/prebuilds/darwin-arm64"
+        ],
+        "win32-x64": [
+          "../node_modules/@gjsify/secret-store-native-win32-x64/prebuilds/win32-x64"
         ]
       },
       "depends": {
@@ -279,9 +285,8 @@
     }
   },
   "optionalDependencies": {
-    "@gjsify/node-runtime-darwin-arm64": "0.64.71",
-    "@gjsify/node-runtime-darwin-x64": "0.64.71",
-    "@gjsify/node-runtime-win32-x64": "0.64.71"
+    "@gjsify/node-runtime-darwin-arm64": "0.66.3",
+    "@gjsify/node-runtime-win32-x64": "0.66.3"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",
@@ -297,26 +302,27 @@
     "@curlew/sms": "*",
     "@curlew/whatsapp": "*",
     "@curlew/xmpp": "*",
+    "@gjsify/secret-store": "0.66.3",
     "dotenv": "^17.4.2",
     "yargs": "^18.1.0",
     "qrcode-generator": "2.0.4",
     "zod": "^4.4.3",
-    "@gjsify/adwaita-app": "0.64.71",
-    "@gjsify/adwaita-extended": "0.64.71",
-    "@gjsify/distribution": "0.64.71",
-    "@gjsify/machine-fit": "0.64.71",
-    "@gjsify/model-store": "0.64.71",
-    "@gjsify/speech-recognition": "0.64.71"
+    "@gjsify/adwaita-app": "0.66.3",
+    "@gjsify/adwaita-extended": "0.66.3",
+    "@gjsify/distribution": "0.66.3",
+    "@gjsify/machine-fit": "0.66.3",
+    "@gjsify/model-store": "0.66.3",
+    "@gjsify/speech-recognition": "0.66.3"
   },
   "devDependencies": {
-    "@gjsify/cli": "0.64.71",
-    "@gjsify/mcp": "0.64.71",
-    "@gjsify/napi": "0.64.71",
-    "@gjsify/node-globals": "0.64.71",
-    "@gjsify/rolldown-native": "0.64.71",
-    "@gjsify/runtime": "0.64.71",
-    "@gjsify/unit": "0.64.71",
-    "@gjsify/ws": "0.64.71",
+    "@gjsify/cli": "0.66.3",
+    "@gjsify/mcp": "0.66.3",
+    "@gjsify/napi": "0.66.3",
+    "@gjsify/node-globals": "0.66.3",
+    "@gjsify/rolldown-native": "0.66.3",
+    "@gjsify/runtime": "0.66.3",
+    "@gjsify/unit": "0.66.3",
+    "@gjsify/ws": "0.66.3",
     "@girs/gjs": "^4.1.0",
     "@girs/glib-2.0": "^4.1.0",
     "@girs/gobject-2.0": "^4.1.0",

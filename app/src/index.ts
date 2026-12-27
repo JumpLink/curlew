@@ -13,6 +13,7 @@ import {
   accountsCommand,
   addonCanaryCommand,
   wasmCanaryCommand,
+  keyringCanaryCommand,
   backendsCommand,
   calendarCommand,
   checkCommand,
@@ -92,6 +93,7 @@ const parseArgs = () =>
     .command(setupCommand)
     .command(addonCanaryCommand)
     .command(wasmCanaryCommand)
+    .command(keyringCanaryCommand)
     .command(windowCommand)
     .command(demoCommand)
     .demandCommand(1, 'Please provide a command — `curlew --help` lists them all.')

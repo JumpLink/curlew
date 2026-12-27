@@ -12,6 +12,7 @@ export { ImapClient } from './client.ts';
 export { isOwnMailAddress } from './own-address.ts';
 export { contentTypeFor, readAttachments } from './attachments.ts';
 export { MAIL_MANIFEST } from './manifest.ts';
-export { isOwnAccountId } from './own-accounts.ts';
+export { isOwnAccountId, ownMailTarget, readOwnAccounts, removeOwnAccount } from './own-accounts.ts';
+export { addMailAccount, type AddAccountDeps } from './add-account.ts';
 export { fileSentCopy, providerFilesSentMail, sentCopyWarning } from './sent-copy.ts';
 export type { SentFolderSession, SentCopyFiler, SentCopyOutcome } from './sent-copy.ts';
