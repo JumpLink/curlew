@@ -900,10 +900,6 @@ jobs:
               exit 1
             fi
           done
-              fi
-              exit 1
-            fi
-          done
 
       # The window, headless-safe: demo data in a scratch directory (no account, no network), the
       # launcher's own no-argument start, and `CURLEW_WINDOW_QUIT_AFTER_MS` so the process ends
