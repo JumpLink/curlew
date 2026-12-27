@@ -90,6 +90,7 @@ import { fadedOverlay } from './fade-bin.ts';
 import { bubbleMenuEntries, type BubbleMenuEntry } from './bubble-menu-model.ts';
 import { prielKit } from './priel.ts';
 import {
+  partOf,
   pendingClientId,
   pendingRow,
   sendStateLabel,
@@ -425,6 +426,15 @@ export function createConversationView(
     dropOn: content,
     pasteInto: input.textView,
     onLocation: () => shareLocation(),
+    onOpen: (picture, pictures) => {
+      // The files are on this machine, so the viewer asks no account for them.
+      const album = pictures.map((file, index) => ({
+        source: { ref: { accountId: '', backend: '' }, info: partOf(file, index) },
+        kind: 'image' as const,
+      }));
+      const opened = album[pictures.indexOf(picture)];
+      if (opened) openMedia(opened.source, opened.kind, album);
+    },
   });
   let locatable = false;
   void canLocate().then((can) => {

@@ -68,7 +68,7 @@ export function sendStateLabel(state: PendingSendState): string {
 }
 
 /** One picked file as a bubble part: its bytes are already on this machine, so nothing is fetched. */
-function partOf(file: PickedFile, index: number): AttachmentInfo {
+export function partOf(file: PickedFile, index: number): AttachmentInfo {
   return {
     filename: file.name,
     mimeType: null,

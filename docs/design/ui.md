@@ -202,6 +202,14 @@ it is hidden when the composer is read-only. The bubble menu keeps its six quick
 as a reaction (Telegram allows a fixed set), so the full chooser is not offered there.
 Screenshot hook: `CURLEW_WINDOW_OPEN_EMOJI=1`.
 
+**Picked files** (`composer-files.ts`, `composer-file-tile.ts`) stand above the entry as tiles of one
+height that wrap: a picture as an 88 px square, any other file as a card two squares wide with icon,
+name and size, and a dashed plus tile that picks more. Three squares fit a 360 px window, four a
+432 px phone. Every tile has its remove button in the corner, always visible, since touch has no hover;
+Delete does the same with the keyboard. A click on a picture opens the viewer with all picked
+pictures. The strip grows to a little over two rows, then scrolls and follows what was added last.
+No tile takes the focus on a tap, so the on-screen keyboard stays. Test: `test:composer-tiles`.
+
 **Location** (`share-location.ts`, `locate.ts`). Where the desktop has the Location portal, the paperclip
 opens a menu with the file entry and *Your location*; a chat that takes no files keeps the button for the
 location alone. The dialog asks the portal, shows the position and how exact it is, and names the network on

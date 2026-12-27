@@ -1,5 +1,5 @@
 /**
- * The files of a message being written: a paperclip button, a strip of removable chips above the
+ * The files of a message being written: a paperclip button, a strip of removable tiles above the
  * entry, and the two other ways a file arrives — dropped on the pane and pasted (a copied picture
  * or a file copied in the file manager).
  */
@@ -7,16 +7,17 @@
 import { existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
+import Adw from 'gi://Adw?version=1';
 import Gdk from 'gi://Gdk?version=4.0';
 import Gio from 'gi://Gio?version=2.0';
-import GdkPixbuf from 'gi://GdkPixbuf?version=2.0';
 import GLib from 'gi://GLib?version=2.0';
 import GObject from 'gi://GObject?version=2.0';
 import Gtk from 'gi://Gtk?version=4.0';
-import Pango from 'gi://Pango?version=1.0';
 import { _, fmt, errorMessage } from '@curlew/protocol';
 import { ensurePrivateDir, previewsDir } from '@curlew/store';
 
+import { loadTexture } from './attachment-store.ts';
+import { addTile, fileCard, pictureTile, TILE_GAP, TILE_SIZE, type FileTile } from './composer-file-tile.ts';
 import {
   isImageName,
   MAX_PICKED_FILES,
@@ -33,8 +34,10 @@ import { attachLabel } from './share-location-model.ts';
 /** What another program offers a picture as; a texture of this program is a subtype GDK does not match by type. */
 const IMAGE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/bmp', 'image/tiff'];
 
-/** The side of a picture's chip, in pixels. */
-const THUMB_SIZE = 40;
+/** Two rows and a glimpse of the third; from there on the strip scrolls and the chat keeps its room. */
+const STRIP_MAX_HEIGHT = 2 * (TILE_SIZE + TILE_GAP) + TILE_GAP + 28;
+/** The box a picture is decoded into: cropped to the square, a 16:9 one is still sharp at double scale. */
+const THUMB_BOX = { width: TILE_SIZE * 4, height: TILE_SIZE * 4 };
 
 export interface ComposerFilesOptions {
   /** The window the file dialog belongs to. */
@@ -48,6 +51,8 @@ export interface ComposerFilesOptions {
   pasteInto: Gtk.TextView;
   /** The person chose to share where they are; offered while `setAttachable` says so. */
   onLocation(): void;
+  /** The person wants to see one of the `pictures` they picked. */
+  onOpen(picture: PickedFile, pictures: readonly PickedFile[]): void;
 }
 
 export interface ComposerFiles {
@@ -58,7 +63,7 @@ export interface ComposerFiles {
    * pressed in between takes it along. The wait is bounded; the message then goes without it.
    */
   afterReading(proceed: () => void): void;
-  /** The chips; hidden while the list is empty. */
+  /** The tiles; hidden while the list is empty. */
   strip: Gtk.Widget;
   files(): PickedFile[];
   /** Empties the list; the pasted pictures it made are deleted. */
@@ -85,51 +90,6 @@ export interface ComposerFiles {
 const dismissed = (err: unknown): boolean =>
   err instanceof GLib.Error && err.matches(Gtk.DialogError, Gtk.DialogError.DISMISSED);
 
-function chip(file: PickedFile, thumb: Gdk.Texture | null, remove: () => void): Gtk.Widget {
-  const box = new Gtk.Box({ spacing: 6, marginStart: 8, marginTop: 4, marginBottom: 4 });
-  box.add_css_class('card');
-  if (thumb) {
-    const picture = new Gtk.Picture({
-      paintable: thumb,
-      contentFit: Gtk.ContentFit.COVER,
-      canShrink: true,
-      widthRequest: THUMB_SIZE,
-      heightRequest: THUMB_SIZE,
-      valign: Gtk.Align.CENTER,
-    });
-    picture.add_css_class('card');
-    box.append(picture);
-  } else {
-    const type = Gio.content_type_guess(file.name, null)[0] ?? 'application/octet-stream';
-    box.append(new Gtk.Image({ gicon: Gio.content_type_get_icon(type), pixelSize: 16 }));
-  }
-  const text = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, valign: Gtk.Align.CENTER });
-  text.append(
-    new Gtk.Label({
-      label: file.name,
-      xalign: 0,
-      ellipsize: Pango.EllipsizeMode.MIDDLE,
-      widthChars: 16,
-      maxWidthChars: 22,
-    }),
-  );
-  const size = new Gtk.Label({ label: GLib.format_size(file.size), xalign: 0 });
-  size.add_css_class('caption');
-  size.add_css_class('dim-label');
-  text.append(size);
-  box.append(text);
-  const close = new Gtk.Button({
-    iconName: 'window-close-symbolic',
-    tooltipText: fmt(_('Remove {file}'), { file: file.name }),
-    valign: Gtk.Align.CENTER,
-  });
-  close.add_css_class('flat');
-  close.add_css_class('circular');
-  close.connect('clicked', remove);
-  box.append(close);
-  return box;
-}
-
 export function createComposerFiles(options: ComposerFilesOptions): ComposerFiles {
   let picked: PickedFile[] = [];
   let attachable = false;
@@ -139,9 +99,10 @@ export function createComposerFiles(options: ComposerFilesOptions): ComposerFile
     if (hold !== 0) GLib.source_remove(hold);
     hold = 0;
   };
-  // A picture's thumbnail, decoded off the main loop and kept while its chip is there; null: no picture.
-  const thumbs = new Map<string, Gdk.Texture | null>();
-  const decoding = new Set<string>();
+  // The tile of each picked file, by path; kept while the file is there, so nothing flickers or loses the focus.
+  const tiles = new Map<string, FileTile>();
+  // Named like a picture, but it does not decode: shown as a card.
+  const undecodable = new Set<string>();
 
   const button = new Gtk.Button({
     iconName: 'mail-attachment-symbolic',
@@ -151,16 +112,42 @@ export function createComposerFiles(options: ComposerFilesOptions): ComposerFile
   button.add_css_class('circular');
   button.add_css_class('flat');
 
-  const row = new Gtk.Box({ spacing: 6, marginEnd: 12 });
+  const wrap = new Adw.WrapBox({
+    childSpacing: TILE_GAP,
+    lineSpacing: TILE_GAP,
+    marginStart: TILE_GAP,
+    marginEnd: TILE_GAP,
+    marginTop: TILE_GAP,
+    marginBottom: TILE_GAP,
+  });
+  const more = addTile(() => pickFiles());
+  wrap.append(more);
   const scroller = new Gtk.ScrolledWindow({
-    hscrollbarPolicy: Gtk.PolicyType.AUTOMATIC,
-    vscrollbarPolicy: Gtk.PolicyType.NEVER,
+    hscrollbarPolicy: Gtk.PolicyType.NEVER,
+    vscrollbarPolicy: Gtk.PolicyType.AUTOMATIC,
+    propagateNaturalHeight: true,
+    // Squeezed by a keyboard on a low screen, one row stays whole.
+    minContentHeight: TILE_SIZE + 2 * TILE_GAP,
+    maxContentHeight: STRIP_MAX_HEIGHT,
+    hexpand: true,
     visible: false,
-    child: row,
+    child: wrap,
+  });
+  // What was just added stands at the end; the strip follows it there.
+  let follow = false;
+  const position = scroller.get_vadjustment();
+  position.connect('changed', () => {
+    if (!follow) return;
+    follow = false;
+    // This comes from inside the layout, which would drop the new position.
+    GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+      position.set_value(position.get_upper() - position.get_page_size());
+      return GLib.SOURCE_REMOVE;
+    });
   });
 
   const forget = (file: PickedFile) => {
-    thumbs.delete(file.path);
+    undecodable.delete(file.path);
   };
 
   const discard = (file: PickedFile) => {
@@ -168,73 +155,73 @@ export function createComposerFiles(options: ComposerFilesOptions): ComposerFile
     if (file.temporary) rmSync(file.path, { force: true });
   };
 
-  const loadThumb = (file: PickedFile) => {
-    if (!isImageName(file.name) || thumbs.has(file.path) || decoding.has(file.path)) return;
-    decoding.add(file.path);
-    const settle = (texture: Gdk.Texture | null) => {
-      decoding.delete(file.path);
-      // The chip may be gone by now; its path is then not asked for again.
-      if (!picked.some((f) => f.path === file.path)) return;
-      thumbs.set(file.path, texture);
-      if (texture) render();
+  const showsPicture = (file: PickedFile) => isImageName(file.name) && !undecodable.has(file.path);
+
+  const remove = (file: PickedFile) => {
+    const at = picked.indexOf(file);
+    if (at < 0) return;
+    const focus = options.parent()?.get_focus() ?? null;
+    const focused = focus !== null && focus.is_ancestor(tiles.get(file.path)!.widget);
+    follow = false;
+    picked = picked.filter((f) => f !== file);
+    discard(file);
+    render();
+    options.onChange();
+    if (!focused) return;
+    // With the keyboard one goes on to the neighbour, and back to the text after the last one.
+    const neighbour = picked[Math.min(at, picked.length - 1)];
+    if (neighbour) tiles.get(neighbour.path)!.widget.child_focus(Gtk.DirectionType.TAB_FORWARD);
+    else options.pasteInto.grab_focus();
+  };
+
+  const tileOf = (file: PickedFile): FileTile => {
+    const actions = {
+      remove: () => remove(file),
+      open: () => options.onOpen(file, picked.filter(showsPicture)),
     };
-    const source = Gio.File.new_for_path(file.path);
-    source.read_async(GLib.PRIORITY_LOW, null, (_s, res) => {
-      let stream: Gio.FileInputStream;
-      try {
-        stream = source.read_finish(res);
-      } catch {
-        settle(null);
-        return;
-      }
-      GdkPixbuf.Pixbuf.new_from_stream_at_scale_async(
-        stream,
-        THUMB_SIZE * 2,
-        THUMB_SIZE * 2,
-        true,
-        null,
-        (_p, done) => {
-          stream.close_async(GLib.PRIORITY_LOW, null, (s, closed) => {
-            try {
-              s?.close_finish(closed);
-            } catch {
-              // Nothing more to read from it.
-            }
-          });
-          try {
-            settle(Gdk.Texture.new_for_pixbuf(GdkPixbuf.Pixbuf.new_from_stream_finish(done)));
-          } catch {
-            settle(null);
-          }
-        },
-      );
-    });
+    if (!showsPicture(file)) return fileCard(file, actions);
+    const tile = pictureTile(file, actions);
+    void loadTexture(file.path, THUMB_BOX).then(
+      (texture) => tile.setTexture(texture),
+      () => {
+        // The tile may be gone by now, or another one stand for the same path.
+        if (tiles.get(file.path) !== tile) return;
+        undecodable.add(file.path);
+        wrap.remove(tile.widget);
+        tiles.delete(file.path);
+        render();
+      },
+    );
+    return tile;
   };
 
   const render = () => {
-    let child = row.get_first_child();
-    while (child) {
-      const next = child.get_next_sibling();
-      row.remove(child);
-      child = next;
+    for (const [path, tile] of tiles) {
+      if (picked.some((f) => f.path === path)) continue;
+      wrap.remove(tile.widget);
+      tiles.delete(path);
     }
+    let before: Gtk.Widget | null = null;
     for (const file of picked) {
-      loadThumb(file);
-      row.append(
-        chip(file, thumbs.get(file.path) ?? null, () => {
-          picked = picked.filter((f) => f !== file);
-          discard(file);
-          render();
-          options.onChange();
-        }),
-      );
+      let tile = tiles.get(file.path);
+      if (!tile) {
+        tile = tileOf(file);
+        tiles.set(file.path, tile);
+        wrap.insert_child_after(tile.widget, before);
+      }
+      before = tile.widget;
     }
+    // A voice note goes alone.
+    more.set_visible(
+      attachable && picked.length < MAX_PICKED_FILES && !picked.some((f) => f.voiceMs !== undefined),
+    );
     scroller.set_visible(picked.length > 0);
   };
 
   const add = (incoming: PickedFile[]) => {
     if (!attachable || incoming.length === 0) return;
     const { files, skipped } = mergePicked(picked, incoming);
+    follow = files.length > picked.length;
     picked = files;
     render();
     options.onChange();
