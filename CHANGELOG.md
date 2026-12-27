@@ -1,14 +1,48 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — 2026-12-27
+
+SMS as a full protocol, sharing places and pictures, and a more dependable background service.
+
+**New**
+
+- SMS is a protocol of its own, shown only where a modem is found (#616). Links, numbers and short
+  codes can be texted (#598, #621), sent texts show whether they were delivered (#631), senders can
+  be blocked (#600) and a text the modem did not take is retried (#599).
+- Show shared places and send your own location (#649).
+- Paste a picture into a message (#605), and picked files appear as tiles with a remove button (#658).
+- Unsent text is kept per chat (#648).
+- Attachments and voice notes are offered from any network that reaches the person (#615).
+- The `.deb` and `.rpm` packages bring the background service's user unit, not enabled (#643).
+- The access question for an agent can be answered in the window (#609).
+- Agents can ask what a person can be sent (#653).
+- A development build can use the real accounts on request (#654).
 
 **Changed**
 
+- Free protocols are listed first in accounts and onboarding (#613).
+- Edit and delete are offered only as long as Signal and WhatsApp allow them (#610).
 - The macOS packages are for Apple silicon only; gjsify no longer builds for Intel Macs.
 - Built with gjsify 0.66.3.
 
+**Faster**
+
+- The background service no longer rebuilds every conversation for new chat messages or a sync that
+  changed nothing, and a full rebuild runs in its own process (#640, #642, #646).
+
 **Fixed**
 
+- Mail is fetched after wake-up, and a locked keyring is reported (#656). A silent mail server no
+  longer stalls later syncs (#655).
+- A slow network no longer asks you to log in to Matrix or Telegram again (#659).
+- WhatsApp connects again: the current client version is announced (#603).
+- Signal group messages use the right server path (#626), sends wait out a reconnect (#601) and
+  your own sent messages can be edited and deleted (#607).
+- Deleting a message in an XMPP room works with other clients (#617).
+- A long SMS arrives complete and finishes sending (#635, #636), and SMS follows a modem that
+  comes up late or reconnects (#624, #628, #630).
+- A file can be played right after sending it (#652).
+- A full system partition no longer breaks the index (#651).
 - Adding a mail account from the window on Linux failed: the window had no keyring driver.
 
 ## 0.3.0 — 2026-12-11
