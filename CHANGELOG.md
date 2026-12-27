@@ -24,6 +24,10 @@ SMS as a full protocol, sharing places and pictures, and a more dependable backg
 - Edit and delete are offered only as long as Signal and WhatsApp allow them (#610).
 - The macOS packages are for Apple silicon only; gjsify no longer builds for Intel Macs.
 - Built with gjsify 0.66.3.
+- After updating, restart the background service and the window: the daemon protocol goes from 11
+  to 12.
+- The index schema goes from 32 to 37. Going back to 0.3.0 with the same index is not supported:
+  0.3.0 refuses to open it.
 
 **Faster**
 
