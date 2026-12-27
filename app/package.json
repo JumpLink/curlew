@@ -284,8 +284,8 @@
     }
   },
   "optionalDependencies": {
-    "@gjsify/node-runtime-darwin-arm64": "0.65.0",
-    "@gjsify/node-runtime-win32-x64": "0.65.0"
+    "@gjsify/node-runtime-darwin-arm64": "0.66.3",
+    "@gjsify/node-runtime-win32-x64": "0.66.3"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",
@@ -301,27 +301,27 @@
     "@curlew/sms": "*",
     "@curlew/whatsapp": "*",
     "@curlew/xmpp": "*",
-    "@gjsify/secret-store": "0.65.0",
+    "@gjsify/secret-store": "0.66.3",
     "dotenv": "^17.4.2",
     "yargs": "^18.1.0",
     "qrcode-generator": "2.0.4",
     "zod": "^4.4.3",
-    "@gjsify/adwaita-app": "0.65.0",
-    "@gjsify/adwaita-extended": "0.65.0",
-    "@gjsify/distribution": "0.65.0",
-    "@gjsify/machine-fit": "0.65.0",
-    "@gjsify/model-store": "0.65.0",
-    "@gjsify/speech-recognition": "0.65.0"
+    "@gjsify/adwaita-app": "0.66.3",
+    "@gjsify/adwaita-extended": "0.66.3",
+    "@gjsify/distribution": "0.66.3",
+    "@gjsify/machine-fit": "0.66.3",
+    "@gjsify/model-store": "0.66.3",
+    "@gjsify/speech-recognition": "0.66.3"
   },
   "devDependencies": {
-    "@gjsify/cli": "0.65.0",
-    "@gjsify/mcp": "0.65.0",
-    "@gjsify/napi": "0.65.0",
-    "@gjsify/node-globals": "0.65.0",
-    "@gjsify/rolldown-native": "0.65.0",
-    "@gjsify/runtime": "0.65.0",
-    "@gjsify/unit": "0.65.0",
-    "@gjsify/ws": "0.65.0",
+    "@gjsify/cli": "0.66.3",
+    "@gjsify/mcp": "0.66.3",
+    "@gjsify/napi": "0.66.3",
+    "@gjsify/node-globals": "0.66.3",
+    "@gjsify/rolldown-native": "0.66.3",
+    "@gjsify/runtime": "0.66.3",
+    "@gjsify/unit": "0.66.3",
+    "@gjsify/ws": "0.66.3",
     "@girs/gjs": "^4.1.0",
     "@girs/glib-2.0": "^4.1.0",
     "@girs/gobject-2.0": "^4.1.0",

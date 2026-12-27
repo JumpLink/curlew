@@ -890,8 +890,7 @@ jobs:
           set -eu
           work=$(mktemp -d)
           export CURLEW_CLI_ADDON_CANARY=1 CURLEW_KEYRING_CANARY_PASSWORD="made-up-$RANDOM$RANDOM"
-          # On macOS node-gi re-executes the process and reports a child killed by a signal as a
-          # silent exit 1; the crash report is in ~/Library/Logs/DiagnosticReports.
+          # A native crash on macOS leaves its stack in ~/Library/Logs/DiagnosticReports.
           for step in write read remove; do
             code=0
             "$CURLEW_BIN" keyring-canary "$step" "$work" > keyring.log 2>&1 || code=$?

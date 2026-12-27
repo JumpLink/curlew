@@ -5,7 +5,7 @@
 **Changed**
 
 - The macOS packages are for Apple silicon only; gjsify no longer builds for Intel Macs.
-- Built with gjsify 0.65.0.
+- Built with gjsify 0.66.3.
 
 **Fixed**
 
