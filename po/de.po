@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-24 15:38+0100\n"
+"POT-Creation-Date: 2026-12-25 11:22+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -2694,7 +2694,8 @@ msgstr "Anhang"
 msgid "Video: {name}"
 msgstr "Video: {name}"
 
-#: app/src/window/attachment-view.ts app/src/window/media-viewer.ts
+#: app/src/window/attachment-view.ts app/src/window/composer-file-tile.ts
+#: app/src/window/media-viewer.ts
 msgid "Image: {name}"
 msgstr "Bild: {name}"
 
@@ -2756,9 +2757,17 @@ msgstr "Sperre einen Absender in seiner Unterhaltung in der Liste"
 msgid "Unblock"
 msgstr "Entsperren"
 
-#: app/src/window/composer-files.ts
+#: app/src/window/composer-file-tile.ts
 msgid "Remove {file}"
 msgstr "{file} entfernen"
+
+#: app/src/window/composer-file-tile.ts app/src/window/microphone-model.ts
+msgid "Voice message"
+msgstr "Sprachnachricht"
+
+#: app/src/window/composer-file-tile.ts app/src/window/composer-files.ts
+msgid "Attach files"
+msgstr "Dateien anhängen"
 
 #: app/src/window/composer-files.ts app/src/window/conversation-view.ts
 #: app/src/window/share-location-model.ts
@@ -2772,10 +2781,6 @@ msgstr "Höchstens {max} Dateien pro Nachricht"
 #: app/src/window/composer-files.ts
 msgid "{file} is not a file that can be attached"
 msgstr "{file} lässt sich nicht anhängen"
-
-#: app/src/window/composer-files.ts
-msgid "Attach files"
-msgstr "Dateien anhängen"
 
 #: app/src/window/composer-files.ts
 msgid "Your location"
@@ -3652,10 +3657,6 @@ msgstr "Überspringen"
 #: app/src/window/microphone-model.ts
 msgid "Record a voice message"
 msgstr "Sprachnachricht aufnehmen"
-
-#: app/src/window/microphone-model.ts
-msgid "Voice message"
-msgstr "Sprachnachricht"
 
 #: app/src/window/microphone-model.ts
 msgid "Dictate a message"

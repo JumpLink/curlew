@@ -32,6 +32,7 @@
     "test:composer-paste": "gjsify build tests/integration/composer-paste-gtk.ts --app gjs --outfile dist/composer-paste-gtk.gjs.mjs && gjsify run dist/composer-paste-gtk.gjs.mjs",
     "test:share-location": "gjsify build tests/integration/share-location-gtk.ts --app gjs --external jimp,sharp --outfile dist/share-location-gtk.gjs.mjs && gjsify run dist/share-location-gtk.gjs.mjs",
     "test:chat-drafts": "gjsify build tests/integration/chat-drafts-gtk.ts --app gjs --external jimp,sharp --outfile dist/chat-drafts-gtk.gjs.mjs && gjsify run dist/chat-drafts-gtk.gjs.mjs",
+    "test:composer-tiles": "gjsify build tests/integration/composer-tiles-gtk.ts --app gjs --external jimp,sharp --outfile dist/composer-tiles-gtk.gjs.mjs && gjsify run dist/composer-tiles-gtk.gjs.mjs",
     "test:voice-pipeline": "gjsify build tests/integration/voice-pipeline.ts --app gjs --outfile dist/voice-pipeline.gjs.mjs && gjsify run dist/voice-pipeline.gjs.mjs",
     "test:sync-nudges": "gjsify build tests/integration/sync-nudges-dbus.ts --app gjs --outfile dist/sync-nudges-dbus.gjs.mjs && dbus-run-session -- sh -c 'DBUS_SYSTEM_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS gjsify run dist/sync-nudges-dbus.gjs.mjs'",
     "test:mail-silence": "gjsify build tests/integration/mail-silence-gjs.ts --app gjs --outfile dist/mail-silence.gjs.mjs && gjsify run dist/mail-silence.gjs.mjs",

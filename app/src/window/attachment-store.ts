@@ -246,7 +246,9 @@ export function loadTexture(path: string, max?: { width: number; height: number 
         } catch {
           // A read-only stream that fails to close changed nothing.
         }
-        if (!err && pixbuf) resolve(Gdk.Texture.new_for_pixbuf(pixbuf));
+        // A phone photo is stored lying down with a note how to turn it.
+        if (!err && pixbuf)
+          resolve(Gdk.Texture.new_for_pixbuf(pixbuf.apply_embedded_orientation() ?? pixbuf));
         else reject(err);
       };
       const decoded = (_source: unknown, res: Gio.AsyncResult) => {

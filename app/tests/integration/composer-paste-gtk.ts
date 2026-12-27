@@ -4,7 +4,7 @@
  *
  * Checks what the pure tests cannot: GTK's `paste-clipboard` ends in an attachment, the entry's menu
  * action does the same, a picture next to text stays a text paste, two pictures in one second keep
- * both, a Send waits for a picture still being read, and the chip shows a thumbnail.
+ * both, a Send waits for a picture still being read, and the tile shows a thumbnail.
  */
 
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
@@ -56,7 +56,7 @@ const picture = (): Gdk.Texture => {
 };
 
 const hasPicture = (widget: Gtk.Widget): boolean => {
-  if (widget instanceof Gtk.Picture) return true;
+  if (widget instanceof Gtk.Picture && widget.get_paintable() !== null) return true;
   for (let c = widget.get_first_child(); c; c = c.get_next_sibling()) if (hasPicture(c)) return true;
   return false;
 };
@@ -72,6 +72,7 @@ const files = createComposerFiles({
   dropOn: column,
   pasteInto: view,
   onLocation: () => {},
+  onOpen: () => {},
 });
 column.append(files.strip);
 column.append(view);
@@ -95,7 +96,7 @@ const main = async () => {
     'the file is a PNG',
   );
   check(first.size > 0, 'it has a size');
-  check(await until(() => hasPicture(files.strip)), 'the chip shows a thumbnail');
+  check(await until(() => hasPicture(files.strip)), 'the tile shows a thumbnail');
 
   // 2. The menu's action, a second picture within the same second.
   clipboard.set_content(Gdk.ContentProvider.new_for_value(picture()));

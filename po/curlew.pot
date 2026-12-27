@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-24 15:38+0100\n"
+"POT-Creation-Date: 2026-12-25 11:22+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2368,7 +2368,8 @@ msgstr ""
 msgid "Video: {name}"
 msgstr ""
 
-#: app/src/window/attachment-view.ts app/src/window/media-viewer.ts
+#: app/src/window/attachment-view.ts app/src/window/composer-file-tile.ts
+#: app/src/window/media-viewer.ts
 msgid "Image: {name}"
 msgstr ""
 
@@ -2428,8 +2429,16 @@ msgstr ""
 msgid "Unblock"
 msgstr ""
 
-#: app/src/window/composer-files.ts
+#: app/src/window/composer-file-tile.ts
 msgid "Remove {file}"
+msgstr ""
+
+#: app/src/window/composer-file-tile.ts app/src/window/microphone-model.ts
+msgid "Voice message"
+msgstr ""
+
+#: app/src/window/composer-file-tile.ts app/src/window/composer-files.ts
+msgid "Attach files"
 msgstr ""
 
 #: app/src/window/composer-files.ts app/src/window/conversation-view.ts
@@ -2443,10 +2452,6 @@ msgstr ""
 
 #: app/src/window/composer-files.ts
 msgid "{file} is not a file that can be attached"
-msgstr ""
-
-#: app/src/window/composer-files.ts
-msgid "Attach files"
 msgstr ""
 
 #: app/src/window/composer-files.ts
@@ -3301,10 +3306,6 @@ msgstr ""
 
 #: app/src/window/microphone-model.ts
 msgid "Record a voice message"
-msgstr ""
-
-#: app/src/window/microphone-model.ts
-msgid "Voice message"
 msgstr ""
 
 #: app/src/window/microphone-model.ts

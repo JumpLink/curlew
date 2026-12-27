@@ -41,6 +41,20 @@ const SURFACE_CSS = `
   color: @accent_fg_color;
 }
 .curlew-own link { color: @accent_fg_color; }
+.curlew-tile, .curlew-tile-add { border-radius: 10px; padding: 0; }
+.curlew-tile { background-color: alpha(currentColor, .08); }
+.curlew-tile-add { background: none; border: 2px dashed alpha(currentColor, .25); }
+.curlew-tile-add:hover { background-color: alpha(currentColor, .06); }
+/* The whole corner takes the tap; the disc inside it is what one sees, on any picture. */
+.curlew-tile-remove {
+  min-width: 22px; min-height: 22px; padding: 5px;
+  background: none; box-shadow: none; border-radius: 9999px;
+}
+.curlew-tile-remove > image {
+  -gtk-icon-size: 12px; min-width: 22px; min-height: 22px;
+  border-radius: 9999px; background-color: rgb(0 0 0 / 65%); color: white;
+}
+.curlew-tile-remove:hover > image { background-color: rgb(0 0 0 / 85%); }
 `;
 
 /** Install the opaque message surfaces once; they follow the accent through its named colours. */
