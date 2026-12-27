@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-24 15:38+0100\n"
+"POT-Creation-Date: 2026-12-25 11:22+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -4438,8 +4438,18 @@ msgid "the Matrix account file {account} is incomplete — {hint}"
 msgstr "Die Matrix-Kontodatei {account} ist unvollständig — {hint}"
 
 #: packages/matrix/src/backend.ts
+msgid ""
+"the Matrix account {account} cannot connect right now ({reason}) — the login "
+"is kept"
+msgstr "das Matrix-Konto {account} kann sich gerade nicht verbinden ({reason}) — die Anmeldung bleibt bestehen"
+
+#: packages/matrix/src/backend.ts
 msgid "the Matrix account {account} is not usable ({reason}) — {hint}"
 msgstr "Das Matrix-Konto {account} ist nicht nutzbar ({reason}) — {hint}"
+
+#: packages/matrix/src/client.ts
+msgid "the homeserver did not answer within {seconds} s"
+msgstr "der Homeserver hat nicht innerhalb von {seconds} s geantwortet"
 
 #: packages/matrix/src/client.ts
 msgid ""
@@ -5166,6 +5176,12 @@ msgstr "Passwort der zweistufigen Bestätigung"
 #: packages/telegram/src/backend.ts
 msgid "no Telegram session for {account} — {hint}"
 msgstr "keine Telegram-Sitzung für {account} — {hint}"
+
+#: packages/telegram/src/backend.ts
+msgid ""
+"the Telegram session {account} cannot connect right now ({reason}) — the "
+"login is kept"
+msgstr "die Telegram-Sitzung {account} kann sich gerade nicht verbinden ({reason}) — die Anmeldung bleibt bestehen"
 
 #: packages/telegram/src/backend.ts
 msgid "the Telegram session {account} is not usable ({reason}) — {hint}"

@@ -182,6 +182,21 @@ export function isLoggedOutError(err: unknown): boolean {
   return e?.errcode === 'M_UNKNOWN_TOKEN' || e?.httpStatus === 401;
 }
 
+/** The homeserver took too long over the first `/sync`: a large account, or a busy machine. */
+export class MatrixSlowSyncError extends Error {
+  constructor(seconds: number) {
+    super(fmt(_('the homeserver did not answer within {seconds} s'), { seconds }));
+    this.name = 'MatrixSlowSyncError';
+  }
+}
+
+/** No answer, or one that says "later" (429, 5xx): the login is fine and the next try may work. */
+export function isTemporaryError(err: unknown): boolean {
+  const e = err as { name?: unknown; httpStatus?: unknown } | null;
+  if (e?.name === 'ConnectionError' || e?.name === 'MatrixSlowSyncError') return true;
+  return typeof e?.httpStatus === 'number' && (e.httpStatus === 429 || e.httpStatus >= 500);
+}
+
 /**
  * The homeserver already holds one-time keys under this device id that this process's Olm account
  * did not make: the crypto store was lost or regenerated. Uploading never succeeds again, so
@@ -300,7 +315,7 @@ function firstSync(sdk: MatrixSdk, client: MatrixClient): Promise<void> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       client.removeListener(sdk.ClientEvent.Sync, onSync);
-      reject(new Error(`no answer from the homeserver's /sync within ${FIRST_SYNC_TIMEOUT_MS / 1000} s`));
+      reject(new MatrixSlowSyncError(FIRST_SYNC_TIMEOUT_MS / 1000));
     }, FIRST_SYNC_TIMEOUT_MS);
     const onSync = (state: SyncState, _previous: SyncState | null, data?: { error?: Error }): void => {
       if (state === sdk.SyncState.Prepared || state === sdk.SyncState.Syncing) {

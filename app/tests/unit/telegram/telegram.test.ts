@@ -780,6 +780,39 @@ export default async () => {
       }
     });
 
+    await it('asks for a new login only when Telegram ended the session', async () => {
+      const dir = tempDir();
+      try {
+        const factory = fakeFactory({});
+        await new TelegramBackend(context(dir), factory.create).addAccount(
+          prompter(['+49 170 0000000', '12345', 'correct horse']),
+        );
+        const failing = async (cause: unknown): Promise<string> => {
+          const backend = new TelegramBackend(context(dir), (options) => {
+            const client = factory.create(options);
+            client.connect = () => Promise.reject(cause);
+            return client;
+          });
+          try {
+            await backend.connect('telegram-42');
+          } catch (err) {
+            return (err as Error).message;
+          }
+          return '';
+        };
+        const offline = await failing(new Error('network is unreachable'));
+        expect(offline.includes('network is unreachable')).toBe(true);
+        expect(offline.includes('the login is kept')).toBe(true);
+        expect(offline.includes('log in again')).toBe(false);
+        const ended = await failing(
+          Object.assign(new Error('session revoked'), { text: 'AUTH_KEY_UNREGISTERED' }),
+        );
+        expect(ended.includes('log in again')).toBe(true);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    });
+
     await it('leaves no file behind when the login fails', async () => {
       const dir = tempDir();
       try {
