@@ -14,7 +14,7 @@
 Pascal wants free and open protocols (XMPP, Matrix, Delta Chat, the Fediverse) supported more
 strongly and more prominently than the closed ones. The Fediverse is the one Curlew lacks. His
 account lives on a GoToSocial instance; other targets are Mastodon and Pixelfed, which speak the
-same client API.
+same client API (Pixelfed not for direct messages, see [below](#pixelfed-has-its-own-direct-messages)).
 
 The Mastodon client API is the common ground. Mastodon, GoToSocial and Pixelfed all implement most
 of it: OAuth app registration, `/api/v1/statuses`, `/api/v1/timelines/home`,
@@ -95,9 +95,28 @@ federation. Not checked: two instances talking to each other, and Pascal's own i
 | Scopes | Narrow scopes are enforced. `read:accounts read:statuses read:search read:notifications write:statuses` was enough to list conversations, find people and send; `write:media`, `write:conversations` and `write:favourites` were granted but not tried on their own. |
 | Sign out | `POST /oauth/revoke` works form-encoded; as JSON it answers `400`. |
 
+### Pixelfed has its own direct messages
+
+Read in the source on 2026-12-28 (branch `dev`, `a1c3a93f`); nothing was run. The refusal and the controller of the
+own API are also in release v0.15.2.
+
+- `POST /api/v1/statuses` with `visibility: direct` is refused: `400`, "Direct visibility is not available."
+- `GET /api/v1/conversations` exists, with mark-read and delete, but leaves out groups unless
+  `include_groups` is set. The rest goes through an own API below `/api/v1.1/direct/conversations`: create
+  with `recipient_ids`, read and send messages, mark read, delete an own message, accept a request, mute, hide, leave.
+- A conversation there **is** a set of people (`participants_hash`), as in point 3. Groups have at most 10 people
+  by default, a message 2000 characters and 4 media.
+- A first message to someone can be a *request* the recipient has to accept.
+- The checks ask for the scopes `read` and `write`, not for the narrow Mastodon names.
+- The API routes show no stream for direct messages, so Curlew polls.
+
+So Pixelfed needs its own module for direct messages behind the same manifest. Login, media and posts stay
+shared. It comes after GoToSocial and Mastodon.
+
 ## To verify before building
 
 - Federation: the same checks between two instances, and Mastodon as the other side.
+- Pixelfed's own API against a running instance.
 - Rate limits and the app registration policy of each server (switched off in the local check).
 
 ## Consequences
