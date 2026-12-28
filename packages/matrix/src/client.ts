@@ -36,11 +36,14 @@ import {
 import type { MatrixClient, MatrixEvent, Room, SyncState } from 'matrix-js-sdk';
 // Not re-exported from the package root, and types only: the content shape `sendEvent` takes.
 import type { RoomMessageEventContent } from 'matrix-js-sdk/lib/@types/events.js';
+import type { ISavedSync } from 'matrix-js-sdk/lib/store/index.js';
 import type { MatrixApi, MatrixEncrypt, MatrixLive, MxEvent, MxMessagesPage, MxRoom } from './api.ts';
 import { liveFetch, MatrixSendWindows, ReadOnlyViolation, refusals } from './guard.ts';
 import { IndexedDbSnapshot } from './idb-snapshot.ts';
 import { roomFactsOf } from './map.ts';
 import { sdkLogLevel, sdkLogLine, type SdkLogLevel } from './redact.ts';
+import { SavedSync } from './saved-sync.ts';
+import { setupFetch } from './setup-fetch.ts';
 
 export type MatrixSdk = typeof import('matrix-js-sdk');
 
@@ -239,6 +242,16 @@ export function claimAccount(accountId: string): () => void {
   };
 }
 
+/** Whether the server turned down a `/sync` that resumes from a token; a dead login is not that. */
+export function isRefusedResume(url: string, status: number): boolean {
+  if (status < 400 || status >= 500 || [401, 403, 408, 429].includes(status)) return false;
+  const { pathname, searchParams } = new URL(url);
+  return pathname.endsWith('/sync') && searchParams.has('since');
+}
+
+/** The SDK would go on asking with the refused token; the connection ends and starts anew. */
+class ResumeRefusedError extends Error {}
+
 export type MatrixConnector = (session: MatrixSession) => Promise<MatrixApi>;
 
 function toMxEvent(event: MatrixEvent): MxEvent {
@@ -317,7 +330,13 @@ function firstSync(sdk: MatrixSdk, client: MatrixClient): Promise<void> {
       client.removeListener(sdk.ClientEvent.Sync, onSync);
       reject(new MatrixSlowSyncError(FIRST_SYNC_TIMEOUT_MS / 1000));
     }, FIRST_SYNC_TIMEOUT_MS);
-    const onSync = (state: SyncState, _previous: SyncState | null, data?: { error?: Error }): void => {
+    const onSync = (
+      state: SyncState,
+      _previous: SyncState | null,
+      data?: { error?: Error; fromCache?: boolean },
+    ): void => {
+      // The saved state only says what was; connected is who heard from the server.
+      if (data?.fromCache) return;
       if (state === sdk.SyncState.Prepared || state === sdk.SyncState.Syncing) {
         clearTimeout(timer);
         client.removeListener(sdk.ClientEvent.Sync, onSync);
@@ -396,7 +415,13 @@ async function setTrustPolicy(client: MatrixClient): Promise<void> {
 export const connectMatrixClient: MatrixConnector = async (session) => {
   const release = claimAccount(session.accountId);
   try {
-    return await connectGuarded(session, release);
+    try {
+      return await connectGuarded(session, release);
+    } catch (err) {
+      if (!(err instanceof ResumeRefusedError)) throw err;
+      // The saved state is gone by now, so this one asks for everything.
+      return await connectGuarded(session, release);
+    }
   } catch (err) {
     release();
     throw err;
@@ -436,10 +461,23 @@ async function connectGuarded(session: MatrixSession, release: () => void): Prom
   let keyConflict = false;
   const conflictListeners = new Set<() => void>();
   const baseFetch = session.fetch ?? globalThis.fetch.bind(globalThis);
+  let settingUp = true;
+  let refuseResume: (reason: Error) => void = () => {};
+  const resumeRefused = new Promise<never>((_resolve, reject) => {
+    refuseResume = reject;
+  });
+  // Nobody awaits it once the connection stands.
+  resumeRefused.catch(() => {});
+  const patientFetch = setupFetch(baseFetch, () => settingUp);
   const watchedFetch: typeof globalThis.fetch = async (input, init) => {
-    const response = await baseFetch(input, init);
+    const response = await patientFetch(input, init);
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    // The server does not take the saved token any more.
+    if (isRefusedResume(url, response.status)) {
+      savedSync.drop();
+      refuseResume(new ResumeRefusedError(`HTTP ${response.status}`));
+    }
     if (!response.ok && !keyConflict) {
-      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
       if (url.includes('/keys/upload') && response.status === 400) {
         const body = await response.clone().text().catch(() => '');
         if (isKeyUploadConflict(url, response.status, body)) {
@@ -470,8 +508,30 @@ async function connectGuarded(session: MatrixSession, release: () => void): Prom
     ): Promise<void> {
       await super.setSyncData(data);
       await save();
+      // Only now: the token must not be ahead of the keys (see `saved-sync.ts`).
+      savedSync.add(data);
+      if (savedSync.due) savedSync.write();
+    }
+
+    override getSavedSync(): Promise<ISavedSync | null> {
+      const once = saved;
+      // Asked for once, at the start; a copy of every room need not stay in memory.
+      saved = null;
+      return Promise.resolve(once);
+    }
+
+    override getSavedSyncToken(): Promise<string | null> {
+      return Promise.resolve(savedToken);
     }
   }
+
+  const savedSync = new SavedSync(
+    new sdk.SyncAccumulator({ maxTimelineEntries: 1 }),
+    session.store,
+    session.deviceId,
+  );
+  let saved = savedSync.load();
+  const savedToken = saved?.nextBatch ?? null;
 
   // Closed by construction: read-only until `openSendWindow` is called, which only a granted
   // sender does, for only its permit's rooms, for only as long as it is open (ADR 0019 §5).
@@ -486,6 +546,13 @@ async function connectGuarded(session: MatrixSession, release: () => void): Prom
     fetchFn: liveFetch(watchedFetch, windows),
   });
   let running = false;
+  let stopping = false;
+  client.on(sdk.ClientEvent.SyncUnexpectedError, () => {
+    // While stopping, the crypto closes under a response that just came in: its keys are still on
+    // the server, and the saved token is from before it. Otherwise the state has a gap.
+    if (stopping) savedSync.stop();
+    else savedSync.drop();
+  });
   try {
     await client.initRustCrypto({
       useIndexedDB: true,
@@ -522,18 +589,21 @@ async function connectGuarded(session: MatrixSession, release: () => void): Prom
       // The default, said out loud: follow mode relies on a long poll, not on a short loop.
       pollTimeout: SYNC_POLL_TIMEOUT_MS,
     });
-    await synced;
+    await Promise.race([synced, resumeRefused]);
+    settingUp = false;
     await save();
     healthy();
   } catch (caught) {
     const err = keyConflict ? new MatrixKeysOutOfSyncError() : caught;
+    stopping = true;
     if (running) client.stopClient();
-    const saved = await save().then(
-      () => null,
+    const failedSave = await save().then(
+      () => (savedSync.write(), null),
       (e: unknown) => e as Error,
     );
-    if (saved && saved !== err) {
-      throw new Error(`${err instanceof Error ? err.message : String(err)}; ${saved.message}`);
+    savedSync.stop();
+    if (failedSave && failedSave !== err) {
+      throw new Error(`${err instanceof Error ? err.message : String(err)}; ${failedSave.message}`);
     }
     throw err;
   }
@@ -628,8 +698,11 @@ async function connectGuarded(session: MatrixSession, release: () => void): Prom
     },
     close: async () => {
       try {
+        stopping = true;
         client.stopClient();
         await save();
+        savedSync.write();
+        savedSync.stop();
         healthy();
       } finally {
         release();
