@@ -287,9 +287,11 @@ packages/matrix/src/login.ts
 packages/matrix/src/manifest.ts
 packages/matrix/src/map.ts
 packages/matrix/src/redact.ts
+packages/matrix/src/saved-sync.ts
 packages/matrix/src/self-room.ts
 packages/matrix/src/send.ts
 packages/matrix/src/session.ts
+packages/matrix/src/setup-fetch.ts
 packages/omemo/src/bundle.ts
 packages/omemo/src/bytes.ts
 packages/omemo/src/crypto.ts

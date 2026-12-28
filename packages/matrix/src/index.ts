@@ -6,6 +6,8 @@ export * from './manifest.ts';
 export * from './api.ts';
 export * from './guard.ts';
 export * from './idb-snapshot.ts';
+export * from './saved-sync.ts';
+export * from './setup-fetch.ts';
 export * from './map.ts';
 export * from './send.ts';
 export * from './attachment-crypto.ts';

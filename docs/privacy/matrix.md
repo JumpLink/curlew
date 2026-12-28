@@ -15,3 +15,9 @@ Curlew never sends cleartext into an encrypted room. Before every send the sende
 ## Crypto state before acknowledgement
 
 The SDK's store checkpoints the crypto snapshot in `setSyncData`, which the sync loop awaits before the next `/sync` — the request that tells the server the to-device keys arrived. A save failure stops the run and is reported; it is never swallowed.
+
+## The saved sync state
+
+The account's secret file (mode 0600, removed with the account) also holds where the last `/sync` ended and what the SDK knows of the rooms: names, state, members it has seen, receipts and the last event of each room, encrypted ones as ciphertext (`packages/matrix/src/saved-sync.ts`). A restart then asks only for what is new, where it had the server gather every room again.
+
+The token is written only after the crypto store, and never for a response that was not processed whole: resuming from it tells the server it may delete the room keys sent before it. An older token is safe, a newer one loses keys.
