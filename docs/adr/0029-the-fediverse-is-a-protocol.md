@@ -1,6 +1,7 @@
 # ADR 0029 — the Fediverse is a protocol over the Mastodon client API
 
-- **Status:** Proposed (2026-12-11). Decided by Pascal in chat as a direction; details open.
+- **Status:** Proposed (2026-12-11). Decided by Pascal in chat as a direction; details open. Checked against a
+  real GoToSocial on 2026-12-28, which changed points 2, 3, 7, 8 and 9 (see [Verified](#verified)).
 - **Scope:** `@curlew/fediverse` (new), `@curlew/protocol` (a post kind, if needed), `app` (registry,
   account dialog, conversation view), `docs/guide/protocols.md`.
 - **Builds on:** [ADR 0001](0001-multi-protocol-messenger.md) (a backend per network),
@@ -31,12 +32,18 @@ visibility `direct`; the server groups such statuses into **conversations**.
    (`POST /api/v1/apps`, redirect to the out-of-band page or a loopback address), the person authorises
    in their browser, and Curlew stores the token in the keyring like every other secret. No password
    ever passes through Curlew. The account dialog offers a second way where the instance allows it:
-   a personal access token pasted by the person.
+   a personal access token pasted by the person. Curlew asks only for the scopes it uses, checks
+   `state`, sends a PKCE challenge without relying on it, and revokes the token when the account is removed.
 
-3. **Direct messages are conversations.** A conversation (a chain of statuses between the same
-   people) is presented like a group (ADR 0026's model): one thread, participants as members. A
-   message is sent as a `direct` status that mentions every recipient; Curlew inserts the `@mention`
-   itself and hides leading mentions in the bubble. A reply goes to the newest status of the chain.
+3. **A chat is a set of people, not a chain of statuses.** All direct statuses between the same people
+   are one chat: with one other person a one-to-one chat, with several a group (ADR 0026's model). The
+   server's own conversations are only a source of messages. They are per chain *and* per set of people, so
+   one person who writes three times without replying would be three chats. A message is a `direct`
+   status that mentions every recipient; Curlew inserts the `@mention` itself and hides leading mentions
+   in the bubble. It replies to the newest status of the chat, so other clients show one thread.
+   **A mention is the only address.** A name the server does not know is no error: the status is saved and
+   reaches nobody. Curlew resolves every recipient before sending and compares the `mentions` of the answer
+   afterwards; if one is missing, the send has failed and says so.
 
 4. **Media both ways, with alt text.** Upload by `/api/v2/media` and attach to the status. Alt
    text is part of the send path and the composer asks for it, because descriptions matter on the
@@ -52,29 +59,46 @@ visibility `direct`; the server groups such statuses into **conversations**.
    the chat list stays chats. Interaction (boost, favourite, reply to a public post) follows later.
 
 7. **Reactions and edits.** A favourite is the reaction (a single heart) where the server has no
-   emoji reactions; GoToSocial and Mastodon 4.5+ may offer them, and the manifest reports what the
-   server says it can. Editing a status uses `PUT /api/v1/statuses/:id`. Delete for everyone uses
-   `DELETE`.
+   emoji reactions; the manifest reports what the server says it can. Editing a status uses
+   `PUT /api/v1/statuses/:id`; Curlew keeps the mentions in the edited text, because removing one withdraws
+   the message from that person. Delete for everyone uses `DELETE`.
 
-8. **Live updates through the streaming socket**, with polling as the fallback, as in every delivery
-   backend. The daemon's follow mode owns the connection.
+8. **Live updates through one streaming socket** that subscribes to `user` and `direct`, with polling as the
+   fallback, as in every delivery backend. The daemon's follow mode owns the connection. Not every change is
+   pushed (edits, a withdrawn favourite), so opening a chat reads its newest statuses again.
 
-9. **A merged contact's Fediverse route.** Proposal: only the newest one-to-one chain with that
-   person counts as the Fediverse route in a merged row. Older chains stay reachable from the
-   profile view. This is open for Pascal's decision.
+9. **A merged contact's Fediverse route is the one-to-one chat with that person.** Point 3 leaves only one, so
+   there is no chain to choose.
 
 10. **Free protocols first in the account dialog and in onboarding.** XMPP, Matrix, Delta Chat and the
     Fediverse are listed above the closed networks, with a short sentence on what "free" means
     here. The closed networks stay supported and are not hidden. This part is independent of the
     backend and can land first.
 
+## Verified
+
+Checked on 2026-12-28 against GoToSocial 0.22.6 in a local container, with three made-up users and no
+federation. Not checked: two instances talking to each other, and Pascal's own instance.
+
+| Question | Result |
+|---|---|
+| `GET /api/v1/conversations` | Works, with paging by `Link` header, mark-read and hiding (`DELETE` keeps the statuses). |
+| What is one conversation? | One chain with one set of people. A status that replies to nothing opens a new one; a reply in a group that mentions only one person opens another. |
+| Streaming | `direct` sends `conversation` and `delete`. `user` sends `notification`, and `update` for own statuses written in another client. One socket can subscribe to several streams. |
+| Edits | The author gets `status.update`. The recipient got nothing as long as they had not reacted to the status, and an `update` notification after they had. An edit without the mention makes the status unreadable for them (`404`). |
+| Favourite | Pushed to the author; taking it back is not. No emoji reactions. |
+| Unknown recipient | `200`, with an empty `mentions`. Nobody gets the message. |
+| `Idempotency-Key` | Ignored: the same key made two statuses. After an unclear send, look at one's own newest statuses before trying again. |
+| Media | Images, audio and video, at most 6, 40 MB each, alt text up to 1500 characters. A PDF is refused (`422`). |
+| Who can read it | Not end-to-end encrypted, so the operators of the servers involved can read it. The URL of an attached picture opens without a login. |
+| Login | Code flow works out-of-band and with a loopback address; `state` comes back. PKCE is ignored: a wrong verifier got a token. |
+| Scopes | Narrow scopes are enforced. `read:accounts read:statuses read:search read:notifications write:statuses` was enough to list conversations, find people and send; `write:media`, `write:conversations` and `write:favourites` were granted but not tried on their own. |
+| Sign out | `POST /oauth/revoke` works form-encoded; as JSON it answers `400`. |
+
 ## To verify before building
 
-- GoToSocial's support for `/api/v1/conversations` and for direct visibility in the streaming
-  socket. Test against the instance Pascal uses; do not assume it from the documentation alone.
-- Whether Pixelfed's DMs use the Mastodon API or its own. Pixelfed's direct messages differ and may
-  need their own path; if so, it is a separate backend module behind the same manifest.
-- Rate limits and the app registration policy of each server.
+- Federation: the same checks between two instances, and Mastodon as the other side.
+- Rate limits and the app registration policy of each server (switched off in the local check).
 
 ## Consequences
 
