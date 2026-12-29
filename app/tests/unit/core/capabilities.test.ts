@@ -50,10 +50,9 @@ const DELIVERED_CAPABILITIES: ReadonlyArray<{
     trueFlags: 'edits,reactions,editsOwn,deletesOwn,threads,groups,e2ee,attachments,attachmentsRead,replies',
   },
   {
-    // Reading only so far: nothing of one's own is sent, edited or deleted.
     backend: 'fediverse',
     manifest: BUILTIN_PLUGINS.find((p) => p.manifest.name === 'fediverse')!.manifest,
-    trueFlags: 'edits,reactions,groups,attachmentsRead',
+    trueFlags: 'edits,reactions,editsOwn,deletesOwn,groups,attachments,attachmentsRead,replies',
   },
 ];
 

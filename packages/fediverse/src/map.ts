@@ -111,6 +111,8 @@ export function toMessage(status: ApiStatus, self: Self): ChatMessage {
   const attachments = (status.media_attachments ?? []).flatMap((media) => toAttachment(media) ?? []);
   return {
     remoteId: status.id,
+    // What `send` returned, so the copy shown while sending is replaced by this one.
+    clientId: fromSelf ? status.id : null,
     seq: seqOf(status),
     sentAt: new Date(seqOf(status)).toISOString(),
     editedAt: status.edited_at ?? null,

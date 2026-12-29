@@ -18,6 +18,7 @@ export type Capability =
   | 'signal.send'
   | 'whatsapp.send'
   | 'sms.send'
+  | 'fediverse.send'
   | 'canary.write';
 
 export interface Grant {
@@ -35,6 +36,7 @@ export const CAPABILITIES = [
   'signal.send',
   'whatsapp.send',
   'sms.send',
+  'fediverse.send',
 ] as const;
 
 /**

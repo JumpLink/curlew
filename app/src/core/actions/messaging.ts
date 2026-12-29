@@ -2,8 +2,8 @@
  * `messaging_capabilities` — what a caller may rely on when it sends and waits, per protocol.
  *
  * Static facts of this build plus the account ids the grants already name (the same ids
- * `accounts_list` returns): no address, no message, no credential. XMPP, Telegram, Matrix, Signal
- * and WhatsApp can send chat messages (mail is not a chat protocol).
+ * `accounts_list` returns): no address, no message, no credential. XMPP, Telegram, Matrix, Signal,
+ * WhatsApp and the Fediverse can send chat messages (mail is not a chat protocol).
  */
 
 import { configPath } from '@curlew/store';
@@ -42,6 +42,12 @@ export const WHATSAPP_MAX_MESSAGE_BYTES = 65_536;
 
 /** SMS's cap, as `SMS_MAX_MESSAGE_CHARS` in `@curlew/sms`; a unit test pins them together. */
 export const SMS_MAX_MESSAGE_CHARS = 1000;
+
+/**
+ * What every Fediverse server takes, as `FEDIVERSE_SAFE_MESSAGE_CHARS` in `@curlew/fediverse`; a unit
+ * test pins them together.
+ */
+export const FEDIVERSE_SAFE_MESSAGE_CHARS = 500;
 
 /** Every chat backend but SMS takes files; each goes out as its own message. */
 const FILES = { supported: true, max: 10 };
@@ -157,6 +163,19 @@ export function messagingCapabilities(path = configPath()): { protocols: Messagi
         splitsLongText: false,
         images: { supported: false, how: 'not supported' },
         attachments: { supported: false, max: 0 },
+        waitTimeoutS: { ...WAIT_TIMEOUT_S },
+      },
+      {
+        protocol: 'fediverse',
+        accounts: accountsOf('fediverse.send'),
+        // What every server takes; the account's own usually takes more and is asked before a send.
+        maxMessageChars: FEDIVERSE_SAFE_MESSAGE_CHARS,
+        splitAtChars: FEDIVERSE_SAFE_MESSAGE_CHARS,
+        formats: ['plain'],
+        markdownRendering: 'none: the text goes out exactly as given',
+        splitsLongText: false,
+        images: { supported: false, how: 'no image_url; send the picture as a file in `attachments`' },
+        attachments: FILES,
         waitTimeoutS: { ...WAIT_TIMEOUT_S },
       },
     ],

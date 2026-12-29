@@ -90,6 +90,9 @@ federation. Not checked: two instances talking to each other, and Pascal's own i
 | Favourite | Pushed to the author; taking it back is not. No emoji reactions. |
 | Unknown recipient | `200`, with an empty `mentions`. Nobody gets the message. |
 | `Idempotency-Key` | Ignored: the same key made two statuses. After an unclear send, look at one's own newest statuses before trying again. |
+| `@name` inside the text | Addresses that person as well, wherever it stands; not inside a link or a mail address. |
+| A status that names nobody | Is saved, but is in no conversation: a note to oneself cannot be read back as a chat. |
+| Edit without `media_ids` | Drops the attached files. |
 | Media | Images, audio and video, at most 6, 40 MB each, alt text up to 1500 characters. A PDF is refused (`422`). |
 | Who can read it | Not end-to-end encrypted, so the operators of the servers involved can read it. The URL of an attached picture opens without a login. |
 | Login | Code flow works out-of-band and with a loopback address; `state` comes back. PKCE is ignored: a wrong verifier got a token. |
