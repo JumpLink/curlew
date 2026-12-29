@@ -2,6 +2,7 @@
 
 - **Status:** Proposed (2026-12-11). Decided by Pascal in chat as a direction; details open. Checked against a
   real GoToSocial on 2026-12-28, which changed points 2, 3, 7, 8 and 9 (see [Verified](#verified)).
+  Pascal agreed to one chat per set of people (points 3 and 9) on 2026-12-29.
 - **Scope:** `@curlew/fediverse` (new), `@curlew/protocol` (a post kind, if needed), `app` (registry,
   account dialog, conversation view), `docs/guide/protocols.md`.
 - **Builds on:** [ADR 0001](0001-multi-protocol-messenger.md) (a backend per network),
