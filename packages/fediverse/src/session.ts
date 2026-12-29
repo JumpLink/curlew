@@ -38,17 +38,26 @@ export class FediverseChatSession implements ChatSession {
   private readonly store: StateStore;
   private readonly state: SyncState;
   private readonly onClose: () => void;
+  private readonly deleted: Set<string>;
   private readonly threads: ThreadReader;
   private chats = new Map<string, Chat>();
   private probes = PROBE_PER_RUN;
   private changed = false;
 
-  constructor(api: FediverseApi, self: Self, store: StateStore, onClose: () => void = () => {}) {
+  /** `deleted`: statuses a live connection heard were deleted. The next `revisions` takes them out. */
+  constructor(
+    api: FediverseApi,
+    self: Self,
+    store: StateStore,
+    onClose: () => void = () => {},
+    deleted = new Set<string>(),
+  ) {
     this.api = api;
     this.self = self;
     this.store = store;
     this.state = store.load();
     this.onClose = onClose;
+    this.deleted = deleted;
     this.threads = new ThreadReader(api, self);
   }
 
@@ -152,12 +161,16 @@ export class FediverseChatSession implements ChatSession {
 
   /** Late messages, edits and favourites, in the order they arrived. See the file comment. */
   async revisions(): Promise<ChatRevision[]> {
+    // The server names a deleted status without its chat, so every chat is asked to drop it.
+    const retracted = [...this.deleted];
+    this.deleted.clear();
+    const revisions: ChatRevision[] =
+      retracted.length === 0 ? [] : [...this.chats.keys()].map((chatRemoteId) => ({ chatRemoteId, retracted }));
     if (this.state.arrival === null) {
       // The first run has just read everything; from here on only what arrives counts.
       this.arrivedUpTo((await this.api.notifications(null))[0]?.id);
-      return [];
+      return revisions;
     }
-    const revisions: ChatRevision[] = [];
     let after = this.state.arrival;
     for (let page = 0; page < MAX_NOTIFICATION_PAGES; page++) {
       const notifications = await this.api.notifications(after);

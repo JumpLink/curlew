@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { FediverseBackend, findServer, openLoopback, SCOPES } from '@curlew/fediverse';
+import { FediverseBackend, findServer, GOTOSOCIAL_SCOPES, openLoopback, SCOPES } from '@curlew/fediverse';
 import type { AccountPrompter } from '@curlew/protocol';
 
 import {
@@ -32,7 +32,12 @@ function fakeLogin(options: { accountDomain?: string; code?: string } = {}) {
       case '/api/v2/instance':
         return Response.json({
           domain: 'social.example.org',
-          ...(options.accountDomain ? { account_domain: options.accountDomain } : {}),
+          ...(options.accountDomain
+            ? {
+                account_domain: options.accountDomain,
+                source_url: 'https://codeberg.org/superseriousbusiness/gotosocial',
+              }
+            : {}),
         });
       case '/api/v1/apps':
         return Response.json({ client_id: 'cid', client_secret: 'csecret' });
@@ -87,18 +92,21 @@ export default async () => {
   await describe('fediverse server', async () => {
     await it('is found by name, by address and by handle', async () => {
       const { fetch } = fakeLogin();
-      const plain = { server: SERVER, domain: 'social.example.org' };
+      const plain = { server: SERVER, domain: 'social.example.org', scopes: SCOPES };
       expect(await findServer(fetch, ' social.example.org ')).toStrictEqual(plain);
       expect(await findServer(fetch, 'https://social.example.org/about')).toStrictEqual(plain);
       expect(await findServer(fetch, '@anna@social.example.org')).toStrictEqual(plain);
     });
 
     await it('is found through the handle when it runs under another name', async () => {
-      const found = { server: SERVER, domain: 'example.org' };
+      const found = { server: SERVER, domain: 'example.org', scopes: SCOPES };
       expect(await findServer(fakeLogin().fetch, '@anna@example.org')).toStrictEqual(found);
       // GoToSocial says so itself, whatever was typed.
       const { fetch } = fakeLogin({ accountDomain: 'example.org' });
-      expect(await findServer(fetch, 'social.example.org')).toStrictEqual(found);
+      expect(await findServer(fetch, 'social.example.org')).toStrictEqual({
+        ...found,
+        scopes: GOTOSOCIAL_SCOPES,
+      });
     });
 
     await it('is refused when it is none, or not on https', async () => {

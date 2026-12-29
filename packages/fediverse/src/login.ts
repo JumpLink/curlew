@@ -19,16 +19,14 @@ import { openLoopback, type OpenLoopback } from './loopback.ts';
  * What curlew asks for: reading and answering direct messages. The writing scopes are asked for now, so
  * that nobody has to log in a second time once curlew sends; a grant still decides over every send.
  */
-export const SCOPES = [
-  'read:accounts',
-  'read:statuses',
-  'read:notifications',
-  'read:search',
-  'write:statuses',
-  'write:media',
-  'write:conversations',
-  'write:favourites',
-].join(' ');
+const WRITING = ['write:statuses', 'write:media', 'write:conversations', 'write:favourites'];
+export const SCOPES = ['read:accounts', 'read:statuses', 'read:notifications', 'read:search', ...WRITING].join(' ');
+
+/**
+ * GoToSocial opens the socket for live updates only to a login that may read everything; with the
+ * narrow scopes it answers 403 (0.22.6). Curlew reads nothing more with it.
+ */
+export const GOTOSOCIAL_SCOPES = ['read', ...WRITING].join(' ');
 
 /** The server shows the code instead of sending the browser anywhere. */
 const SHOW_CODE = 'urn:ietf:wg:oauth:2.0:oob';
@@ -63,6 +61,8 @@ export interface FediverseServer {
   server: string;
   /** The server's name in handles. */
   domain: string;
+  /** What a sign-in asks this server for. */
+  scopes: string;
 }
 
 async function askInstance(fetch: Fetch, origin: string): Promise<FediverseServer | null> {
@@ -70,7 +70,8 @@ async function askInstance(fetch: Fetch, origin: string): Promise<FediverseServe
   if (instance === null) return null;
   // Mastodon's `domain` is the name in handles. GoToSocial's is the host, with the other one beside it.
   const domain = word(instance.account_domain) ?? word(instance.domain) ?? new URL(origin).host;
-  return { server: origin, domain: domain.toLowerCase() };
+  const isGoToSocial = /gotosocial/i.test(word(instance.source_url) ?? '');
+  return { server: origin, domain: domain.toLowerCase(), scopes: isGoToSocial ? GOTOSOCIAL_SCOPES : SCOPES };
 }
 
 /**
@@ -116,7 +117,12 @@ export interface LoginDeps {
 }
 
 /** The browser login. With `openLink` the browser comes back by itself, else the person pastes a code. */
-async function browserLogin(prompter: AccountPrompter, server: string, fetch: Fetch, listen: OpenLoopback): Promise<Token> {
+async function browserLogin(
+  prompter: AccountPrompter,
+  { server, scopes }: FediverseServer,
+  fetch: Fetch,
+  listen: OpenLoopback,
+): Promise<Token> {
   const loopback = prompter.openLink
     ? await listen(_('Curlew has your sign-in. You can close this page.'))
     : null;
@@ -128,7 +134,7 @@ async function browserLogin(prompter: AccountPrompter, server: string, fetch: Fe
       form({
         client_name: 'Curlew',
         redirect_uris: redirectUri,
-        scopes: SCOPES,
+        scopes,
         website: 'https://github.com/JumpLink/curlew',
       }),
     );
@@ -143,7 +149,7 @@ async function browserLogin(prompter: AccountPrompter, server: string, fetch: Fe
       response_type: 'code',
       client_id: clientId,
       redirect_uri: redirectUri,
-      scope: SCOPES,
+      scope: scopes,
       state,
       code_challenge: createHash('sha256').update(verifier).digest('base64url'),
       code_challenge_method: 'S256',
@@ -198,14 +204,15 @@ export async function loginFediverse(
   const fetch = deps.fetch ?? globalThis.fetch.bind(globalThis);
   const typed = await prompter.ask(_('Your server or address (example.org or @name@example.org)'));
   prompter.notify(_('Looking for the server…'));
-  const { server, domain } = await findServer(fetch, typed);
+  const found = await findServer(fetch, typed);
+  const { server, domain } = found;
   const way = await chooseOption<'browser' | 'token'>(prompter, _('How do you want to sign in?'), [
     { id: 'browser', title: _('In the Browser'), subtitle: _('Your password stays with your server') },
     { id: 'token', title: _('Access Token'), subtitle: _('One you created in the settings of your server') },
   ]);
   const token: Token =
     way === 'browser'
-      ? await browserLogin(prompter, server, fetch, deps.loopback ?? openLoopback)
+      ? await browserLogin(prompter, found, fetch, deps.loopback ?? openLoopback)
       : { accessToken: (await prompter.ask(_('Access token'), { secret: true })).trim(), app: null };
 
   const own = (await request(fetch, `${server}/api/v1/accounts/verify_credentials`, {

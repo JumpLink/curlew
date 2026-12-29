@@ -64,9 +64,10 @@ visibility `direct`; the server groups such statuses into **conversations**.
    `PUT /api/v1/statuses/:id`; Curlew keeps the mentions in the edited text, because removing one withdraws
    the message from that person. Delete for everyone uses `DELETE`.
 
-8. **Live updates through one streaming socket** that subscribes to `user` and `direct`, with polling as the
-   fallback, as in every delivery backend. The daemon's follow mode owns the connection. Not every change is
-   pushed (edits, a withdrawn favourite), so opening a chat reads its newest statuses again.
+8. **Live updates through one streaming socket** that subscribes to `user:notification` and `direct` (not to
+   `user`, which carries the whole home timeline), with polling as the fallback, as in every delivery
+   backend. The daemon's follow mode owns the connection. Not every change is pushed (some edits, a withdrawn
+   favourite), so opening a chat shall read its newest statuses again; that part is still open.
 
 9. **A merged contact's Fediverse route is the one-to-one chat with that person.** Point 3 leaves only one, so
    there is no chain to choose.
@@ -85,7 +86,9 @@ federation. Not checked: two instances talking to each other, and Pascal's own i
 |---|---|
 | `GET /api/v1/conversations` | Works, with paging by `Link` header, mark-read and hiding (`DELETE` keeps the statuses). |
 | What is one conversation? | One chain with one set of people. A status that replies to nothing opens a new one; a reply in a group that mentions only one person opens another. |
-| Streaming | `direct` sends `conversation` and `delete`. `user` sends `notification`, and `update` for own statuses written in another client. One socket can subscribe to several streams. |
+| Streaming | `direct` sends `conversation` and `delete`. `user` sends `notification`, and `update` for own statuses written in another client. One socket can subscribe to several streams; the first has to be in the address, one of two subscribed right after opening was lost. |
+| Streaming without `user` | `user:notification` and `direct` announce messages, edits by the other side, favourites and deletions (public posts of others too). Own messages written in another client are not announced. Checked 2026-12-29. |
+| Scopes for streaming | GoToSocial answers `403` unless the login has the full `read` scope. Mastodon's source accepts `read:notifications` and `read:statuses`. |
 | Edits | The author gets `status.update`. The recipient got nothing as long as they had not reacted to the status, and an `update` notification after they had. An edit without the mention makes the status unreadable for them (`404`). |
 | Favourite | Pushed to the author; taking it back is not. No emoji reactions. |
 | Unknown recipient | `200`, with an empty `mentions`. Nobody gets the message. |

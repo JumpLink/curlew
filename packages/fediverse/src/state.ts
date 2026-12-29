@@ -8,6 +8,19 @@
 
 import type { SecretStore } from '@curlew/store';
 
+/** A store that holds the secret file only while it reads or writes, for a connection that stays open. */
+export function reopeningStateStore(open: () => SecretStore): StateStore {
+  const using = <T>(work: (store: StateStore) => T): T => {
+    const file = open();
+    try {
+      return work(secretStateStore(file));
+    } finally {
+      file.close();
+    }
+  };
+  return { load: () => using((store) => store.load()), save: (state) => using((store) => store.save(state)) };
+}
+
 const NAMESPACE = 'fediverse.sync';
 
 export interface SyncState {

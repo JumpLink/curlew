@@ -12,11 +12,10 @@ curlew daemon                   # receive until stopped (SIGTERM/SIGINT)
 
 It connects to every **delivery-only** backend you enabled — Signal and
 WhatsApp — for every account, all at once, and keeps receiving. Mail and chat
-backends (IMAP, Telegram) stay on `curlew sync`: they are
-pull models with a cursor, and a daemon buys them nothing. Every enabled XMPP
+backends stay on `curlew sync`: they are pull models with a cursor. The exceptions follow. Every enabled XMPP
 account is followed as well, so replies arrive live, and so is every
 account of an enabled Matrix backend (a long-polling `/sync`, read-only, no
-presence; a new message wakes an ordinary catch-up). While the daemon follows an
+presence; a new message wakes an ordinary catch-up), a Telegram account and a Fediverse account. While the daemon follows an
 account, `curlew sync` leaves that account to it (one device, one crypto store, one
 to-device stream) and says so on stderr. A dropped connection
 is retried with growing pauses (5 s to 5 min); a device the network **logged out

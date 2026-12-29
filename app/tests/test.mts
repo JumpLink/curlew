@@ -95,6 +95,7 @@ import omemoTrust from './unit/xmpp/omemo-trust.test.ts';
 import omemoArchive from './unit/xmpp/omemo-archive.test.ts';
 import fediverse from './unit/fediverse/fediverse.test.ts';
 import fediverseLogin from './unit/fediverse/login.test.ts';
+import fediverseLive from './unit/fediverse/live.test.ts';
 import fediverseSend from './unit/fediverse/send.test.ts';
 import matrix from './unit/matrix/matrix.test.ts';
 import matrixSend from './unit/matrix/send.test.ts';
@@ -323,6 +324,7 @@ run({
   omemoArchive,
   fediverse,
   fediverseLogin,
+  fediverseLive,
   fediverseSend,
   matrix,
   matrixSend,

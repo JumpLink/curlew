@@ -22,12 +22,29 @@ import { removeSecretFiles } from '@curlew/store';
 import { accountPath, type FediverseLogin, isOwnHandle, listAccounts, openLogin } from './accounts.ts';
 import { createFediverseApi, type FediverseApi } from './api.ts';
 import { FediverseAttachments, FediverseAvatars } from './attachments.ts';
+import { FediverseLive, type LiveEnd, type LiveSocket, type LiveTimes, type OpenSocket } from './live.ts';
 import { type LoginDeps, loginFediverse, revokeLogin } from './login.ts';
 import { FEDIVERSE_MANIFEST } from './manifest.ts';
 import { FediverseSender } from './sender.ts';
 import { FediverseChatSession } from './session.ts';
-import { secretStateStore } from './state.ts';
+import { reopeningStateStore, secretStateStore } from './state.ts';
 import { createFediverseWriteApi } from './write-api.ts';
+
+export interface FediverseDeps extends LoginDeps {
+  openSocket?: OpenSocket;
+  times?: Partial<LiveTimes>;
+}
+
+/** The connection the daemon keeps: wake-ups, and a fresh read-only session for every catch-up. */
+export interface FediverseLiveConnection {
+  chatSession(): ChatSession;
+  onArrival(listener: () => void): () => void;
+  onClosed(listener: LiveEnd): void;
+  close(): Promise<void>;
+}
+
+/** The token goes in as the subprotocol, not into the address, which servers and proxies write to logs. */
+const openWebSocket: OpenSocket = (url, token) => new WebSocket(url, [token]) as unknown as LiveSocket;
 
 export class FediverseBackend implements ChatBackend, SendBackend {
   readonly manifest = FEDIVERSE_MANIFEST;
@@ -35,11 +52,15 @@ export class FediverseBackend implements ChatBackend, SendBackend {
   private readonly context: BackendContext;
   private readonly fetchFn: typeof globalThis.fetch;
   private readonly loopback: LoginDeps['loopback'];
+  private readonly openSocket: OpenSocket;
+  private readonly times: Partial<LiveTimes> | undefined;
 
-  constructor(context: BackendContext, deps: LoginDeps = {}) {
+  constructor(context: BackendContext, deps: FediverseDeps = {}) {
     this.context = context;
     this.fetchFn = deps.fetch ?? globalThis.fetch.bind(globalThis);
     this.loopback = deps.loopback;
+    this.openSocket = deps.openSocket ?? openWebSocket;
+    this.times = deps.times;
   }
 
   async listAccounts(options?: ListAccountsOptions): Promise<BackendAccount[]> {
@@ -81,6 +102,21 @@ export class FediverseBackend implements ChatBackend, SendBackend {
   async connect(accountId: string): Promise<ChatSession> {
     const { store, login } = openLogin(this.context.secretsDir, accountId);
     return new FediverseChatSession(this.api(login), login, secretStateStore(store), () => store.close());
+  }
+
+  /** What a follow keeps open. It hands out the same read-only session as `connect`. */
+  async connectLive(accountId: string): Promise<FediverseLiveConnection> {
+    const login = this.read(accountId);
+    const api = this.api(login);
+    const live = new FediverseLive(api, login.server, this.times);
+    await live.start(login.accessToken, this.openSocket);
+    const state = reopeningStateStore(() => openLogin(this.context.secretsDir, accountId).store);
+    return {
+      chatSession: () => new FediverseChatSession(api, login, state, undefined, live.deleted),
+      onArrival: (listener) => live.onArrival(listener),
+      onClosed: (listener) => live.onClosed(listener),
+      close: async () => live.close(),
+    };
   }
 
   async openSender(accountId: string, permit: SendPermit): Promise<MessageSender> {

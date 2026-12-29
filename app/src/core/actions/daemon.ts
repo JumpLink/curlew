@@ -22,6 +22,8 @@
  *     enabling the backend is the opt-in. A device the homeserver logs out is stopped, not retried;
  *   - follows every ENABLED Telegram account the same way: mtcute's update stream is only a
  *     wake-up (`TelegramLive`), the read-only chat sync writes, and the handle never sends;
+ *   - follows every ENABLED Fediverse account the same way: the streaming socket is only a wake-up
+ *     (`FediverseLive`), and a server without one is asked every minute (ADR 0029 §8);
  *   - takes the receive lease per account, so a `sync` on the same account stands down — two
  *     devices on one account each acknowledge half the copy (`@curlew/store`);
  *   - reconnects a dropped session with backoff, and stops an account the network logged out;
@@ -81,6 +83,7 @@ import {
   resolveDownloadPath,
 } from '@curlew/store';
 import { MatrixBackend } from '@curlew/matrix';
+import { FediverseBackend } from '@curlew/fediverse';
 import { TelegramBackend } from '@curlew/telegram';
 import { XmppBackend } from '@curlew/xmpp';
 import { builtinRegistry } from '../backends/builtin.ts';
@@ -186,6 +189,8 @@ export interface DaemonParams {
    * when the config enables it, and `null` to follow none.
    */
   telegram?: TelegramBackend | null;
+  /** The Fediverse backend whose accounts are followed, injected and defaulted the same way. */
+  fediverse?: FediverseBackend | null;
   /** Short only in tests. */
   changePollMs?: number;
   /** Where the write log goes; injected by tests. */
@@ -262,6 +267,14 @@ function createEnabled<T>(
   if (!registry.enabled(config).some((plugin) => plugin.manifest.name === name)) return null;
   const created = registry.create(config, name, backendContext(name, config));
   return created instanceof kind ? created : null;
+}
+
+/** One chat backend whose accounts this run follows. */
+interface Followed {
+  name: string;
+  backend: ChatBackend & MessageBackend;
+  accounts: string[];
+  open: (accountId: string, permit: SendPermit) => Promise<FollowLink>;
 }
 
 /** The ids of `backend`'s accounts, narrowed to `accountId` when one is given. */
@@ -886,13 +899,27 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
     }
     return true;
   });
+  // The chat backends whose accounts are followed, each with how it opens a connection to keep.
+  const follows: Followed[] = [];
+  const follow = async (
+    name: string,
+    backend: (ChatBackend & MessageBackend) | null,
+    open: Followed['open'],
+  ): Promise<void> => {
+    if (backend === null) return;
+    const accounts = await followedAccountIds(backend, params.accountId);
+    if (accounts.length > 0) follows.push({ name, backend, accounts, open });
+  };
   const xmpp = params.xmpp === undefined ? createEnabled(config, 'xmpp', XmppBackend) : params.xmpp;
-  const xmppAccounts = await followedAccountIds(xmpp, params.accountId);
+  await follow('xmpp', xmpp, (id, permit) => xmpp!.openGranted(id, permit, { decrypt: true }));
   const matrix = params.matrix === undefined ? createEnabled(config, 'matrix', MatrixBackend) : params.matrix;
-  const matrixAccounts = await followedAccountIds(matrix, params.accountId);
+  await follow('matrix', matrix, (id) => matrix!.connectLive(id));
   const telegram =
     params.telegram === undefined ? createEnabled(config, 'telegram', TelegramBackend) : params.telegram;
-  const telegramAccounts = await followedAccountIds(telegram, params.accountId);
+  await follow('telegram', telegram, (id) => telegram!.connectLive(id));
+  const fediverse =
+    params.fediverse === undefined ? createEnabled(config, 'fediverse', FediverseBackend) : params.fediverse;
+  await follow('fediverse', fediverse, (id) => fediverse!.connectLive(id));
   /**
    * No account to follow — the normal state of a fresh install, NOT a reason to end the run
    * (ADR 0002 §8). It used to throw, and that made the background service `failed` on every
@@ -901,11 +928,7 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
    * pull sync, it answers the session bus (access prompts, `GetAccounts`), and adding an account
    * `try-restart`s the unit from the window, which picks the account up.
    */
-  const nothingToReceive =
-    backends.length === 0 &&
-    xmppAccounts.length === 0 &&
-    matrixAccounts.length === 0 &&
-    telegramAccounts.length === 0;
+  const nothingToReceive = backends.length === 0 && follows.length === 0;
 
   const db = openIndex(params.dbPath);
   // The child opens the index at its normal path, so another one is rebuilt here.
@@ -964,9 +987,7 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
   if (outer.aborted) run.abort();
   else outer.addEventListener('abort', forward, { once: true });
 
-  let followed: FollowResult[] = [];
-  let followedMatrix: FollowResult[] = [];
-  let followedTelegram: FollowResult[] = [];
+  const followed = new Map<string, FollowResult[]>();
   // The sessions this run is holding, so a send asked for over the bus reaches the connection that
   // is already up. A reconnect hands over `null` and then the new session, so a send during one
   // finds nothing and is told `not-followed` rather than going out on a connection that is gone.
@@ -983,9 +1004,9 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
   // above already name, and the journal's newest row is announced after the daemon's own commits
   // and whenever a poll finds that another process moved it.
   const table = new AccountTable();
-  for (const accountId of xmppAccounts) table.seed('xmpp', accountId, new Date());
-  for (const accountId of matrixAccounts) table.seed('matrix', accountId, new Date());
-  for (const accountId of telegramAccounts) table.seed('telegram', accountId, new Date());
+  for (const { name, accounts } of follows) {
+    for (const accountId of accounts) table.seed(name, accountId, new Date());
+  }
   let lastSeq: number | null = null;
   try {
     lastSeq = newestSeq(db);
@@ -1091,9 +1112,8 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
             `${pullSync === null ? '' : `, syncing every ${Math.round(pullInterval / 60_000)} min`}` +
             '; stop with SIGTERM'
         : `curlew-daemon: receiving from ${backends.map((b) => b.manifest.name).join(', ') || 'no delivery backend'}` +
-            `${xmppAccounts.length > 0 ? ` and following ${xmppAccounts.length} xmpp account(s)` : ''}` +
-            `${matrixAccounts.length > 0 ? `${xmppAccounts.length > 0 ? ',' : ' and following'} ${matrixAccounts.length} matrix account(s)` : ''}` +
-            `${telegramAccounts.length > 0 ? `${xmppAccounts.length + matrixAccounts.length > 0 ? ',' : ' and following'} ${telegramAccounts.length} telegram account(s)` : ''} ` +
+            `${follows.length > 0 ? ' and following ' : ''}` +
+            `${follows.map(({ name, accounts }) => `${accounts.length} ${name} account(s)`).join(', ')} ` +
             `(${params.accountId ?? 'every account'}) — stop with SIGTERM`,
     );
     // Armed inside the `try` so the `finally` below is what stops it: a throw between here and
@@ -1218,18 +1238,13 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
       else if (link.openSender !== undefined)
         sessions.set(key, { openSender: (permit) => link.openSender!(permit) });
     };
-    const followAll = (
-      backend: ChatBackend & MessageBackend,
-      backendName: string,
-      accounts: readonly string[],
-      open: (id: string, permit: SendPermit) => Promise<FollowLink>,
-    ): Promise<FollowResult[]> =>
-      Promise.all(
+    const followAll = async ({ name, backend, accounts, open }: Followed): Promise<void> => {
+      const done = await Promise.all(
         accounts.map((accountId) =>
           followAccount({
             db,
             backend,
-            backendName,
+            backendName: name,
             accountId,
             open,
             permit: { account: accountId, addresses: [] },
@@ -1247,21 +1262,8 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
           }),
         ),
       );
-    const following = followAll(xmpp as XmppBackend, 'xmpp', xmppAccounts, (id, permit) =>
-      (xmpp as XmppBackend).openGranted(id, permit, { decrypt: true }),
-    ).then((done) => {
-      followed = done;
-    });
-    const followingMatrix = followAll(matrix as MatrixBackend, 'matrix', matrixAccounts, (id) =>
-      (matrix as MatrixBackend).connectLive(id),
-    ).then((done) => {
-      followedMatrix = done;
-    });
-    const followingTelegram = followAll(telegram as TelegramBackend, 'telegram', telegramAccounts, (id) =>
-      (telegram as TelegramBackend).connectLive(id),
-    ).then((done) => {
-      followedTelegram = done;
-    });
+      followed.set(name, done);
+    };
     const [results] = await Promise.all([
       Promise.all(
         backends.map(
@@ -1292,9 +1294,7 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
             }),
         ),
       ),
-      following,
-      followingMatrix,
-      followingTelegram,
+      ...follows.map(followAll),
     ]);
     /**
      * There was nothing to receive, so every loop above returned at once — the run still stays up
@@ -1341,28 +1341,20 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
       ),
       // A Matrix follow ends the way a delivery account does: `2` when the homeserver dropped
       // every account that was left, so systemd does not restart a device nobody can relink.
-      ...followedMatrix.map((f) => ({
-        backend: 'matrix',
-        accountId: f.accountId,
-        batches: f.catchUps,
-        added: f.added,
-        removed: 0,
-        error: null,
-        heldBy: f.heldBy,
-        indexBusy: false,
-        loggedOut: f.loggedOut,
-      })),
-      ...followedTelegram.map((f) => ({
-        backend: 'telegram',
-        accountId: f.accountId,
-        batches: f.catchUps,
-        added: f.added,
-        removed: 0,
-        error: null,
-        heldBy: f.heldBy,
-        indexBusy: false,
-        loggedOut: f.loggedOut,
-      })),
+      ...[...followed].flatMap(([backend, done]) =>
+        // XMPP has no such end: its results are only in `followed` below.
+        (backend === 'xmpp' ? [] : done).map((f) => ({
+          backend,
+          accountId: f.accountId,
+          batches: f.catchUps,
+          added: f.added,
+          removed: 0,
+          error: null,
+          heldBy: f.heldBy,
+          indexBusy: false,
+          loggedOut: f.loggedOut,
+        })),
+      ),
     ];
     const errors = accounts.filter((a) => a.error !== null).length;
     log(
@@ -1375,7 +1367,7 @@ export async function runDeliveryDaemon(params: DaemonParams = {}): Promise<Daem
       removed: results.reduce((n, r) => n + r.removed, 0),
       errors,
       conversations,
-      followed: [...followed, ...followedMatrix, ...followedTelegram],
+      followed: [...followed.values()].flat(),
     };
   } finally {
     // Idempotent, and the only place that is reached when the run ends by a throw: a tick left
