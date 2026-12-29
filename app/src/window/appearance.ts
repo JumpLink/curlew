@@ -55,6 +55,12 @@ const SURFACE_CSS = `
   border-radius: 9999px; background-color: rgb(0 0 0 / 65%); color: white;
 }
 .curlew-tile-remove:hover > image { background-color: rgb(0 0 0 / 85%); }
+.curlew-tile-alt { min-width: 22px; min-height: 22px; padding: 5px; background: none; box-shadow: none; }
+.curlew-tile-alt > box {
+  padding: 1px 6px; border-radius: 9999px; background-color: rgb(0 0 0 / 65%); color: white;
+  font-size: 10px; font-weight: bold;
+}
+.curlew-tile-alt:hover > box { background-color: rgb(0 0 0 / 85%); }
 `;
 
 /** Install the opaque message surfaces once; they follow the accent through its named colours. */

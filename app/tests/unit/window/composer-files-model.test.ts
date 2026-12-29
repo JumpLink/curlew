@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@gjsify/unit';
 
 import {
+  descriptionsOf,
   isImageName,
   mergePicked,
   pasteKind,
@@ -83,6 +84,13 @@ export default async () => {
       expect(sent).toBe(0);
       gate.end(b, () => {});
       expect(sent).toBe(1);
+    });
+
+    await it('names only the files that have a description', async () => {
+      expect(descriptionsOf([file('/a.png')])).toBe(undefined);
+      expect(descriptionsOf([file('/a.png'), { ...file('/b.png'), description: 'A heron' }])).toStrictEqual({
+        '/b.png': 'A heron',
+      });
     });
 
     await it('sends without the picture when the wait runs out, and drops it when it arrives', async () => {

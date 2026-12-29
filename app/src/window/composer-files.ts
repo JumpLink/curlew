@@ -17,6 +17,7 @@ import { _, fmt, errorMessage } from '@curlew/protocol';
 import { ensurePrivateDir, previewsDir } from '@curlew/store';
 
 import { loadTexture } from './attachment-store.ts';
+import { askDescription } from './composer-description.ts';
 import { addTile, fileCard, pictureTile, TILE_GAP, TILE_SIZE, type FileTile } from './composer-file-tile.ts';
 import {
   isImageName,
@@ -83,6 +84,8 @@ export interface ComposerFiles {
    * Returns how many files that dropped, so the caller can say so.
    */
   setAttachable(on: boolean, location?: boolean, fileLabel?: string): number;
+  /** Whether the network that takes the files carries a description of each. */
+  setDescribable(on: boolean): void;
   /** Adds a file the app made itself (a recorded voice note); the paperclip's own rules do not apply. */
   addRecorded(file: PickedFile): void;
 }
@@ -93,6 +96,7 @@ const dismissed = (err: unknown): boolean =>
 export function createComposerFiles(options: ComposerFilesOptions): ComposerFiles {
   let picked: PickedFile[] = [];
   let attachable = false;
+  let describable = false;
   const gate = new ReadGate();
   let hold = 0;
   const stopHold = () => {
@@ -103,6 +107,8 @@ export function createComposerFiles(options: ComposerFilesOptions): ComposerFile
   const tiles = new Map<string, FileTile>();
   // Named like a picture, but it does not decode: shown as a card.
   const undecodable = new Set<string>();
+  // The decoded pictures on the tiles, for the dialog that describes one.
+  const textures = new Map<string, Gdk.Texture>();
 
   const button = new Gtk.Button({
     iconName: 'mail-attachment-symbolic',
@@ -174,15 +180,27 @@ export function createComposerFiles(options: ComposerFilesOptions): ComposerFile
     else options.pasteInto.grab_focus();
   };
 
+  const describeFile = (file: PickedFile) => {
+    askDescription(options.parent(), file, textures.get(file.path) ?? null, (words) => {
+      if (words === '') delete file.description;
+      else file.description = words;
+      tiles.get(file.path)?.setDescribed(describable, file.description);
+    });
+  };
+
   const tileOf = (file: PickedFile): FileTile => {
     const actions = {
+      describe: () => describeFile(file),
       remove: () => remove(file),
       open: () => options.onOpen(file, picked.filter(showsPicture)),
     };
     if (!showsPicture(file)) return fileCard(file, actions);
     const tile = pictureTile(file, actions);
     void loadTexture(file.path, THUMB_BOX).then(
-      (texture) => tile.setTexture(texture),
+      (texture) => {
+        tile.setTexture(texture);
+        if (tiles.get(file.path) === tile) textures.set(file.path, texture);
+      },
       () => {
         // The tile may be gone by now, or another one stand for the same path.
         if (tiles.get(file.path) !== tile) return;
@@ -200,12 +218,14 @@ export function createComposerFiles(options: ComposerFilesOptions): ComposerFile
       if (picked.some((f) => f.path === path)) continue;
       wrap.remove(tile.widget);
       tiles.delete(path);
+      textures.delete(path);
     }
     let before: Gtk.Widget | null = null;
     for (const file of picked) {
       let tile = tiles.get(file.path);
       if (!tile) {
         tile = tileOf(file);
+        tile.setDescribed(describable, file.description);
         tiles.set(file.path, tile);
         wrap.insert_child_after(tile.widget, before);
       }
@@ -504,6 +524,11 @@ export function createComposerFiles(options: ComposerFilesOptions): ComposerFile
     },
     dispose(files) {
       for (const file of files) discard(file);
+    },
+    setDescribable(on) {
+      if (describable === on) return;
+      describable = on;
+      for (const file of picked) tiles.get(file.path)?.setDescribed(on, file.description);
     },
     addRecorded(file) {
       const { files } = mergePicked(picked, [file]);

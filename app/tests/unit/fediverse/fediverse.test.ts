@@ -358,6 +358,7 @@ export default async () => {
                 url: `${SERVER}/media/cat.png`,
                 preview_url: `${SERVER}/media/cat-small.png`,
                 blurhash: 'LEHV6nWB2yk8pyo0adR*.7kCMdnj',
+                description: 'A cat asleep on a keyboard\n',
                 meta: { original: { width: 640, height: 480 } },
               },
               { id: 'm2', type: 'unknown', url: null, remote_url: null },
@@ -367,11 +368,11 @@ export default async () => {
         await sync();
         expect(bodies(db, BEN)).toStrictEqual(['Food & drink\n\nlook\n• yes\n• no']);
         const rows = db
-          .prepare('SELECT filename, kind, width, height, handle FROM message_attachments')
+          .prepare('SELECT filename, kind, width, height, description FROM message_attachments')
           .all() as Array<Record<string, unknown>>;
-        expect(rows.map((r) => [r.filename, r.kind, Number(r.width), Number(r.height)])).toStrictEqual([
-          ['cat.png', 'image', 640, 480],
-        ]);
+        expect(
+          rows.map((r) => [r.filename, r.kind, Number(r.width), Number(r.height), r.description]),
+        ).toStrictEqual([['cat.png', 'image', 640, 480, 'A cat asleep on a keyboard']]);
       });
     });
   });

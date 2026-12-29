@@ -27,15 +27,51 @@ export interface FileTile {
   widget: Gtk.Widget;
   /** Shows the decoded picture; does nothing on a card. */
   setTexture(texture: Gdk.Texture): void;
+  /** Offers to describe the file, and shows whether that is done; not on a voice note. */
+  setDescribed(offered: boolean, description: string | undefined): void;
 }
 
 interface TileActions {
   remove(): void;
   /** Shows the picture large. */
   open(): void;
+  describe(): void;
 }
 
-function removable(content: Gtk.Widget, name: string, actions: TileActions): Gtk.Widget {
+/** The corner button that opens the description: "ALT", as people know it from the Fediverse. */
+function describeButton(name: string, actions: TileActions) {
+  const mark = new Gtk.Box({ spacing: 2 });
+  const tick = new Gtk.Image({ iconName: 'object-select-symbolic', pixelSize: 10, visible: false });
+  mark.append(tick);
+  // TRANSLATORS: the mark for a picture's description ("alt text"); keep it as short as this.
+  mark.append(new Gtk.Label({ label: _('ALT') }));
+  const button = new Gtk.Button({
+    child: mark,
+    halign: Gtk.Align.START,
+    valign: Gtk.Align.END,
+    focusOnClick: false,
+    visible: false,
+  });
+  button.add_css_class('curlew-tile-alt');
+  button.connect('clicked', () => actions.describe());
+  return {
+    button,
+    setDescribed(offered: boolean, description: string | undefined) {
+      button.set_visible(offered);
+      tick.set_visible(description !== undefined);
+      const label = fmt(
+        description === undefined ? _('Describe {file}') : _('Change the description of {file}'),
+        {
+          file: name,
+        },
+      );
+      button.set_tooltip_text(description ?? label);
+      button.update_property([Gtk.AccessibleProperty.LABEL], [label]);
+    },
+  };
+}
+
+function removable(content: Gtk.Widget, name: string, actions: TileActions): Gtk.Overlay {
   const tile = new Gtk.Overlay({ child: content, valign: Gtk.Align.START });
   const label = fmt(_('Remove {file}'), { file: name });
   const button = new Gtk.Button({
@@ -81,8 +117,12 @@ export function pictureTile(file: PickedFile, actions: TileActions): FileTile {
   button.add_css_class('curlew-tile');
   button.update_property([Gtk.AccessibleProperty.LABEL], [fmt(_('Image: {name}'), { name: file.name })]);
   button.connect('clicked', () => actions.open());
+  const widget = removable(button, file.name, actions);
+  const alt = describeButton(file.name, actions);
+  widget.add_overlay(alt.button);
   return {
-    widget: removable(button, file.name, actions),
+    widget,
+    setDescribed: alt.setDescribed,
     setTexture(texture) {
       waiting.set_visible(false);
       picture.set_paintable(texture);
@@ -130,7 +170,11 @@ export function fileCard(file: PickedFile, actions: TileActions): FileTile {
   card.append(icon);
   card.append(text);
   if (!voice) card.set_tooltip_text(file.name);
-  return { widget: removable(card, voice ? _('Voice message') : file.name, actions), setTexture() {} };
+  const widget = removable(card, voice ? _('Voice message') : file.name, actions);
+  const alt = describeButton(file.name, actions);
+  // Beside the icon, where no name can be under it.
+  if (!voice) widget.add_overlay(alt.button);
+  return { widget, setTexture() {}, setDescribed: alt.setDescribed };
 }
 
 /** The last tile: a plus that picks more files. */

@@ -57,6 +57,7 @@ export class FakeServer {
       supported_mime_types: ['image/png', 'image/jpeg', 'video/mp4', 'audio/ogg'],
       image_size_limit: 2_000_000,
       video_size_limit: 1_000_000,
+      description_limit: 20,
     },
   };
   /** Local names this server has beside those who wrote. */
@@ -67,7 +68,7 @@ export class FakeServer {
   readonly written: Array<Record<string, unknown>> = [];
   /** What happens to the next status: stored without an answer, or never arrived. */
   drop: 'answer' | 'request' | null = null;
-  readonly media = new Map<string, { id: string; type: string; url: string | null }>();
+  readonly media = new Map<string, { id: string; type: string; url: string | null; description?: string }>();
   private next = 1;
 
   post({ from, to, text, time, replyTo, visibility = 'direct', extra }: Post): string {
@@ -150,10 +151,13 @@ export class FakeServer {
     init: RequestInit | undefined,
   ): Promise<Response | null> {
     if (path === '/api/v2/media' && method === 'POST') {
-      const form = new TextDecoder('latin1').decode(init?.body as Uint8Array);
+      const form = Buffer.from(init?.body as Uint8Array).toString('latin1');
       const [, name, type] = /name="file"; filename="([^"]*)"\r\nContent-Type: (\S+)\r\n\r\n/.exec(form)!;
       const id = `m${this.media.size + 1}`;
-      this.media.set(id, { id, type: type.split('/')[0], url: `${SERVER}/media/${name}` });
+      const words = /name="description"\r\n\r\n([^]*?)\r\n--/.exec(form)?.[1];
+      const description =
+        words === undefined ? {} : { description: Buffer.from(words, 'latin1').toString('utf8') };
+      this.media.set(id, { id, type: type.split('/')[0], url: `${SERVER}/media/${name}`, ...description });
       return Response.json(this.media.get(id));
     }
     const match = /^\/api\/v1\/(statuses|conversations)(?:\/([^/]+))?(?:\/(\w+))?$/.exec(path);

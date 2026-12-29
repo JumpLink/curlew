@@ -277,6 +277,28 @@ export default async () => {
       });
     });
 
+    await it('sends every description with its own file, also into the next message', async () => {
+      await withSender(async (sender, { server, file }) => {
+        const attachments = [
+          { ...file('a.png'), description: ' Möwe\r\nam Meer ' },
+          file('b.png'),
+          { ...file('c.png'), description: '👍'.repeat(20) },
+        ];
+        const long = [{ ...file('d.png'), description: 'x'.repeat(21) }];
+        const refused = await failure(sender.send({ to: BEN, text: 'x', attachments: long }));
+        expect([refused.includes('d.png'), refused.includes('20')]).toStrictEqual([true, true]);
+        expect(writes(server).length).toBe(0);
+
+        const sent = await sender.send({ to: BEN, text: '', attachments });
+        expect([...server.media.values()].map((m) => m.description)).toStrictEqual([
+          'Möwe\r\nam Meer',
+          undefined,
+          '👍'.repeat(20),
+        ]);
+        expect(sent.echoAttachments?.map((a) => a.description)).toStrictEqual(['Möwe\r\nam Meer', undefined]);
+      });
+    });
+
     await it('reports files that did not follow instead of failing after the first message', async () => {
       await withSender(async (sender, { server, file }) => {
         let uploads = 0;

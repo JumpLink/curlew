@@ -17,6 +17,7 @@ export const FEDIVERSE_MANIFEST: BackendManifest = {
     editsOwn: true,
     deletesOwn: true,
     attachments: true,
+    descriptions: true,
     replies: true,
     threads: false,
     readReceipts: false,

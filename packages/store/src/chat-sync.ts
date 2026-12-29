@@ -338,6 +338,7 @@ class ChatBatch {
       attachment.durationMs,
       attachment.handle,
       ...thumbnailColumns(messageId, idx, attachment),
+      attachment.description ?? null,
     ]);
   }
 }
@@ -505,7 +506,7 @@ function writeBatchRows(db: IndexDatabase, batch: ChatBatch): void {
   insertMany(
     db,
     `INSERT OR IGNORE INTO message_attachments
-       (message_id, idx, filename, mime_type, size, kind, width, height, duration_ms, handle, thumb_handle, thumb_state, blur_hash)`,
+       (message_id, idx, filename, mime_type, size, kind, width, height, duration_ms, handle, thumb_handle, thumb_state, blur_hash, description)`,
     batch.messageAttachments,
   );
   insertMany(
@@ -1246,7 +1247,7 @@ function adoptedByDelivered(
     insertMany(
       db,
       `INSERT OR IGNORE INTO message_attachments
-         (message_id, idx, filename, mime_type, size, kind, width, height, duration_ms, handle, thumb_handle, thumb_state, blur_hash)`,
+         (message_id, idx, filename, mime_type, size, kind, width, height, duration_ms, handle, thumb_handle, thumb_state, blur_hash, description)`,
       rows,
     );
     db.prepare('UPDATE conversation_messages SET has_attachments = 1 WHERE id = ?').run(delivered.id);

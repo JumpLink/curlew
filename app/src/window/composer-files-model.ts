@@ -8,6 +8,8 @@ export interface PickedFile {
   temporary: boolean;
   /** A recorded voice note, with its length in milliseconds: sent as a voice message. */
   voiceMs?: number;
+  /** What the file shows, in the person's words; goes along where the network carries it. */
+  description?: string;
 }
 
 /** One message carries at most this many files; the backends enforce their own, lower, limits again. */
@@ -63,6 +65,12 @@ export interface ClipboardHolds {
 export function pasteKind(held: ClipboardHolds): 'files' | 'picture' | null {
   if (held.files) return 'files';
   return held.picture && !held.text ? 'picture' : null;
+}
+
+/** The descriptions of the files that have one, by path; undefined when there is nothing to send. */
+export function descriptionsOf(files: readonly PickedFile[]): Record<string, string> | undefined {
+  const described = files.flatMap((f) => (f.description ? [[f.path, f.description] as const] : []));
+  return described.length > 0 ? Object.fromEntries(described) : undefined;
 }
 
 const IMAGE_EXTENSION = /\.(png|jpe?g|gif|webp|bmp|tiff?|svg|avif|heic)$/i;

@@ -453,6 +453,22 @@ export default async () => {
               }),
             );
             expect(message.includes('cannot send attachments')).toBe(true);
+            // Mail takes the file but not a description: said, not dropped.
+            const described = await refusal(
+              sendMessage({
+                accountId: ACCOUNT,
+                to: OWNER,
+                text: 'x',
+                attachments: [path],
+                descriptions: { [path]: 'An offer' },
+                frontend: 'window',
+                dbPath: join(dir, 'index.db'),
+                configPath,
+                writeLogPath: join(dir, 'writes.log'),
+                backend,
+              }),
+            );
+            expect(described).toContain('cannot send a description');
             expect(opened).toBe(0);
           });
         });

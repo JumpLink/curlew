@@ -101,17 +101,21 @@ const row = {
 } as unknown as ListEntry;
 
 const opened: { name: string | null; path: string | undefined; album: number }[] = [];
+let descriptions = false;
+const shown: (string | null | undefined)[] = [];
 const never = () => Promise.reject(new Error('not used here'));
 const view = createConversationView(
   () => new Promise(() => {}),
-  () => ({ ...NO_THREAD_CAPABILITIES, attachments: true }),
+  () => ({ ...NO_THREAD_CAPABILITIES, attachments: true, descriptions }),
   never,
   never,
   never,
   () => [],
   () => [],
-  (source, _kind, album) =>
-    opened.push({ name: source.info.filename, path: source.info.localPath, album: album?.length ?? 0 }),
+  (source, _kind, album) => {
+    opened.push({ name: source.info.filename, path: source.info.localPath, album: album?.length ?? 0 });
+    shown.push(source.info.description);
+  },
   () => {},
   () => {},
   { nameOf: () => null, open: () => {} },
@@ -272,7 +276,52 @@ const main = async () => {
   }
   check([tiles().length, adder()], [0, undefined], 'without files the strip is gone');
 
-  // 9. A phone photo is stored lying down with a note how to turn it (EXIF orientation 6).
+  check(withClass('curlew-tile-alt').length, 0, 'a network without descriptions offers none');
+
+  // 9. On one that carries them, every picture can be described.
+  descriptions = true;
+  Adw.StyleManager.get_default().set_color_scheme(Adw.ColorScheme.FORCE_LIGHT);
+  window.set_default_size(360, 700);
+  view.show({ ...row, id: 'cora', conversationIds: ['cora'] }, [], new Map());
+  view.show(row, [], new Map());
+  attach([paint('lake.png', 640, 360, 1), paint('tall.png', 300, 900, 2)]);
+  await until(() => decoded() === 2);
+  await wait(400);
+  const alts = () => withClass('curlew-tile-alt') as Gtk.Button[];
+  check([alts().length, alts().every(inside)], [2, true], 'each picture can be described');
+  alts()[0]!.emit('clicked');
+  await wait(400);
+  const texts = () => all((w) => w instanceof Gtk.TextView && w.editable && w.get_mapped()) as Gtk.TextView[];
+  const words = texts().find((t) => t !== entry())!;
+  check(window.get_focus() === words, true, 'one can write at once');
+  words.get_buffer().set_text('A lake at dawn\n', -1);
+  await wait(200);
+  shoot('phone-describe');
+  const press = (label: string) =>
+    (all((w) => w instanceof Gtk.Button && w.get_label() === label && w.get_mapped())[0] as Gtk.Button).emit(
+      'clicked',
+    );
+  press('Save');
+  await wait(400);
+  check(
+    alts().map((b) => b.get_tooltip_text()),
+    ['A lake at dawn', 'Describe tall.png'],
+    'the tile knows it',
+  );
+  shoot('phone-described');
+  (tiles()[0] as Gtk.Button).emit('clicked');
+  check(shown.at(-1), 'A lake at dawn', 'the large picture comes with it');
+  alts()[0]!.emit('clicked');
+  await wait(400);
+  texts()
+    .find((t) => t !== entry())!
+    .get_buffer()
+    .set_text('', -1);
+  press('Save');
+  await wait(400);
+  check(alts()[0]!.get_tooltip_text(), 'Describe lake.png', 'an empty one takes it back');
+
+  // 10. A phone photo is stored lying down with a note how to turn it (EXIF orientation 6).
   const lying = readFileSync(paint('photo.jpg', 400, 200, 5));
   const note = Buffer.from(
     'ffe1002245786966000049492a00080000000100120103000100000006000000' + '00000000',

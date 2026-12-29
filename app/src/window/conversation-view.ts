@@ -706,6 +706,8 @@ export function createConversationView(
       location,
       viaLabel(_('Attach a file'), lent('attachments')),
     );
+    const taker = lent('attachments') ?? selectedChoice;
+    files.setDescribable(taker !== null && threadCan('descriptions')(taker.backend));
     if (dropped > 0) {
       overlay.add_toast(
         new Adw.Toast({

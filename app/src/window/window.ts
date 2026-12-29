@@ -68,7 +68,7 @@ import {
   loadOlderMessages,
   loadQuotedMessages,
 } from './conversation-store.ts';
-import { pickedNames } from './composer-files-model.ts';
+import { descriptionsOf, pickedNames } from './composer-files-model.ts';
 import { voiceNoteOf } from './voice-recorder-model.ts';
 import { applyDaemonAccounts, clearPreviews } from './attachment-store.ts';
 import { gioAccountsDaemonSource } from './accounts-daemon.ts';
@@ -422,6 +422,7 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
               loadConfig().ui.sendReadReceipts === true,
             )
           : null;
+      const descriptions = descriptionsOf(files);
       const result = await sendMessage({
         accountId: choice.accountId,
         to: choice.target,
@@ -431,6 +432,10 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
         clientId,
         queue: true,
         ...(files.length > 0 ? { attachments: files.map((f) => f.path) } : {}),
+        // Written for a network that carries them; another one gets the files alone.
+        ...(descriptions && threadCapabilitiesFor({ backend: choice.backend }).descriptions
+          ? { descriptions }
+          : {}),
         ...(replyTo && mail === null ? { replyTo } : {}),
         ...mail,
         ...(mail?.emailChat && voiceNoteOf(files)

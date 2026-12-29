@@ -101,6 +101,11 @@ export interface SendParams {
   subject?: string;
   /** Absolute paths of files to send. A backend that cannot attach refuses them. */
   attachments?: string[];
+  /**
+   * What the files show, by their path in `attachments`. A backend that cannot pass it on refuses it.
+   * The person's own send only: the prompt an agent's send raises does not show these words.
+   */
+  descriptions?: Readonly<Record<string, string>>;
   /** Mail from the chat UI: Delta Chat's marker and an optional RFC 5322 parent. */
   emailChat?: boolean;
   /** Mail from the chat UI: the one attachment is a voice note (length in ms) or a sticker. */
@@ -326,6 +331,7 @@ export interface SendRequest {
   imageUrl?: string;
   subject?: string;
   attachments?: string[];
+  descriptions?: Readonly<Record<string, string>>;
   emailChat?: boolean;
   voiceMessage?: boolean;
   durationMs?: number;
@@ -396,6 +402,10 @@ export async function sendThrough(
     if (attachments.length > 0 && !sender.features.attachments) {
       throw new Error(fmt(_('{backend} cannot send attachments'), { backend: backendName }));
     }
+    const descriptions = request.descriptions ?? {};
+    if (Object.keys(descriptions).length > 0 && sender.features.descriptions !== true) {
+      throw new Error(fmt(_('{backend} cannot send a description of a file'), { backend: backendName }));
+    }
 
     if (request.replyTo !== undefined && !sender.features.replies) {
       throw new Error(fmt(_('{backend} cannot send a reply'), { backend: backendName }));
@@ -429,7 +439,12 @@ export async function sendThrough(
                   : { clientId: request.clientId }),
                 ...(attachments.length === 0 || index !== firstText
                   ? {}
-                  : { attachments: attachments.map((path) => ({ path })) }),
+                  : {
+                      attachments: attachments.map((path) => ({
+                        path,
+                        ...(descriptions[path] === undefined ? {} : { description: descriptions[path] }),
+                      })),
+                    }),
               })
             : await sender.sendImage!(request.to, step.value),
         // What the local echo shows: with no text, the names of the files.
@@ -612,6 +627,13 @@ export async function sendMessage(params: SendParams): Promise<SendResult> {
       throw new Error(fmt(_('{backend} cannot send attachments'), { backend: backend.manifest.name }));
     }
   }
+  const descriptions = params.descriptions ?? {};
+  // Checked here as well: the request to a daemon (`DaemonSendRequest`) has no field for them.
+  if (Object.keys(descriptions).length > 0 && backend.manifest.capabilities.descriptions !== true) {
+    throw new Error(
+      fmt(_('{backend} cannot send a description of a file'), { backend: backend.manifest.name }),
+    );
+  }
   // Validated before anything is sent, so a bad URL cannot leave the text half-delivered.
   const imageUrl = params.imageUrl === undefined ? undefined : validateImageUrl(params.imageUrl);
 
@@ -637,6 +659,7 @@ export async function sendMessage(params: SendParams): Promise<SendResult> {
     ...(params.references ? { references: params.references } : {}),
     ...(params.replyTo === undefined ? {} : { replyTo: params.replyTo }),
     ...(attachments.length === 0 ? {} : { attachments }),
+    ...(Object.keys(descriptions).length === 0 ? {} : { descriptions }),
     ...(params.format === undefined ? {} : { format: params.format }),
   };
 

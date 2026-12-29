@@ -28,6 +28,7 @@ import {
 import { inspectSendFiles, type SendFile } from '@curlew/store';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { basename } from 'node:path';
 import { type ApiStatus, type FediverseApi, FediverseHttpError, FediverseLoggedOutError } from './api.ts';
 import { chatIdOf, handleOf } from './handle.ts';
 import { chatOf, FAVOURITE, type Self, seqOf, toMessage } from './map.ts';
@@ -100,6 +101,7 @@ export class FediverseSender implements MessageSender {
   readonly features: SenderFeatures = {
     markdown: false,
     attachments: true,
+    descriptions: true,
     replies: true,
     reactions: true,
     edits: true,
@@ -157,6 +159,23 @@ export class FediverseSender implements MessageSender {
     });
     const limits = await this.limits();
     for (const file of files) checkFile(file, limits);
+    // By path, not by position: a status takes a part of the files only.
+    const descriptions = new Map<string, string>();
+    for (const { path, description } of message.attachments ?? []) {
+      const words = description?.trim() ?? '';
+      if (words === '') continue;
+      const length = [...words].length;
+      if (length > limits.description) {
+        throw new Error(
+          fmt(_('the description of {file} has {length} characters, your server takes at most {max}'), {
+            file: basename(path),
+            length: String(length),
+            max: String(limits.description),
+          }),
+        );
+      }
+      descriptions.set(path, words);
+    }
     const text = message.text.trim();
     await this.checkText(text, people, limits);
     await this.checkPeople(people);
@@ -170,7 +189,11 @@ export class FediverseSender implements MessageSender {
         const mediaIds: string[] = [];
         for (const file of group) {
           const bytes = readFileSync(file.realPath);
-          mediaIds.push(await this.write.upload({ bytes, filename: file.filename, contentType: file.contentType }));
+          const { filename, contentType } = file;
+          const description = descriptions.get(file.path);
+          mediaIds.push(
+            await this.write.upload({ bytes, filename, contentType, ...(description === undefined ? {} : { description }) }),
+          );
         }
         const explicit = index === 0 && message.replyTo !== undefined;
         sent.push(await this.post({ chatId, people }, index === 0 ? text : '', mediaIds, inReplyTo, explicit));
