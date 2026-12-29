@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-28 20:10+0100\n"
+"POT-Creation-Date: 2026-12-29 02:03+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3943,6 +3943,92 @@ msgstr ""
 msgid "Signed in as {handle}."
 msgstr ""
 
+#: packages/fediverse/src/sender.ts packages/imap/src/send.ts
+#: packages/matrix/src/send.ts packages/signal/src/send.ts
+#: packages/telegram/src/sender.ts packages/whatsapp/src/send.ts
+msgid "sending to {address} is not granted for account {account}"
+msgstr ""
+
+#: packages/fediverse/src/sender.ts
+msgid "{address} is not a Fediverse address like @name@example.org"
+msgstr ""
+
+#: packages/fediverse/src/sender.ts
+msgid ""
+"a note to yourself is not possible in the Fediverse: the server does not "
+"list it as a chat"
+msgstr ""
+
+#: packages/fediverse/src/sender.ts
+msgid "only {sent} of {all} files were sent: {reason}"
+msgstr ""
+
+#: packages/fediverse/src/sender.ts
+msgid ""
+"your server takes at most {max} characters, this message has {length} — "
+"shorten it"
+msgstr ""
+
+#: packages/fediverse/src/sender.ts
+msgid ""
+"{person} is not in this chat but would get the message, because an @ is an "
+"address here — remove the @"
+msgstr ""
+
+#: packages/fediverse/src/sender.ts
+msgid "your server does not find {person} — nothing was sent"
+msgstr ""
+
+#: packages/fediverse/src/sender.ts
+msgid "the message you answer no longer exists — nothing was sent"
+msgstr ""
+
+#: packages/fediverse/src/sender.ts
+msgid ""
+"the server did not address the message to the people of this chat, so Curlew "
+"deleted it"
+msgstr ""
+
+#: packages/fediverse/src/sender.ts
+msgid ""
+"the server did not confirm the message — look at the chat before you send it "
+"again"
+msgstr ""
+
+#: packages/fediverse/src/sender.ts packages/matrix/src/send.ts
+#: packages/signal/src/send.ts packages/telegram/src/sender.ts
+#: packages/whatsapp/src/send.ts packages/xmpp/src/messages.ts
+msgid "only your own messages can be changed — nothing was sent"
+msgstr ""
+
+#: packages/fediverse/src/sender.ts
+msgid "this message no longer exists on the server"
+msgstr ""
+
+#: packages/fediverse/src/sender.ts
+msgid "a message with a poll cannot be edited"
+msgstr ""
+
+#: packages/fediverse/src/sender.ts
+msgid ""
+"the server changed who can read the edited message — look at it in another "
+"app"
+msgstr ""
+
+#: packages/fediverse/src/sender.ts
+msgid "the Fediverse has only one reaction, {emoji}"
+msgstr ""
+
+#: packages/fediverse/src/sender.ts
+msgid ""
+"your server does not take {name}: the Fediverse carries pictures, audio and "
+"video only"
+msgstr ""
+
+#: packages/fediverse/src/sender.ts
+msgid "{name} is larger than the {limit} MB your server takes"
+msgstr ""
+
 #: packages/imap/src/add-account.ts
 msgid "That is not a server name — write it as host or host:port"
 msgstr ""
@@ -4031,12 +4117,6 @@ msgstr ""
 
 #: packages/imap/src/send.ts
 msgid "marking mail as read is not available here"
-msgstr ""
-
-#: packages/imap/src/send.ts packages/matrix/src/send.ts
-#: packages/signal/src/send.ts packages/telegram/src/sender.ts
-#: packages/whatsapp/src/send.ts
-msgid "sending to {address} is not granted for account {account}"
 msgstr ""
 
 #: packages/imap/src/send.ts
@@ -4280,12 +4360,6 @@ msgstr ""
 msgid ""
 "a Matrix message holds at most {max} bytes of text, this one has {bytes} — "
 "shorten it"
-msgstr ""
-
-#: packages/matrix/src/send.ts packages/signal/src/send.ts
-#: packages/telegram/src/sender.ts packages/whatsapp/src/send.ts
-#: packages/xmpp/src/messages.ts
-msgid "only your own messages can be changed — nothing was sent"
 msgstr ""
 
 #: packages/matrix/src/send.ts

@@ -581,6 +581,14 @@ export function deleteHandleOf<C extends { backend: string; accountId: string }>
 /** The emoji the bubble menu offers first. */
 export const QUICK_REACTIONS: readonly string[] = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 
+/** Networks with fewer: a favourite in the Fediverse is a heart and nothing else (ADR 0029 §7). */
+const ONLY_REACTIONS: Readonly<Record<string, readonly string[]>> = { fediverse: ['❤️'] };
+
+/** The emoji offered for a message of `backend`. */
+export function quickReactionsOf(backend: string): readonly string[] {
+  return ONLY_REACTIONS[backend] ?? QUICK_REACTIONS;
+}
+
 /** What the person's reaction becomes: an emoji, or none (`previous` names the one taken back). */
 export interface ReactionChange {
   emoji: string | null;

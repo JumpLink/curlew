@@ -254,9 +254,11 @@ packages/fediverse/src/login.ts
 packages/fediverse/src/loopback.ts
 packages/fediverse/src/manifest.ts
 packages/fediverse/src/map.ts
+packages/fediverse/src/sender.ts
 packages/fediverse/src/session.ts
 packages/fediverse/src/state.ts
 packages/fediverse/src/threads.ts
+packages/fediverse/src/write-api.ts
 packages/gnome/src/accounts.gjs.ts
 packages/gnome/src/calendar.gjs.ts
 packages/gnome/src/contacts.gjs.ts

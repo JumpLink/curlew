@@ -78,8 +78,8 @@ export interface ApiContext {
 
 /** What a session reads. The account is the one the token belongs to. */
 export interface FediverseApi {
-  /** Every conversation of the account, newest first. */
-  conversations(): Promise<ApiConversation[]>;
+  /** The conversations of the account, newest first: all of them, or only the first `pages` pages. */
+  conversations(pages?: number): Promise<ApiConversation[]>;
   /** The chain around a status, or null when the server no longer has the status. */
   context(statusId: string): Promise<ApiContext | null>;
   /** One status, or null when the server says it is gone or not for this account. */
@@ -148,6 +148,15 @@ export function nextPage(link: string | null, server: string): string | null {
   return next.host === new URL(server).host ? `${next.pathname}${next.search}` : null;
 }
 
+interface CallOptions {
+  method: string;
+  headers?: Record<string, string>;
+  body?: BodyInit;
+  /** Statuses that answer null instead of throwing. */
+  none?: readonly number[];
+  timeoutMs?: number;
+}
+
 export interface ApiConnection {
   /** The server's address, without a trailing slash. */
   server: string;
@@ -155,18 +164,18 @@ export interface ApiConnection {
   fetch: typeof globalThis.fetch;
 }
 
-/** One GET. Throws for everything but a success, except the statuses listed in `none`. */
-async function get(
+/** One request. Throws for everything but a success, except the statuses listed in `none`. */
+export async function call(
   { server, accessToken, fetch }: ApiConnection,
   path: string,
-  none: readonly number[] = [],
+  { none = [], timeoutMs = REQUEST_TIMEOUT_MS, headers, ...init }: CallOptions,
 ): Promise<Response | null> {
   const response = await fetch(`${server}${path}`, {
-    method: 'GET',
-    headers: { Authorization: `Bearer ${accessToken}`, Accept: 'application/json' },
+    ...init,
+    headers: { ...headers, Authorization: `Bearer ${accessToken}`, Accept: 'application/json' },
     // A redirect would carry the token along.
     redirect: 'error',
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (response.ok) return response;
   // The body is not read, only its connection is given back.
@@ -179,6 +188,10 @@ async function get(
   throw new FediverseHttpError(response.status, new URL(server).host);
 }
 
+/** All this file can do: read. What changes something on the server is in `write-api.ts`. */
+const get = (connection: ApiConnection, path: string, none?: readonly number[]): Promise<Response | null> =>
+  call(connection, path, { method: 'GET', none });
+
 const list = <T>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 
 /** 404: gone, or never for this account. 410: GoToSocial's word for deleted. */
@@ -189,12 +202,12 @@ export function createFediverseApi(connection: ApiConnection): FediverseApi {
     (await get(connection, path, none))?.json() ?? null;
   const id = encodeURIComponent;
   return {
-    async conversations() {
+    async conversations(pages = Number.POSITIVE_INFINITY) {
       const all: ApiConversation[] = [];
       const seen = new Set<string>();
       let path: string | null = `/api/v1/conversations?limit=${PAGE}`;
       // A server that names a page twice would be asked for ever.
-      while (path !== null && !seen.has(path)) {
+      while (path !== null && !seen.has(path) && seen.size < pages) {
         seen.add(path);
         const response: Response | null = await get(connection, path);
         const page = list<ApiConversation>(await response?.json());

@@ -54,7 +54,7 @@ import {
   PAGE_SIZE,
   protocolDividers,
   protocolRunStarts,
-  QUICK_REACTIONS,
+  quickReactionsOf,
   quoteOf,
   reactHandleOf,
   reactionsOfferedIn,
@@ -1307,7 +1307,7 @@ export function createConversationView(
         const menu = new Gio.Menu();
         if (found.handle) {
           const emojis = new Gio.Menu();
-          for (const emoji of QUICK_REACTIONS) {
+          for (const emoji of quickReactionsOf(found.handle.choice.backend)) {
             const item = Gio.MenuItem.new(emoji, null);
             item.set_action_and_target_value('bubble.react', GLib.Variant.new_string(emoji));
             emojis.append_item(item);
@@ -1350,7 +1350,7 @@ export function createConversationView(
       if (handle) {
         const emojis = new Gtk.Box({ spacing: 2, halign: Gtk.Align.CENTER });
         const own = message.reactions?.find((r) => r.own)?.emoji;
-        for (const emoji of QUICK_REACTIONS) {
+        for (const emoji of quickReactionsOf(handle.choice.backend)) {
           const button = new Gtk.Button({ label: emoji });
           button.add_css_class('flat');
           if (emoji === own) button.add_css_class('accent');

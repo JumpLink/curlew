@@ -481,7 +481,7 @@ Verifying a fingerprint by hand, resetting a broken session and the
 
 Curlew reads your **direct messages** on a server that speaks the Mastodon client API. It is tested with
 GoToSocial; Mastodon uses the same API but has not been tried yet. Pixelfed keeps its direct messages in an
-API of its own and does not work yet. Sending is not built yet either.
+API of its own and does not work yet.
 
 ```bash
 curlew backends enable fediverse
@@ -495,6 +495,16 @@ server's settings and choose “Access Token”.
 
 All direct messages between the same people are one chat, however often somebody started a new thread. The
 names a message starts with are left out: they are its address. A favourite shows as a heart.
+
+You can write, reply, edit, delete and send pictures, audio and video; your server says how long a message and
+how large a file may be, and other files it refuses. The only reaction is the heart.
+
+**An @ in the text is an address.** Somebody you name with it gets the message too, so Curlew refuses a text
+that names a person outside the chat. To write to several people, use their group chat.
+
+An agent needs a `fediverse.send` grant (or a rule for the contact). The address is the chat as
+`conversations_list` shows it: `@ben@example.org`, or the sorted names of a group joined by commas:
+`{ "capability": "fediverse.send", "target": "fediverse-1a2b.../@ben@example.org,@cora@social.example" }`.
 
 **Direct messages in the Fediverse are not end-to-end encrypted.** The operators of the servers involved can
 read them, and an attached picture can be opened by anybody who knows its address.

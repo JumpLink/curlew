@@ -4,7 +4,15 @@ Direct messages in the Fediverse are **not end-to-end encrypted** ([ADR 0029](..
 
 ## Reading writes nothing
 
-`FediverseApi` (`packages/fediverse/src/api.ts`) has no method that changes anything on the server, and its one request function sends only GET. Reading a chat does not mark it read. A test looks at the method of every request.
+A sync is only ever handed a `FediverseApi` (`packages/fediverse/src/api.ts`), which has no method that changes anything on the server. A test looks at the method of every request. What writes is in `write-api.ts` and is made in `openSender` alone, behind a `fediverse.send` permit. It has no parameter for the visibility of a status: it writes direct ones and nothing else.
+
+## An @ is an address
+
+Whoever a direct status mentions gets it, also in the middle of a sentence. So `FediverseSender` refuses a text that names somebody outside the chat, looks up every recipient first, and compares the people of the server's answer with the chat. A message that names others is deleted at once and reported as not sent. An edit keeps the names, because leaving one out takes the message away from that person.
+
+## Marking a chat as read
+
+Tells the account's own server and nobody else; the API has no read receipts. It follows the setting for syncing the read state.
 
 ## The access token goes to one server
 

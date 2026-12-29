@@ -15,6 +15,8 @@ import { handleOf } from './handle.ts';
 import { chatOf, type Self, seqOf } from './map.ts';
 
 export interface Chain {
+  /** The server's own id of the conversation. */
+  id: string;
   last: ApiStatus;
   unread: boolean;
 }
@@ -42,7 +44,7 @@ export function groupChats(conversations: readonly ApiConversation[], self: Self
       chat = { chatId, accounts, chains: [] };
       chats.set(chatId, chat);
     }
-    chat.chains.push({ last, unread: conversation.unread });
+    chat.chains.push({ id: conversation.id, last, unread: conversation.unread });
   }
   const newest = (chat: Chat): number => seqOf(chat.chains[0].last);
   for (const chat of chats.values()) chat.chains.sort((a, b) => seqOf(b.last) - seqOf(a.last));

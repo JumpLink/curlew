@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-28 20:10+0100\n"
+"POT-Creation-Date: 2026-12-29 02:03+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -4237,7 +4237,9 @@ msgstr "{server} hat mit einem Fehler geantwortet (HTTP {status})"
 #: packages/fediverse/src/api.ts
 msgid ""
 "the server no longer accepts this login — add the account again in Accounts"
-msgstr "Der Server nimmt diese Anmeldung nicht mehr an – füge das Konto unter „Konten“ erneut hinzu"
+msgstr ""
+"Der Server nimmt diese Anmeldung nicht mehr an – füge das Konto unter "
+"„Konten“ erneut hinzu"
 
 #: packages/fediverse/src/attachments.ts packages/xmpp/src/attachments.ts
 msgid "the file is not on a public https server"
@@ -4279,7 +4281,8 @@ msgstr "Der Server lässt Curlew keine Anmeldung einrichten"
 
 #: packages/fediverse/src/login.ts
 msgid "Sign in on your server in the browser, then come back here."
-msgstr "Melde dich im Browser auf deinem Server an und komm dann hierher zurück."
+msgstr ""
+"Melde dich im Browser auf deinem Server an und komm dann hierher zurück."
 
 #: packages/fediverse/src/login.ts
 msgid "the answer does not belong to this sign-in — try again"
@@ -4303,7 +4306,8 @@ msgstr "Die Anmeldung wurde nicht erlaubt"
 
 #: packages/fediverse/src/login.ts
 msgid "the server did not complete the sign-in — try again"
-msgstr "Der Server hat die Anmeldung nicht abgeschlossen – versuche es noch einmal"
+msgstr ""
+"Der Server hat die Anmeldung nicht abgeschlossen – versuche es noch einmal"
 
 #: packages/fediverse/src/login.ts
 msgid "Your server or address (example.org or @name@example.org)"
@@ -4344,6 +4348,93 @@ msgstr "Der Server hat diese Anmeldung nicht angenommen"
 #: packages/fediverse/src/login.ts
 msgid "Signed in as {handle}."
 msgstr "Angemeldet als {handle}."
+
+#: packages/fediverse/src/sender.ts packages/imap/src/send.ts
+#: packages/matrix/src/send.ts packages/signal/src/send.ts
+#: packages/telegram/src/sender.ts packages/whatsapp/src/send.ts
+msgid "sending to {address} is not granted for account {account}"
+msgstr "Das Senden an {address} ist für Konto {account} nicht freigegeben"
+
+#: packages/fediverse/src/sender.ts
+msgid "{address} is not a Fediverse address like @name@example.org"
+msgstr "{address} ist keine Fediverse-Adresse wie @name@example.org"
+
+#: packages/fediverse/src/sender.ts
+msgid ""
+"a note to yourself is not possible in the Fediverse: the server does not "
+"list it as a chat"
+msgstr "Eine Notiz an dich selbst geht im Fediverse nicht: Der Server führt sie nicht als Chat"
+
+#: packages/fediverse/src/sender.ts
+msgid "only {sent} of {all} files were sent: {reason}"
+msgstr "Nur {sent} von {all} Dateien wurden gesendet: {reason}"
+
+#: packages/fediverse/src/sender.ts
+msgid ""
+"your server takes at most {max} characters, this message has {length} — "
+"shorten it"
+msgstr "Dein Server nimmt höchstens {max} Zeichen, diese Nachricht hat {length} — kürze sie"
+
+#: packages/fediverse/src/sender.ts
+msgid ""
+"{person} is not in this chat but would get the message, because an @ is an "
+"address here — remove the @"
+msgstr "{person} ist nicht in diesem Chat, bekäme die Nachricht aber, denn ein @ ist hier eine Adresse — entferne das @"
+
+#: packages/fediverse/src/sender.ts
+msgid "your server does not find {person} — nothing was sent"
+msgstr "Dein Server findet {person} nicht — es wurde nichts gesendet"
+
+#: packages/fediverse/src/sender.ts
+msgid "the message you answer no longer exists — nothing was sent"
+msgstr "Die Nachricht, auf die du antwortest, gibt es nicht mehr — es wurde nichts gesendet"
+
+#: packages/fediverse/src/sender.ts
+msgid ""
+"the server did not address the message to the people of this chat, so Curlew "
+"deleted it"
+msgstr "Der Server hat die Nachricht nicht an die Personen dieses Chats gerichtet, deshalb hat Curlew sie gelöscht"
+
+#: packages/fediverse/src/sender.ts
+msgid ""
+"the server did not confirm the message — look at the chat before you send it "
+"again"
+msgstr "Der Server hat die Nachricht nicht bestätigt — sieh in den Chat, bevor du sie erneut sendest"
+
+#: packages/fediverse/src/sender.ts packages/matrix/src/send.ts
+#: packages/signal/src/send.ts packages/telegram/src/sender.ts
+#: packages/whatsapp/src/send.ts packages/xmpp/src/messages.ts
+msgid "only your own messages can be changed — nothing was sent"
+msgstr ""
+"nur eigene Nachrichten können geändert werden — es wurde nichts gesendet"
+
+#: packages/fediverse/src/sender.ts
+msgid "this message no longer exists on the server"
+msgstr "Diese Nachricht gibt es auf dem Server nicht mehr"
+
+#: packages/fediverse/src/sender.ts
+msgid "a message with a poll cannot be edited"
+msgstr "Eine Nachricht mit einer Umfrage lässt sich nicht bearbeiten"
+
+#: packages/fediverse/src/sender.ts
+msgid ""
+"the server changed who can read the edited message — look at it in another "
+"app"
+msgstr "Der Server hat geändert, wer die bearbeitete Nachricht lesen kann — sieh sie dir in einer anderen App an"
+
+#: packages/fediverse/src/sender.ts
+msgid "the Fediverse has only one reaction, {emoji}"
+msgstr "Das Fediverse kennt nur eine Reaktion, {emoji}"
+
+#: packages/fediverse/src/sender.ts
+msgid ""
+"your server does not take {name}: the Fediverse carries pictures, audio and "
+"video only"
+msgstr "Dein Server nimmt {name} nicht an: Das Fediverse überträgt nur Bilder, Audio und Video"
+
+#: packages/fediverse/src/sender.ts
+msgid "{name} is larger than the {limit} MB your server takes"
+msgstr "{name} ist größer als die {limit} MB, die dein Server annimmt"
 
 #: packages/imap/src/add-account.ts
 msgid "That is not a server name — write it as host or host:port"
@@ -4438,12 +4529,6 @@ msgstr "Das E-Mail-Konto {account} ist unvollständig — füge es erneut hinzu"
 #: packages/imap/src/send.ts
 msgid "marking mail as read is not available here"
 msgstr "Mails als gelesen zu markieren ist hier nicht möglich"
-
-#: packages/imap/src/send.ts packages/matrix/src/send.ts
-#: packages/signal/src/send.ts packages/telegram/src/sender.ts
-#: packages/whatsapp/src/send.ts
-msgid "sending to {address} is not granted for account {account}"
-msgstr "Das Senden an {address} ist für Konto {account} nicht freigegeben"
 
 #: packages/imap/src/send.ts
 msgid "only a Delta Chat message can be reacted to by mail"
@@ -4724,13 +4809,6 @@ msgid ""
 msgstr ""
 "Eine Matrix-Nachricht fasst höchstens {max} Byte Text, diese hat {bytes} — "
 "kürze sie"
-
-#: packages/matrix/src/send.ts packages/signal/src/send.ts
-#: packages/telegram/src/sender.ts packages/whatsapp/src/send.ts
-#: packages/xmpp/src/messages.ts
-msgid "only your own messages can be changed — nothing was sent"
-msgstr ""
-"nur eigene Nachrichten können geändert werden — es wurde nichts gesendet"
 
 #: packages/matrix/src/send.ts
 msgid "the edited text is too long for one Matrix message — nothing was sent"

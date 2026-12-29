@@ -53,13 +53,14 @@ unknown capability is an error when the file loads.
     { "capability": "telegram.send", "target": "<account>/<chat id>" },
     { "capability": "matrix.send", "target": "<account>/<room id>" },
     { "capability": "signal.send", "target": "<account>/<ACI>" },
-    { "capability": "whatsapp.send", "target": "<account>/<chat jid>" }
+    { "capability": "whatsapp.send", "target": "<account>/<chat jid>" },
+    { "capability": "fediverse.send", "target": "<account>/@name@example.org" }
   ]
 }
 ```
 
-`xmpp.send`, `mail.send`, `telegram.send`, `matrix.send`, `signal.send` and `whatsapp.send` are
-the capabilities a command or tool uses today
+`xmpp.send`, `mail.send`, `telegram.send`, `matrix.send`, `signal.send`, `whatsapp.send`,
+`sms.send` and `fediverse.send` are the capabilities a command or tool uses today
 (see [Sending](protocols.md#sending-grants-backendsend)); a later backend gets its own
 `<backend>.send` row when it is built, and an unknown one is a config error.
 

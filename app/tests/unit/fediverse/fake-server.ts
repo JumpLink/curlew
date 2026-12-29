@@ -50,6 +50,24 @@ export class FakeServer {
   /** Answers instead of the server, by path prefix. */
   readonly overrides: Array<[string, () => Response]> = [];
   page = 40;
+  /** What the server says about itself; empty is a server that says nothing. */
+  configuration: Record<string, unknown> = {
+    statuses: { max_characters: 200, characters_reserved_per_url: 25, max_media_attachments: 2 },
+    media_attachments: {
+      supported_mime_types: ['image/png', 'image/jpeg', 'video/mp4', 'audio/ogg'],
+      image_size_limit: 2_000_000,
+      video_size_limit: 1_000_000,
+    },
+  };
+  /** Local names this server has beside those who wrote. */
+  readonly locals = new Set(['anna', 'ben', 'dora']);
+  /** People of other servers, by handle; `false` is one this server first has to ask for. */
+  readonly remotes = new Map<string, boolean>([[CORA, true]]);
+  /** The bodies of what was written, in order. */
+  readonly written: Array<Record<string, unknown>> = [];
+  /** What happens to the next status: stored without an answer, or never arrived. */
+  drop: 'answer' | 'request' | null = null;
+  readonly media = new Map<string, { id: string; type: string; url: string | null }>();
   private next = 1;
 
   post({ from, to, text, time, replyTo, visibility = 'direct', extra }: Post): string {
@@ -92,6 +110,91 @@ export class FakeServer {
     if (notify) this.notify('update', `@${status.account.acct}@example.org`, status);
   }
 
+  /** The people a text names, by the server's own rule: known here, and only those. */
+  private named(text: string): string[] {
+    const found: string[] = [];
+    for (const [, name, server] of text
+      .replace(/https?:\/\/\S+/g, '')
+      .matchAll(/(?<![\w])@([\w.-]*\w)(?:@([\w.-]*\w))?/g)) {
+      const handle = `@${name}@${server ?? 'example.org'}`.toLowerCase();
+      const known = handle.endsWith('@example.org')
+        ? this.locals.has(handle.split('@')[1])
+        : this.remotes.has(handle);
+      if (known && !found.includes(handle)) found.push(handle);
+    }
+    return found;
+  }
+
+  private write(id: string, body: Record<string, unknown>, status: ApiStatus): ApiStatus {
+    const text = String(body.status);
+    const people = this.named(text);
+    status.mentions = people.map((handle) => ({ ...account(handle), id: `id-${handle}` }));
+    let html = text;
+    for (const handle of people) {
+      const [, name] = handle.split('@');
+      html = html.replace(
+        handle,
+        `<span class="h-card"><a href="${account(handle).url}" class="u-url mention">@<span>${name}</span></a></span>`,
+      );
+    }
+    status.content = `<p>${html.replaceAll('\n', '<br>')}</p>`;
+    status.spoiler_text = String(body.spoiler_text ?? '');
+    status.media_attachments = ((body.media_ids ?? []) as string[]).map((m) => this.media.get(m)!);
+    this.statuses.set(id, status);
+    return status;
+  }
+
+  private async change(
+    method: string,
+    path: string,
+    init: RequestInit | undefined,
+  ): Promise<Response | null> {
+    if (path === '/api/v2/media' && method === 'POST') {
+      const form = new TextDecoder('latin1').decode(init?.body as Uint8Array);
+      const [, name, type] = /name="file"; filename="([^"]*)"\r\nContent-Type: (\S+)\r\n\r\n/.exec(form)!;
+      const id = `m${this.media.size + 1}`;
+      this.media.set(id, { id, type: type.split('/')[0], url: `${SERVER}/media/${name}` });
+      return Response.json(this.media.get(id));
+    }
+    const match = /^\/api\/v1\/(statuses|conversations)(?:\/([^/]+))?(?:\/(\w+))?$/.exec(path);
+    if (!match) return null;
+    const [, kind, id, action] = match;
+    if (kind === 'conversations') {
+      this.read.add(this.conversations().find((c) => c.id === decodeURIComponent(id))!.last_status.id);
+      return Response.json({});
+    }
+    if (action) {
+      const status = this.statuses.get(id)!;
+      status.favourited = action === 'favourite';
+      status.favourites_count = status.favourited ? 1 : 0;
+      return Response.json(status);
+    }
+    if (method === 'DELETE') {
+      return this.statuses.delete(id) ? Response.json({}) : new Response('', { status: 404 });
+    }
+    const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+    this.written.push(body);
+    if (method === 'PUT') {
+      const status = this.write(id, body, this.statuses.get(id)!);
+      status.edited_at = new Date(at(9000)).toISOString();
+      return Response.json(status);
+    }
+    const replyTo = body.in_reply_to_id as string | undefined;
+    if (replyTo && !this.statuses.has(replyTo)) return new Response('', { status: 404 });
+    if (this.drop === 'request') throw new TypeError('network');
+    const posted = this.post({
+      from: ME,
+      to: [],
+      text: '',
+      time: 5000 + this.next,
+      replyTo,
+      visibility: String(body.visibility),
+    });
+    const status = this.write(posted, body, this.statuses.get(posted)!);
+    if (this.drop === 'answer') throw new TypeError('network');
+    return Response.json(status);
+  }
+
   private visible(status: ApiStatus): boolean {
     return status.account.acct === 'anna' || status.mentions.some((m) => m.acct === 'anna');
   }
@@ -105,7 +208,7 @@ export class FakeServer {
     return [...all.values()];
   }
 
-  private conversations(): unknown[] {
+  private conversations(): Array<{ id: string; last_status: ApiStatus }> {
     const found = new Map<string, { last: ApiStatus; accounts: ApiAccount[] }>();
     const direct = [...this.statuses.values()].filter((s) => s.visibility === 'direct' && this.visible(s));
     for (const status of direct.sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at))) {
@@ -170,8 +273,18 @@ export class FakeServer {
       return Response.json((after ? list.slice(0, limit) : list.slice(-limit)).reverse());
     }
     if (path === '/api/v1/accounts/lookup') {
-      const acct = url.searchParams.get('acct') ?? '';
-      return Response.json(account(`@${acct}`));
+      const handle = `@${url.searchParams.get('acct') ?? ''}`;
+      const known = handle.endsWith('@example.org')
+        ? this.locals.has(handle.split('@')[1])
+        : this.remotes.get(handle) === true;
+      return known ? Response.json(account(handle)) : new Response('{"error":"unknown"}', { status: 404 });
+    }
+    if (path === '/api/v2/instance') return Response.json({ configuration: this.configuration });
+    if (path === '/api/v2/search') {
+      const handle = url.searchParams.get('q') ?? '';
+      const found = this.remotes.has(handle);
+      if (found) this.remotes.set(handle, true);
+      return Response.json({ accounts: found ? [account(handle)] : [] });
     }
     const match = /^\/api\/v1\/statuses\/([^/]+)(\/context|\/favourited_by)?$/.exec(path);
     const status = match ? this.statuses.get(match[1]) : undefined;
@@ -185,6 +298,12 @@ export class FakeServer {
     const url = new URL(String(input));
     this.requests.push(`${init?.method ?? 'GET'} ${url.pathname}`);
     this.tokens.push([url.href, new Headers(init?.headers).get('authorization')]);
+    const method = init?.method ?? 'GET';
+    if (method !== 'GET') {
+      const override = this.overrides.find(([prefix]) => `${method} ${url.pathname}`.startsWith(prefix));
+      if (override) return override[1]();
+      return (await this.change(method, url.pathname, init)) ?? new Response('', { status: 404 });
+    }
     return this.route(url);
   }) as typeof globalThis.fetch;
 }
