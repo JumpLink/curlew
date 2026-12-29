@@ -6,6 +6,10 @@
  * New messages are found through the conversations. Three kinds of change are not visible there, and
  * `revisions` reads them from the notifications, which are listed in the order they arrived: a message
  * another server delivered late, with a date older than what is stored; an edit; a favourite.
+ *
+ * Most edits are not announced at all. The conversations carry the newest status of every chain in full,
+ * so an edit of one of those is found without another request. An edit further up a chain is found when
+ * the chain is read again, that is with its next message.
  */
 
 import type {
@@ -171,6 +175,7 @@ export class FediverseChatSession implements ChatSession {
       this.arrivedUpTo((await this.api.notifications(null))[0]?.id);
       return revisions;
     }
+    revisions.push(...this.quietEdits());
     let after = this.state.arrival;
     for (let page = 0; page < MAX_NOTIFICATION_PAGES; page++) {
       const notifications = await this.api.notifications(after);
@@ -198,6 +203,16 @@ export class FediverseChatSession implements ChatSession {
     }
     this.arrivedUpTo(after);
     return revisions;
+  }
+
+  /** Edits of the newest statuses, announced or not; the engine drops the ones it has. */
+  private quietEdits(): ChatRevision[] {
+    return [...this.chats.values()].flatMap((chat) => {
+      const edited = chat.chains.filter((chain) => chain.last.edited_at);
+      return edited.length === 0
+        ? []
+        : [{ chatRemoteId: chat.chatId, edits: edited.map((chain) => this.editOf(chain.last)) }];
+    });
   }
 
   private arrivedUpTo(id: string | undefined): void {

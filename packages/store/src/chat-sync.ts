@@ -351,6 +351,19 @@ function isStored(db: IndexDatabase, conversationId: string, m: Pick<ChatMessage
   );
 }
 
+/** Whether the index already has exactly this correction, which a network may report in every run. */
+function isApplied(db: IndexDatabase, conversationId: string, edit: ChatEdit): boolean {
+  const row = db
+    .prepare('SELECT body, mentions_json, edited_at FROM conversation_messages WHERE id = ?')
+    .get(stableId('m-', conversationId, edit.remoteId)) as Record<string, unknown> | undefined;
+  return (
+    row !== undefined &&
+    row.body === edit.text &&
+    row.edited_at === edit.editedAt &&
+    row.mentions_json === mentionsToJson(edit.mentions)
+  );
+}
+
 function chatSummary(chat: ChatInfo): { classification: Classification; reason: ClassificationReason } {
   return chat.kind === 'broadcast'
     ? { classification: 'automated', reason: 'broadcast' }
@@ -927,7 +940,9 @@ async function syncAccount(
           batch.changed.add(conversationId);
           result.added++;
         }
-        for (const edit of revision.edits ?? []) batch.edit(conversationId, edit);
+        for (const edit of revision.edits ?? []) {
+          if (!isApplied(db, conversationId, edit)) batch.edit(conversationId, edit);
+        }
         for (const reaction of revision.reactions ?? []) batch.reaction(conversationId, reaction);
       }
     }

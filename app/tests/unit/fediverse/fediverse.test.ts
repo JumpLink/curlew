@@ -284,6 +284,24 @@ export default async () => {
       });
     });
 
+    await it('finds a quiet edit of a newest message without anything new, and reports it once', async () => {
+      await withAccount(async ({ server, db, sync }) => {
+        const two = server.post({ from: BEN, to: [ME], text: 'two', time: 2 });
+        server.post({ from: BEN, to: [ME], text: 'three', time: 3 });
+        await sync();
+        const reported = () => Number((db.prepare('SELECT COUNT(*) AS n FROM index_changes').get() as { n: number }).n);
+        const before = reported();
+        server.edit(two, 'two, corrected');
+        server.requests.length = 0;
+        await sync();
+        expect(bodies(db, BEN)).toStrictEqual(['two, corrected', 'three']);
+        expect(server.requests.some((request) => request.includes('/context'))).toBe(false);
+        expect(reported()).toBe(before + 1);
+        await sync();
+        expect(reported()).toBe(before + 1);
+      });
+    });
+
     await it('shows favourites as hearts, and drops one that was taken back', async () => {
       await withAccount(async ({ server, db, sync }) => {
         const mine = server.post({ from: ME, to: [BEN], text: 'mine', time: 1 });
