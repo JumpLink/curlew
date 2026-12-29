@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-29 02:03+0100\n"
+"POT-Creation-Date: 2026-12-29 03:26+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3859,6 +3859,11 @@ msgstr ""
 
 #: packages/fediverse/src/attachments.ts
 msgid "this Fediverse attachment cannot be found any more"
+msgstr ""
+
+#: packages/fediverse/src/live.ts
+msgid ""
+"{server} offers no live updates — new messages are looked for every minute"
 msgstr ""
 
 #: packages/fediverse/src/login.ts

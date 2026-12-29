@@ -11,6 +11,7 @@ export * from './map.ts';
 export * from './threads.ts';
 export * from './state.ts';
 export * from './session.ts';
+export * from './live.ts';
 export * from './sender.ts';
 export * from './accounts.ts';
 export * from './loopback.ts';

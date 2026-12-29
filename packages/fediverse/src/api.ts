@@ -93,6 +93,8 @@ export interface FediverseApi {
    * They are listed in the order they ARRIVED, which the statuses themselves are not.
    */
   notifications(after: string | null): Promise<ApiNotification[]>;
+  /** The address the server names for live updates, or null. */
+  streaming(): Promise<string | null>;
 }
 
 /** The login is over: revoked, or the account was closed. `loggedOut` is what the daemon looks at. */
@@ -234,6 +236,13 @@ export function createFediverseApi(connection: ApiConnection): FediverseApi {
       const types = ['mention', 'update', 'favourite'].map((type) => `&types[]=${type}`).join('');
       const range = after === null ? 'limit=1' : `limit=${PAGE}&min_id=${id(after)}`;
       return list(await json(`/api/v1/notifications?${range}${types}`));
+    },
+    async streaming() {
+      const instance = (await json('/api/v2/instance', [404])) as {
+        configuration?: { urls?: { streaming?: unknown } };
+      } | null;
+      const named = instance?.configuration?.urls?.streaming;
+      return typeof named === 'string' ? named : null;
     },
   };
 }

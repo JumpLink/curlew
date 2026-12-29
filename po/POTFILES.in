@@ -250,6 +250,7 @@ packages/fediverse/src/backend.ts
 packages/fediverse/src/handle.ts
 packages/fediverse/src/html.ts
 packages/fediverse/src/index.ts
+packages/fediverse/src/live.ts
 packages/fediverse/src/login.ts
 packages/fediverse/src/loopback.ts
 packages/fediverse/src/manifest.ts

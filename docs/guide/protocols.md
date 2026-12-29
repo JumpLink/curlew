@@ -510,8 +510,16 @@ An agent needs a `fediverse.send` grant (or a rule for the contact). The address
 read them, and an attached picture can be opened by anybody who knows its address.
 
 The first sync takes the newest 200 messages of every chat. Messages another server delivered late, edits and
-favourites are found through your server's notifications. A deleted message leaves the index with
+favourites are found through your server's notifications.
+
+With the background service running, new messages, hearts and deletions arrive within seconds, and so does an
+edit your server announces. GoToSocial keeps some edits quiet; those show with the next message of the chat. A
+message you wrote in another app arrives within five minutes. A server without live updates is asked every
+minute. Without the service a deleted message leaves the index with
 `curlew sync --full-scan`.
+
+GoToSocial opens its live updates only to a login that may read everything, so its sign-in page says “read”
+where other servers list single permissions.
 
 The login is kept in `$XDG_DATA_HOME/curlew/secrets/fediverse/` (mode `0600`). Removing the account ends the
 login on the server too.

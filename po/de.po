@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-29 02:03+0100\n"
+"POT-Creation-Date: 2026-12-29 02:14+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -4263,6 +4263,13 @@ msgstr "der Anhang ist größer als das Limit von {limit} Bytes"
 msgid "this Fediverse attachment cannot be found any more"
 msgstr "dieser Fediverse-Anhang ist nicht mehr zu finden"
 
+#: packages/fediverse/src/live.ts
+msgid ""
+"{server} offers no live updates — new messages are looked for every minute"
+msgstr ""
+"{server} bietet keine Live-Aktualisierung an – neue Nachrichten werden jede "
+"Minute abgefragt"
+
 #: packages/fediverse/src/login.ts
 msgid "not a server — expected a name like example.org"
 msgstr "Kein Server — erwartet wird ein Name wie example.org"
@@ -4363,7 +4370,9 @@ msgstr "{address} ist keine Fediverse-Adresse wie @name@example.org"
 msgid ""
 "a note to yourself is not possible in the Fediverse: the server does not "
 "list it as a chat"
-msgstr "Eine Notiz an dich selbst geht im Fediverse nicht: Der Server führt sie nicht als Chat"
+msgstr ""
+"Eine Notiz an dich selbst geht im Fediverse nicht: Der Server führt sie "
+"nicht als Chat"
 
 #: packages/fediverse/src/sender.ts
 msgid "only {sent} of {all} files were sent: {reason}"
@@ -4373,13 +4382,17 @@ msgstr "Nur {sent} von {all} Dateien wurden gesendet: {reason}"
 msgid ""
 "your server takes at most {max} characters, this message has {length} — "
 "shorten it"
-msgstr "Dein Server nimmt höchstens {max} Zeichen, diese Nachricht hat {length} — kürze sie"
+msgstr ""
+"Dein Server nimmt höchstens {max} Zeichen, diese Nachricht hat {length} — "
+"kürze sie"
 
 #: packages/fediverse/src/sender.ts
 msgid ""
 "{person} is not in this chat but would get the message, because an @ is an "
 "address here — remove the @"
-msgstr "{person} ist nicht in diesem Chat, bekäme die Nachricht aber, denn ein @ ist hier eine Adresse — entferne das @"
+msgstr ""
+"{person} ist nicht in diesem Chat, bekäme die Nachricht aber, denn ein @ ist "
+"hier eine Adresse — entferne das @"
 
 #: packages/fediverse/src/sender.ts
 msgid "your server does not find {person} — nothing was sent"
@@ -4387,19 +4400,25 @@ msgstr "Dein Server findet {person} nicht — es wurde nichts gesendet"
 
 #: packages/fediverse/src/sender.ts
 msgid "the message you answer no longer exists — nothing was sent"
-msgstr "Die Nachricht, auf die du antwortest, gibt es nicht mehr — es wurde nichts gesendet"
+msgstr ""
+"Die Nachricht, auf die du antwortest, gibt es nicht mehr — es wurde nichts "
+"gesendet"
 
 #: packages/fediverse/src/sender.ts
 msgid ""
 "the server did not address the message to the people of this chat, so Curlew "
 "deleted it"
-msgstr "Der Server hat die Nachricht nicht an die Personen dieses Chats gerichtet, deshalb hat Curlew sie gelöscht"
+msgstr ""
+"Der Server hat die Nachricht nicht an die Personen dieses Chats gerichtet, "
+"deshalb hat Curlew sie gelöscht"
 
 #: packages/fediverse/src/sender.ts
 msgid ""
 "the server did not confirm the message — look at the chat before you send it "
 "again"
-msgstr "Der Server hat die Nachricht nicht bestätigt — sieh in den Chat, bevor du sie erneut sendest"
+msgstr ""
+"Der Server hat die Nachricht nicht bestätigt — sieh in den Chat, bevor du "
+"sie erneut sendest"
 
 #: packages/fediverse/src/sender.ts packages/matrix/src/send.ts
 #: packages/signal/src/send.ts packages/telegram/src/sender.ts
@@ -4420,7 +4439,9 @@ msgstr "Eine Nachricht mit einer Umfrage lässt sich nicht bearbeiten"
 msgid ""
 "the server changed who can read the edited message — look at it in another "
 "app"
-msgstr "Der Server hat geändert, wer die bearbeitete Nachricht lesen kann — sieh sie dir in einer anderen App an"
+msgstr ""
+"Der Server hat geändert, wer die bearbeitete Nachricht lesen kann — sieh sie "
+"dir in einer anderen App an"
 
 #: packages/fediverse/src/sender.ts
 msgid "the Fediverse has only one reaction, {emoji}"
@@ -4430,7 +4451,9 @@ msgstr "Das Fediverse kennt nur eine Reaktion, {emoji}"
 msgid ""
 "your server does not take {name}: the Fediverse carries pictures, audio and "
 "video only"
-msgstr "Dein Server nimmt {name} nicht an: Das Fediverse überträgt nur Bilder, Audio und Video"
+msgstr ""
+"Dein Server nimmt {name} nicht an: Das Fediverse überträgt nur Bilder, Audio "
+"und Video"
 
 #: packages/fediverse/src/sender.ts
 msgid "{name} is larger than the {limit} MB your server takes"

@@ -913,8 +913,12 @@ async function syncAccount(
         const conversationId = chatConversationId(name, account.id, revision.chatRemoteId);
         if (!cursors.has(revision.chatRemoteId) && !chats.some((c) => c.remoteId === revision.chatRemoteId))
           continue;
-        for (const remoteId of revision.retracted ?? []) batch.retract(conversationId, remoteId);
-        result.removed += revision.retracted?.length ?? 0;
+        for (const remoteId of revision.retracted ?? []) {
+          // A network may not know which chat a deletion belongs to, and names it for several.
+          if (!batch.holds(conversationId, { remoteId }) && !isStored(db, conversationId, { remoteId })) continue;
+          batch.retract(conversationId, remoteId);
+          result.removed++;
+        }
         const chat = chats.find((c) => c.remoteId === revision.chatRemoteId);
         for (const m of (chat && revision.late) || []) {
           if (batch.holds(conversationId, m) || isStored(db, conversationId, m)) continue;
