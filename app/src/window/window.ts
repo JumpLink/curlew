@@ -83,6 +83,8 @@ import {
   existingEntry,
   numberContact,
   routeAccounts,
+  fediverseRouteAccounts,
+  isTypedContact,
   smsRouteAccounts,
 } from './new-conversation-model.ts';
 import { parseSmsLink } from './sms-link-model.ts';
@@ -678,11 +680,14 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
   };
   const currentRoutes = () => {
     const config = loadConfig();
-    return routeAccounts(shown, deltaChatAccountIds(config), smsRouteAccounts(config));
+    return routeAccounts(shown, deltaChatAccountIds(config), [
+      ...smsRouteAccounts(config),
+      ...fediverseRouteAccounts(config, labels.keys()),
+    ]);
   };
   // The contact's conversation, or a draft row for it; false when no account can write to it.
   const openFor = (contact: ContactDTO, routes: ReturnType<typeof routeAccounts>): boolean => {
-    const person = contact.uid.startsWith('sms:') ? undefined : contactPersonId(contact.uid);
+    const person = isTypedContact(contact) ? undefined : contactPersonId(contact.uid);
     const existing = existingEntry(shown, contact, person);
     if (existing) {
       select(existing);

@@ -242,6 +242,9 @@ written to; the subtitle names the protocols (`XMPP · Mail`, most trusted first
   mail account. A phone number does not, because Signal, WhatsApp and Telegram each resolve it
   to an account of their own first, and an address book has no Matrix field. A contact with
   none of the usable addresses is not listed. Phones join in once that lookup exists.
+- **A typed address.** With SMS on, a typed number leads the list; with a Fediverse account, a
+  typed `@name@server` does. The Fediverse sender looks the person up before it writes and says so
+  when the server does not find them. `@name` alone is not offered: it names somebody else on every server.
 - **Accounts.** The accounts the window already shows (a row or a member of one), so a
   disabled account never offers a route. One route per account, using the contact's first
   address for that protocol.

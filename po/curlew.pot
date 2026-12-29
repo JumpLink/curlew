@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-29 03:53+0100\n"
+"POT-Creation-Date: 2026-12-29 04:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3361,6 +3361,10 @@ msgid "Choose what the microphone does"
 msgstr ""
 
 #: app/src/window/new-conversation-model.ts
+msgid "Type the whole address, like @name@example.org"
+msgstr ""
+
+#: app/src/window/new-conversation-model.ts
 msgid "No contact fits the search"
 msgstr ""
 
@@ -3372,11 +3376,19 @@ msgstr ""
 msgid "No contacts with an XMPP or mail address"
 msgstr ""
 
-#: app/src/window/new-conversation.ts
+#: app/src/window/new-conversation-model.ts
+msgid "Search, or type a number or @name@server"
+msgstr ""
+
+#: app/src/window/new-conversation-model.ts
+msgid "Search contacts or type @name@server"
+msgstr ""
+
+#: app/src/window/new-conversation-model.ts
 msgid "Search contacts or type a number"
 msgstr ""
 
-#: app/src/window/new-conversation.ts
+#: app/src/window/new-conversation-model.ts
 msgid "Search contacts"
 msgstr ""
 
