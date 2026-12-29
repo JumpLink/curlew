@@ -19,6 +19,8 @@ export interface ApiAccount {
   avatar_static?: string;
   avatar?: string;
   bot?: boolean;
+  /** The moderation of the reader's server restricted this account. */
+  limited?: boolean;
 }
 
 export interface ApiMention {
@@ -69,6 +71,16 @@ export interface ApiNotification {
   type: string;
   account?: ApiAccount;
   status?: ApiStatus | null;
+  /** Mastodon kept it out of the list, because of the reader's filter settings. */
+  filtered?: boolean;
+}
+
+/** Mastodon's list of people whose notifications it holds back. */
+interface ApiNotificationRequest {
+  id: string;
+  updated_at?: string;
+  notifications_count?: string;
+  account: ApiAccount;
 }
 
 export interface ApiContext {
@@ -80,6 +92,11 @@ export interface ApiContext {
 export interface FediverseApi {
   /** The conversations of the account, newest first: all of them, or only the first `pages` pages. */
   conversations(pages?: number): Promise<ApiConversation[]>;
+  /**
+   * Direct messages the server holds back, newest first. Mastodon does so by default with people the
+   * account does not follow and has not written to: such a message is in no conversation and not announced.
+   */
+  held(): Promise<ApiStatus[]>;
   /** The chain around a status, or null when the server no longer has the status. */
   context(statusId: string): Promise<ApiContext | null>;
   /** One status, or null when the server says it is gone or not for this account. */
@@ -203,6 +220,13 @@ export function createFediverseApi(connection: ApiConnection): FediverseApi {
   const json = async (path: string, none?: readonly number[]): Promise<unknown> =>
     (await get(connection, path, none))?.json() ?? null;
   const id = encodeURIComponent;
+  /** What each person's held messages were when their request last changed. */
+  let heldBy = new Map<string, { version: string; statuses: ApiStatus[] }>();
+  const heldFrom = async (person: string): Promise<ApiStatus[]> => {
+    const query = `include_filtered=true&types[]=mention&limit=${PAGE}&account_id=${id(person)}`;
+    const mentions = list<ApiNotification>(await json(`/api/v1/notifications?${query}`));
+    return mentions.flatMap(({ filtered, status }) => (filtered && status?.visibility === 'direct' ? [status] : []));
+  };
   return {
     async conversations(pages = Number.POSITIVE_INFINITY) {
       const all: ApiConversation[] = [];
@@ -218,6 +242,24 @@ export function createFediverseApi(connection: ApiConnection): FediverseApi {
         path = nextPage(response?.headers.get('link') ?? null, connection.server);
       }
       return all;
+    },
+    async held() {
+      // Only Mastodon has this list. One page of people will do: they are strangers, the newest come first.
+      const requests = list<ApiNotificationRequest>(
+        await json(`/api/v1/notifications/requests?limit=${PAGE}`, GONE),
+      );
+      const now: typeof heldBy = new Map();
+      for (const { id: request, updated_at, notifications_count, account } of requests) {
+        if (account.limited) continue;
+        const version = `${updated_at} ${notifications_count}`;
+        const known = heldBy.get(request);
+        now.set(
+          request,
+          known?.version === version ? known : { version, statuses: await heldFrom(account.id) },
+        );
+      }
+      heldBy = now;
+      return [...now.values()].flatMap(({ statuses }) => statuses);
     },
     async context(statusId) {
       const body = (await json(`/api/v1/statuses/${id(statusId)}/context`, GONE)) as Partial<ApiContext> | null;

@@ -211,6 +211,27 @@ export default async () => {
       });
     });
 
+    await it('notices that a newest message is gone when the server does not say so', async () => {
+      await rig('open', LATER, async (r) => {
+        const { server, sockets } = r;
+        const first = server.post({ from: BEN, to: [ME], text: 'stays', time: 1 });
+        const second = server.post({ from: BEN, to: [ME], text: 'goes', time: 2, replyTo: first });
+        const only = server.post({ from: CORA, to: [ME], text: 'goes too', time: 3 });
+        await followed(r, async ({ texts }) => {
+          await until(() => texts().length === 3);
+          server.statuses.delete(second);
+          server.statuses.delete(only);
+          sockets[0].say('conversation', '{}');
+          await until(() => texts().length === 1);
+          expect(texts()).toStrictEqual(['stays']);
+          const asked = server.requests.length;
+          sockets[0].say('conversation', '{}');
+          await until(() => server.requests.length > asked);
+          expect(server.requests.slice(asked).some((path) => path.includes('/statuses/'))).toBe(false);
+        });
+      });
+    });
+
     await it('connects again when the socket closes', async () => {
       await rig('open', LATER, async (r) => {
         await followed(r, async ({ logs }) => {

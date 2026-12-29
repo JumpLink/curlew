@@ -27,6 +27,8 @@ const account = (handle: string): ApiAccount => {
   };
 };
 
+const handle = ({ acct }: ApiAccount): string => (acct.includes('@') ? `@${acct}` : `@${acct}@example.org`);
+
 interface Post {
   from: string;
   to: string[];
@@ -35,13 +37,25 @@ interface Post {
   time: number;
   replyTo?: string;
   visibility?: string;
+  /** Kept out of conversations and notifications, as Mastodon does with a stranger's direct message. */
+  held?: boolean;
   extra?: Partial<ApiStatus>;
 }
 
 export class FakeServer {
   readonly statuses = new Map<string, ApiStatus>();
   private readonly chain = new Map<string, string>();
-  readonly notifications: Array<{ id: string; type: string; account: ApiAccount; status: ApiStatus }> = [];
+  readonly notifications: Array<{
+    id: string;
+    type: string;
+    account: ApiAccount;
+    status: ApiStatus;
+    filtered?: true;
+  }> = [];
+  /** Whether the server can hold messages back at all: Mastodon does, GoToSocial has no such list. */
+  holds = false;
+  /** People the moderation restricted, by handle. */
+  readonly limited = new Set<string>();
   readonly read = new Set<string>();
   /** Method and path of every request, without the server. */
   readonly requests: string[] = [];
@@ -71,7 +85,7 @@ export class FakeServer {
   readonly media = new Map<string, { id: string; type: string; url: string | null; description?: string }>();
   private next = 1;
 
-  post({ from, to, text, time, replyTo, visibility = 'direct', extra }: Post): string {
+  post({ from, to, text, time, replyTo, visibility = 'direct', held, extra }: Post): string {
     const id = `s${String(this.next++).padStart(4, '0')}`;
     const mention = (handle: string): string =>
       `<span class="h-card"><a href="${account(handle).url}" class="u-url mention">@<span>${handle.split('@')[1]}</span></a></span>`;
@@ -91,16 +105,26 @@ export class FakeServer {
     };
     this.statuses.set(id, status);
     this.chain.set(id, replyTo ? (this.chain.get(replyTo) ?? replyTo) : id);
-    if (from !== ME && to.includes(ME)) this.notify('mention', from, status);
+    if (from !== ME && to.includes(ME)) this.notify('mention', from, status, held);
     return id;
   }
 
-  notify(type: string, from: string, status: ApiStatus): void {
+  /** What the server holds back, by the person it is from. */
+  private held(): Map<string, typeof this.notifications> {
+    const by = new Map<string, typeof this.notifications>();
+    for (const n of this.notifications) {
+      if (n.filtered) by.set(n.account.id, [...(by.get(n.account.id) ?? []), n]);
+    }
+    return by;
+  }
+
+  notify(type: string, from: string, status: ApiStatus, held = false): void {
     this.notifications.push({
       id: `n${String(this.notifications.length + 1).padStart(4, '0')}`,
       type,
       account: account(from),
       status,
+      ...(held ? { filtered: true } : {}),
     });
   }
 
@@ -214,7 +238,10 @@ export class FakeServer {
 
   private conversations(): Array<{ id: string; last_status: ApiStatus }> {
     const found = new Map<string, { last: ApiStatus; accounts: ApiAccount[] }>();
-    const direct = [...this.statuses.values()].filter((s) => s.visibility === 'direct' && this.visible(s));
+    const held = new Set(this.notifications.filter((n) => n.filtered).map((n) => n.status));
+    const direct = [...this.statuses.values()].filter(
+      (s) => s.visibility === 'direct' && this.visible(s) && !held.has(s),
+    );
     for (const status of direct.sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at))) {
       const accounts = this.people(status);
       const key = `${this.chain.get(status.id)} ${accounts.map((a) => a.acct).sort()}`;
@@ -272,9 +299,31 @@ export class FakeServer {
     if (path === '/api/v1/notifications') {
       const types = url.searchParams.getAll('types[]');
       const after = url.searchParams.get('min_id') ?? '';
-      const list = this.notifications.filter((n) => types.includes(n.type) && n.id > after);
+      const from = url.searchParams.get('account_id');
+      const all = url.searchParams.get('include_filtered') === 'true';
+      const list = this.notifications.filter(
+        (n) =>
+          types.includes(n.type) &&
+          n.id > after &&
+          (all || !n.filtered) &&
+          (from === null || n.account.id === from),
+      );
       const limit = Number(url.searchParams.get('limit'));
       return Response.json((after ? list.slice(0, limit) : list.slice(-limit)).reverse());
+    }
+    if (path === '/api/v1/notifications/requests') {
+      if (!this.holds) return new Response('{"error":"unknown"}', { status: 404 });
+      const requests = [...this.held()].map(([id, list]) => ({
+        id: `request-${id}`,
+        updated_at: list[list.length - 1].status.created_at,
+        notifications_count: String(list.length),
+        account: {
+          ...list[0].account,
+          ...(this.limited.has(handle(list[0].account)) ? { limited: true } : {}),
+        },
+        last_status: null,
+      }));
+      return Response.json(requests.reverse());
     }
     if (path === '/api/v1/accounts/lookup') {
       const handle = `@${url.searchParams.get('acct') ?? ''}`;

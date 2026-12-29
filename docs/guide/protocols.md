@@ -480,8 +480,8 @@ Verifying a fingerprint by hand, resetting a broken session and the
 ## Fediverse
 
 Curlew reads your **direct messages** on a server that speaks the Mastodon client API. It is tested with
-GoToSocial; Mastodon uses the same API but has not been tried yet. Pixelfed keeps its direct messages in an
-API of its own and does not work yet.
+GoToSocial 0.22 and Mastodon 5.0, each on a server of its own. Pixelfed keeps its direct messages in an API of
+its own and does not work yet.
 
 ```bash
 curlew backends enable fediverse
@@ -515,11 +515,18 @@ read them, and an attached picture can be opened by anybody who knows its addres
 The first sync takes the newest 200 messages of every chat. Messages another server delivered late, edits and
 favourites are found through your server's notifications.
 
+Mastodon holds back direct messages from people you do not follow and have not written to; its own pages list them
+under “Filtered notifications”. Curlew shows them as chats, up to five minutes later than others. It leaves out
+people the moderation of your server restricted. To get none of these messages at all, let Mastodon ignore
+them (Preferences → Notifications).
+
 With the background service running, new messages, hearts and deletions arrive within seconds, and so does an
-edit your server announces. GoToSocial keeps some edits quiet; those show with the next message of the chat. A
+edit your server announces. Some edits are not announced: one of the newest message shows within five minutes, one further up with
+the next message of the thread. A
 message you wrote in another app arrives within five minutes. A server without live updates is asked every
-minute. Without the service a deleted message leaves the index with
-`curlew sync --full-scan`.
+minute. Mastodon does not announce
+deletions: a deleted newest message leaves within five minutes. Any other one, and every one when the service
+does not run, leaves the index with `curlew sync --full-scan`.
 
 GoToSocial opens its live updates only to a login that may read everything, so its sign-in page says “read”
 where other servers list single permissions.
