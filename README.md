@@ -5,8 +5,8 @@
 # Curlew
 
 One chat per person, across every messenger. Curlew is a GNOME app that brings your mail and your
-chats from Telegram, Signal, WhatsApp, Matrix and XMPP into a single list, so a person is one
-conversation however they reach you. Reply from the same window, send and open pictures, voice
+chats from Telegram, Signal, WhatsApp, Matrix, XMPP and the Fediverse (direct messages) into a single
+list, so a person is one conversation however they reach you. Reply from the same window, send and open pictures, voice
 messages and files, and choose which messenger a person is reached through.
 
 Mail is one protocol among the others, and it can show mail threads as email chats in the Delta
@@ -42,11 +42,13 @@ front of you can do it ([ADR 0015](docs/adr/0015-capabilities-per-thread.md)).
 | WhatsApp (linked device, **unofficial**) | only on this computer | yes | yes | yes | no | yes | yes | yes | yes |
 | Matrix | server archive | yes | yes | yes | yes | yes | yes; sending needs the daemon ([ADR 0019](docs/adr/0019-one-process-encrypts-matrix-sends.md)) | yes | yes |
 | XMPP | server archive (MAM) | yes | yes, where the peer supports it | yes, where the peer supports it | no | no | OMEMO ([ADR 0006](docs/adr/0006-omemo-end-to-end-encryption.md)) | yes | yes |
+| Fediverse (Mastodon, GoToSocial; direct messages) | server archive | yes | ❤️ only | yes | no | no | no | pictures, audio, video | yes |
+| SMS (devices with a modem) | only on this computer | no | no | no | no | no | no | no | no |
 
 - Every protocol except mail is **off until you enable it**, and Telegram, Signal and WhatsApp show
   their terms first. WhatsApp is an unofficial client and can get the account banned; Signal does
   not license third-party clients.
-- Signal and WhatsApp keep no server archive: what Curlew receives is the only copy, so the
+- Signal, WhatsApp and SMS keep no server archive: what Curlew receives is the only copy, so the
   [receiving daemon](docs/guide/daemon.md) matters there.
 - Setup, terms and behaviour per protocol: [docs/guide/protocols.md](docs/guide/protocols.md).
 

@@ -4,7 +4,7 @@
   "license": "AGPL-3.0-or-later",
   "private": true,
   "type": "module",
-  "description": "Curlew app: a multi-protocol messenger (mail, Signal, WhatsApp, Telegram, XMPP, Matrix) with a GTK window, a background daemon, a CLI and an optional MCP server, bundled for GJS via gjsify.",
+  "description": "Curlew app: a multi-protocol messenger (mail, Signal, WhatsApp, Telegram, XMPP, Matrix, Fediverse, SMS) with a GTK window, a background daemon, a CLI and an optional MCP server, bundled for GJS via gjsify.",
   "main": "src/index.ts",
   "exports": {
     ".": "./src/index.ts"
@@ -83,7 +83,7 @@
       "license": {
         "project": "AGPL-3.0-or-later"
       },
-      "description": "Curlew brings your chats from Telegram, Signal, WhatsApp, Matrix and XMPP into one list, with one conversation per person. On Linux it also reads your mail; the macOS and Windows packages offer the chat protocols only. Contacts and calendar through GNOME Online Accounts are a feature of the Linux host build only. Optional AI access through MCP is off by default.",
+      "description": "Curlew brings your chats from Telegram, Signal, WhatsApp, Matrix, XMPP and the Fediverse (direct messages) into one list, with one conversation per person. On Linux it also reads your mail; the macOS and Windows packages offer the chat protocols only. Contacts and calendar through GNOME Online Accounts are a feature of the Linux host build only. Optional AI access through MCP is off by default.",
       "icon": "data/icons",
       "extraFiles": {
         "share/icons/hicolor/symbolic/apps/dictate-symbolic.svg": "data/ui-icons/hicolor/symbolic/apps/dictate-symbolic.svg",

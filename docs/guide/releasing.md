@@ -12,7 +12,7 @@ hand. `workflow_dispatch` re-cuts artifacts for an existing tag without moving i
 
 **GOA and Evolution Data Server are Linux-only.** The macOS and Windows
 packages are chat-only ([`platform.ts`](../../app/src/core/platform.ts)): the
-chat protocols (Telegram, Signal, WhatsApp, Matrix, XMPP) run there, with
+chat protocols (Telegram, Signal, WhatsApp, Matrix, XMPP, Fediverse) run there, with
 their own logins. Mail, contacts and calendar do not, because they need
 GNOME Online Accounts or Evolution Data Server, and the GObject-
 Introspection libraries those need do not exist on macOS or Windows. A

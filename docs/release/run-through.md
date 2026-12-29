@@ -48,7 +48,7 @@ end as you go. Steps marked **Flatpak only** or **Host only** are skipped in the
 
 ### 3. Add one account per protocol
 
-Do this for **mail, XMPP, Matrix, Telegram, Signal and WhatsApp**. Use every link or login method
+Do this for **mail, XMPP, Matrix, Telegram, Signal, WhatsApp and the Fediverse**. Use every link or login method
 the window offers for the protocol (password, QR code, phone number, discovery, SSO if offered).
 Flatpak: mail through GNOME Online Accounts is not reachable there by design, so add mail with
 address and password.
@@ -161,6 +161,7 @@ Copy the table into its own file per build; recorded runs: [v0.2.0-rc.5](run-thr
 | 3d. Add Telegram | | | |
 | 3e. Add Signal | | | |
 | 3f. Add WhatsApp | | | |
+| 3g. Add a Fediverse account | | | |
 | 4. Send and receive | | | |
 | 5. Reactions, edits, deletes | | | |
 | 6. Sent copy in Sent (R1) | | | |
