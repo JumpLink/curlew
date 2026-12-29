@@ -33,8 +33,14 @@ const SHOW_CODE = 'urn:ietf:wg:oauth:2.0:oob';
 
 type Fetch = typeof globalThis.fetch;
 
+interface Answer {
+  /** Where the answer came from, after any redirect. */
+  url: string;
+  body: Record<string, unknown>;
+}
+
 /** One JSON request, or null when the answer is not a success. The body of a refusal is never shown. */
-async function request(fetch: Fetch, url: string, init: RequestInit = {}): Promise<Record<string, unknown> | null> {
+async function ask(fetch: Fetch, url: string, init: RequestInit): Promise<Answer | null> {
   const response = await fetch(url, {
     ...init,
     headers: { Accept: 'application/json', ...(init.headers as Record<string, string> | undefined) },
@@ -45,7 +51,13 @@ async function request(fetch: Fetch, url: string, init: RequestInit = {}): Promi
     return null;
   }
   const body: unknown = await response.json().catch(() => null);
-  return body !== null && typeof body === 'object' ? (body as Record<string, unknown>) : null;
+  if (body === null || typeof body !== 'object') return null;
+  return { url: response.url || url, body: body as Record<string, unknown> };
+}
+
+/** A request of the sign-in. It carries secrets, so it goes to the server that was found and to no other. */
+async function request(fetch: Fetch, url: string, init: RequestInit = {}): Promise<Record<string, unknown> | null> {
+  return (await ask(fetch, url, { ...init, redirect: 'error' }))?.body ?? null;
 }
 
 const form = (fields: Record<string, string>): RequestInit => ({
@@ -66,12 +78,16 @@ export interface FediverseServer {
 }
 
 async function askInstance(fetch: Fetch, origin: string): Promise<FediverseServer | null> {
-  const instance = await request(fetch, `${origin}/api/v2/instance`).catch(() => null);
-  if (instance === null) return null;
+  const answer = await ask(fetch, `${origin}/api/v2/instance`, { redirect: 'follow' }).catch(() => null);
+  if (answer === null) return null;
+  const { body: instance } = answer;
+  // `example.org` may send one on to `social.example.org`. That is the server then: nothing later follows a redirect.
+  const home = new URL(answer.url);
+  if (!isAllowedServer(home)) return null;
   // Mastodon's `domain` is the name in handles. GoToSocial's is the host, with the other one beside it.
-  const domain = word(instance.account_domain) ?? word(instance.domain) ?? new URL(origin).host;
+  const domain = word(instance.account_domain) ?? word(instance.domain) ?? home.host;
   const isGoToSocial = /gotosocial/i.test(word(instance.source_url) ?? '');
-  return { server: origin, domain: domain.toLowerCase(), scopes: isGoToSocial ? GOTOSOCIAL_SCOPES : SCOPES };
+  return { server: home.origin, domain: domain.toLowerCase(), scopes: isGoToSocial ? GOTOSOCIAL_SCOPES : SCOPES };
 }
 
 /**
@@ -92,7 +108,8 @@ export async function findServer(fetch: Fetch, typed: string): Promise<Fediverse
   if (direct) return direct;
   if (handle) {
     const resource = encodeURIComponent(`acct:${handle.slice(1)}`);
-    const finger = await request(fetch, `${url.origin}/.well-known/webfinger?resource=${resource}`).catch(() => null);
+    const webFinger = `${url.origin}/.well-known/webfinger?resource=${resource}`;
+    const finger = (await ask(fetch, webFinger, { redirect: 'follow' }).catch(() => null))?.body;
     const links = Array.isArray(finger?.links) ? (finger.links as Array<Record<string, unknown>>) : [];
     const self = word(links.find((link) => link.rel === 'self')?.href);
     const home = self === null ? null : new URL(self);

@@ -61,7 +61,10 @@ const positive = (value: unknown): number | null => (typeof value === 'number' &
 type Fields = Record<string, unknown>;
 const fields = (value: unknown): Fields => (value !== null && typeof value === 'object' ? (value as Fields) : {});
 
-/** One file as a form. By hand: gjsify's `fetch` sends a `FormData` as an empty body. */
+/**
+ * One file as a form. By hand: `FormData` writes every line break as CR LF, so a description could come out
+ * longer than it was counted, and past the server's limit.
+ */
 export function multipart({ bytes, filename, contentType, description }: UploadFile): { body: Uint8Array<ArrayBuffer>; type: string } {
   const boundary = `curlew-${randomUUID()}`;
   // The name goes into a quoted header value; the escapes are those of the HTML form encoding.
