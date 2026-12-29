@@ -14,6 +14,8 @@ export interface ServerLimits {
   files: number;
   imageBytes: number | null;
   mediaBytes: number | null;
+  /** How long the description of one file may be. */
+  description: number;
   /** The file types it takes, or null when it does not say. */
   types: readonly string[] | null;
 }
@@ -29,6 +31,8 @@ export interface UploadFile {
   bytes: Uint8Array;
   filename: string;
   contentType: string;
+  /** What the file shows, for people who cannot see it. */
+  description?: string;
 }
 
 export interface FediverseWriteApi {
@@ -58,12 +62,16 @@ type Fields = Record<string, unknown>;
 const fields = (value: unknown): Fields => (value !== null && typeof value === 'object' ? (value as Fields) : {});
 
 /** One file as a form. By hand: gjsify's `fetch` sends a `FormData` as an empty body. */
-export function multipart({ bytes, filename, contentType }: UploadFile): { body: Uint8Array<ArrayBuffer>; type: string } {
+export function multipart({ bytes, filename, contentType, description }: UploadFile): { body: Uint8Array<ArrayBuffer>; type: string } {
   const boundary = `curlew-${randomUUID()}`;
   // The name goes into a quoted header value; the escapes are those of the HTML form encoding.
   const name = filename.replace(/["\r\n]/g, (c) => ({ '"': '%22', '\r': '%0D', '\n': '%0A' })[c]!);
+  const words =
+    description === undefined
+      ? ''
+      : `--${boundary}\r\nContent-Disposition: form-data; name="description"\r\n\r\n${description}\r\n`;
   const head = Buffer.from(
-    `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${name}"\r\nContent-Type: ${contentType}\r\n\r\n`,
+    `${words}--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${name}"\r\nContent-Type: ${contentType}\r\n\r\n`,
   );
   const body = Buffer.concat([head, bytes, Buffer.from(`\r\n--${boundary}--\r\n`)]);
   return { body: new Uint8Array(body), type: `multipart/form-data; boundary=${boundary}` };
@@ -95,6 +103,7 @@ export function createFediverseWriteApi(connection: ApiConnection): FediverseWri
         files: positive(statuses.max_media_attachments) ?? 4,
         imageBytes: positive(attachments.image_size_limit),
         mediaBytes: positive(attachments.video_size_limit),
+        description: positive(attachments.description_limit) ?? 1500,
         types: Array.isArray(types) && types.length > 0 ? types.map(String) : null,
       };
     },
@@ -103,8 +112,8 @@ export function createFediverseWriteApi(connection: ApiConnection): FediverseWri
       const found = fields(await (await call(connection, path, { method: 'GET' }))?.json()).accounts;
       return Array.isArray(found) ? (found as ApiAccount[]) : [];
     },
-    async upload({ bytes, filename, contentType }) {
-      const { body, type } = multipart({ bytes, filename, contentType });
+    async upload(upload) {
+      const { body, type } = multipart(upload);
       const init = { method: 'POST', headers: { 'Content-Type': type }, body, timeoutMs: UPLOAD_TIMEOUT_MS };
       let file = await media(await call(connection, '/api/v2/media', init));
       // Without an address the server is still converting it, and refuses a status that names it.

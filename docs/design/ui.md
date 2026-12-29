@@ -153,6 +153,11 @@ a chat switch and a restart (`draft-model.ts`, table `chat_drafts`, schema v37).
 files and the reply target are not kept, and the text of a sent message being edited is never a draft.
 Only the window reads the table; no CLI command and no MCP tool returns a draft.
 
+**Descriptions of pictures.** Where the network carries them (`capabilities.descriptions`, today the
+Fediverse), each picked file has an "ALT" button that opens a small dialog; a tick marks a described
+one. A received description is what a screen reader says for the picture, its tooltip, and the
+caption in the viewer (`message_attachments.description`, schema v38).
+
 `CURLEW_WINDOW_SEARCH=<text>` opens the search with that text and `CURLEW_WINDOW_OPEN_SCOPE=1` also
 opens the scope menu, for screenshots.
 

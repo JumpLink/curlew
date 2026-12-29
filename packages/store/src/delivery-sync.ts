@@ -368,7 +368,7 @@ function mergeChat(db: IndexDatabase, batch: DeliveryBatch, from: string, into: 
   const attachments = db
     .prepare(
       `SELECT m.id AS old_id, m.remote_id, a.idx, a.filename, a.mime_type, a.size, a.kind,
-              a.width, a.height, a.duration_ms, a.handle, a.thumb_handle, a.thumb_state, a.blur_hash
+              a.width, a.height, a.duration_ms, a.handle, a.thumb_handle, a.thumb_state, a.blur_hash, a.description
          FROM message_attachments a
          JOIN conversation_messages m ON m.id = a.message_id
         WHERE m.conversation_id = ?`,
@@ -388,11 +388,12 @@ function mergeChat(db: IndexDatabase, batch: DeliveryBatch, from: string, into: 
       thumb_handle: unknown;
       thumb_state: unknown;
       blur_hash: unknown;
+      description: unknown;
     }>;
   insertMany(
     db,
     `INSERT OR IGNORE INTO message_attachments
-       (message_id, idx, filename, mime_type, size, kind, width, height, duration_ms, handle, thumb_handle, thumb_state, blur_hash)`,
+       (message_id, idx, filename, mime_type, size, kind, width, height, duration_ms, handle, thumb_handle, thumb_state, blur_hash, description)`,
     attachments.map(
       (r) =>
         [
@@ -409,6 +410,7 @@ function mergeChat(db: IndexDatabase, batch: DeliveryBatch, from: string, into: 
           r.thumb_handle,
           r.thumb_state,
           r.blur_hash,
+          r.description,
         ] as SqlValue[],
     ),
   );
@@ -562,7 +564,7 @@ function writeBatchRows(db: IndexDatabase, batch: DeliveryBatch, syncedAt: strin
     insertMany(
       db,
       `INSERT OR IGNORE INTO message_attachments
-         (message_id, idx, filename, mime_type, size, kind, width, height, duration_ms, handle, thumb_handle, thumb_state, blur_hash)`,
+         (message_id, idx, filename, mime_type, size, kind, width, height, duration_ms, handle, thumb_handle, thumb_state, blur_hash, description)`,
       batch.messageAttachments,
     );
     for (const [id, edit] of batch.edits) {

@@ -3,7 +3,8 @@
  * carry a first message, and the draft row the window shows until the index has a conversation.
  *
  * Only addresses the app can send to without asking the network first count. An XMPP address (a
- * JID), a mail address and, for SMS, a phone number are exactly that; for Signal, WhatsApp and
+ * JID), a mail address, a Fediverse handle and, for SMS, a phone number are exactly that (the
+ * Fediverse sender looks the handle up itself and refuses one the server does not find); for Signal, WhatsApp and
  * Telegram a phone number is not, because each has to resolve it to an account of their own before
  * anything can go out, and Matrix has no field for it in an address book. Those protocols join in
  * once that lookup exists.
@@ -23,7 +24,7 @@ export interface RouteAccount {
   deltaChat?: boolean;
 }
 
-const ADDRESS_BACKENDS = ['xmpp', 'mail', 'sms'] as const;
+const ADDRESS_BACKENDS = ['xmpp', 'mail', 'sms', 'fediverse'] as const;
 
 function addressesOf(contact: ContactDTO, backend: string): string[] {
   const found =
@@ -33,7 +34,9 @@ function addressesOf(contact: ContactDTO, backend: string): string[] {
         ? contact.emails
         : backend === 'sms'
           ? contact.phones
-          : [];
+          : backend === 'fediverse'
+            ? (contact.handles ?? [])
+            : [];
   return found.map((a) => a.trim()).filter((a) => a !== '');
 }
 
@@ -47,8 +50,8 @@ function sameAddress(backend: string, target: string, address: string): boolean 
 
 /**
  * The accounts that can send to a bare address: those the window already knows (rows and their
- * members), plus `known` ones that have no conversation yet (the SMS modem, switched on but never
- * written through).
+ * members), plus `known` ones that have no conversation yet (the SMS modem or a Fediverse account,
+ * switched on but never written through).
  */
 export function routeAccounts(
   entries: readonly ListEntry[],
@@ -158,6 +161,20 @@ export function smsRouteAccounts(config: {
   return on ? [{ backend: 'sms', accountId: SMS_ACCOUNT }] : [];
 }
 
+/** The Fediverse accounts to write through, also one no direct message ever reached. */
+export function fediverseRouteAccounts(
+  config: {
+    backends: Readonly<Record<string, { enabled?: boolean } | undefined>>;
+    disabledAccounts?: readonly string[];
+  },
+  accountIds: Iterable<string>,
+): RouteAccount[] {
+  if (config.backends.fediverse?.enabled !== true) return [];
+  return [...accountIds]
+    .filter((id) => id.startsWith('fediverse-') && !(config.disabledAccounts ?? []).includes(id))
+    .map((accountId) => ({ backend: 'fediverse', accountId }));
+}
+
 /**
  * True when the query (blank matches all) is part of the name, the organisation or an address. A
  * query of digits also finds a number written with spaces or dashes.
@@ -188,8 +205,11 @@ export function offeredContacts(
 }
 
 /** Why the picker is empty, so the person knows whether to type less or add an address. */
-export function emptyMessage(searching: boolean, accounts: readonly RouteAccount[] = []): string {
-  if (searching) return _('No contact fits the search');
+export function emptyMessage(query: string, accounts: readonly RouteAccount[] = []): string {
+  const typed = query.trim();
+  if (typed.startsWith('@') && accounts.some((a) => a.backend === 'fediverse'))
+    return _('Type the whole address, like @name@example.org');
+  if (typed !== '') return _('No contact fits the search');
   return accounts.some((a) => a.backend === 'sms')
     ? _('No contacts with an XMPP address, a mail address or a phone number')
     : _('No contacts with an XMPP or mail address');
@@ -198,6 +218,20 @@ export function emptyMessage(searching: boolean, accounts: readonly RouteAccount
 /** A number typed or linked to (`sms:`), as the contact the draft row is made from. */
 export function numberContact(number: string, name: string | null = null): ContactDTO {
   return { uid: `sms:${number}`, name: name ?? number, org: null, emails: [], phones: [number] };
+}
+
+/** Whether the contact was made here from what somebody typed, and is in no address book. */
+export function isTypedContact(contact: ContactDTO): boolean {
+  return /^(sms|fediverse):/.test(contact.uid);
+}
+
+/** What the search field asks for: every kind of address one can type instead of a contact's name. */
+export function searchHint(accounts: readonly RouteAccount[]): string {
+  const sms = accounts.some((a) => a.backend === 'sms');
+  const fediverse = accounts.some((a) => a.backend === 'fediverse');
+  if (sms && fediverse) return _('Search, or type a number or @name@server');
+  if (fediverse) return _('Search contacts or type @name@server');
+  return sms ? _('Search contacts or type a number') : _('Search contacts');
 }
 
 /** The address-book contact that keeps this number, if any. */
@@ -236,4 +270,29 @@ export function withTypedNumber(
   if (normalizeAddress('phone', number) === null || contactOfNumber(offered, number) !== null)
     return [...offered];
   return [numberContact(number), ...offered];
+}
+
+/**
+ * The contacts to offer, led by a typed Fediverse handle. Only one that names its server counts: a
+ * mail address has no leading @, and `@name` alone is somebody else on every server.
+ */
+export function withTypedHandle(
+  offered: readonly ContactDTO[],
+  query: string,
+  accounts: readonly RouteAccount[],
+): ContactDTO[] {
+  const typed = query.trim();
+  const handle = typed.startsWith('@') ? normalizeAddress('fediverse', typed) : null;
+  if (handle === null || !accounts.some((a) => a.backend === 'fediverse')) return [...offered];
+  if (offered.some((c) => c.handles?.some((h) => normalizeAddress('fediverse', h) === handle)))
+    return [...offered];
+  const contact = {
+    uid: `fediverse:${handle}`,
+    name: handle,
+    org: null,
+    emails: [],
+    phones: [],
+    handles: [handle],
+  };
+  return [contact, ...offered];
 }

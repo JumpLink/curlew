@@ -48,6 +48,8 @@ export interface ContactDTO {
   phones: string[];
   /** XMPP addresses (vCard `IMPP:xmpp:` / `X-JABBER`), as written — absent when none. */
   jids?: string[];
+  /** Fediverse handles (`@name@example.org`). No address book field is read for them yet. */
+  handles?: string[];
 }
 
 /** A calendar event projected from an EDS calendar (iCalendar). */

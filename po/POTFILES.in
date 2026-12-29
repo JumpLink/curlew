@@ -170,6 +170,7 @@ app/src/window/bubble-select.ts
 app/src/window/chat-background.ts
 app/src/window/chat-doodles.ts
 app/src/window/chat-motifs.ts
+app/src/window/composer-description.ts
 app/src/window/composer-file-tile.ts
 app/src/window/composer-files-model.ts
 app/src/window/composer-files.ts

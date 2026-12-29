@@ -134,6 +134,7 @@ export class DeliveryBatch {
       attachment.durationMs,
       attachment.handle,
       ...thumbnailColumns(messageId, idx, attachment),
+      attachment.description ?? null,
     ]);
   }
 

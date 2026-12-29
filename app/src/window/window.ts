@@ -68,7 +68,7 @@ import {
   loadOlderMessages,
   loadQuotedMessages,
 } from './conversation-store.ts';
-import { pickedNames } from './composer-files-model.ts';
+import { descriptionsOf, pickedNames } from './composer-files-model.ts';
 import { voiceNoteOf } from './voice-recorder-model.ts';
 import { applyDaemonAccounts, clearPreviews } from './attachment-store.ts';
 import { gioAccountsDaemonSource } from './accounts-daemon.ts';
@@ -83,6 +83,8 @@ import {
   existingEntry,
   numberContact,
   routeAccounts,
+  fediverseRouteAccounts,
+  isTypedContact,
   smsRouteAccounts,
 } from './new-conversation-model.ts';
 import { parseSmsLink } from './sms-link-model.ts';
@@ -422,6 +424,7 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
               loadConfig().ui.sendReadReceipts === true,
             )
           : null;
+      const descriptions = descriptionsOf(files);
       const result = await sendMessage({
         accountId: choice.accountId,
         to: choice.target,
@@ -431,6 +434,10 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
         clientId,
         queue: true,
         ...(files.length > 0 ? { attachments: files.map((f) => f.path) } : {}),
+        // Written for a network that carries them; another one gets the files alone.
+        ...(descriptions && threadCapabilitiesFor({ backend: choice.backend }).descriptions
+          ? { descriptions }
+          : {}),
         ...(replyTo && mail === null ? { replyTo } : {}),
         ...mail,
         ...(mail?.emailChat && voiceNoteOf(files)
@@ -673,11 +680,14 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
   };
   const currentRoutes = () => {
     const config = loadConfig();
-    return routeAccounts(shown, deltaChatAccountIds(config), smsRouteAccounts(config));
+    return routeAccounts(shown, deltaChatAccountIds(config), [
+      ...smsRouteAccounts(config),
+      ...fediverseRouteAccounts(config, labels.keys()),
+    ]);
   };
   // The contact's conversation, or a draft row for it; false when no account can write to it.
   const openFor = (contact: ContactDTO, routes: ReturnType<typeof routeAccounts>): boolean => {
-    const person = contact.uid.startsWith('sms:') ? undefined : contactPersonId(contact.uid);
+    const person = isTypedContact(contact) ? undefined : contactPersonId(contact.uid);
     const existing = existingEntry(shown, contact, person);
     if (existing) {
       select(existing);

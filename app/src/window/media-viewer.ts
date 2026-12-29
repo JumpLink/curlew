@@ -10,6 +10,7 @@ import Gio from 'gi://Gio?version=2.0';
 import GLib from 'gi://GLib?version=2.0';
 import GObject from 'gi://GObject?version=2.0';
 import Gtk from 'gi://Gtk?version=4.0';
+import Pango from 'gi://Pango?version=1.0';
 import { _, fmt, errorMessage } from '@curlew/protocol';
 
 import type { AttachmentKind } from './attachment-model.ts';
@@ -20,7 +21,7 @@ import {
   openWithDesktop,
   saveCopyAs,
 } from './attachment-store.ts';
-import { attachmentName } from './attachment-view.ts';
+import { attachmentName, spokenLabel } from './attachment-view.ts';
 import { albumPosition, albumStep, swipeStep } from './viewer-model.ts';
 
 /** One picture or video of a message, as the viewer steps through them. */
@@ -126,6 +127,26 @@ export function createMediaViewer(
   stage.add_overlay(previous);
   stage.add_overlay(next);
   toolbar.set_content(stage);
+  // What the sender says it shows. A long text scrolls and leaves the picture its room.
+  const words = new Gtk.Label({
+    wrap: true,
+    wrapMode: Pango.WrapMode.WORD_CHAR,
+    selectable: true,
+    // Selecting works by pointer; the keyboard steps through the pictures.
+    focusable: false,
+    marginStart: 12,
+    marginEnd: 12,
+    marginTop: 6,
+    marginBottom: 12,
+  });
+  const caption = new Gtk.ScrolledWindow({
+    hscrollbarPolicy: Gtk.PolicyType.NEVER,
+    propagateNaturalHeight: true,
+    maxContentHeight: 120,
+    visible: false,
+    child: words,
+  });
+  toolbar.add_bottom_bar(caption);
 
   let run = 0;
   let current: { source: AttachmentSource; path: string | null; texture: Gdk.Texture | null } | null = null;
@@ -203,7 +224,11 @@ export function createMediaViewer(
   // In fullscreen the bar is out of the way; a click on the media brings it back.
   const click = new Gtk.GestureClick();
   click.connect('released', () => {
-    if (window?.is_fullscreen()) toolbar.set_reveal_top_bars(!toolbar.get_reveal_top_bars());
+    if (window?.is_fullscreen()) {
+      const reveal = !toolbar.get_reveal_top_bars();
+      toolbar.set_reveal_top_bars(reveal);
+      toolbar.set_reveal_bottom_bars(reveal);
+    }
   });
   stack.add_controller(click);
 
@@ -224,10 +249,9 @@ export function createMediaViewer(
     copy.set_enabled(false);
     clearVideo();
     picture.set_paintable(null);
-    picture.update_property(
-      [Gtk.AccessibleProperty.LABEL],
-      [kind === 'video' ? fmt(_('Video: {name}'), { name }) : fmt(_('Image: {name}'), { name })],
-    );
+    picture.update_property([Gtk.AccessibleProperty.LABEL], [spokenLabel(source.info, kind)]);
+    words.set_label(source.info.description ?? '');
+    caption.set_visible(Boolean(source.info.description));
     stack.set_visible_child_name('loading');
     void fetchAttachment(source)
       .then(async (path) => {
@@ -298,6 +322,7 @@ export function createMediaViewer(
         fullscreen.set_icon_name(full ? 'view-restore-symbolic' : 'view-fullscreen-symbolic');
         fullscreen.set_tooltip_text(full ? _('Leave fullscreen') : _('Fullscreen'));
         toolbar.set_reveal_top_bars(true);
+        toolbar.set_reveal_bottom_bars(true);
         if (!full) madeFullscreen = false;
       });
       const keys = new Gtk.EventControllerKey({ propagationPhase: Gtk.PropagationPhase.CAPTURE });

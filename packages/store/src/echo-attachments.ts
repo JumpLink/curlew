@@ -2,7 +2,7 @@
  * What becomes of a local echo's attachment rows when the network's own copy replaces it.
  *
  * The delivered copy's rows win when it has some; otherwise the echo's are kept (with their
- * thumbnails); a NULL size, width, height or duration in a delivered row is filled from the echo
+ * thumbnails); a NULL size, width, height, duration or description in a delivered row is filled from the echo
  * row with the same index.
  */
 
@@ -10,9 +10,9 @@ import type { IndexDatabase } from './db.ts';
 import type { SqlValue } from './db.ts';
 import { moveThumbnail } from './thumbnails.ts';
 
-const COLUMNS = `message_id, idx, filename, mime_type, size, kind, width, height, duration_ms, handle, thumb_handle, thumb_state, blur_hash`;
+const COLUMNS = `message_id, idx, filename, mime_type, size, kind, width, height, duration_ms, handle, thumb_handle, thumb_state, blur_hash, description`;
 const IDX = 1;
-const FILL = [4, 6, 7, 8] as const;
+const FILL = [4, 6, 7, 8, 13] as const;
 const THUMB_STATE = 11;
 
 /**

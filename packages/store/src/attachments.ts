@@ -31,6 +31,8 @@ export interface AttachmentInfo {
   blurHash: string | null;
   /** The network offers a small preview to fetch (`thumb_handle`) that is not stored yet. */
   thumbFetchable: boolean;
+  /** What its sender says the file shows, null when they said nothing. */
+  description: string | null;
 }
 
 /**
@@ -79,6 +81,7 @@ export function loadAttachments(db: IndexDatabase, ref: MessageRef): AttachmentI
         thumbPath: null,
         blurHash: null,
         thumbFetchable: false,
+        description: null,
       };
     });
   }
@@ -115,7 +118,7 @@ function chatAttachments(db: IndexDatabase, ref: MessageRef): AttachmentInfo[] {
   const rows = db
     .prepare(
       `SELECT a.idx, a.filename, a.mime_type, a.size, a.kind, a.width, a.height, a.duration_ms, a.handle,
-              a.message_id, a.thumb_handle, a.thumb_state, a.blur_hash
+              a.message_id, a.thumb_handle, a.thumb_state, a.blur_hash, a.description
          FROM message_attachments a
          JOIN conversation_messages m ON m.id = a.message_id
         WHERE m.backend = ? AND m.account_id = ? AND m.remote_id = ?
@@ -135,6 +138,7 @@ function chatAttachments(db: IndexDatabase, ref: MessageRef): AttachmentInfo[] {
       thumb_handle: unknown;
       thumb_state: unknown;
       blur_hash: unknown;
+      description: unknown;
     }>;
   return rows.map((r) => ({
     index: Number(r.idx),
@@ -148,6 +152,7 @@ function chatAttachments(db: IndexDatabase, ref: MessageRef): AttachmentInfo[] {
     fetchable: typeof r.handle === 'string' && r.handle !== '',
     thumbPath: storedThumbPath(String(r.message_id), Number(r.idx), r.thumb_state),
     blurHash: str(r.blur_hash),
+    description: str(r.description),
     thumbFetchable:
       typeof r.thumb_handle === 'string' &&
       r.thumb_handle !== '' &&

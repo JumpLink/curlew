@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-29 03:26+0100\n"
+"POT-Creation-Date: 2026-12-29 04:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -385,6 +385,10 @@ msgstr ""
 
 #: app/src/core/actions/send.ts
 msgid "{backend} cannot send attachments"
+msgstr ""
+
+#: app/src/core/actions/send.ts
+msgid "{backend} cannot send a description of a file"
 msgstr ""
 
 #: app/src/core/actions/send.ts
@@ -1855,9 +1859,9 @@ msgid "Pause this account?"
 msgstr ""
 
 #: app/src/window/account-detail.ts app/src/window/account-remove-model.ts
-#: app/src/window/agent-access-page.ts app/src/window/conversation-list.ts
-#: app/src/window/conversation-view.ts app/src/window/protocols-page.ts
-#: app/src/window/transcribe-ui.ts
+#: app/src/window/agent-access-page.ts app/src/window/composer-description.ts
+#: app/src/window/conversation-list.ts app/src/window/conversation-view.ts
+#: app/src/window/protocols-page.ts app/src/window/transcribe-ui.ts
 msgid "Cancel"
 msgstr ""
 
@@ -2339,6 +2343,14 @@ msgid "the account is signed out"
 msgstr ""
 
 #: app/src/window/attachment-view.ts
+msgid "Video: {name}"
+msgstr ""
+
+#: app/src/window/attachment-view.ts app/src/window/composer-file-tile.ts
+msgid "Image: {name}"
+msgstr ""
+
+#: app/src/window/attachment-view.ts
 msgid "Sign in again to load this image"
 msgstr ""
 
@@ -2366,15 +2378,6 @@ msgstr ""
 #: app/src/window/attachment-view.ts app/src/window/conversation-list-model.ts
 #: app/src/window/conversation-model.ts
 msgid "Attachment"
-msgstr ""
-
-#: app/src/window/attachment-view.ts app/src/window/media-viewer.ts
-msgid "Video: {name}"
-msgstr ""
-
-#: app/src/window/attachment-view.ts app/src/window/composer-file-tile.ts
-#: app/src/window/media-viewer.ts
-msgid "Image: {name}"
 msgstr ""
 
 #: app/src/window/attachment-view.ts
@@ -2431,6 +2434,35 @@ msgstr ""
 
 #: app/src/window/blocked-dialog.ts app/src/window/conversation-list-model.ts
 msgid "Unblock"
+msgstr ""
+
+#: app/src/window/composer-description.ts
+msgid "Describe this file"
+msgstr ""
+
+#: app/src/window/composer-description.ts
+msgid "Say what is to be seen or heard, for people who cannot see or hear it."
+msgstr ""
+
+#: app/src/window/composer-description.ts
+msgid "Description"
+msgstr ""
+
+#: app/src/window/composer-description.ts
+msgid "Save"
+msgstr ""
+
+#. TRANSLATORS: the mark for a picture's description ("alt text"); keep it as short as this.
+#: app/src/window/composer-file-tile.ts
+msgid "ALT"
+msgstr ""
+
+#: app/src/window/composer-file-tile.ts
+msgid "Describe {file}"
+msgstr ""
+
+#: app/src/window/composer-file-tile.ts
+msgid "Change the description of {file}"
 msgstr ""
 
 #: app/src/window/composer-file-tile.ts
@@ -3329,6 +3361,10 @@ msgid "Choose what the microphone does"
 msgstr ""
 
 #: app/src/window/new-conversation-model.ts
+msgid "Type the whole address, like @name@example.org"
+msgstr ""
+
+#: app/src/window/new-conversation-model.ts
 msgid "No contact fits the search"
 msgstr ""
 
@@ -3340,11 +3376,19 @@ msgstr ""
 msgid "No contacts with an XMPP or mail address"
 msgstr ""
 
-#: app/src/window/new-conversation.ts
+#: app/src/window/new-conversation-model.ts
+msgid "Search, or type a number or @name@server"
+msgstr ""
+
+#: app/src/window/new-conversation-model.ts
+msgid "Search contacts or type @name@server"
+msgstr ""
+
+#: app/src/window/new-conversation-model.ts
 msgid "Search contacts or type a number"
 msgstr ""
 
-#: app/src/window/new-conversation.ts
+#: app/src/window/new-conversation-model.ts
 msgid "Search contacts"
 msgstr ""
 
@@ -3962,6 +4006,12 @@ msgstr ""
 msgid ""
 "a note to yourself is not possible in the Fediverse: the server does not "
 "list it as a chat"
+msgstr ""
+
+#: packages/fediverse/src/sender.ts
+msgid ""
+"the description of {file} has {length} characters, your server takes at most "
+"{max}"
 msgstr ""
 
 #: packages/fediverse/src/sender.ts

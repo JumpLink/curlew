@@ -26,7 +26,7 @@ import { MAIL_CHANGED_TRIGGERS } from './rebuild-state.ts';
 import { SEARCH_KEY_MISSING_INDEX } from './search-key-fill.ts';
 import { SEARCH_FTS_STATEMENTS, startSearchIndexBackfill } from './search-index.ts';
 
-export const SCHEMA_VERSION = 37;
+export const SCHEMA_VERSION = 38;
 
 /**
  * The FTS5 DDL. Defined once so the baseline and any future rebuild cannot drift.
@@ -596,6 +596,8 @@ const UPGRADES: Record<number, readonly UpgradeStep[]> = {
        account_id TEXT,
        updated_at TEXT NOT NULL)`,
   ],
+  // v38: what the sender of a file says it shows, for people who cannot see it.
+  38: [{ table: 'message_attachments', column: 'description', type: 'TEXT' }],
 };
 
 function columnsOf(db: IndexDatabase, table: string): Set<string> {

@@ -67,6 +67,12 @@ export function attachmentName(info: AttachmentInfo): string {
   return info.filename ?? attachmentLine(info);
 }
 
+/** What a picture or video is called to somebody who cannot see it: its description, else its name. */
+export function spokenLabel(info: AttachmentInfo, kind: AttachmentKind): string {
+  const name = info.description || attachmentName(info);
+  return kind === 'video' ? fmt(_('Video: {name}'), { name }) : fmt(_('Image: {name}'), { name });
+}
+
 function sizeText(info: AttachmentInfo): string {
   const mime = effectiveMime(info);
   const type = mime ? Gio.content_type_get_description(mime) : '';
@@ -270,12 +276,9 @@ function inlinePreview(
     }
   };
   if (!paint && !(source.info.thumbPath || source.info.blurHash) && (cell || kind === 'video')) darken();
-  const name = attachmentName(source.info);
+  const name = source.info.description || attachmentName(source.info);
   frame.set_tooltip_text(name);
-  frame.update_property(
-    [Gtk.AccessibleProperty.LABEL],
-    [kind === 'video' ? fmt(_('Video: {name}'), { name }) : fmt(_('Image: {name}'), { name })],
-  );
+  frame.update_property([Gtk.AccessibleProperty.LABEL], [spokenLabel(source.info, kind)]);
   const spinner = new Adw.Spinner({
     halign: Gtk.Align.CENTER,
     valign: Gtk.Align.CENTER,

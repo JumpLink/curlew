@@ -605,6 +605,7 @@ export default async () => {
           height: null,
           durationMs: 1200,
           handle: JSON.stringify({ url: 'https://example.org/voice.ogg' }),
+          description: 'A curlew calling',
         };
         await receiveDeliveries(
           db,
@@ -630,6 +631,7 @@ export default async () => {
         expect(loaded[0].kind).toBe('voice');
         expect(loaded[0].durationMs).toBe(1200);
         expect(loaded[0].index).toBe(0);
+        expect(loaded[0].description).toBe('A curlew calling');
         expect(loaded[0].fetchable).toBe(true);
         expect('handle' in loaded[0]).toBe(false);
         expect(loadAttachmentHandle(db, message!.ref, 0)).toBe(

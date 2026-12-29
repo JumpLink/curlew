@@ -390,6 +390,8 @@ export interface ChatAttachment {
   thumbHandle?: string;
   /** The network's own blurHash, never computed by curlew. */
   blurHash?: string;
+  /** What its sender says the file shows, for people who cannot see it. */
+  description?: string;
 }
 
 /** One message in a chat. */
@@ -956,6 +958,11 @@ export interface SenderFeatures {
   /** The sender can attach files (`SendingMessage.attachments`); one that cannot is never handed any. */
   attachments: boolean;
   /**
+   * The sender passes on what a file shows (`SendingAttachment.description`); one that cannot is
+   * never handed a description. Absent means false.
+   */
+  descriptions?: boolean;
+  /**
    * The sender can answer one message (`SendingMessage.replyTo`); one that cannot is never handed a
    * target, and a frontend hides its reply entry. Mail threads through `inReplyTo` instead.
    */
@@ -1002,6 +1009,8 @@ export interface SenderFeatures {
 /** A file to send with a message, by absolute path. Only the sender that claims `attachments` reads it. */
 export interface SendingAttachment {
   path: string;
+  /** Only when the sender's `features.descriptions` is true: what the file shows, in words. */
+  description?: string;
 }
 
 /** The message a reply answers. Grows with the protocols that need more than the id. */

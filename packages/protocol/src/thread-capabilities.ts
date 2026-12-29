@@ -26,6 +26,8 @@ export interface ThreadCapabilities {
   voiceNotes: boolean;
   /** A shared place is a location message here, not a link. Every network takes the link, so none is borrowed. */
   locations: boolean;
+  /** A file goes out with a description. It belongs to the file, so no other network is offered for it. */
+  descriptions: boolean;
 }
 
 export type ThreadFeature = keyof ThreadCapabilities;
@@ -39,6 +41,7 @@ export const THREAD_FEATURES: readonly ThreadFeature[] = [
   'readReceipts',
   'voiceNotes',
   'locations',
+  'descriptions',
 ];
 
 /** Features that address one existing message in its own network: never redirected. */
@@ -89,6 +92,7 @@ export function upperBoundOf(capabilities: BackendCapabilities): ThreadCapabilit
     readReceipts: capabilities.readReceipts,
     voiceNotes: capabilities.voiceNotes === true && capabilities.attachments,
     locations: capabilities.locations === true,
+    descriptions: capabilities.descriptions === true && capabilities.attachments,
   };
 }
 
@@ -102,6 +106,7 @@ export const NO_THREAD_CAPABILITIES: ThreadCapabilities = Object.freeze({
   readReceipts: false,
   voiceNotes: false,
   locations: false,
+  descriptions: false,
 });
 
 /**

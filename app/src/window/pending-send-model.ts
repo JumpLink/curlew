@@ -75,6 +75,7 @@ export function partOf(file: PickedFile, index: number): AttachmentInfo {
     size: file.size,
     index,
     localPath: file.path,
+    ...(file.description === undefined ? {} : { description: file.description }),
     ...(file.voiceMs === undefined ? {} : { kind: 'voice' as const, durationMs: file.voiceMs }),
   };
 }

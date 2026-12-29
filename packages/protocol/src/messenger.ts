@@ -65,6 +65,8 @@ export interface BackendCapabilities {
   voiceNotes?: boolean;
   /** The network has a location message; a place goes out as one (`parseLocationText`). Absent = false. */
   locations?: boolean;
+  /** A file can carry a description for people who cannot see it (`SendingAttachment.description`). Absent = false. */
+  descriptions?: boolean;
   /**
    * The network keeps a per-chat mute the person can read and write (ADR 0020). Absent = false.
    * An upper bound: the mute action is always offered, locally; this only says whether the network

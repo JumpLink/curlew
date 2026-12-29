@@ -42,7 +42,9 @@ export default async () => {
         readReceipts: false,
         voiceNotes: true,
         locations: true,
+        descriptions: false,
       });
+      expect(upperBoundOf(manifestOf('fediverse')).descriptions).toBe(true);
     });
 
     await it('offers voice notes on every chat protocol and in a Delta Chat mail thread only', async () => {

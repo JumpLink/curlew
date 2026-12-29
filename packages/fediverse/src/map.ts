@@ -84,6 +84,7 @@ function toAttachment(media: ApiMedia): ChatAttachment | null {
       ? { thumbHandle: JSON.stringify({ url: media.preview_url }) }
       : {}),
     ...(media.blurhash ? { blurHash: media.blurhash } : {}),
+    ...(media.description?.trim() ? { description: media.description.trim() } : {}),
   };
 }
 

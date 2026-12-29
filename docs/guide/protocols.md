@@ -496,8 +496,11 @@ server's settings and choose “Access Token”.
 All direct messages between the same people are one chat, however often somebody started a new thread. The
 names a message starts with are left out: they are its address. A favourite shows as a heart.
 
+To write to somebody new, open “New conversation” and type their whole address, like `@ben@example.org`.
+
 You can write, reply, edit, delete and send pictures, audio and video; your server says how long a message and
-how large a file may be, and other files it refuses. The only reaction is the heart.
+how large a file may be, and other files it refuses. The “ALT” button on a picked picture lets you describe it for people who cannot see
+it; a description that comes with a picture is shown below it in the large view. The only reaction is the heart.
 
 **An @ in the text is an address.** Somebody you name with it gets the message too, so Curlew refuses a text
 that names a person outside the chat. To write to several people, use their group chat.

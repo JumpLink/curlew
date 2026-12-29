@@ -10,12 +10,16 @@ import {
   draftEntry,
   emptyMessage,
   existingEntry,
+  fediverseRouteAccounts,
   isNumberQuery,
+  isTypedContact,
   numberContact,
   offeredContacts,
   routeAccounts,
+  searchHint,
   SMS_ACCOUNT,
   smsRouteAccounts,
+  withTypedHandle,
   withTypedNumber,
 } from '../../../src/window/new-conversation-model.ts';
 import { SMS_ACCOUNT_ID } from '@curlew/sms';
@@ -198,10 +202,10 @@ export default async () => {
         expect(contactProtocols(c, withModem)).toStrictEqual(['sms', 'mail']);
         expect(contactSubtitle(contact({ phones: ['+4912345'] }), withModem)).toBe('SMS');
         expect(draftEntry(contact({ phones: ['+4912345'] }), withModem)?.members[0].target).toBe('+4912345');
-        expect(emptyMessage(false, withModem)).toBe(
+        expect(emptyMessage('', withModem)).toBe(
           'No contacts with an XMPP address, a mail address or a phone number',
         );
-        expect(emptyMessage(false, accounts)).toBe('No contacts with an XMPP or mail address');
+        expect(emptyMessage('', accounts)).toBe('No contacts with an XMPP or mail address');
       });
 
       it('finds a contact by a number typed without its spacing', () => {
@@ -225,6 +229,49 @@ export default async () => {
         expect(numberContact('0152 1111111').name).toBe('0152 1111111');
         expect(contactOfNumber([anna], '+491510000000')?.uid).toBe('a');
         expect(contactOfNumber([anna], 'Anna')).toBeNull();
+      });
+    });
+
+    describe('Fediverse', () => {
+      const account = { backend: 'fediverse', accountId: 'fediverse-1a2b' };
+      const withFediverse = [...accounts, account];
+
+      it('offers an account nobody wrote to yet, unless it is paused or the network is off', () => {
+        const ids = ['telegram-1', 'fediverse-1a2b'];
+        const on = { backends: { fediverse: { enabled: true } } };
+        expect(fediverseRouteAccounts(on, ids)).toStrictEqual([account]);
+        expect(fediverseRouteAccounts({ ...on, disabledAccounts: ['fediverse-1a2b'] }, ids)).toStrictEqual(
+          [],
+        );
+        expect(fediverseRouteAccounts({ backends: {} }, ids)).toStrictEqual([]);
+      });
+
+      it('opens a chat with a typed handle, or the one there is', () => {
+        const [typed, ...rest] = withTypedHandle([], ' @Ben@Example.org ', withFediverse);
+        expect(rest).toStrictEqual([]);
+        expect([typed.name, isTypedContact(typed)]).toStrictEqual(['@ben@example.org', true]);
+        const draft = draftEntry(typed, withFediverse)!;
+        expect(draft.members.map((m) => [m.backend, m.accountId, m.target])).toStrictEqual([
+          ['fediverse', 'fediverse-1a2b', '@ben@example.org'],
+        ]);
+        const known = row({ id: 'chat', backend: 'fediverse', target: '@ben@example.org' });
+        expect(existingEntry([known], typed)?.id).toBe('chat');
+      });
+
+      it('takes no mail address, no half handle and nothing without an account', () => {
+        for (const query of ['ben@example.org', '@ben', '@ben@', 'Ben'])
+          expect(withTypedHandle([], query, withFediverse)).toStrictEqual([]);
+        expect(withTypedHandle([], '@ben@example.org', accounts)).toStrictEqual([]);
+        expect(emptyMessage('@ben', withFediverse)).toContain('@name@example.org');
+        expect(emptyMessage('@ben', accounts)).toBe('No contact fits the search');
+      });
+
+      it('says in the search field what can be typed', () => {
+        const sms = { backend: 'sms', accountId: 'modem' };
+        expect(searchHint(accounts)).toBe('Search contacts');
+        expect(searchHint([...accounts, sms])).toContain('number');
+        expect(searchHint(withFediverse)).toContain('@name@server');
+        expect(searchHint([account, sms])).toBe('Search, or type a number or @name@server');
       });
     });
 

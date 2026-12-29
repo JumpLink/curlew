@@ -340,6 +340,8 @@ export interface AttachmentInfo {
   blurHash?: string | null;
   /** True when a backend can still fetch the thumbnail on its own. */
   thumbFetchable?: boolean;
+  /** What its sender says it shows, for people who cannot see it. */
+  description?: string | null;
 }
 
 /** A message as the view shows it, with the attachment parts the index lists for it. */

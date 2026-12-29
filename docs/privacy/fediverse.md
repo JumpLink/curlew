@@ -36,6 +36,8 @@ The socket listens to `user:notification` and `direct`, never to `user`, which w
 
 A file is fetched over `https:` from a public host or from the account's own server, and every redirect is checked again.
 
+A description the person writes for a picture goes to the server with it and is as readable as the picture. One that came with a received file is kept in the index.
+
 ## Deletions
 
 A full scan asks the server by id for messages it no longer finds (`probeRetracted`, at most 40 per run) and removes what it answers with 404 or 410. While the background service follows the account, a deletion the server announces is applied within seconds.
