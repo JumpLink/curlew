@@ -12,8 +12,8 @@
     <name>Pascal Garber</name>
   </developer>
   <description>
-    <p>Curlew brings your mail and your chats from Telegram, Signal, WhatsApp, Matrix and XMPP into one list, with one conversation per person, however they reach you.</p>
-    <p xml:lang="de">Curlew bringt deine Mails und deine Chats von Telegram, Signal, WhatsApp, Matrix und XMPP in eine Liste, mit einer Unterhaltung pro Person, auf welchem Weg sie dich auch erreicht.</p>
+    <p>Curlew brings your mail and your chats from Telegram, Signal, WhatsApp, Matrix, XMPP and the Fediverse (direct messages) into one list, with one conversation per person, however they reach you.</p>
+    <p xml:lang="de">Curlew bringt deine Mails und deine Chats von Telegram, Signal, WhatsApp, Matrix, XMPP und dem Fediverse (Direktnachrichten) in eine Liste, mit einer Unterhaltung pro Person, auf welchem Weg sie dich auch erreicht.</p>
     <p>Reply from the same window, send and open pictures, voice messages and files, and choose which messenger a person is reached through.</p>
     <p xml:lang="de">Antworte im selben Fenster, sende und öffne Bilder, Sprachnachrichten und Dateien, und wähle, über welchen Messenger eine Person erreicht wird.</p>
     <p>AI assistants can work with your messages too, but only if you switch it on, and then only as far as you allow: each rule per account and contact allows, asks about or denies reading and sending. Your own actions are never restricted.</p>
@@ -56,6 +56,8 @@
     <keyword>Signal</keyword>
     <keyword>Matrix</keyword>
     <keyword>XMPP</keyword>
+    <keyword>Fediverse</keyword>
+    <keyword>Mastodon</keyword>
     <keyword>email chat</keyword>
     <keyword>Delta Chat</keyword>
   </keywords>

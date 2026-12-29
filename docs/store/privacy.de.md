@@ -9,8 +9,8 @@ im Code nachprüfen, die technischen Details stehen in
 
 ## Was Curlew macht
 
-Curlew führt deine Mails und deine Chats von Telegram, Signal, WhatsApp, Matrix und XMPP in einer
-Liste zusammen. Dafür meldet es sich an den Konten an, die **du** hinzufügst, und zeigt, was
+Curlew führt deine Mails und deine Chats von Telegram, Signal, WhatsApp, Matrix, XMPP und dem
+Fediverse (Direktnachrichten) in einer Liste zusammen. Dafür meldet es sich an den Konten an, die **du** hinzufügst, und zeigt, was
 diese Dienste liefern.
 
 ## Keine Telemetrie, kein Curlew-Server
@@ -18,8 +18,12 @@ diese Dienste liefern.
 - Curlew schickt keine Nutzungsdaten, Absturzberichte oder Statistiken irgendwohin und hat kein
   eigenes Benutzerkonto.
 - Es spricht nur mit den Servern der Konten, die du hinzufügst: deinem Mail-Anbieter (IMAP und
-  SMTP), deinem Matrix-Homeserver, deinem XMPP-Server sowie den Diensten von Signal, Telegram und
-  WhatsApp.
+  SMTP), deinem Matrix-Homeserver, deinem XMPP-Server, deinem Fediverse-Server sowie den Diensten
+  von Signal, Telegram und WhatsApp.
+- Ein Bild oder eine Datei in einer XMPP- oder Fediverse-Nachricht kann auf einem anderen Server
+  liegen. Curlew holt sie dann dort, ohne deine Anmeldung.
+- Direktnachrichten im Fediverse sind nicht Ende-zu-Ende-verschlüsselt: Wer deinen Server betreibt
+  oder den einer Person, der du schreibst, kann sie lesen.
 - Die Messenger-Dienste und dein Mail-Anbieter verarbeiten deine Daten nach ihren eigenen
   Datenschutzerklärungen. Curlew hat darauf keinen Einfluss.
 
