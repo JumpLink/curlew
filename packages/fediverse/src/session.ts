@@ -35,6 +35,14 @@ const REFRESHED = 50;
 /** Statuses one run asks about by id, to learn whether they were deleted. One request each. */
 export const PROBE_PER_RUN = 40;
 
+/** What a connection that stays open knows beyond one run. */
+export interface Remembered {
+  /** Statuses the server said were deleted. The next `revisions` takes them out. */
+  deleted: Set<string>;
+  /** The newest status of every conversation in the last run, by the conversation's id. */
+  newest: Map<string, { chatId: string; last: ApiStatus }>;
+}
+
 export class FediverseChatSession implements ChatSession {
   readonly rewindable = true;
   private readonly api: FediverseApi;
@@ -42,31 +50,30 @@ export class FediverseChatSession implements ChatSession {
   private readonly store: StateStore;
   private readonly state: SyncState;
   private readonly onClose: () => void;
-  private readonly deleted: Set<string>;
+  private readonly remembered: Remembered;
   private readonly threads: ThreadReader;
   private chats = new Map<string, Chat>();
   private probes = PROBE_PER_RUN;
   private changed = false;
 
-  /** `deleted`: statuses a live connection heard were deleted. The next `revisions` takes them out. */
   constructor(
     api: FediverseApi,
     self: Self,
     store: StateStore,
     onClose: () => void = () => {},
-    deleted = new Set<string>(),
+    remembered: Remembered = { deleted: new Set(), newest: new Map() },
   ) {
     this.api = api;
     this.self = self;
     this.store = store;
     this.state = store.load();
     this.onClose = onClose;
-    this.deleted = deleted;
+    this.remembered = remembered;
     this.threads = new ThreadReader(api, self);
   }
 
   async listChats(): Promise<ChatInfo[]> {
-    const chats = groupChats(await this.api.conversations(), this.self);
+    const chats = groupChats(await this.api.conversations(), this.self, await this.api.held());
     this.chats = new Map(chats.map((chat) => [chat.chatId, chat]));
     return chats.map((chat) => this.toInfo(chat));
   }
@@ -166,10 +173,11 @@ export class FediverseChatSession implements ChatSession {
   /** Late messages, edits and favourites, in the order they arrived. See the file comment. */
   async revisions(): Promise<ChatRevision[]> {
     // The server names a deleted status without its chat, so every chat is asked to drop it.
-    const retracted = [...this.deleted];
-    this.deleted.clear();
+    const retracted = [...this.remembered.deleted];
+    this.remembered.deleted.clear();
     const revisions: ChatRevision[] =
       retracted.length === 0 ? [] : [...this.chats.keys()].map((chatRemoteId) => ({ chatRemoteId, retracted }));
+    revisions.push(...(await this.vanished(new Set(retracted))));
     if (this.state.arrival === null) {
       // The first run has just read everything; from here on only what arrives counts.
       this.arrivedUpTo((await this.api.notifications(null))[0]?.id);
@@ -203,6 +211,27 @@ export class FediverseChatSession implements ChatSession {
     }
     this.arrivedUpTo(after);
     return revisions;
+  }
+
+  /**
+   * Conversations that end with an OLDER status than in the last run, or are gone: the newer one was
+   * deleted, or the person hid the conversation, so the server is asked which. Mastodon announces
+   * a deletion only on the stream that carries the whole home timeline.
+   */
+  private async vanished(known: ReadonlySet<string>): Promise<ChatRevision[]> {
+    const { newest } = this.remembered;
+    const now: Remembered['newest'] = new Map();
+    for (const { chatId, chains } of this.chats.values()) for (const { id, last } of chains) now.set(id, { chatId, last });
+    const gone: ChatRevision[] = [];
+    for (const [id, { chatId, last }] of newest) {
+      const current = now.get(id)?.last;
+      if (known.has(last.id) || (current && (current.id === last.id || seqOf(current) > seqOf(last)))) continue;
+      const retracted = await this.probeRetracted(chatId, [last.id]);
+      if (retracted.length > 0) gone.push({ chatRemoteId: chatId, retracted });
+    }
+    newest.clear();
+    for (const [id, entry] of now) newest.set(id, entry);
+    return gone;
   }
 
   /** Edits of the newest statuses, announced or not; the engine drops the ones it has. */

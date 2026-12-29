@@ -28,9 +28,40 @@ export interface Chat {
   chains: Chain[];
 }
 
-/** The server's conversations as chats, the most recently active first. */
-export function groupChats(conversations: readonly ApiConversation[], self: Self): Chat[] {
+/** Held messages in the form of conversations, but for those of a chat where the person wrote or read since. */
+function heldConversations(
+  held: readonly ApiStatus[],
+  conversations: readonly ApiConversation[],
+  self: Self,
+): ApiConversation[] {
+  const newest = new Map<string | null, number>();
+  // A mention has no display name, and must not take a known one away.
+  const people = new Map(held.map(({ account }) => [account.acct, account]));
+  for (const { last_status: last, accounts } of conversations) {
+    for (const account of accounts) people.set(account.acct, account);
+    if (!last) continue;
+    const chatId = chatOf(last, self);
+    newest.set(chatId, Math.max(newest.get(chatId) ?? 0, seqOf(last)));
+  }
+  return held.map((status) => ({
+    id: `held:${status.id}`,
+    unread: seqOf(status) > (newest.get(chatOf(status, self)) ?? 0),
+    accounts: [status.account, ...status.mentions.map((mention) => people.get(mention.acct) ?? mention)],
+    last_status: status,
+  }));
+}
+
+/**
+ * The server's conversations as chats, the most recently active first. `held` are messages it keeps out of
+ * its conversations; they belong to a chat like any other.
+ */
+export function groupChats(
+  listed: readonly ApiConversation[],
+  self: Self,
+  held: readonly ApiStatus[] = [],
+): Chat[] {
   const chats = new Map<string, Chat>();
+  const conversations = [...listed, ...heldConversations(held, listed, self)];
   for (const conversation of conversations) {
     const last = conversation.last_status;
     if (!last) continue;

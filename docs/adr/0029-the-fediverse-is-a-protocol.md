@@ -92,6 +92,8 @@ federation. Not checked: two instances talking to each other, and Pascal's own i
 | Streaming without `user` | `user:notification` and `direct` announce messages, edits by the other side, favourites and deletions (public posts of others too). Own messages written in another client are not announced. Checked 2026-12-29. |
 | Scopes for streaming | GoToSocial answers `403` unless the login has the full `read` scope. Mastodon's source accepts `read:notifications` and `read:statuses`. |
 | Edits | The author gets `status.update`. The recipient got nothing as long as they had not reacted to the status, and an `update` notification after they had. The list of conversations has the new text at once (checked 2026-12-29). An edit without the mention makes the status unreadable for them (`404`). |
+| Direct messages from strangers | Mastodon (5.0.4) holds them back by default: in no conversation, not in the plain notifications, not on the socket. `GET /api/v1/notifications/requests` lists the people, `include_filtered=true` the messages. The author sees nothing of it. GoToSocial has no such list (`404`). Curlew shows them as chats, except from accounts the server marks `limited`. Checked 2026-12-29. |
+| A deletion on Mastodon | Only on the `user` stream. When the newest status of a conversation is gone from the list, Curlew asks the server about it by id; others leave with a full scan. |
 | Favourite | Pushed to the author; taking it back is not. No emoji reactions. |
 | Unknown recipient | `200`, with an empty `mentions`. Nobody gets the message. |
 | `Idempotency-Key` | Ignored: the same key made two statuses. After an unclear send, look at one's own newest statuses before trying again. |

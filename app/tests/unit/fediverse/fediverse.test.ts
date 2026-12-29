@@ -289,7 +289,8 @@ export default async () => {
         const two = server.post({ from: BEN, to: [ME], text: 'two', time: 2 });
         server.post({ from: BEN, to: [ME], text: 'three', time: 3 });
         await sync();
-        const reported = () => Number((db.prepare('SELECT COUNT(*) AS n FROM index_changes').get() as { n: number }).n);
+        const reported = () =>
+          Number((db.prepare('SELECT COUNT(*) AS n FROM index_changes').get() as { n: number }).n);
         const before = reported();
         server.edit(two, 'two, corrected');
         server.requests.length = 0;
@@ -344,6 +345,47 @@ export default async () => {
         server.post({ from: BEN, to: [ME], text: 'd', time: 4, replyTo: c });
         await sync();
         expect(unread()).toBe(2);
+      });
+    });
+
+    await it('shows messages the server holds back from people the account does not know', async () => {
+      await withAccount(async ({ server, db, sync }) => {
+        server.holds = true;
+        server.limited.add('@dora@example.org');
+        server.post({ from: BEN, to: [ME], text: 'hello', time: 1, held: true });
+        server.post({ from: BEN, to: [ME], text: 'anybody there?', time: 2, held: true });
+        server.post({ from: '@dora@example.org', to: [ME], text: 'buy this', time: 3, held: true });
+        await sync();
+        expect(messagesOf(db, BEN).map((m) => [m.body, m.seen])).toStrictEqual([
+          ['hello', false],
+          ['anybody there?', false],
+        ]);
+        expect(bodies(db, '@dora@example.org')).toStrictEqual([]);
+        // The answer ends the holding back; what was held stays on the server's other list.
+        server.post({ from: ME, to: [BEN], text: 'hi', time: 4 });
+        await sync();
+        server.post({ from: BEN, to: [ME], text: 'good', time: 5 });
+        await sync();
+        expect(messagesOf(db, BEN).map((m) => [m.body, m.seen])).toStrictEqual([
+          ['hello', true],
+          ['anybody there?', true],
+          ['hi', true],
+          ['good', false],
+        ]);
+      });
+    });
+
+    await it('keeps the name of somebody a held message only mentions', async () => {
+      await withAccount(async ({ server, db, sync }) => {
+        server.holds = true;
+        server.post({ from: BEN, to: [ME], text: 'known', time: 1 });
+        server.post({ from: CORA, to: [ME, BEN], text: 'both of you', time: 2, held: true });
+        await sync();
+        expect(bodies(db, GROUP)).toStrictEqual(['both of you']);
+        const names = db.prepare('SELECT display_name FROM chat_peers ORDER BY peer_id').all() as Array<
+          Record<string, unknown>
+        >;
+        expect(names.map((r) => r.display_name)).toStrictEqual(['Ben', 'Cora']);
       });
     });
 

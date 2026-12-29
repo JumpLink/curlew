@@ -262,7 +262,7 @@ export class FediverseSender implements MessageSender {
 
   /** The newest message of a chat, so a new one continues its thread in other apps. */
   private async newest(chatId: string): Promise<ApiStatus | null> {
-    const chats = groupChats(await this.api.conversations(1), this.self);
+    const chats = groupChats(await this.api.conversations(1), this.self, await this.api.held());
     return chats.find((chat) => chat.chatId === chatId)?.chains[0].last ?? null;
   }
 

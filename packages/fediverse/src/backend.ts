@@ -110,9 +110,10 @@ export class FediverseBackend implements ChatBackend, SendBackend {
     const api = this.api(login);
     const live = new FediverseLive(api, login.server, this.times);
     await live.start(login.accessToken, this.openSocket);
+    const remembered = { deleted: live.deleted, newest: new Map() };
     const state = reopeningStateStore(() => openLogin(this.context.secretsDir, accountId).store);
     return {
-      chatSession: () => new FediverseChatSession(api, login, state, undefined, live.deleted),
+      chatSession: () => new FediverseChatSession(api, login, state, undefined, remembered),
       onArrival: (listener) => live.onArrival(listener),
       onClosed: (listener) => live.onClosed(listener),
       close: async () => live.close(),
