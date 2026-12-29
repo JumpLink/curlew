@@ -19,6 +19,7 @@ import { type ListEntry, pictureSource } from './conversation-list-model.ts';
 const PICTURE_KIND: Readonly<Record<string, string>> = {
   telegram: 'telegram',
   matrix: 'matrix',
+  fediverse: 'fediverse',
   whatsapp: 'whatsapp',
 };
 

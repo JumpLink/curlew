@@ -1,0 +1,21 @@
+{
+  "name": "@curlew/fediverse",
+  "version": "0.4.0",
+  "license": "LGPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "description": "Fediverse backend: direct messages over the Mastodon client API (GoToSocial, Mastodon), one chat per set of people, and the browser login. Read-only.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit --project tsconfig.json"
+  },
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "@curlew/protocol": "*",
+    "@curlew/store": "*"
+  }
+}

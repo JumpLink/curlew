@@ -94,6 +94,7 @@ federation. Not checked: two instances talking to each other, and Pascal's own i
 | Who can read it | Not end-to-end encrypted, so the operators of the servers involved can read it. The URL of an attached picture opens without a login. |
 | Login | Code flow works out-of-band and with a loopback address; `state` comes back. PKCE is ignored: a wrong verifier got a token. |
 | Scopes | Narrow scopes are enforced. `read:accounts read:statuses read:search read:notifications write:statuses` was enough to list conversations, find people and send; `write:media`, `write:conversations` and `write:favourites` were granted but not tried on their own. |
+| Server name | A server may run under another name than its handles. GoToSocial then gives the host as `domain` and the name in handles as `account_domain`. |
 | Sign out | `POST /oauth/revoke` works form-encoded; as JSON it answers `400`. |
 
 ### Pixelfed has its own direct messages

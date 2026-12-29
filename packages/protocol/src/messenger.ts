@@ -92,7 +92,15 @@ export const CAPABILITY_NAMES: ReadonlyArray<keyof BackendCapabilities> = [
 ];
 
 /** The kinds of address a participant can be reached at. */
-export type AddressKind = 'email' | 'phone' | 'telegram' | 'matrix' | 'jid' | 'signal' | 'whatsapp';
+export type AddressKind =
+  | 'email'
+  | 'phone'
+  | 'telegram'
+  | 'matrix'
+  | 'jid'
+  | 'signal'
+  | 'whatsapp'
+  | 'fediverse';
 
 export const ADDRESS_KINDS: readonly AddressKind[] = [
   'email',
@@ -102,6 +110,7 @@ export const ADDRESS_KINDS: readonly AddressKind[] = [
   'jid',
   'signal',
   'whatsapp',
+  'fediverse',
 ];
 
 /** One typed address. `value` is always in the canonical form `normalizeAddress` produces. */
@@ -150,6 +159,11 @@ export function normalizeAddress(kind: AddressKind, raw: string): string | null 
       // is lowercase by spec for every user id issued since v1.
       const m = /^@([^:\s]+):(\S+)$/.exec(value);
       return m ? `@${m[1].toLowerCase()}:${m[2].toLowerCase()}` : null;
+    }
+    case 'fediverse': {
+      // @name@server, the way people write it. Names are case-insensitive on every known server.
+      const m = /^@?([^@\s,/]+)@([^@\s,/:]+(?::\d+)?)$/.exec(value.replace(/^acct:/i, ''));
+      return m ? `@${m[1].toLowerCase()}@${m[2].toLowerCase()}` : null;
     }
     case 'signal': {
       // A Signal identity beyond the phone number (a phone number is kind `phone`): the ACI

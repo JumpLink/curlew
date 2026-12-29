@@ -12,9 +12,9 @@
  * an arbitrary header to a host of its choosing.
  */
 
+import { isPublicHost } from '@curlew/protocol';
 import xml from '@xmpp/xml';
 
-import { isPublicHost } from './attachment-link.ts';
 import { NS, type XmlElement } from './stanza.ts';
 
 export const NS_UPLOAD = 'urn:xmpp:http:upload:0';

@@ -5,13 +5,12 @@ import { join } from 'node:path';
 
 import { aesGcmEncrypt } from '@curlew/omemo';
 import type { AccountPrompter, BackendContext, ByteSink } from '@curlew/protocol';
-import { isAttachmentFetcherBackend } from '@curlew/protocol';
+import { isAttachmentFetcherBackend, isPublicHost } from '@curlew/protocol';
 import {
   accountIdFor,
   attachmentHandle,
   buildPage,
   type ChatContext,
-  isPublicHost,
   mimeOfName,
   NS,
   parseAttachmentHandle,

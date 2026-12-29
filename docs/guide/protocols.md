@@ -477,6 +477,35 @@ Verifying a fingerprint by hand, resetting a broken session and the
 "encryption required" setting are not there yet
 ([ADR 0006](../adr/0006-omemo-end-to-end-encryption.md) stage 4).
 
+## Fediverse
+
+Curlew reads your **direct messages** on a server that speaks the Mastodon client API. It is tested with
+GoToSocial; Mastodon uses the same API but has not been tried yet. Pixelfed keeps its direct messages in an
+API of its own and does not work yet. Sending is not built yet either.
+
+```bash
+curlew backends enable fediverse
+curlew accounts add fediverse    # example.org or @name@example.org
+curlew sync
+```
+
+You sign in on your own server, in your browser; Curlew never sees the password. In the window the browser
+brings you back by itself. In a terminal the server shows a code to paste. Or create an access token in your
+server's settings and choose “Access Token”.
+
+All direct messages between the same people are one chat, however often somebody started a new thread. The
+names a message starts with are left out: they are its address. A favourite shows as a heart.
+
+**Direct messages in the Fediverse are not end-to-end encrypted.** The operators of the servers involved can
+read them, and an attached picture can be opened by anybody who knows its address.
+
+The first sync takes the newest 200 messages of every chat. Messages another server delivered late, edits and
+favourites are found through your server's notifications. A deleted message leaves the index with
+`curlew sync --full-scan`.
+
+The login is kept in `$XDG_DATA_HOME/curlew/secrets/fediverse/` (mode `0600`). Removing the account ends the
+login on the server too.
+
 ## Matrix
 
 Matrix is an open protocol, so there are no terms beyond your homeserver's own.

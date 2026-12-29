@@ -17,8 +17,9 @@ import {
   type ByteSink,
   type FetchableAttachment,
   fmt,
+  isPublicHost,
 } from '@curlew/protocol';
-import { isPublicHost, mimeOfName, parseAttachmentHandle } from './attachment-link.ts';
+import { mimeOfName, parseAttachmentHandle } from './attachment-link.ts';
 
 const MAX_REDIRECTS = 3;
 const GCM_TAG = 16;

@@ -158,6 +158,8 @@ const TRUST_RANK: Readonly<Record<string, number>> = {
   xmpp: 0,
   matrix: 0,
   signal: 1,
+  // Open, but the operators of the servers can read a direct message.
+  fediverse: 2,
   telegram: 2,
   whatsapp: 3,
   // Plaintext on the air and billed per text: never the default while another protocol reaches the person.

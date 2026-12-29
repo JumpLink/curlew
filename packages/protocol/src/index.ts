@@ -29,3 +29,4 @@ export * from './transfer-decode.ts';
 export * from './media-probe.ts';
 export * from './byte-stream.ts';
 export * from './host-accounts.ts';
+export * from './public-host.ts';

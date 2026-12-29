@@ -23,7 +23,7 @@ Nothing is ever written inside the repository. `.gitignore` is the second line o
 
 - **Test fixtures are synthetic only.** Never commit a real message, address, or mailbox name.
 - **Credentials come from GOA per connection:** never logged, never stored, never in a DTO.
-- **Chat sessions** (Telegram's auth key and the api_id/api_hash it was created with; WhatsApp's Signal keys and device credentials; Matrix's access token and the device's crypto store — Olm account and every room key it received) and XMPP passwords are the secrets curlew stores: one file per account, through `SecretStore` — never in the index, never logged, never in a DTO or MCP output.
+- **Chat sessions** (Telegram's auth key and the api_id/api_hash it was created with; WhatsApp's Signal keys and device credentials; Matrix's access token and the device's crypto store — Olm account and every room key it received; the Fediverse access token) and XMPP passwords are the secrets curlew stores: one file per account, through `SecretStore` — never in the index, never logged, never in a DTO or MCP output.
 - **No secret in the config file** — it is `state`, plain text in every backup. `backends.<name>.settings` is for non-secret settings only; Telegram refuses an api_id/api_hash there.
 - **Only `curlew sync` and `curlew daemon` write to the index.** A search never does. They are kept off the same delivery account by a **lease** (a row in the index, [ADR 0002](../adr/0002-receiving-daemon.md) §4) that BOTH take before connecting: the holder refreshes it and drops it on stop, a `sync` reports the holder and stands down, a daemon waits for it.
 - User decisions (enabled backends, accepted terms, per-sender classification) go to `$XDG_CONFIG_HOME/curlew/config.json`, never the index, and overrides apply at read time.
@@ -40,3 +40,4 @@ Below the window a full scan re-read, a backend that can ask the network about s
 - [WhatsApp](whatsapp.md)
 - [Signal](signal.md)
 - [Matrix](matrix.md)
+- [Fediverse](fediverse.md)

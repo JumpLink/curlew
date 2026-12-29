@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-25 11:22+0100\n"
+"POT-Creation-Date: 2026-12-28 20:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1756,6 +1756,10 @@ msgid "Open Link"
 msgstr ""
 
 #: app/src/window/account-add.ts
+msgid "Open the Browser"
+msgstr ""
+
+#: app/src/window/account-add.ts
 msgid "No App Opened the Link"
 msgstr ""
 
@@ -2619,6 +2623,10 @@ msgstr ""
 
 #: app/src/window/conversation-list-model.ts
 msgid "Matrix"
+msgstr ""
+
+#: app/src/window/conversation-list-model.ts
+msgid "Fediverse"
 msgstr ""
 
 #: app/src/window/conversation-list-model.ts
@@ -3806,6 +3814,135 @@ msgstr ""
 msgid "No contacts to merge"
 msgstr ""
 
+#: packages/fediverse/src/accounts.ts
+msgid "not a Fediverse account id: {account}"
+msgstr ""
+
+#: packages/fediverse/src/accounts.ts packages/matrix/src/backend.ts
+msgid "add the account again in Accounts"
+msgstr ""
+
+#: packages/fediverse/src/accounts.ts
+msgid "no Fediverse account {account} — {hint}"
+msgstr ""
+
+#: packages/fediverse/src/accounts.ts
+msgid "the Fediverse account {account} is incomplete — {hint}"
+msgstr ""
+
+#: packages/fediverse/src/api.ts
+msgid "{server} answered with an error (HTTP {status})"
+msgstr ""
+
+#: packages/fediverse/src/api.ts
+msgid ""
+"the server no longer accepts this login — add the account again in Accounts"
+msgstr ""
+
+#: packages/fediverse/src/attachments.ts packages/xmpp/src/attachments.ts
+msgid "the file is not on a public https server"
+msgstr ""
+
+#: packages/fediverse/src/attachments.ts packages/xmpp/src/attachments.ts
+msgid "the file server refused the download ({reason})"
+msgstr ""
+
+#: packages/fediverse/src/attachments.ts packages/xmpp/src/attachments.ts
+msgid "too many redirects"
+msgstr ""
+
+#: packages/fediverse/src/attachments.ts packages/matrix/src/attachments.ts
+#: packages/signal/src/attachments.ts packages/telegram/src/attachments.ts
+#: packages/whatsapp/src/attachments.ts packages/xmpp/src/attachments.ts
+msgid "the attachment is larger than the limit of {limit} bytes"
+msgstr ""
+
+#: packages/fediverse/src/attachments.ts
+msgid "this Fediverse attachment cannot be found any more"
+msgstr ""
+
+#: packages/fediverse/src/login.ts
+msgid "not a server — expected a name like example.org"
+msgstr ""
+
+#: packages/fediverse/src/login.ts
+msgid "{server} does not answer like a Mastodon or GoToSocial server"
+msgstr ""
+
+#: packages/fediverse/src/login.ts
+msgid "Curlew has your sign-in. You can close this page."
+msgstr ""
+
+#: packages/fediverse/src/login.ts
+msgid "the server does not let Curlew register for a sign-in"
+msgstr ""
+
+#: packages/fediverse/src/login.ts
+msgid "Sign in on your server in the browser, then come back here."
+msgstr ""
+
+#: packages/fediverse/src/login.ts
+msgid "the answer does not belong to this sign-in — try again"
+msgstr ""
+
+#: packages/fediverse/src/login.ts
+msgid ""
+"Open this page in your browser and allow the access:\n"
+"{url}"
+msgstr ""
+
+#: packages/fediverse/src/login.ts
+msgid "Code shown by the server"
+msgstr ""
+
+#: packages/fediverse/src/login.ts
+msgid "the sign-in was not allowed"
+msgstr ""
+
+#: packages/fediverse/src/login.ts
+msgid "the server did not complete the sign-in — try again"
+msgstr ""
+
+#: packages/fediverse/src/login.ts
+msgid "Your server or address (example.org or @name@example.org)"
+msgstr ""
+
+#: packages/fediverse/src/login.ts
+msgid "Looking for the server…"
+msgstr ""
+
+#: packages/fediverse/src/login.ts
+msgid "How do you want to sign in?"
+msgstr ""
+
+#: packages/fediverse/src/login.ts
+msgid "In the Browser"
+msgstr ""
+
+#: packages/fediverse/src/login.ts
+msgid "Your password stays with your server"
+msgstr ""
+
+#: packages/fediverse/src/login.ts packages/matrix/src/backend.ts
+msgid "Access Token"
+msgstr ""
+
+#: packages/fediverse/src/login.ts
+msgid "One you created in the settings of your server"
+msgstr ""
+
+#: packages/fediverse/src/login.ts packages/matrix/src/backend.ts
+msgid "Access token"
+msgstr ""
+
+#: packages/fediverse/src/login.ts
+msgid "the server did not accept this sign-in"
+msgstr ""
+
+#: packages/fediverse/src/login.ts
+msgid "Signed in as {handle}."
+msgstr ""
+
 #: packages/imap/src/add-account.ts
 msgid "That is not a server name — write it as host or host:port"
 msgstr ""
@@ -3959,12 +4096,6 @@ msgstr ""
 msgid "the homeserver refused the download ({reason})"
 msgstr ""
 
-#: packages/matrix/src/attachments.ts packages/signal/src/attachments.ts
-#: packages/telegram/src/attachments.ts packages/whatsapp/src/attachments.ts
-#: packages/xmpp/src/attachments.ts
-msgid "the attachment is larger than the limit of {limit} bytes"
-msgstr ""
-
 #: packages/matrix/src/attachments.ts
 msgid "this Matrix attachment cannot be found any more"
 msgstr ""
@@ -3981,10 +4112,6 @@ msgid "the picture is larger than the limit of {limit} bytes"
 msgstr ""
 
 #: packages/matrix/src/backend.ts
-msgid "add the account again in Accounts"
-msgstr ""
-
-#: packages/matrix/src/backend.ts
 msgid "How do you want to log in to Matrix?"
 msgstr ""
 
@@ -3997,15 +4124,7 @@ msgid "Your Matrix user and password"
 msgstr ""
 
 #: packages/matrix/src/backend.ts
-msgid "Access Token"
-msgstr ""
-
-#: packages/matrix/src/backend.ts
 msgid "For servers without password login, such as matrix.org"
-msgstr ""
-
-#: packages/matrix/src/backend.ts
-msgid "Access token"
 msgstr ""
 
 #: packages/matrix/src/backend.ts
@@ -4970,18 +5089,6 @@ msgid ""
 "an XMPP password does not belong in the config file (it is backed up in the "
 "clear) — remove backends.xmpp.settings.password; `curlew accounts add xmpp` "
 "keeps it in a 0600 file"
-msgstr ""
-
-#: packages/xmpp/src/attachments.ts
-msgid "the file server refused the download ({reason})"
-msgstr ""
-
-#: packages/xmpp/src/attachments.ts
-msgid "the file is not on a public https server"
-msgstr ""
-
-#: packages/xmpp/src/attachments.ts
-msgid "too many redirects"
 msgstr ""
 
 #: packages/xmpp/src/attachments.ts

@@ -88,6 +88,7 @@
       "extraFiles": {
         "share/icons/hicolor/symbolic/apps/dictate-symbolic.svg": "data/ui-icons/hicolor/symbolic/apps/dictate-symbolic.svg",
         "share/icons/hicolor/scalable/apps/curlew-protocol-deltachat.svg": "data/protocol-icons/hicolor/scalable/apps/curlew-protocol-deltachat.svg",
+        "share/icons/hicolor/scalable/apps/curlew-protocol-fediverse.svg": "data/protocol-icons/hicolor/scalable/apps/curlew-protocol-fediverse.svg",
         "share/icons/hicolor/scalable/apps/curlew-protocol-mail.svg": "data/protocol-icons/hicolor/scalable/apps/curlew-protocol-mail.svg",
         "share/icons/hicolor/scalable/apps/curlew-protocol-matrix.svg": "data/protocol-icons/hicolor/scalable/apps/curlew-protocol-matrix.svg",
         "share/icons/hicolor/scalable/apps/curlew-protocol-signal.svg": "data/protocol-icons/hicolor/scalable/apps/curlew-protocol-signal.svg",
@@ -290,6 +291,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",
+    "@curlew/fediverse": "*",
     "@curlew/gnome": "*",
     "@curlew/imap": "*",
     "@curlew/matrix": "*",

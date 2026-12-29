@@ -207,6 +207,12 @@ export interface AccountPrompter {
    */
   showQr?(data: string, instructions: string, options?: QrOptions): void;
   /**
+   * Show a page to open in the browser of THIS computer, which then answers the login by itself. The
+   * promise never resolves; it rejects when the person leaves. Optional: without it the backend asks for
+   * what the page shows, because the browser may run on another computer (a terminal over SSH).
+   */
+  openLink?(url: string, instructions: string): Promise<never>;
+  /**
    * Let the user pick one of several ways to go on ("Scan a QR code", "Phone number and code").
    * Resolves to the chosen option's `id`. Optional: a prompter without it gets the first option,
    * which is what `chooseOption` does — so the first one must always be a way that works.
@@ -529,7 +535,8 @@ export interface ChatSession {
   ): Promise<ChatHistoryPage>;
   /**
    * Changes to messages stored by EARLIER runs that this run learned about outside any history
-   * page — e.g. an encrypted message whose key arrived only now. Optional; called once per run,
+   * page — e.g. an encrypted message whose key arrived only now, or one another server delivered
+   * late. Optional; called once per run,
    * after every chat was fetched, so it also reaches chats with nothing new.
    */
   revisions?(): Promise<ChatRevision[]>;
@@ -566,6 +573,13 @@ export interface ChatRevision {
   edits?: ChatEdit[];
   /** Stored messages that leave the index, by remote id — like `ChatHistoryPage.retracted`. */
   retracted?: string[];
+  /**
+   * Messages the network delivered late: older than what the chat's cursor already covers, so no history
+   * page brings them. Written unless they are stored; a message that is stored keeps its row.
+   */
+  late?: ChatMessage[];
+  /** Reactions to messages stored earlier, like `ChatHistoryPage.reactions`. */
+  reactions?: ChatReaction[];
 }
 
 /** What a connection may do beyond reading the archive — one field per grant that widens it. */
