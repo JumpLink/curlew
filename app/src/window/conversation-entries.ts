@@ -84,13 +84,13 @@ export function readEntries(db: IndexDatabase, config: CurlewConfig): ListEntry[
 }
 
 /**
- * The chat rows the list needs: Matrix rooms, Telegram, WhatsApp, XMPP and Signal groups, whose
+ * The chat rows the list needs: Matrix rooms, Telegram, WhatsApp, XMPP, Signal and Fediverse groups, whose
  * composer sends to the chat id rather than to a participant's address (`group:<id>` for Signal,
  * ADR 0024), and SMS threads, whose chat id is the one number of a contact that may have several.
  */
 function chatRooms(db: IndexDatabase): Map<string, RoomFacts> {
   return new Map(
-    ['matrix', 'telegram', 'whatsapp', 'xmpp', 'signal', 'sms'].flatMap((backend) => [
+    ['matrix', 'telegram', 'whatsapp', 'xmpp', 'signal', 'fediverse', 'sms'].flatMap((backend) => [
       ...listChatRooms(db, backend),
     ]),
   );

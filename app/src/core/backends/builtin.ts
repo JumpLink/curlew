@@ -3,6 +3,7 @@
  * would be: a manifest and a factory. Nothing constructs a backend except through the registry.
  */
 
+import { FEDIVERSE_MANIFEST, FediverseBackend } from '@curlew/fediverse';
 import { MAIL_MANIFEST, openTlsStream } from '@curlew/imap';
 import { ImapSendBackend } from '@curlew/imap/send';
 import { MATRIX_MANIFEST, MatrixBackend } from '@curlew/matrix';
@@ -21,6 +22,7 @@ export const BUILTIN_PLUGINS: readonly BackendPlugin[] = [
   { manifest: SMS_MANIFEST, create: (context) => new SmsBackend(context), ready: () => modemReady() },
   { manifest: XMPP_MANIFEST, create: (context) => new XmppBackend(context) },
   { manifest: MATRIX_MANIFEST, create: (context) => new MatrixBackend(context) },
+  { manifest: FEDIVERSE_MANIFEST, create: (context) => new FediverseBackend(context) },
   {
     manifest: SIGNAL_MANIFEST,
     create: (context) => new SignalBackend(context),

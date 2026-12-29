@@ -310,6 +310,21 @@ class ChatBatch {
     ]);
   }
 
+  /** One message with its sender and attachments. */
+  message(conversationId: string, chat: Pick<ChatInfo, 'kind'>, m: ChatMessage): void {
+    if (!m.fromSelf && m.sender) this.member(conversationId, m.sender);
+    const row = messageRow(this, conversationId, chat, m);
+    this.messages.push(row);
+    m.attachments?.forEach((attachment, i) => this.messageAttachment(String(row[0]), i, attachment));
+    if (m.clientId) this.clientIds.set(m.clientId, row);
+  }
+
+  /** Whether this batch already writes the message. */
+  holds(conversationId: string, m: Pick<ChatMessage, 'remoteId'>): boolean {
+    const id = stableId('m-', conversationId, m.remoteId);
+    return this.messages.some((row) => row[0] === id);
+  }
+
   messageAttachment(messageId: string, idx: number, attachment: ChatAttachment): void {
     this.messageAttachments.push([
       messageId,
@@ -325,6 +340,14 @@ class ChatBatch {
       ...thumbnailColumns(messageId, idx, attachment),
     ]);
   }
+}
+
+function isStored(db: IndexDatabase, conversationId: string, m: Pick<ChatMessage, 'remoteId'>): boolean {
+  return (
+    db
+      .prepare('SELECT 1 FROM conversation_messages WHERE id = ?')
+      .get(stableId('m-', conversationId, m.remoteId)) !== undefined
+  );
 }
 
 function chatSummary(chat: ChatInfo): { classification: Classification; reason: ClassificationReason } {
@@ -847,17 +870,7 @@ async function syncAccount(
       for (const member of chat.members) batch.member(conversationId, member);
       if (chat.mute) batch.remoteMutes.push([conversationId, chat.mute]);
       if (chat.pin !== undefined) batch.remotePins.push([conversationId, chat.pin]);
-      for (const m of fetched) {
-        if (!m.fromSelf && m.sender) batch.member(conversationId, m.sender);
-        const row = messageRow(batch, conversationId, chat, m);
-        batch.messages.push(row);
-        if (m.attachments) {
-          for (let i = 0; i < m.attachments.length; i++) {
-            batch.messageAttachment(String(row[0]), i, m.attachments[i]);
-          }
-        }
-        if (m.clientId) batch.clientIds.set(m.clientId, row);
-      }
+      for (const m of fetched) batch.message(conversationId, chat, m);
       result.added += fetched.length;
       // New messages, a chat new to the index, or a moved read marker (the unread count follows).
       if (
@@ -902,7 +915,15 @@ async function syncAccount(
           continue;
         for (const remoteId of revision.retracted ?? []) batch.retract(conversationId, remoteId);
         result.removed += revision.retracted?.length ?? 0;
+        const chat = chats.find((c) => c.remoteId === revision.chatRemoteId);
+        for (const m of (chat && revision.late) || []) {
+          if (batch.holds(conversationId, m) || isStored(db, conversationId, m)) continue;
+          batch.message(conversationId, chat!, m);
+          batch.changed.add(conversationId);
+          result.added++;
+        }
         for (const edit of revision.edits ?? []) batch.edit(conversationId, edit);
+        for (const reaction of revision.reactions ?? []) batch.reaction(conversationId, reaction);
       }
     }
   } catch (err) {
@@ -1068,6 +1089,7 @@ const SENT_PEER_KIND: Readonly<Record<string, ChatPeer['addresses'][number]['kin
   signal: 'signal',
   whatsapp: 'whatsapp',
   xmpp: 'jid',
+  fediverse: 'fediverse',
 };
 
 /**

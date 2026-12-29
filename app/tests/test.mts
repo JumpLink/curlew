@@ -93,6 +93,8 @@ import pepRead from './unit/xmpp/pep-read.test.ts';
 import omemoSend from './unit/xmpp/omemo-send.test.ts';
 import omemoTrust from './unit/xmpp/omemo-trust.test.ts';
 import omemoArchive from './unit/xmpp/omemo-archive.test.ts';
+import fediverse from './unit/fediverse/fediverse.test.ts';
+import fediverseLogin from './unit/fediverse/login.test.ts';
 import matrix from './unit/matrix/matrix.test.ts';
 import matrixSend from './unit/matrix/send.test.ts';
 import matrixFollow from './unit/matrix/follow.test.ts';
@@ -318,6 +320,8 @@ run({
   omemoSend,
   omemoTrust,
   omemoArchive,
+  fediverse,
+  fediverseLogin,
   matrix,
   matrixSend,
   matrixFollow,

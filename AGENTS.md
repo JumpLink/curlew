@@ -28,7 +28,7 @@ lives once in `sendAsAgent` (`core/actions/send.ts`), called before the core or 
 | `@curlew/gnome` | [package-layout.md → GOA/EDS](docs/project/package-layout.md#the-one-exception-curlewgnome) |
 | `@curlew/imap`, `@curlew/smtp` | [package-layout.md](docs/project/package-layout.md) |
 | `@curlew/store` | [packages/store/AGENTS.md](packages/store/AGENTS.md) |
-| `@curlew/telegram`, `@curlew/whatsapp`, `@curlew/signal`, `@curlew/xmpp`, `@curlew/matrix` | [package-layout.md](docs/project/package-layout.md) |
+| `@curlew/telegram`, `@curlew/whatsapp`, `@curlew/signal`, `@curlew/xmpp`, `@curlew/matrix`, `@curlew/fediverse` | [package-layout.md](docs/project/package-layout.md) |
 | `curlew-cli` (`app/`) | [package-layout.md](docs/project/package-layout.md) |
 
 **One rule:** `store` must never import a backend. Engines are driven through the ports in

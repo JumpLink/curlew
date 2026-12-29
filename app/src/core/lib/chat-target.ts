@@ -13,6 +13,7 @@ const SEND_KIND: Readonly<Record<string, AddressKind>> = {
   whatsapp: 'whatsapp',
   matrix: 'matrix',
   xmpp: 'jid',
+  fediverse: 'fediverse',
   sms: 'phone',
 };
 
@@ -37,6 +38,8 @@ export function targetOf(conversation: Conversation, room: { chatId: string } | 
   // grant names and the send path's permit checks (ADR 0024). Whether curlew can actually send
   // into it is the send path's answer, not the list's: it needs the group's master key.
   if (conversation.backend === 'signal' && conversation.kind === 'group') return room?.chatId ?? null;
+  // A Fediverse chat is named after its people (ADR 0029 §3), one or several.
+  if (conversation.backend === 'fediverse' && conversation.kind === 'group') return room?.chatId ?? null;
   // An SMS thread is one number, held as the chat id. The participant may be a contact with
   // several numbers, and the first of them is not necessarily the one this thread texts.
   if (conversation.backend === 'sms' && conversation.kind === 'direct' && room !== null) {

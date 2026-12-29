@@ -26,10 +26,10 @@ export interface AddableProtocol {
 }
 
 /** Free protocols first, then the closed networks; a backend not listed sorts last. */
-const ORDER = ['matrix', 'xmpp', 'signal', 'whatsapp', 'telegram', 'sms'];
+const ORDER = ['matrix', 'xmpp', 'fediverse', 'signal', 'whatsapp', 'telegram', 'sms'];
 
 /** Backends on an open protocol: Delta Chat is derived from mail (ADR 0001 §5) and listed with them. */
-const FREE = new Set(['matrix', 'xmpp', DELTA_CHAT]);
+const FREE = new Set(['matrix', 'xmpp', 'fediverse', DELTA_CHAT]);
 
 export function isFreeProtocol(backend: string): boolean {
   return FREE.has(backend);

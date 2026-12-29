@@ -23,6 +23,7 @@ export type PromptStep =
     }
   | { kind: 'choose'; label: string; options: readonly LoginChoice[]; submit(id: string): void }
   | { kind: 'qr'; data: string; instructions: string; link?: boolean }
+  | { kind: 'link'; url: string; instructions: string }
   | { kind: 'status'; message: string };
 
 /** What shows a step. The latest one replaces the one before. */
@@ -81,6 +82,10 @@ export function createSurfacePrompter(surface: PromptSurface): SurfacePrompter {
     },
     notify(message) {
       if (!cancelled) surface.present({ kind: 'status', message });
+    },
+    openLink(url, instructions) {
+      // Nothing answers this question here: the browser does, and the backend waits for that beside it.
+      return question(() => surface.present({ kind: 'link', url, instructions })) as Promise<never>;
     },
     showQr(data, instructions, options) {
       if (!cancelled) {

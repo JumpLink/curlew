@@ -154,6 +154,7 @@ const PROTOCOLS: Record<string, { label: () => string; icon: string }> = {
   xmpp: { label: () => _('XMPP'), icon: 'curlew-protocol-xmpp' },
   signal: { label: () => _('Signal'), icon: 'curlew-protocol-signal' },
   matrix: { label: () => _('Matrix'), icon: 'curlew-protocol-matrix' },
+  fediverse: { label: () => _('Fediverse'), icon: 'curlew-protocol-fediverse' },
   telegram: { label: () => _('Telegram'), icon: 'curlew-protocol-telegram' },
   whatsapp: { label: () => _('WhatsApp'), icon: 'curlew-protocol-whatsapp' },
   sms: { label: () => _('SMS'), icon: 'curlew-protocol-sms' },
@@ -263,6 +264,9 @@ export function selfAddressOf(conversation: Conversation, identity?: string): st
       const jids = values('whatsapp');
       return jids.some((v) => own.has(bareLower(v))) ? jids[0] : null;
     }
+    case 'fediverse':
+      // The chat with oneself is named after the account itself.
+      return identity !== undefined && isChatOf(identity.trim()) ? identity.trim() : null;
     case 'xmpp':
     case 'matrix': {
       const own = identity?.trim().toLowerCase();

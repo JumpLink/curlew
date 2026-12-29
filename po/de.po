@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-25 11:22+0100\n"
+"POT-Creation-Date: 2026-12-28 20:10+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -2042,6 +2042,10 @@ msgid "Open Link"
 msgstr "Link öffnen"
 
 #: app/src/window/account-add.ts
+msgid "Open the Browser"
+msgstr "Browser öffnen"
+
+#: app/src/window/account-add.ts
 msgid "No App Opened the Link"
 msgstr "Keine App hat den Link geöffnet"
 
@@ -2948,6 +2952,10 @@ msgstr "Signal"
 #: app/src/window/conversation-list-model.ts
 msgid "Matrix"
 msgstr "Matrix"
+
+#: app/src/window/conversation-list-model.ts
+msgid "Fediverse"
+msgstr "Fediverse"
 
 #: app/src/window/conversation-list-model.ts
 msgid "Telegram"
@@ -4206,6 +4214,137 @@ msgstr "Demo-Daten – nichts hier ist echt"
 msgid "No contacts to merge"
 msgstr "Keine Kontakte zum Zusammenführen"
 
+#: packages/fediverse/src/accounts.ts
+msgid "not a Fediverse account id: {account}"
+msgstr "Keine Fediverse-Konto-ID: {account}"
+
+#: packages/fediverse/src/accounts.ts packages/matrix/src/backend.ts
+msgid "add the account again in Accounts"
+msgstr "füge das Konto unter „Konten“ erneut hinzu"
+
+#: packages/fediverse/src/accounts.ts
+msgid "no Fediverse account {account} — {hint}"
+msgstr "Kein Fediverse-Konto {account} — {hint}"
+
+#: packages/fediverse/src/accounts.ts
+msgid "the Fediverse account {account} is incomplete — {hint}"
+msgstr "Das Fediverse-Konto {account} ist unvollständig — {hint}"
+
+#: packages/fediverse/src/api.ts
+msgid "{server} answered with an error (HTTP {status})"
+msgstr "{server} hat mit einem Fehler geantwortet (HTTP {status})"
+
+#: packages/fediverse/src/api.ts
+msgid ""
+"the server no longer accepts this login — add the account again in Accounts"
+msgstr "Der Server nimmt diese Anmeldung nicht mehr an – füge das Konto unter „Konten“ erneut hinzu"
+
+#: packages/fediverse/src/attachments.ts packages/xmpp/src/attachments.ts
+msgid "the file is not on a public https server"
+msgstr "die Datei liegt nicht auf einem öffentlichen https-Server"
+
+#: packages/fediverse/src/attachments.ts packages/xmpp/src/attachments.ts
+msgid "the file server refused the download ({reason})"
+msgstr "der Dateiserver hat den Download abgewiesen ({reason})"
+
+#: packages/fediverse/src/attachments.ts packages/xmpp/src/attachments.ts
+msgid "too many redirects"
+msgstr "zu viele Weiterleitungen"
+
+#: packages/fediverse/src/attachments.ts packages/matrix/src/attachments.ts
+#: packages/signal/src/attachments.ts packages/telegram/src/attachments.ts
+#: packages/whatsapp/src/attachments.ts packages/xmpp/src/attachments.ts
+msgid "the attachment is larger than the limit of {limit} bytes"
+msgstr "der Anhang ist größer als das Limit von {limit} Bytes"
+
+#: packages/fediverse/src/attachments.ts
+msgid "this Fediverse attachment cannot be found any more"
+msgstr "dieser Fediverse-Anhang ist nicht mehr zu finden"
+
+#: packages/fediverse/src/login.ts
+msgid "not a server — expected a name like example.org"
+msgstr "Kein Server — erwartet wird ein Name wie example.org"
+
+#: packages/fediverse/src/login.ts
+msgid "{server} does not answer like a Mastodon or GoToSocial server"
+msgstr "{server} antwortet nicht wie ein Mastodon- oder GoToSocial-Server"
+
+#: packages/fediverse/src/login.ts
+msgid "Curlew has your sign-in. You can close this page."
+msgstr "Curlew hat deine Anmeldung erhalten. Du kannst diese Seite schließen."
+
+#: packages/fediverse/src/login.ts
+msgid "the server does not let Curlew register for a sign-in"
+msgstr "Der Server lässt Curlew keine Anmeldung einrichten"
+
+#: packages/fediverse/src/login.ts
+msgid "Sign in on your server in the browser, then come back here."
+msgstr "Melde dich im Browser auf deinem Server an und komm dann hierher zurück."
+
+#: packages/fediverse/src/login.ts
+msgid "the answer does not belong to this sign-in — try again"
+msgstr "Die Antwort gehört nicht zu dieser Anmeldung – versuche es noch einmal"
+
+#: packages/fediverse/src/login.ts
+msgid ""
+"Open this page in your browser and allow the access:\n"
+"{url}"
+msgstr ""
+"Öffne diese Seite im Browser und erlaube den Zugriff:\n"
+"{url}"
+
+#: packages/fediverse/src/login.ts
+msgid "Code shown by the server"
+msgstr "Code, den der Server anzeigt"
+
+#: packages/fediverse/src/login.ts
+msgid "the sign-in was not allowed"
+msgstr "Die Anmeldung wurde nicht erlaubt"
+
+#: packages/fediverse/src/login.ts
+msgid "the server did not complete the sign-in — try again"
+msgstr "Der Server hat die Anmeldung nicht abgeschlossen – versuche es noch einmal"
+
+#: packages/fediverse/src/login.ts
+msgid "Your server or address (example.org or @name@example.org)"
+msgstr "Dein Server oder deine Adresse (example.org oder @name@example.org)"
+
+#: packages/fediverse/src/login.ts
+msgid "Looking for the server…"
+msgstr "Suche den Server …"
+
+#: packages/fediverse/src/login.ts
+msgid "How do you want to sign in?"
+msgstr "Wie möchtest du dich anmelden?"
+
+#: packages/fediverse/src/login.ts
+msgid "In the Browser"
+msgstr "Im Browser"
+
+#: packages/fediverse/src/login.ts
+msgid "Your password stays with your server"
+msgstr "Dein Passwort bleibt bei deinem Server"
+
+#: packages/fediverse/src/login.ts packages/matrix/src/backend.ts
+msgid "Access Token"
+msgstr "Zugangstoken"
+
+#: packages/fediverse/src/login.ts
+msgid "One you created in the settings of your server"
+msgstr "Eines, das du in den Einstellungen deines Servers erstellt hast"
+
+#: packages/fediverse/src/login.ts packages/matrix/src/backend.ts
+msgid "Access token"
+msgstr "Zugangstoken"
+
+#: packages/fediverse/src/login.ts
+msgid "the server did not accept this sign-in"
+msgstr "Der Server hat diese Anmeldung nicht angenommen"
+
+#: packages/fediverse/src/login.ts
+msgid "Signed in as {handle}."
+msgstr "Angemeldet als {handle}."
+
 #: packages/imap/src/add-account.ts
 msgid "That is not a server name — write it as host or host:port"
 msgstr "Das ist kein Servername — schreibe ihn als Host oder Host:Port"
@@ -4372,12 +4511,6 @@ msgstr "der verschlüsselte Anhang hat keinen 16-Byte-Zählerblock"
 msgid "the homeserver refused the download ({reason})"
 msgstr "der Homeserver hat den Download abgewiesen ({reason})"
 
-#: packages/matrix/src/attachments.ts packages/signal/src/attachments.ts
-#: packages/telegram/src/attachments.ts packages/whatsapp/src/attachments.ts
-#: packages/xmpp/src/attachments.ts
-msgid "the attachment is larger than the limit of {limit} bytes"
-msgstr "der Anhang ist größer als das Limit von {limit} Bytes"
-
 #: packages/matrix/src/attachments.ts
 msgid "this Matrix attachment cannot be found any more"
 msgstr "dieser Matrix-Anhang ist nicht mehr zu finden"
@@ -4395,10 +4528,6 @@ msgid "the picture is larger than the limit of {limit} bytes"
 msgstr "das Bild ist größer als das Limit von {limit} Bytes"
 
 #: packages/matrix/src/backend.ts
-msgid "add the account again in Accounts"
-msgstr "füge das Konto unter „Konten“ erneut hinzu"
-
-#: packages/matrix/src/backend.ts
 msgid "How do you want to log in to Matrix?"
 msgstr "Wie möchtest du dich bei Matrix anmelden?"
 
@@ -4411,16 +4540,8 @@ msgid "Your Matrix user and password"
 msgstr "Dein Matrix-Benutzer und dein Passwort"
 
 #: packages/matrix/src/backend.ts
-msgid "Access Token"
-msgstr "Zugangstoken"
-
-#: packages/matrix/src/backend.ts
 msgid "For servers without password login, such as matrix.org"
 msgstr "Für Server ohne Anmeldung mit Passwort, etwa matrix.org"
-
-#: packages/matrix/src/backend.ts
-msgid "Access token"
-msgstr "Zugangstoken"
 
 #: packages/matrix/src/backend.ts
 msgid "Homeserver (URL like https://matrix.example.org, or the server name)"
@@ -4442,7 +4563,9 @@ msgstr "Die Matrix-Kontodatei {account} ist unvollständig — {hint}"
 msgid ""
 "the Matrix account {account} cannot connect right now ({reason}) — the login "
 "is kept"
-msgstr "das Matrix-Konto {account} kann sich gerade nicht verbinden ({reason}) — die Anmeldung bleibt bestehen"
+msgstr ""
+"das Matrix-Konto {account} kann sich gerade nicht verbinden ({reason}) — die "
+"Anmeldung bleibt bestehen"
 
 #: packages/matrix/src/backend.ts
 msgid "the Matrix account {account} is not usable ({reason}) — {hint}"
@@ -5182,7 +5305,9 @@ msgstr "keine Telegram-Sitzung für {account} — {hint}"
 msgid ""
 "the Telegram session {account} cannot connect right now ({reason}) — the "
 "login is kept"
-msgstr "die Telegram-Sitzung {account} kann sich gerade nicht verbinden ({reason}) — die Anmeldung bleibt bestehen"
+msgstr ""
+"die Telegram-Sitzung {account} kann sich gerade nicht verbinden ({reason}) — "
+"die Anmeldung bleibt bestehen"
 
 #: packages/telegram/src/backend.ts
 msgid "the Telegram session {account} is not usable ({reason}) — {hint}"
@@ -5608,18 +5733,6 @@ msgstr ""
 "Ein XMPP-Passwort gehört nicht in die Konfigurationsdatei (sie wird im "
 "Klartext gesichert) — entferne backends.xmpp.settings.password; `curlew "
 "accounts add xmpp` legt es in einer 0600-Datei ab"
-
-#: packages/xmpp/src/attachments.ts
-msgid "the file server refused the download ({reason})"
-msgstr "der Dateiserver hat den Download abgewiesen ({reason})"
-
-#: packages/xmpp/src/attachments.ts
-msgid "the file is not on a public https server"
-msgstr "die Datei liegt nicht auf einem öffentlichen https-Server"
-
-#: packages/xmpp/src/attachments.ts
-msgid "too many redirects"
-msgstr "zu viele Weiterleitungen"
 
 #: packages/xmpp/src/attachments.ts
 msgid "this XMPP attachment cannot be found any more"
