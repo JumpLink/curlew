@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-31 15:37+0100\n"
+"POT-Creation-Date: 2026-12-31 15:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -228,6 +228,12 @@ msgid ""
 "reading messages of {target} needs approval, but `curlew daemon` is not "
 "running, so nobody can be asked — start it, or add a rule like {rule} to "
 "config.agentAccess.rules"
+msgstr ""
+
+#: app/src/core/access.ts
+msgid ""
+"sending to {target} is denied by config.agentAccess.rules — a rule denies "
+"reading that chat, and what an agent may not read it may not write to"
 msgstr ""
 
 #: app/src/core/actions/autostart.ts

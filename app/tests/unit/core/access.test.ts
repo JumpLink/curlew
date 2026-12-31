@@ -55,6 +55,18 @@ export default async () => {
       expect(asked.length).toBe(0);
     });
 
+    await it('refuses to write to a chat whose own rule denies reading it, whatever the address allows', async () => {
+      const write: PolicyRule = { account: ACC, contact: FRIEND, read: 'allow', write: 'allow' };
+      const target = { account: ACC, contact: FRIEND, kind: 'write' as const, writesTo: 'c-1' };
+      const denied = rig([write, { account: ACC, conversation: 'c-1', read: 'deny' }]);
+      expect((await refusal(requireAccess(denied.gate, target))).message).toMatch(/denies reading that chat/);
+      expect(denied.asked.length).toBe(0);
+      expect(await requireAccess(denied.gate, { ...target, self: true })).toBe('self');
+      expect(await requireAccess(denied.gate, { ...target, writesTo: 'c-2' })).toBe('rule');
+      const open = rig([write, { account: ACC, conversation: 'c-1', read: 'allow' }]);
+      expect(await requireAccess(open.gate, target)).toBe('rule');
+    });
+
     await it('asks for files even where a rule allows, but never for the own address', async () => {
       const allow = rig([{ account: ACC, contact: FRIEND, write: 'allow' }], {
         allowed: true,

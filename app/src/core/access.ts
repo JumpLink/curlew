@@ -102,6 +102,12 @@ export interface AccessTarget {
   /** The conversation's title, for refusals about `contacts`. */
   title?: string;
   kind: Kind;
+  /**
+   * Write only: the id of the conversation `contact` is the address of. A group is read by a rule for
+   * the conversation and written to by one for its address, and what may not be read may not be
+   * written to either (ADR 0009 §1).
+   */
+  writesTo?: string;
   /** `SendBackend.isSelfAddress` answered yes. */
   self?: boolean;
   preview?: string;
@@ -307,6 +313,22 @@ export async function requireAccess(gate: AccessGate, target: AccessTarget): Pro
     kind: target.kind,
     self: target.self,
   });
+  if (
+    target.writesTo !== undefined &&
+    resolution.reason !== 'self' &&
+    resolution.reason !== 'off' &&
+    conversationReadMode(gate.policy, target.account, target.writesTo) === 'deny'
+  ) {
+    throw new AccessDeniedError(
+      fmt(
+        _(
+          'sending to {target} is denied by config.agentAccess.rules — a rule denies reading that chat, and what an agent may not read it may not write to',
+        ),
+        { target: describeTarget(target) },
+      ),
+      'policy',
+    );
+  }
   const needsYes = target.confirmFiles === true && resolution.reason !== 'self';
   if (resolution.mode === 'allow' && !needsYes) {
     return resolution.reason === 'default' || resolution.reason === 'off' ? 'rule' : resolution.reason;

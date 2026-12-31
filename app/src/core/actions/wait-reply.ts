@@ -9,12 +9,18 @@
  */
 
 import type { ConversationMessage } from '@curlew/protocol';
-import { chatConversationId, configPath, getConversation, indexDbPath } from '@curlew/store';
+import {
+  chatConversationId,
+  configPath,
+  getConversation,
+  getConversationHeader,
+  indexDbPath,
+} from '@curlew/store';
 import { loadConfig } from '../config.ts';
 import { stripQuotes } from '../markdown.ts';
 import type { AgentAccess } from './access.ts';
 import { openIndex } from './index-sync.ts';
-import { requireParticipantsRead } from './message-access.ts';
+import { requireConversationRead, requireParticipantsRead } from './message-access.ts';
 
 export const WAIT_TIMEOUT_S = { default: 30, max: 120 } as const;
 const POLL_MS = 500;
@@ -57,16 +63,19 @@ export async function waitReply(params: WaitReplyParams): Promise<WaitReplyResul
   const sleep = params.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const config = loadConfig(params.configPath ?? configPath());
   const { senders } = config;
-  // Before the first poll: the answer to "may I read this" must not wait for a reply to arrive.
-  if (params.agent && params.includeBodies !== false) {
-    await requireParticipantsRead(config, params.agent, params.accountId, [
-      { names: [params.peer], needs: 'one', addresses: [] },
-    ]);
-  }
   const conversationId = chatConversationId('xmpp', params.accountId, params.peer);
   const db = openIndex(params.dbPath ?? indexDbPath());
-  const deadline = Date.now() + timeoutS * 1000;
   try {
+    const agent = params.includeBodies === false ? undefined : params.agent;
+    let known = getConversationHeader(db, conversationId);
+    // Before the first poll: the answer to "may I read this" must not wait for a reply to arrive.
+    if (agent && known) await requireConversationRead(db, config, agent, known);
+    else if (agent) {
+      await requireParticipantsRead(config, agent, params.accountId, [
+        { names: [params.peer], needs: 'one', addresses: [] },
+      ]);
+    }
+    const deadline = Date.now() + timeoutS * 1000;
     for (;;) {
       const found = getConversation(db, conversationId, {
         includeBodies: params.includeBodies ?? true,
@@ -84,6 +93,16 @@ export async function waitReply(params: WaitReplyParams): Promise<WaitReplyResul
         .filter((m) => params.replyTo === undefined || m.replyToId === params.replyTo)
         .map((m) => (params.stripQuotes && m.bodyText ? { ...m, bodyText: stripQuotes(m.bodyText) } : m));
       if (messages.length > 0) {
+        if (agent && !known) {
+          // The chat is new, so only now the index knows who the peer is. Reading the peer was allowed
+          // above and is not asked again; a `deny` for another address of the person still refuses.
+          known = getConversationHeader(db, conversationId);
+          const granted: AgentAccess = {
+            ...agent,
+            port: { request: async () => ({ allowed: true, reason: 'once' }) },
+          };
+          if (known) await requireConversationRead(db, config, granted, known);
+        }
         return {
           status: 'reply',
           conversationId,

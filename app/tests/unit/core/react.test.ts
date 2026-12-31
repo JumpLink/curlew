@@ -5,7 +5,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import type { MessageSender, ReplyTarget } from '@curlew/protocol';
-import { getConversation, rebuildConversations, recordSentChatMessage } from '@curlew/store';
+import {
+  chatConversationId,
+  getConversation,
+  rebuildConversations,
+  recordSentChatMessage,
+} from '@curlew/store';
 import { isOwnBareJid, XMPP_MANIFEST } from '@curlew/xmpp';
 import type { XmppBackend } from '@curlew/xmpp';
 
@@ -157,6 +162,17 @@ export default async () => {
         await expect(react('👍')).rejects.toThrow();
         expect(reacted.length).toBe(0);
       });
+    });
+
+    await it('refuses where a deny rule closes the conversation for reading', async () => {
+      const conversation = chatConversationId('xmpp', ACCOUNT, FRIEND);
+      await world(
+        [...ALLOW, { account: ACCOUNT, conversation, read: 'deny' }],
+        async ({ react, reacted }) => {
+          await expect(react('👍')).rejects.toThrow(/denies reading that chat/);
+          expect(reacted.length).toBe(0);
+        },
+      );
     });
 
     await it('refuses a message that is not in the conversation named', async () => {

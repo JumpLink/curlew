@@ -33,12 +33,13 @@ The dialog asked for an address, which nobody knows by heart: a Signal chat is a
    both.
 7. **Nobody is passed over.** A member without an address cannot have a rule, so the group's or the
    account's rule has to cover them. Otherwise the question is about the group.
-8. **Messages and attachments use one check**, `requireConversationRead`.
+8. **Messages, attachments and waiting for a reply use one check**, `requireConversationRead`.
 9. **The dialog picks chats.** *Choose chats* lists people and groups with their pictures, searches
    them by name, and sets the modes of several at once. Each row says what its rules allow now. A
    whole account, or an address no chat exists with yet, stays in a dialog of its own.
 10. **Writing to a group stays a rule of its own** (ADR 0026 §2). The picker writes it for the
-    group's address when a mode for sending is chosen.
+    group's address when a mode for sending is chosen. `read: deny` on the group refuses writing to it
+    whatever that rule says, because a chat an agent may write to is one it may read (ADR 0009 §1).
 
 ## Consequences
 

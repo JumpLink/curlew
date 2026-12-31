@@ -167,6 +167,7 @@ export async function reactAsAgent(params: AgentReactParams): Promise<AgentReact
       account: facts.accountId,
       contact: to,
       kind: 'write',
+      writesTo: conversation.id,
       self: await isSelf(found.backend, found.account.id, to),
       preview: previewOf(params.emoji ?? undefined),
     },
