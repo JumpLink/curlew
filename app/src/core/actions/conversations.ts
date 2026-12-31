@@ -19,7 +19,7 @@ import {
 import { loadConfig, saveConfig } from '../config.ts';
 import { chatOnlyAccountIds, hiddenAccountIds } from '../visibility.ts';
 import type { AgentAccess } from './access.ts';
-import { requireParticipantsRead } from './message-access.ts';
+import { requireConversationRead } from './message-access.ts';
 import { MAX_STALENESS_HOURS, openIndex } from './index-sync.ts';
 import { CONVERSATION_BODY_CHARS, CONVERSATION_LIMIT, capLimit } from './limits.ts';
 
@@ -113,17 +113,7 @@ export async function conversationsShow(params: ConversationShowParams): Promise
     });
     if (!found) throw new Error(`no conversation with id ${params.id} — run \`curlew conversations list\``);
     if (params.agent && params.includeBodies) {
-      const { conversation } = found;
-      await requireParticipantsRead(
-        config,
-        params.agent,
-        conversation.accountId,
-        conversation.participants.map((p) => p.addresses.map((a) => a.value)),
-        {
-          title: conversation.title,
-          conversation: conversation.kind === 'group' ? conversation.id : undefined,
-        },
-      );
+      await requireConversationRead(db, config, params.agent, found.conversation);
     }
     const messages: ShownConversationMessage[] = found.messages.map((message) => {
       if (!message.hasAttachments || message.ref.backend === 'mail') return message;

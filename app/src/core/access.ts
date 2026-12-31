@@ -44,14 +44,15 @@ export interface AccessAsk {
   /** Absent = the whole account. */
   contact?: string;
   /**
-   * Read only: the members of ONE conversation that all lack a rule (two or more). One answer
-   * covers every one of them; `contact` is absent then. A daemon that does not know this field
-   * would read the request as the whole account, so the wire version moved with it.
+   * Read only: the members of ONE conversation that all lack a rule. One answer covers every one
+   * of them; `contact` is absent then. Two or more, or any number (none included) together with
+   * `conversation`. A daemon that does not know this field would read the request as the whole
+   * account, so the wire version moved with it.
    */
   contacts?: string[];
   /** With `contacts`: the conversation's title, shown in the prompt and never logged. */
   title?: string;
-  /** With `contacts`: the group's id, so the prompt can offer a rule for the whole group. */
+  /** With `contacts`: the group's id. "Session" and "always" then speak about the group, not its members. */
   conversation?: string;
   kind: Kind;
   /** The MCP process's stable id, or a CLI call's own: one process, one session. */
@@ -94,11 +95,19 @@ export class AccessDeniedError extends Error {
 export interface AccessTarget {
   account: string;
   contact?: string;
-  /** Every member of the conversation a refusal speaks about (two or more), instead of one `contact`. */
+  /** Every member of the conversation a refusal speaks about, instead of one `contact`. */
   contacts?: readonly string[];
+  /** With `contacts`: the group's id, for the example rule of a refusal. */
+  conversation?: string;
   /** The conversation's title, for refusals about `contacts`. */
   title?: string;
   kind: Kind;
+  /**
+   * Write only: the id of the conversation `contact` is the address of. A group is read by a rule for
+   * the conversation and written to by one for its address, and what may not be read may not be
+   * written to either (ADR 0009 §1).
+   */
+  writesTo?: string;
   /** `SendBackend.isSelfAddress` answered yes. */
   self?: boolean;
   preview?: string;
@@ -123,6 +132,9 @@ export function previewOf(text: string | undefined): string | undefined {
 /** A conversation by its title and size, never by a member's address. */
 export function describeGroup(title: string | undefined, count: number): string {
   const shown = sanitizeName(title);
+  // Nobody known in it: say no number instead of "0 members".
+  if (count === 0)
+    return shown === undefined ? _('a group') : fmt(_('the group “{title}”'), { title: shown });
   return shown === undefined
     ? fmt(_n('a group of {count} member', 'a group of {count} members', count), { count: String(count) })
     : fmt(_n('the group “{title}” ({count} member)', 'the group “{title}” ({count} members)', count), {
@@ -138,6 +150,9 @@ function describeTarget(target: Pick<AccessTarget, 'account' | 'contact' | 'cont
 }
 
 function exampleRule(target: AccessTarget): string {
+  if (target.conversation !== undefined) {
+    return JSON.stringify({ account: target.account, conversation: target.conversation, read: 'allow' });
+  }
   const contact = target.contacts === undefined ? target.contact : '<member address>';
   return JSON.stringify({
     account: target.account,
@@ -298,6 +313,22 @@ export async function requireAccess(gate: AccessGate, target: AccessTarget): Pro
     kind: target.kind,
     self: target.self,
   });
+  if (
+    target.writesTo !== undefined &&
+    resolution.reason !== 'self' &&
+    resolution.reason !== 'off' &&
+    conversationReadMode(gate.policy, target.account, target.writesTo) === 'deny'
+  ) {
+    throw new AccessDeniedError(
+      fmt(
+        _(
+          'sending to {target} is denied by config.agentAccess.rules — a rule denies reading that chat, and what an agent may not read it may not write to',
+        ),
+        { target: describeTarget(target) },
+      ),
+      'policy',
+    );
+  }
   const needsYes = target.confirmFiles === true && resolution.reason !== 'self';
   if (resolution.mode === 'allow' && !needsYes) {
     return resolution.reason === 'default' || resolution.reason === 'off' ? 'rule' : resolution.reason;
@@ -345,8 +376,17 @@ async function askPort(
 export interface RequireAllOptions {
   /** The conversation's title: a group prompt and its refusals name it instead of a member. */
   title?: string;
-  /** A group's id: a `read` rule for it covers every member, and the prompt offers to write one. */
+  /** A group's id: a `read` rule for it covers every member, and the prompt asks about the group. */
   conversation?: string;
+  /** `false`: honour a rule for `conversation`, but ask about the members (a mail thread). */
+  askAboutGroup?: boolean;
+  /**
+   * More addresses of the same people. They are never asked about and never needed, but an explicit
+   * `read: deny` on one of them still closes the conversation.
+   */
+  otherAddresses?: readonly string[];
+  /** Somebody in it has no address a rule could name: the group's or the account's rule has to cover them. */
+  someUnnamed?: boolean;
 }
 
 /**
@@ -363,25 +403,33 @@ export async function requireAccessAll(
   kind: Kind,
   options: RequireAllOptions = {},
 ): Promise<void> {
-  if (kind === 'read' && options.conversation !== undefined && !gate.policy.off) {
-    // A member's own `deny` beats the group rule; without one the group rule decides (ADR 0026).
-    const vetoed = contacts.some((contact) => memberReadDenied(gate.policy, account, contact));
-    const mode = vetoed ? undefined : conversationReadMode(gate.policy, account, options.conversation);
-    if (mode === 'allow') return;
-    if (mode === 'deny') {
-      throw deniedByPolicy({ account, contacts: [...new Set(contacts)], title: options.title, kind }, false);
+  const members = [...new Set(contacts)];
+  const { conversation, title } = options;
+  const isGroup = kind === 'read' && conversation !== undefined;
+  const asksAboutGroup = isGroup && options.askAboutGroup !== false;
+  const target: AccessTarget =
+    asksAboutGroup || (kind === 'read' && members.length > 1)
+      ? { account, contacts: members, title, kind, ...(asksAboutGroup ? { conversation } : {}) }
+      : { account, contact: members[0], kind };
+  if (kind === 'read' && !gate.policy.off) {
+    // Someone's own `deny` beats the group rule; without one the group rule decides (ADR 0026).
+    const known = [...members, ...(options.otherAddresses ?? [])];
+    if (known.some((address) => memberReadDenied(gate.policy, account, address))) {
+      throw deniedByPolicy(target, false);
     }
+    const mode = isGroup ? conversationReadMode(gate.policy, account, conversation) : undefined;
+    if (mode === 'allow') return;
+    if (mode === 'deny') throw deniedByPolicy(target, false);
   }
-  // No contact known: the account-level rule is all there is to ask about.
-  const list: Array<string | undefined> = contacts.length === 0 ? [undefined] : [...new Set(contacts)];
-  if (list.length < 2 || kind !== 'read') {
-    for (const contact of list) await requireAccess(gate, { account, contact, kind });
+  // Whoever has no address is settled by the account's rule, and so is a group nobody is known in.
+  const scopes: Array<string | undefined> =
+    members.length === 0 || options.someUnnamed ? [...members, undefined] : members;
+  if (target.contacts === undefined) {
+    for (const contact of scopes) await requireAccess(gate, { account, contact, kind });
     return;
   }
-  const members = list as string[];
-  const target: AccessTarget = { account, contacts: members, title: options.title, kind };
-  const asking: string[] = [];
-  for (const contact of members) {
+  const asking: Array<string | undefined> = [];
+  for (const contact of scopes) {
     const resolution = resolve(gate.policy, { account, contact, kind });
     if (resolution.mode === 'deny') {
       if (resolution.reason === 'off') throw deniedBySwitch(target);
@@ -390,15 +438,23 @@ export async function requireAccessAll(
     if (resolution.mode === 'ask') asking.push(contact);
   }
   if (asking.length === 0) return;
+  const unnamedAsks = asking.includes(undefined);
+  // The daemon settles a list of members by their rules, which say nothing about the one without an
+  // address: name nobody then, so that it asks about the group.
+  const askedMembers = unnamedAsks ? [] : asking.filter((contact) => contact !== undefined);
+  if (unnamedAsks && !asksAboutGroup) {
+    await askPort(gate, target, {});
+    return;
+  }
   await askPort(
     gate,
     target,
-    asking.length === 1
-      ? { contact: asking[0] }
+    askedMembers.length === 1 && !asksAboutGroup
+      ? { contact: askedMembers[0] }
       : {
-          contacts: asking,
-          ...(options.title === undefined ? {} : { title: options.title }),
-          ...(options.conversation === undefined ? {} : { conversation: options.conversation }),
+          contacts: askedMembers,
+          ...(title === undefined ? {} : { title }),
+          ...(asksAboutGroup ? { conversation } : {}),
         },
   );
 }

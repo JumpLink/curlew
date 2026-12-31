@@ -15,6 +15,7 @@ import {
   ruleTitle,
   setAskWithoutRule,
   setMode,
+  setRules,
 } from '../../../src/window/agent-access-model.ts';
 import { loadAgentAccess, updateAgentAccess } from '../../../src/window/agent-access-store.ts';
 
@@ -47,6 +48,42 @@ function tempConfig(): string {
 }
 
 export default async () => {
+  await describe('agent access page — several chats at once', async () => {
+    await it('adds new rules and keeps the kind a choice leaves alone', async () => {
+      const from = policy([{ account: A, contact: ANNA, read: 'ask', write: 'allow' }]);
+      const next = applied(
+        setRules([
+          { account: A, contact: ANNA, read: 'allow' },
+          { account: A, conversation: 'group-1', read: 'allow' },
+        ]),
+        from,
+      );
+      same(next.rules, [
+        { account: A, contact: ANNA, read: 'allow', write: 'allow' },
+        { account: A, conversation: 'group-1', read: 'allow' },
+      ]);
+    });
+
+    await it('takes writing down with a read deny, and makes a migrated rule explicit', async () => {
+      const from = policy([{ account: A, contact: ANNA, read: 'allow', write: 'allow', migrated: true }]);
+      same(applied(setRules([{ account: A, contact: ANNA, read: 'deny' }]), from).rules, [
+        { account: A, contact: ANNA, read: 'deny', write: 'deny' },
+      ]);
+    });
+
+    await it('refuses a contradiction and a choice without a mode, and then changes nothing', async () => {
+      const from = policy([]);
+      expect(errorOf(setRules([])(from))).toBe('needs-mode');
+      expect(errorOf(setRules([{ account: A, contact: ANNA }])(from))).toBe('needs-mode');
+      const mixed = [
+        { account: A, contact: BEN, read: 'allow' as const },
+        { account: A, contact: ANNA, read: 'deny' as const, write: 'allow' as const },
+      ];
+      expect(errorOf(setRules(mixed)(from))).toBe('write-needs-read');
+      expect(from.rules.length).toBe(0);
+    });
+  });
+
   await describe('agent access page — grouping', async () => {
     await it('lists a conversation rule apart, by its title, and can revoke it', async () => {
       const rules: PolicyRule[] = [

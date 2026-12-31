@@ -192,48 +192,27 @@ export function participantIdsOfTarget(
   return [...ids].sort();
 }
 
-/**
- * The address values of every participant in the conversation a message belongs to, one list per
- * participant (a person with several addresses stays together).
- *
- * This is what the read-access gate needs for `message_save_attachment`: a contact whose
- * conversation is closed may not be read through their pictures either. An unknown message
- * returns an empty list, which leaves the gate to refuse.
- */
-export function messageParticipantAddresses(db: IndexDatabase, ref: MessageRef): string[][] {
+/** The conversation a message belongs to, or null for a message the index does not hold. */
+export function conversationIdOfMessage(db: IndexDatabase, ref: MessageRef): string | null {
   const row = db
     .prepare(
       `SELECT conversation_id FROM conversation_messages
         WHERE backend = ? AND account_id = ?
           AND (remote_id = ? OR (folder_path = ? AND uid = ?))`,
     )
-    .get(
-      ref.backend,
-      ref.accountId,
-      ref.remoteId ?? null,
-      ref.folder ?? null,
-      ref.uid ?? null,
-    ) as { conversation_id?: unknown } | undefined;
-  const conversationId = row?.conversation_id;
-  if (conversationId === undefined || conversationId === null) return [];
-  const participantRows = db
-    .prepare(
-      `SELECT p.id FROM conversation_participants cp
-         JOIN participants p ON p.id = cp.participant_id
-        WHERE cp.conversation_id = ?`,
-    )
-    .all(String(conversationId)) as Array<{ id: unknown }>;
-  if (participantRows.length === 0) return [];
-  const ids = participantRows.map((r) => String(r.id));
-  const addressRows = db
-    .prepare(
-      `SELECT participant_id, value FROM participant_addresses
-        WHERE participant_id IN (${placeholders(ids.length)})`,
-    )
-    .all(...ids) as Array<{ participant_id: unknown; value: unknown }>;
-  return ids
-    .map((id) => addressRows.filter((r) => String(r.participant_id) === id).map((r) => String(r.value)))
-    .filter((addresses) => addresses.length > 0);
+    .get(ref.backend, ref.accountId, ref.remoteId ?? null, ref.folder ?? null, ref.uid ?? null) as
+    | { conversation_id?: unknown }
+    | undefined;
+  const id = row?.conversation_id;
+  return id === undefined || id === null ? null : String(id);
+}
+
+/** The network's id of the chat behind a conversation, when the index holds one (`ChatRoomRow.chatId`). */
+export function chatIdOfConversation(db: IndexDatabase, conversationId: string): string | null {
+  const row = db
+    .prepare('SELECT chat_id FROM chat_cursors WHERE conversation_id = ?')
+    .get(conversationId) as { chat_id?: unknown } | undefined;
+  return row?.chat_id === undefined || row.chat_id === null ? null : String(row.chat_id);
 }
 
 function presentationOf(value: unknown): ConversationMessage['presentation'] {

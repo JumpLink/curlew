@@ -62,8 +62,10 @@ export interface Resolution {
 /** A grant that lives in memory only: for one session, optionally ending by time as well. */
 export interface TemporaryGrant {
   account: string;
-  /** Absent = the whole account. */
+  /** Absent = the whole account, or the group `conversation` names. */
   contact?: string;
+  /** A group: covers its messages only, never a chat with a member and never the account. */
+  conversation?: string;
   kind: Kind;
   session: string;
   /** Epoch milliseconds; the grant is over at this instant. Absent = until the session ends. */
@@ -279,15 +281,20 @@ export function conversationReadMode(
   return policy.rules.find((rule) => rule.account === account && rule.conversation === conversation)?.read;
 }
 
+/** The read mode a rule for exactly this contact gives; the account's rule and the default do not count. */
+export function contactReadMode(
+  policy: AgentAccessPolicy,
+  account: string,
+  contact: string,
+): Mode | undefined {
+  return policy.rules.find(
+    (rule) => rule.account === account && rule.conversation === undefined && rule.contact === contact,
+  )?.read;
+}
+
 /** Does this member carry an explicit `read: deny` rule of their own? It beats a conversation rule. */
 export function memberReadDenied(policy: AgentAccessPolicy, account: string, contact: string): boolean {
-  return policy.rules.some(
-    (rule) =>
-      rule.account === account &&
-      rule.conversation === undefined &&
-      rule.contact === contact &&
-      rule.read === 'deny',
-  );
+  return contactReadMode(policy, account, contact) === 'deny';
 }
 
 /** Does a live grant of this session cover this account, contact and kind? */
@@ -300,7 +307,24 @@ export function matchTemporaryGrant(
       grant.session === context.session &&
       grant.kind === request.kind &&
       grant.account === request.account &&
+      grant.conversation === undefined &&
       (grant.contact === undefined || grant.contact === request.contact) &&
+      (grant.expiresAt === undefined || context.now < grant.expiresAt),
+  );
+}
+
+/** Does a live grant of this session cover reading this group? */
+export function matchConversationGrant(
+  context: TemporaryContext,
+  account: string,
+  conversation: string,
+): boolean {
+  return context.grants.some(
+    (grant) =>
+      grant.session === context.session &&
+      grant.kind === 'read' &&
+      grant.account === account &&
+      grant.conversation === conversation &&
       (grant.expiresAt === undefined || context.now < grant.expiresAt),
   );
 }
@@ -345,7 +369,8 @@ export function addTemporaryGrant(
     other.session === grant.session &&
     other.kind === grant.kind &&
     other.account === grant.account &&
-    other.contact === grant.contact;
+    other.contact === grant.contact &&
+    other.conversation === grant.conversation;
   return [...grants.filter((other) => !same(other)), grant];
 }
 

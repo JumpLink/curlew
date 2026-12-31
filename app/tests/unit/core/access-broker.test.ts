@@ -105,6 +105,41 @@ export default async () => {
       expect(shown[0].conversation).toBe('group-1');
     });
 
+    await it('a session answer about a group opens the group, not its members or the account', async () => {
+      const { broker, shown } = rig(['session', 'deny', 'deny', 'deny']);
+      const group = (contacts: string[], conversation = 'group-1') =>
+        ask({ kind: 'read', contact: undefined, contacts, conversation });
+      expect((await broker.request(group([]))).allowed).toBe(true);
+      expect((await broker.request(group(['m1@example.org', 'new@example.org']))).allowed).toBe(true);
+      expect(shown.length).toBe(1);
+      expect((await broker.request(ask({ kind: 'read', contact: 'm1@example.org' }))).allowed).toBe(false);
+      expect((await broker.request(ask({ kind: 'read', contact: undefined }))).allowed).toBe(false);
+      expect((await broker.request(group([], 'group-2'))).allowed).toBe(false);
+      expect(shown.length).toBe(4);
+    });
+
+    await it('remembers a Deny of a group when somebody joins', async () => {
+      const { broker, shown } = rig(['deny']);
+      const group = (contacts: string[]) =>
+        ask({ kind: 'read', contact: undefined, contacts, conversation: 'group-1' });
+      await broker.request(group(['m1@example.org']));
+      expect((await broker.request(group(['m1@example.org', 'new@example.org']))).allowed).toBe(false);
+      expect(shown.length).toBe(1);
+    });
+
+    await it('a group rule saved meanwhile settles the request, a member deny still beats it', async () => {
+      const allow: PolicyRule = { account: ACC, conversation: 'group-1', read: 'allow' };
+      const deny: PolicyRule = { account: ACC, contact: 'm1@example.org', read: 'deny' };
+      const group = ask({
+        kind: 'read',
+        contact: undefined,
+        contacts: ['m1@example.org'],
+        conversation: 'group-1',
+      });
+      expect((await rig([], [allow]).broker.request(group)).allowed).toBe(true);
+      expect((await rig([], [allow, deny]).broker.request(group)).allowed).toBe(false);
+    });
+
     await it('offers the group scope only for a group request', () => {
       const group = ask({ kind: 'read', contact: undefined, contacts: ['a', 'b'], conversation: 'g' });
       expect(
@@ -117,7 +152,11 @@ export default async () => {
           .map((b) => b.action)
           .includes('always-group'),
       ).toBe(false);
+      expect(portalButtons(group).map((b) => b.action)).not.toContain('always');
       expect(promptText(group).body.includes('join later')).toBe(true);
+      const nobodyKnown = promptText({ ...group, contacts: [], title: 'Book club' }).body;
+      expect(nobodyKnown.includes('Book club')).toBe(true);
+      expect(nobodyKnown.includes('0 member')).toBe(false);
     });
 
     await it('remembers a Deny of a group for the session', async () => {
@@ -144,6 +183,7 @@ export default async () => {
       const wire = (extra: object) =>
         JSON.stringify({ v: DAEMON_WIRE_VERSION, account: ACC, session: 's', kind: 'read', ...extra });
       expect(parseDaemonAccessRequest(wire({ contacts: ['a', 'b'], title: 'T' })).contacts?.length).toBe(2);
+      expect(parseDaemonAccessRequest(wire({ contacts: [], conversation: 'g' })).contacts?.length).toBe(0);
       for (const bad of [{ contacts: ['a'] }, { contacts: 'ab' }, { contacts: ['a', 'b'], contact: 'a' }]) {
         let failed = false;
         try {

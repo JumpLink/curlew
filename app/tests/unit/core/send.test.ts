@@ -231,6 +231,88 @@ export default async () => {
     });
   });
 
+  await describe('waiting for a reply as an agent', async () => {
+    // The peer is one person with a second address, which a rule closes.
+    const PHONE = '+15550100';
+    const wait = async (rules: unknown[], arrives: 'before' | 'while waiting') => {
+      const dir = mkdtempSync(join(tmpdir(), 'curlew-wait-access-'));
+      try {
+        const dbPath = join(dir, 'index.db');
+        const configPath = join(dir, 'config.json');
+        writeFileSync(configPath, JSON.stringify({ ui: { ai: true }, agentAccess: { rules } }));
+        const id = chatConversationId('xmpp', ACCOUNT, OWNER);
+        const receive = () => {
+          const db = openIndex(dbPath);
+          try {
+            db.prepare(
+              `INSERT INTO conversations (id, backend, account_id, kind, classification, classification_reason)
+               VALUES (?, 'xmpp', ?, 'direct', 'chat', 'synthetic')`,
+            ).run(id, ACCOUNT);
+            db.prepare(
+              `INSERT INTO conversation_messages (id, conversation_id, backend, account_id, presentation,
+                 from_self, sent_at, seen, has_attachments, classification, classification_reason, remote_id, body)
+               VALUES ('m-1', ?, 'xmpp', ?, 'bubble', 0, '2026-01-01T10:00:01.000Z', 0, 0, 'chat', 'synthetic',
+                 'r-1', 'answer')`,
+            ).run(id, ACCOUNT);
+            db.prepare(`INSERT INTO participants (id, display_name) VALUES ('p-1', 'Anna')`).run();
+            const address = db.prepare(
+              `INSERT INTO participant_addresses (participant_id, kind, value) VALUES ('p-1', ?, ?)`,
+            );
+            address.run('xmpp', OWNER);
+            address.run('phone', PHONE);
+            db.prepare(
+              `INSERT INTO conversation_participants (conversation_id, participant_id) VALUES (?, 'p-1')`,
+            ).run(id);
+          } finally {
+            db.close();
+          }
+        };
+        if (arrives === 'before') receive();
+        let asked = 0;
+        const out = await waitReply({
+          accountId: ACCOUNT,
+          peer: OWNER,
+          after: '2026-01-01T10:00:00.000Z',
+          timeoutS: 5,
+          dbPath,
+          configPath,
+          agent: {
+            frontend: 'mcp',
+            isSelf: async () => false,
+            port: {
+              request: async () => {
+                asked += 1;
+                return { allowed: true, reason: 'once' };
+              },
+            },
+          },
+          sleep: async () => {
+            if (arrives === 'while waiting') receive();
+          },
+        });
+        return { status: out.status, asked };
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    };
+
+    for (const arrives of ['before', 'while waiting'] as const) {
+      await it(`asks once and returns a reply that is there ${arrives}`, async () => {
+        const out = await wait([], arrives);
+        expect(out.status).toBe('reply');
+        expect(out.asked).toBe(1);
+      });
+
+      await it(`refuses a reply that is there ${arrives} when a rule denies another address of the person`, async () => {
+        const rules = [
+          { account: ACCOUNT, contact: OWNER, read: 'allow' },
+          { account: ACCOUNT, contact: PHONE, read: 'deny' },
+        ];
+        await expect(wait(rules, arrives)).rejects.toThrow(/denied/);
+      });
+    }
+  });
+
   await describe('reply references', async () => {
     await it('returns the id a reply references, and waitReply carries it', async () => {
       const dir = mkdtempSync(join(tmpdir(), 'curlew-reply-'));
@@ -543,6 +625,43 @@ export default async () => {
         // The account's own address needs no yes.
         await expect(call(ACCOUNT_INFO.identity, port(null))).rejects.toThrow(/no upload/);
         expect(asked.length).toBe(1);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    });
+
+    await it('sends nothing to a chat an agent may not read', async () => {
+      const dir = mkdtempSync(join(tmpdir(), 'curlew-write-needs-read-'));
+      try {
+        const configPath = join(dir, 'config.json');
+        const conversation = chatConversationId('xmpp', ACCOUNT, OWNER);
+        const rules = [
+          { account: ACCOUNT, contact: OWNER, write: 'allow' },
+          { account: ACCOUNT, conversation, read: 'deny' },
+        ];
+        writeFileSync(configPath, JSON.stringify({ ui: { ai: true }, grants: [], agentAccess: { rules } }));
+        const backend = {
+          manifest: XMPP_MANIFEST,
+          listAccounts: async () => [ACCOUNT_INFO],
+          isSelfAddress: async () => false,
+          openSender: async () => {
+            throw new Error('must not be opened');
+          },
+        } as unknown as XmppBackend;
+        const port: AccessPort = { request: async () => ({ allowed: true, reason: 'once' }) };
+        await expect(
+          sendAsAgent({
+            accountId: ACCOUNT,
+            to: OWNER,
+            text: 'hello',
+            frontend: 'cli',
+            agent: { port },
+            dbPath: join(dir, 'index.db'),
+            configPath,
+            writeLogPath: join(dir, 'write.log'),
+            backend,
+          }),
+        ).rejects.toThrow(/denies reading that chat/);
       } finally {
         rmSync(dir, { recursive: true, force: true });
       }

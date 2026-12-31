@@ -84,8 +84,11 @@ checks nothing. A message to your own address is always allowed.
   `xmpp_wait_reply`, `mail_get_message`, `mail_save_attachment`, `message_save_attachment`, and the CLI's
   `conversations show --bodies`, `mail message`, `mail attachment` and the same for a `query` or
   `body` search. Metadata (who, when, subjects, lists) stays readable. A mail's contact is its
-  sender (or, for your own mail, every recipient); a chat's contacts are its participants, so a
-  rule on a Matrix room id does not match a member-based check — write the rule for the member.
+  sender (or, for your own mail, every recipient). A one-to-one chat needs one rule, for the
+  address `conversations_list` shows for it; a mail thread needs one for each mail address of the
+  person. A group needs a `conversation` rule, or a rule for every member
+  ([ADR 0032](../adr/0032-an-agent-is-allowed-a-chat.md)). A `deny` for any address of a person also
+  closes their chat and the groups they are in.
 - **Searches never ask.** `mail_search` with a query and `index_search` return only the hits
   whose contact you have allowed, and say how many were left out (`withheld`); read that
   conversation directly to be asked.
@@ -98,7 +101,9 @@ daemon's memory only; a CLI call is always "once" and is not offered it. *Always
 `agentAccess.rules` (a migrated rule is never rewritten). A dismissed notification, a *Deny* and
 no answer within 2 minutes all refuse; after a *Deny* the same session is not asked again for
 that contact and kind. Clicking the notification's text opens the window with the same question;
-the first answer, from either place, wins. Without a running daemon or a notification service, `ask` refuses and
+the first answer, from either place, wins. For a group the question and its answers are about the
+group: *For this session* and *Always for this group* cover everyone in it, also who joins later, but
+not their one-to-one chats. Without a running daemon or a notification service, `ask` refuses and
 says so — start `curlew daemon`, or add a rule. Give the MCP tool call a timeout above 2 minutes
 in your agent, or it gives up while you are still reading.
 
@@ -141,11 +146,15 @@ their role models are in [`docs/design/ui.md`](../design/ui.md).
 
 **Agent access** is not a main area: it opens from the primary menu as a dialog. It lists the
 rules grouped by account, with `Name (address)` where the index knows the contact and *Whole
-account* for an account-wide rule. Each rule has a read and a write mode (allow, ask, deny); you
-can remove a rule, add one, and switch `askWithoutRule`. Your own commands and the window are
+account* for an account-wide rule. *Choose chats…* lists the people and groups of your chats with their
+pictures; pick one or several, then say whether an agent may read them and write to them. *Whole account
+or address…* adds a rule for an account, or for an address you have no chat with yet. Each rule has a read
+and a write mode (allow, ask, deny); you can remove a rule and switch `askWithoutRule`. Your own commands and the window are
 never restricted, and your own addresses are always allowed — the dialog says so.
 
 ![The Agent access dialog](../screenshots/agent-access.en.light.png)
+
+![Choosing chats for an agent](../screenshots/agent-access-choose.en.light.png)
 
 - *Writing.* Every edit re-reads `config.json`, changes only `agentAccess`, and writes it
   atomically with mode 0600 — no other key is touched. The daemon can write the same file (an

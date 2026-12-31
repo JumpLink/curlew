@@ -77,6 +77,8 @@ export interface ListEntry {
   picture?: { own: string } | { from: string };
   /** The people in the chat with their addresses, so a search can match a name or a number. */
   people?: SearchPerson[];
+  /** A mail thread with one person: each of their mail addresses, because it can hold mail from every one. */
+  mailAddresses?: string[];
   /** The members of a group the index knows, by name; absent for every other row. */
   groupMembers?: string[];
   /** The title before the person typed one of their own; set only on a row that has one. */
@@ -365,6 +367,13 @@ export function toEntry(
       name: p.displayName?.trim() || null,
       addresses: p.addresses.map((a) => a.value),
     })),
+    ...(conversation.backend === 'mail' && conversation.kind === 'direct'
+      ? {
+          mailAddresses: conversation.participants.flatMap((p) =>
+            p.addresses.filter((a) => a.kind === 'email').map((a) => a.value),
+          ),
+        }
+      : {}),
     ...(conversation.kind === 'group' ? { groupMembers: memberNames(conversation) } : {}),
   };
 }

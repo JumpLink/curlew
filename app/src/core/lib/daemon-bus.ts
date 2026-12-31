@@ -96,7 +96,7 @@ export const DAEMON_FETCH_TIMEOUT_MS = 120_000;
 export const DAEMON_SEND_TIMEOUT_MS = 120_000;
 
 /** The wire version. Bump it when a field stops being optional or changes meaning. */
-export const DAEMON_WIRE_VERSION = 12;
+export const DAEMON_WIRE_VERSION = 13;
 
 /**
  * The two sides of the bus speak different wire versions: a window that outlived an update talks
@@ -884,10 +884,10 @@ export function parseDaemonAccessRequest(json: string): DaemonAccessRequest {
   if (
     request.contacts !== undefined &&
     (!Array.isArray(request.contacts) ||
-      request.contacts.length < 2 ||
+      (request.contacts.length < 2 && request.conversation === undefined) ||
       request.contacts.some((c) => typeof c !== 'string' || c === ''))
   )
-    throw new Error('the access request has contacts that are not a list of two or more addresses');
+    throw new Error('the access request has contacts that are not a list of two or more addresses, or of a group');
   if (request.contacts !== undefined && (request.contact !== undefined || request.kind !== 'read'))
     throw new Error('the access request has contacts together with a contact, or for a write');
   if (request.conversation !== undefined && (typeof request.conversation !== 'string' || request.contacts === undefined))

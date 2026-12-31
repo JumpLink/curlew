@@ -527,6 +527,7 @@ export async function sendAsAgent(params: SendParams): Promise<SendResult> {
     account: params.accountId,
     contact: params.to,
     kind: 'write',
+    writesTo: chatConversationId(found.backend.manifest.name, params.accountId, params.to),
     self: await isSelf(found.backend, found.account.id, params.to),
     preview: previewOf(params.text ?? params.imageUrl),
     ...(confirmFiles ? { confirmFiles } : {}),

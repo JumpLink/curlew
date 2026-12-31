@@ -15,8 +15,10 @@
 import {
   type AgentAccessPolicy,
   addTemporaryGrant,
+  conversationReadMode,
   endSession as dropSession,
   expireTemporaryGrants,
+  matchConversationGrant,
   resolve,
   type TemporaryGrant,
 } from './agent-access.ts';
@@ -58,19 +60,27 @@ interface Pending {
 
 function scopeKey(
   session: string,
-  ask: Pick<AccessAsk, 'account' | 'contact' | 'contacts' | 'kind'>,
+  ask: Pick<AccessAsk, 'account' | 'contact' | 'contacts' | 'conversation' | 'kind'>,
 ): string {
   return JSON.stringify([
     session,
     ask.account,
-    ask.contacts ? [...ask.contacts].sort() : (ask.contact ?? null),
+    // A group is one scope whoever is in it, so a Deny holds when somebody joins.
+    ask.conversation !== undefined
+      ? { conversation: ask.conversation }
+      : ask.contacts
+        ? [...ask.contacts].sort()
+        : (ask.contact ?? null),
     ask.kind,
   ]);
 }
 
-/** The scopes a request names: its members, or the one contact (absent = the account). */
+/**
+ * The scopes a request names: its members, or the one contact (absent = the account). A group
+ * nobody is known in is settled by the account's rule.
+ */
 function scopesOf(ask: AccessAsk): Array<string | undefined> {
-  return ask.contacts ?? [ask.contact];
+  return ask.contacts === undefined || ask.contacts.length === 0 ? [ask.contact] : ask.contacts;
 }
 
 export class AccessBroker {
@@ -99,15 +109,19 @@ export class AccessBroker {
   /** Answer one request: from the policy and session grants, or by asking. */
   async request(ask: AccessAsk): Promise<AccessReply> {
     this.grants = expireTemporaryGrants(this.grants, this.now());
+    const temporary = { grants: this.grants, session: ask.session, now: this.now() };
     // A group request is settled per member: one `deny` refuses all, and it asks only while one still asks.
     const resolutions = scopesOf(ask).map((contact) =>
-      resolve(this.options.policy(), {
-        account: ask.account,
-        contact,
-        kind: ask.kind,
-        temporary: { grants: this.grants, session: ask.session, now: this.now() },
-      }),
+      resolve(this.options.policy(), { account: ask.account, contact, kind: ask.kind, temporary }),
     );
+    if (ask.conversation !== undefined && !resolutions.some((r) => r.mode === 'deny')) {
+      const mode = conversationReadMode(this.options.policy(), ask.account, ask.conversation);
+      if (mode === 'deny') return { allowed: false, reason: 'policy' };
+      if (mode === 'allow') return { allowed: true, reason: 'rule' };
+      if (matchConversationGrant(temporary, ask.account, ask.conversation)) {
+        return { allowed: true, reason: 'temporary' };
+      }
+    }
     const resolution =
       resolutions.find((r) => r.mode === 'deny') ??
       resolutions.find((r) => r.mode === 'ask') ??
@@ -184,10 +198,15 @@ export class AccessBroker {
       case 'session':
         // A one-shot caller has no session to remember: its grant would end with the call.
         if (!ask.oneShot) {
-          for (const contact of scopesOf(ask)) {
+          // An answer about a group is about the group: it opens no chat with one of its members.
+          const scopes =
+            ask.conversation === undefined
+              ? scopesOf(ask).map((contact) => (contact === undefined ? {} : { contact }))
+              : [{ conversation: ask.conversation }];
+          for (const scope of scopes) {
             this.grants = addTemporaryGrant(this.grants, {
               account: ask.account,
-              ...(contact === undefined ? {} : { contact }),
+              ...scope,
               kind: ask.kind,
               session: ask.session,
             });
@@ -198,7 +217,7 @@ export class AccessBroker {
       case 'always':
       case 'always-group':
         try {
-          await this.options.addRule(ask, choice === 'always-group' ? 'conversation' : 'members');
+          await this.options.addRule(ask, ask.conversation === undefined ? 'members' : 'conversation');
           outcome('allowed, rule added');
         } catch (error) {
           outcome(`allowed once, rule not saved (${error instanceof Error ? error.message : String(error)})`);

@@ -9,14 +9,12 @@
  */
 
 import Adw from 'gi://Adw?version=1';
+import GLib from 'gi://GLib?version=2.0';
 import Gtk from 'gi://Gtk?version=4.0';
 import { _, fmt } from '@curlew/protocol';
 
 import {
   type AccountView,
-  type Choice,
-  CHOICES,
-  type EditError,
   type EditResult,
   type PolicyEdit,
   type RuleView,
@@ -27,6 +25,11 @@ import {
   setSendFilesUnasked,
   setMode,
 } from './agent-access-model.ts';
+import { choiceLabel, choiceRow, errorText, modesText } from './agent-access-choice.ts';
+import { presentChatPicker } from './agent-access-picker.ts';
+import { type ChatOfRule, chatsByScope, scopeId } from './agent-access-picker-model.ts';
+import { showPicture } from './contact-picture.ts';
+import { avatarSeed, type ListEntry } from './conversation-list-model.ts';
 
 export interface KnownAccount {
   id: string;
@@ -39,89 +42,33 @@ export interface PageState {
   groups: AccountView[];
   /** Accounts the enabled backends report, for the add dialog's picker. */
   accounts: KnownAccount[];
+  /** The conversation list, for names, pictures and the picker; empty until it is read. */
+  entries: readonly ListEntry[];
 }
 
 export interface AgentAccessPage {
   widget: Gtk.Widget;
   show(state: PageState): void;
+  /** Open the chat picker, as the button does; nothing happens before the conversations are read. */
+  chooseChats(): void;
   /** The config could not be read: say so instead of showing rules that are not there. */
   showError(message: string): void;
 }
 
-function choiceLabel(choice: Choice): string {
-  switch (choice) {
-    case 'allow':
-      return _('Allow');
-    case 'ask':
-      return _('Ask');
-    case 'deny':
-      return _('Deny');
-    default:
-      return _('Not set');
+/** The kinds a rule decides. A group is read by its conversation rule and written to by its address. */
+function kindsOf(rule: RuleView, chat: ChatOfRule | undefined): ReadonlyArray<'read' | 'write'> {
+  if (rule.conversation !== undefined) return ['read'];
+  return chat?.chat.kind === 'group' ? ['write'] : ['read', 'write'];
+}
+
+function modeLine(rule: RuleView, kinds: ReadonlyArray<'read' | 'write'>): string {
+  if (kinds.length === 1) {
+    return kinds[0] === 'read'
+      ? fmt(_('Read: {read}'), { read: choiceLabel(rule.read) })
+      : fmt(_('Write: {write}'), { write: choiceLabel(rule.write) });
   }
+  return modesText(rule);
 }
-
-export function errorText(error: EditError, detail?: string): string {
-  switch (error) {
-    case 'write-needs-read':
-      return _('A conversation an agent may write to is one it may read. Allow reading first.');
-    case 'needs-mode':
-      return _('A rule needs a mode for reading or for writing.');
-    case 'duplicate':
-      return _('There is already a rule for this account and contact.');
-    case 'missing':
-      return _('That rule is gone — the list was updated.');
-    case 'migrated':
-      return _('This rule comes from an old send grant. Change a mode to make it a rule of its own.');
-    default:
-      return detail ? fmt(_('That rule is not valid: {detail}'), { detail }) : _('That rule is not valid.');
-  }
-}
-
-function modeLine(rule: RuleView): string {
-  return fmt(_('Read: {read} · Write: {write}'), {
-    read: choiceLabel(rule.read),
-    write: choiceLabel(rule.write),
-  });
-}
-
-interface ChoiceRow {
-  row: Adw.PreferencesRow;
-  value(): Choice;
-  onChange(handler: () => void): void;
-}
-
-/**
- * A segmented control (docs/design/ui.md): four fixed options all visible at once. The title sits
- * above it, not beside it, so the row still fits a 360 px window.
- */
-function choiceRow(title: string, selected: Choice): ChoiceRow {
-  const group = new Adw.ToggleGroup({ homogeneous: true });
-  for (const choice of CHOICES) group.add(new Adw.Toggle({ name: choice, label: choiceLabel(choice) }));
-  group.set_active_name(selected);
-  const heading = new Gtk.Label({ label: title, xalign: 0 });
-  heading.add_css_class('caption-heading');
-  const box = new Gtk.Box({
-    orientation: Gtk.Orientation.VERTICAL,
-    spacing: 6,
-    marginTop: 8,
-    marginBottom: 8,
-    marginStart: 12,
-    marginEnd: 12,
-  });
-  box.append(heading);
-  box.append(group);
-  const row = new Adw.PreferencesRow({ title, activatable: false });
-  row.set_child(box);
-  return {
-    row,
-    value: () => (group.get_active_name() as Choice | null) ?? 'unset',
-    onChange: (handler) => group.connect('notify::active-name', handler),
-  };
-}
-
-const keyOf = (rule: { account: string; contact?: string; conversation?: string }): string =>
-  JSON.stringify([rule.account, rule.contact ?? null, rule.conversation ?? null]);
 
 export function createAgentAccessPage(
   onEdit: (edit: PolicyEdit) => EditResult,
@@ -143,6 +90,9 @@ export function createAgentAccessPage(
   // Rebuilding the lists would collapse every row the person opened; the keys survive a rebuild.
   const expanded = new Set<string>();
   let accounts: KnownAccount[] = [];
+  let entries: readonly ListEntry[] = [];
+  let chats = new Map<string, ChatOfRule>();
+  let rules: RuleView[] = [];
   // Set while the widgets are filled from the file, so setting a value is not mistaken for an edit.
   let filling = false;
   let parts: Gtk.Widget[] = [];
@@ -163,12 +113,26 @@ export function createAgentAccessPage(
   };
 
   const ruleRow = (rule: RuleView): Adw.ExpanderRow => {
-    const key = keyOf(rule);
+    const key = scopeId(rule);
+    const chat = chats.get(key);
+    const kinds = kindsOf(rule, chat);
+    const groupTitle = (title: string): string => fmt(_('Group: {title}'), { title });
+    const title =
+      chat?.chat.kind === 'group'
+        ? groupTitle(rule.name ?? chat.person.title)
+        : ruleTitle(rule, _('Whole account'), groupTitle);
+    // The title is markup, and it holds a name somebody else chose.
     const row = new Adw.ExpanderRow({
-      title: ruleTitle(rule, _('Whole account'), (title) => fmt(_('Group: {title}'), { title })),
-      subtitle: modeLine(rule),
+      title: GLib.markup_escape_text(title, -1),
+      subtitle: modeLine(rule, kinds),
       expanded: expanded.has(key),
     });
+    if (rule.contact !== undefined || rule.conversation !== undefined) {
+      const seed = chat === undefined ? (rule.name ?? '') : avatarSeed(chat.person);
+      const avatar = new Adw.Avatar({ size: 32, text: seed, showInitials: seed !== '' });
+      if (chat !== undefined) showPicture(avatar, chat.person);
+      row.add_prefix(avatar);
+    }
     row.connect('notify::expanded', () => {
       if (filling) return;
       if (row.get_expanded()) expanded.add(key);
@@ -195,7 +159,7 @@ export function createAgentAccessPage(
         }),
       );
     }
-    for (const kind of rule.conversation === undefined ? (['read', 'write'] as const) : (['read'] as const)) {
+    for (const kind of kinds) {
       const combo = choiceRow(kind === 'read' ? _('Read messages') : _('Send messages'), rule[kind]);
       combo.onChange(() => {
         if (filling) return;
@@ -206,7 +170,8 @@ export function createAgentAccessPage(
     return row;
   };
 
-  const showDialog = () => {
+  /** A rule for a whole account, or for an address no chat exists with yet. */
+  const showAddressDialog = () => {
     const dialog = new Adw.Dialog({ title: _('Add a rule'), contentWidth: 420 });
     const group = new Adw.PreferencesGroup();
 
@@ -277,8 +242,15 @@ export function createAgentAccessPage(
     dialog.present(parent());
   };
 
+  const chooseChats = () => {
+    if (entries.length === 0) return;
+    const labels = new Map(accounts.map((a) => [a.id, a.label]));
+    presentChatPicker(parent(), entries, labels, rules, onEdit);
+  };
+
   return {
     widget: scroller,
+    chooseChats,
     showError(message) {
       clear();
       const status = new Adw.StatusPage({
@@ -292,6 +264,9 @@ export function createAgentAccessPage(
       filling = true;
       clear();
       accounts = state.accounts;
+      entries = state.entries;
+      chats = chatsByScope(entries);
+      rules = state.groups.flatMap((group) => [...group.contacts, ...group.conversations]);
 
       const general = new Adw.PreferencesGroup({
         description: _(
@@ -320,6 +295,25 @@ export function createAgentAccessPage(
       general.add(files);
       add(general);
 
+      // Above the rules: with a hundred of them the buttons below would be out of reach.
+      const buttons = new Gtk.Box({
+        orientation: Gtk.Orientation.VERTICAL,
+        spacing: 12,
+        halign: Gtk.Align.CENTER,
+      });
+      const pick = Gtk.Button.new_with_label(_('Choose chats…'));
+      pick.add_css_class('pill');
+      pick.add_css_class('suggested-action');
+      // The conversations are read after the rules are shown; the button must not appear then and move them.
+      pick.set_sensitive(entries.length > 0);
+      pick.connect('clicked', chooseChats);
+      buttons.append(pick);
+      const other = Gtk.Button.new_with_label(_('Whole account or address…'));
+      other.add_css_class('flat');
+      other.connect('clicked', showAddressDialog);
+      buttons.append(other);
+      add(buttons);
+
       for (const account of state.groups) {
         const group = new Adw.PreferencesGroup({ title: account.label });
         if (account.label !== account.account) group.set_description(account.account);
@@ -333,12 +327,6 @@ export function createAgentAccessPage(
         none.add_css_class('dim-label');
         add(none);
       }
-
-      const addButton = Gtk.Button.new_with_label(_('Add rule'));
-      addButton.set_halign(Gtk.Align.CENTER);
-      addButton.add_css_class('pill');
-      addButton.connect('clicked', showDialog);
-      add(addButton);
       filling = false;
     },
   };

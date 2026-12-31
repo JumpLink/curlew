@@ -55,6 +55,18 @@ export default async () => {
       expect(asked.length).toBe(0);
     });
 
+    await it('refuses to write to a chat whose own rule denies reading it, whatever the address allows', async () => {
+      const write: PolicyRule = { account: ACC, contact: FRIEND, read: 'allow', write: 'allow' };
+      const target = { account: ACC, contact: FRIEND, kind: 'write' as const, writesTo: 'c-1' };
+      const denied = rig([write, { account: ACC, conversation: 'c-1', read: 'deny' }]);
+      expect((await refusal(requireAccess(denied.gate, target))).message).toMatch(/denies reading that chat/);
+      expect(denied.asked.length).toBe(0);
+      expect(await requireAccess(denied.gate, { ...target, self: true })).toBe('self');
+      expect(await requireAccess(denied.gate, { ...target, writesTo: 'c-2' })).toBe('rule');
+      const open = rig([write, { account: ACC, conversation: 'c-1', read: 'allow' }]);
+      expect(await requireAccess(open.gate, target)).toBe('rule');
+    });
+
     await it('asks for files even where a rule allows, but never for the own address', async () => {
       const allow = rig([{ account: ACC, contact: FRIEND, write: 'allow' }], {
         allowed: true,
@@ -263,6 +275,49 @@ export default async () => {
       await refusal(requireAccessAll(gate, ACC, MEMBERS, 'read', { conversation: 'group-2' }));
       expect(asked.length).toBe(1);
       expect(asked[0].conversation).toBe('group-2');
+    });
+
+    await it('asks about the group even when only one member, or none, is known', async () => {
+      for (const members of [[MEMBERS[0]], []]) {
+        const { gate, asked } = rig([], { allowed: true, reason: 'once' });
+        await requireAccessAll(gate, ACC, members, 'read', opts);
+        expect(asked.length).toBe(1);
+        expect(asked[0].contact).toBe(undefined);
+        expect(asked[0].contacts).toEqualArray(members);
+        expect(asked[0].conversation).toBe(GROUP);
+      }
+    });
+
+    await it('names the group in a refusal, with a rule for the group as the example', async () => {
+      const { gate } = rig([], { allowed: false, reason: 'denied-before' });
+      const error = await refusal(requireAccessAll(gate, ACC, [], 'read', opts));
+      expect(error.message.includes('Book club')).toBe(true);
+      expect(error.message.includes('0 member')).toBe(false);
+      expect(error.message.includes('"conversation":"group-1"')).toBe(true);
+    });
+
+    await it('honours the rule but asks about the members where the group is not offered', async () => {
+      const mail = { ...opts, askAboutGroup: false };
+      const ruled = rig([{ account: ACC, conversation: GROUP, read: 'allow' }]);
+      await requireAccessAll(ruled.gate, ACC, MEMBERS, 'read', mail);
+      expect(ruled.asked.length).toBe(0);
+      const { gate, asked } = rig([], { allowed: true, reason: 'once' });
+      await requireAccessAll(gate, ACC, MEMBERS, 'read', mail);
+      expect(asked[0].contacts).toEqualArray(MEMBERS);
+      expect(asked[0].conversation).toBe(undefined);
+    });
+
+    await it('a deny on another address of a person closes the chat and the group', async () => {
+      const rules: PolicyRule[] = [
+        { account: ACC, contact: FRIEND, read: 'allow' },
+        { account: ACC, conversation: GROUP, read: 'allow' },
+        { account: ACC, contact: '+15550100', read: 'deny' },
+      ];
+      const { gate, asked } = rig(rules);
+      const otherAddresses = ['+15550100'];
+      await refusal(requireAccessAll(gate, ACC, [FRIEND], 'read', { otherAddresses }));
+      await refusal(requireAccessAll(gate, ACC, [FRIEND], 'read', { ...opts, otherAddresses }));
+      expect(asked.length).toBe(0);
     });
 
     await it('Always for the group writes one conversation rule', async () => {

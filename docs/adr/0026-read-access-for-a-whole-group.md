@@ -1,6 +1,7 @@
 # ADR 0026 — read access can be granted for a whole group
 
-- **Status:** Accepted (2026-12-09). Implemented.
+- **Status:** Accepted (2026-12-09). Implemented. §4 and §5 amended by
+  [ADR 0032](0032-an-agent-is-allowed-a-chat.md): a group is asked about as a group, never per member.
 - **Scope:** `app` (the policy core, config, enforcement, the daemon prompt, the GTK "agent access" page).
 - **Builds on:** [ADR 0009](0009-agent-access-per-account-and-contact.md) (rules, resolution, the prompt),
   [ADR 0008](0008-grants-restrict-agents-not-the-person.md) (grants restrict agents, not the person).

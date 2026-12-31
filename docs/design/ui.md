@@ -274,7 +274,12 @@ stacked read-receipt avatars, attach, emoji and the more-menu in the composer.
 It is a permission policy, not something one does all day. It lives in the primary menu as
 **Agent access**, which opens a dialog (the HIG's place for app-wide settings). The three-way
 choice (allow, ask, deny) is an `Adw.ToggleGroup`: three or four fixed options, all visible at
-once, which a dropdown would hide.
+once, which a dropdown would hide. Each option is as wide as its word, and the words are short, so that
+none is cut off at 360 px in English or German.
+
+Chats are picked by name and picture, never by address (`agent-access-picker.ts`). A tap anywhere on a row
+picks it. The bar at the bottom holds the two modes, which apply to every chat picked. A row says what its
+rules allow now. Test: `test:access-picker`.
 
 The item only shows while AI features are on. The switch is the **AI features** row in Preferences
 (`ui.ai`); off, every agent request is denied and `curlew mcp` serves nothing. An unset `ui.ai` is
@@ -335,12 +340,12 @@ dev/check-screenshot-refs.sh          # every PNG the README, guides and metainf
 ```
 
 Motifs: `conversations`, `conversation` (c1, Alex Weber), `conversation-narrow` and
-`conversations-narrow` (360×740), `contact`, `preferences`, `accounts`, `protocols`, `agent-access`, `welcome`, `welcome-delta-chat`, `email-chat`.
+`conversations-narrow` (360×740), `contact`, `preferences`, `accounts`, `protocols`, `agent-access`, `agent-access-choose`, `agent-access-choose-narrow`, `welcome`, `welcome-delta-chat`, `email-chat`.
 
 The window reads these environment variables (all in `app/src/window/main.ts`):
 `CURLEW_WINDOW_OPEN=<conversation id>` (`c3` is the email chat, `c5` an XMPP chat),
 `CURLEW_WINDOW_FILTER`, `CURLEW_WINDOW_SIZE=WxH`, `CURLEW_WINDOW_QUIT_AFTER_MS`,
-`CURLEW_WINDOW_OPEN_CONTACT=1`, `CURLEW_WINDOW_OPEN_NEW=1` (the new-conversation picker; `CURLEW_DEMO_CONTACTS=<n>` gives it n synthetic contacts), `CURLEW_WINDOW_OPEN_PREFERENCES=1`, `CURLEW_WINDOW_OPEN_ACCESS=1`,
+`CURLEW_WINDOW_OPEN_CONTACT=1`, `CURLEW_WINDOW_OPEN_NEW=1` (the new-conversation picker; `CURLEW_DEMO_CONTACTS=<n>` gives it n synthetic contacts), `CURLEW_WINDOW_OPEN_PREFERENCES=1`, `CURLEW_WINDOW_OPEN_ACCESS=1` (`choose` opens the chat picker),
 `CURLEW_WINDOW_OPEN_ACCOUNTS=1`, `CURLEW_WINDOW_OPEN_PROTOCOLS=1` and `CURLEW_WINDOW_OPEN_WELCOME=1`,
 `CURLEW_DEBUG_STALL=1` (logs every main-loop stall over `CURLEW_DEBUG_STALL_MS`, default 50, and the timing of the list refresh,
 each line stamped `at <ms since start>` because a stall is reported by the tick after it;

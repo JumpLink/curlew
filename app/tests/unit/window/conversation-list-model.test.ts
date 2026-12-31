@@ -437,6 +437,27 @@ export default async () => {
       expect(composerBlock(e)).toBe(null);
     });
 
+    it('writes to the account the chat is with when the person has two on the network', () => {
+      const chat = conversation({
+        id: chatConversationId('whatsapp', 'whatsapp-1', '222@lid'),
+        backend: 'whatsapp',
+        accountId: 'whatsapp-1',
+        participants: [
+          {
+            id: 'p',
+            displayName: 'Ida',
+            addresses: [
+              { kind: 'whatsapp', value: '111@lid' },
+              { kind: 'whatsapp', value: '222@lid' },
+            ],
+            contactUid: null,
+          },
+        ],
+      });
+      expect(targetOf(chat)).toBe('222@lid');
+      expect(toEntry(chat).target).toBe('222@lid');
+    });
+
     it('targets a Signal group by its group id, never without a chat row', () => {
       const group = conversation({ id: 's1', backend: 'signal', accountId: 'signal-1', kind: 'group' });
       const room = { chatId: 'group:Zm9v', public: null, encrypted: null, memberCount: null };

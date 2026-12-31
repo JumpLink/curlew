@@ -54,7 +54,7 @@ async function failure(promise: Promise<unknown>): Promise<string | null> {
 export default async () => {
   await describe('chat flags on the daemon route', async () => {
     await it('parses the wire request strictly and speaks version 12', async () => {
-      expect(DAEMON_WIRE_VERSION).toBe(12);
+      expect(DAEMON_WIRE_VERSION).toBe(13);
       const wire = {
         v: DAEMON_WIRE_VERSION,
         backend: 'telegram',

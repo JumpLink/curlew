@@ -74,6 +74,7 @@ Agent- and contributor-facing docs for the curlew repo. The hard rules that load
 - [`adr/0029-the-fediverse-is-a-protocol.md`](adr/0029-the-fediverse-is-a-protocol.md) — the Fediverse is a backend over the Mastodon client API: one chat per set of people, checked against GoToSocial, public posting behind its own grant (proposed)
 - [`adr/0030-stories-have-several-targets.md`](adr/0030-stories-have-several-targets.md) — a story is written once and published to the accounts the person picks, one send per target (proposed)
 - [`adr/0031-reading-encrypted-delta-chat-messages.md`](adr/0031-reading-encrypted-delta-chat-messages.md) — read-only decryption first: import the person's own Delta Chat key, decrypt inbound mail, send nothing encrypted yet (proposed)
+- [`adr/0032-an-agent-is-allowed-a-chat.md`](adr/0032-an-agent-is-allowed-a-chat.md) — an agent needs one rule per chat or group, not one per address or member, and the dialog picks chats (accepted)
 
 ## Design and references
 
