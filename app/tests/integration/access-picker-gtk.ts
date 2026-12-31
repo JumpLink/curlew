@@ -23,6 +23,10 @@ const wait = (ms: number) =>
   new Promise<void>((resolve) => {
     GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => (resolve(), GLib.SOURCE_REMOVE));
   });
+/** Wait until `ready`, for ten seconds at most: a busy computer shows the dialog later. */
+const until = async (ready: () => boolean) => {
+  for (let i = 0; i < 200 && !ready(); i++) await wait(50);
+};
 const all = <T extends Gtk.Widget>(root: Gtk.Widget, ok: (w: Gtk.Widget) => boolean, into: T[] = []): T[] => {
   if (ok(root)) into.push(root as T);
   for (let child = root.get_first_child(); child; child = child.get_next_sibling()) all(child, ok, into);
@@ -69,7 +73,6 @@ const dialog = presentChatPicker(window, entries, new Map([['signal-1', 'Robin']
   return result;
 });
 console.log(`     3001 chats open in ${Math.round((GLib.get_monotonic_time() - started) / 1000)} ms`);
-await wait(500);
 
 /** The words of every row on screen, line by line. */
 const rows = () =>
@@ -79,6 +82,8 @@ const rows = () =>
       (w) => w instanceof Gtk.Label && w.get_mapped() && w.get_ancestor(Adw.Avatar.$gtype) === null,
     ).map((label) => label.get_label()),
   );
+await until(() => rows().length > 3);
+await wait(300); // the dialog slides in, and its labels get their final width
 const list = all<Gtk.ListView>(dialog, (w) => w instanceof Gtk.ListView)[0];
 const boxes = () =>
   all<Gtk.CheckButton>(dialog, (w) => w instanceof Gtk.CheckButton && w.get_mapped()).map((b) =>
@@ -110,7 +115,7 @@ check(
 
 const search = all<Gtk.SearchEntry>(dialog, (w) => w instanceof Gtk.SearchEntry)[0];
 search.set_text('person 2999');
-await wait(500);
+await until(() => rows().length === 1);
 check(
   rows().map((row) => row[0]),
   ['Person 2999'],
@@ -119,13 +124,13 @@ check(
 check(boxes(), [false], 'a row used again shows its own state');
 list.emit('activate', 0);
 search.set_text('');
-await wait(500);
+await until(() => rows().length > 3);
 check(boxes().slice(0, 3), [true, false, true], 'the picks outlive a search');
 
 const toggles = all<Adw.ToggleGroup>(dialog, (w) => w instanceof Adw.ToggleGroup);
 toggles[1].set_active_name('ask');
 add.emit('clicked');
-await wait(400);
+await until(() => !dialog.get_mapped());
 check(
   policy.rules,
   [
