@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: curlew\n"
 "Report-Msgid-Bugs-To: https://github.com/JumpLink/curlew/issues\n"
-"POT-Creation-Date: 2026-12-29 05:54+0100\n"
+"POT-Creation-Date: 2026-12-31 15:37+0100\n"
 "PO-Revision-Date: 2026-10-12 19:30+0200\n"
 "Last-Translator: Curlew contributors\n"
 "Language-Team: German\n"
@@ -21,6 +21,14 @@ msgstr "Curlew"
 #: app-android/app/window.ts
 msgid "IMAP over TLS probe"
 msgstr "IMAP-über-TLS-Test"
+
+#: app/src/core/access-prompt.ts
+msgid "Messages of a group ({account})."
+msgstr "Nachrichten einer Gruppe ({account})."
+
+#: app/src/core/access-prompt.ts
+msgid "Messages of the group “{title}” ({account})."
+msgstr "Nachrichten der Gruppe „{title}“ ({account})."
 
 #: app/src/core/access-prompt.ts
 msgid "Messages of a group with {count} member without a rule ({account})."
@@ -51,11 +59,11 @@ msgstr "Eine Antwort gilt für alle."
 
 #: app/src/core/access-prompt.ts
 msgid ""
-"“Always for this group” also covers members who join later, but not their "
-"one-to-one chats."
+"The answer covers everyone in the group, also members who join later, but "
+"not their one-to-one chats."
 msgstr ""
-"„Immer für diese Gruppe“ gilt auch für Mitglieder, die später beitreten, "
-"aber nicht für ihre Einzelchats."
+"Die Antwort gilt für alle in der Gruppe, auch für später beigetretene "
+"Mitglieder, aber nicht für deren Einzelchats."
 
 #: app/src/core/access-prompt.ts
 msgid "{name} ({address})"
@@ -101,9 +109,17 @@ msgstr "Immer"
 msgid "Always for this group"
 msgstr "Immer für diese Gruppe"
 
-#: app/src/core/access-prompt.ts app/src/window/agent-access-page.ts
+#: app/src/core/access-prompt.ts
 msgid "Deny"
 msgstr "Verweigern"
+
+#: app/src/core/access.ts
+msgid "a group"
+msgstr "eine Gruppe"
+
+#: app/src/core/access.ts
+msgid "the group “{title}”"
+msgstr "die Gruppe „{title}“"
 
 #: app/src/core/access.ts
 msgid "a group of {count} member"
@@ -2150,9 +2166,10 @@ msgid "Pause this account?"
 msgstr "Dieses Konto pausieren?"
 
 #: app/src/window/account-detail.ts app/src/window/account-remove-model.ts
-#: app/src/window/agent-access-page.ts app/src/window/composer-description.ts
-#: app/src/window/conversation-list.ts app/src/window/conversation-view.ts
-#: app/src/window/protocols-page.ts app/src/window/transcribe-ui.ts
+#: app/src/window/agent-access-page.ts app/src/window/agent-access-picker.ts
+#: app/src/window/composer-description.ts app/src/window/conversation-list.ts
+#: app/src/window/conversation-view.ts app/src/window/protocols-page.ts
+#: app/src/window/transcribe-ui.ts
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -2386,42 +2403,51 @@ msgstr "Starten"
 msgid "Protocols"
 msgstr "Protokolle"
 
-#: app/src/window/agent-access-dialog.ts app/src/window/window.ts
-msgid "Agent access"
-msgstr "Agentenzugriff"
-
-#: app/src/window/agent-access-page.ts
+#: app/src/window/agent-access-choice.ts
+msgctxt "access mode"
 msgid "Allow"
 msgstr "Erlauben"
 
-#: app/src/window/agent-access-page.ts
+#. TRANSLATORS: the four access modes share one line of a 360 px window. Keep them short.
+#: app/src/window/agent-access-choice.ts
+msgctxt "access mode"
 msgid "Ask"
-msgstr "Nachfragen"
+msgstr "Fragen"
 
-#: app/src/window/agent-access-page.ts
+#: app/src/window/agent-access-choice.ts
+msgctxt "access mode"
+msgid "Deny"
+msgstr "Nie"
+
+#: app/src/window/agent-access-choice.ts
+msgctxt "access mode"
 msgid "Not set"
 msgstr "Offen"
 
-#: app/src/window/agent-access-page.ts
+#: app/src/window/agent-access-choice.ts
+msgid "Read: {read} · Write: {write}"
+msgstr "Lesen: {read} · Schreiben: {write}"
+
+#: app/src/window/agent-access-choice.ts
 msgid ""
 "A conversation an agent may write to is one it may read. Allow reading first."
 msgstr ""
 "Eine Unterhaltung, in die ein Agent schreiben darf, darf er auch lesen. "
 "Erlaube zuerst das Lesen."
 
-#: app/src/window/agent-access-page.ts
+#: app/src/window/agent-access-choice.ts
 msgid "A rule needs a mode for reading or for writing."
 msgstr "Eine Regel braucht einen Modus für das Lesen oder das Schreiben."
 
-#: app/src/window/agent-access-page.ts
+#: app/src/window/agent-access-choice.ts
 msgid "There is already a rule for this account and contact."
 msgstr "Für dieses Konto und diesen Kontakt gibt es bereits eine Regel."
 
-#: app/src/window/agent-access-page.ts
+#: app/src/window/agent-access-choice.ts
 msgid "That rule is gone — the list was updated."
 msgstr "Diese Regel gibt es nicht mehr — die Liste wurde aktualisiert."
 
-#: app/src/window/agent-access-page.ts
+#: app/src/window/agent-access-choice.ts
 msgid ""
 "This rule comes from an old send grant. Change a mode to make it a rule of "
 "its own."
@@ -2429,25 +2455,33 @@ msgstr ""
 "Diese Regel stammt aus einer alten Sendefreigabe. Ändere einen Modus, damit "
 "sie zu einer eigenen Regel wird."
 
-#: app/src/window/agent-access-page.ts
+#: app/src/window/agent-access-choice.ts
 msgid "That rule is not valid: {detail}"
 msgstr "Diese Regel ist ungültig: {detail}"
 
-#: app/src/window/agent-access-page.ts
+#: app/src/window/agent-access-choice.ts
 msgid "That rule is not valid."
 msgstr "Diese Regel ist ungültig."
 
-#: app/src/window/agent-access-page.ts
-msgid "Read: {read} · Write: {write}"
-msgstr "Lesen: {read} · Schreiben: {write}"
+#: app/src/window/agent-access-dialog.ts app/src/window/window.ts
+msgid "Agent access"
+msgstr "Agentenzugriff"
 
 #: app/src/window/agent-access-page.ts
-msgid "Whole account"
-msgstr "Ganzes Konto"
+msgid "Read: {read}"
+msgstr "Lesen: {read}"
+
+#: app/src/window/agent-access-page.ts
+msgid "Write: {write}"
+msgstr "Schreiben: {write}"
 
 #: app/src/window/agent-access-page.ts
 msgid "Group: {title}"
 msgstr "Gruppe: {title}"
+
+#: app/src/window/agent-access-page.ts
+msgid "Whole account"
+msgstr "Ganzes Konto"
 
 #: app/src/window/agent-access-page.ts
 msgid "Remove this rule"
@@ -2466,11 +2500,11 @@ msgstr ""
 "bleibt in deiner Konfiguration, und wenn du die Regel entfernst, kommt diese "
 "wieder zurück."
 
-#: app/src/window/agent-access-page.ts
+#: app/src/window/agent-access-page.ts app/src/window/agent-access-picker.ts
 msgid "Read messages"
 msgstr "Nachrichten lesen"
 
-#: app/src/window/agent-access-page.ts
+#: app/src/window/agent-access-page.ts app/src/window/agent-access-picker.ts
 msgid "Send messages"
 msgstr "Nachrichten senden"
 
@@ -2486,7 +2520,7 @@ msgstr "Konto-ID"
 msgid "Contact address (empty = the whole account)"
 msgstr "Kontaktadresse (leer = ganzes Konto)"
 
-#: app/src/window/agent-access-page.ts
+#: app/src/window/agent-access-page.ts app/src/window/agent-access-picker.ts
 msgid "Add"
 msgstr "Hinzufügen"
 
@@ -2525,12 +2559,42 @@ msgstr ""
 "eine Regel das Senden erlaubt"
 
 #: app/src/window/agent-access-page.ts
+msgid "Choose chats…"
+msgstr "Chats auswählen …"
+
+#: app/src/window/agent-access-page.ts
+msgid "Whole account or address…"
+msgstr "Ganzes Konto oder Adresse …"
+
+#: app/src/window/agent-access-page.ts
 msgid "No rules yet"
 msgstr "Noch keine Regeln"
 
-#: app/src/window/agent-access-page.ts
-msgid "Add rule"
-msgstr "Regel hinzufügen"
+#: app/src/window/agent-access-picker-model.ts app/src/window/contact-page.ts
+msgid "Group"
+msgstr "Gruppe"
+
+#: app/src/window/agent-access-picker.ts
+msgid "Choose chats"
+msgstr "Chats auswählen"
+
+#: app/src/window/agent-access-picker.ts
+msgid "Chats"
+msgstr "Chats"
+
+#: app/src/window/agent-access-picker.ts
+msgid "Search people and groups"
+msgstr "Personen und Gruppen suchen"
+
+#: app/src/window/agent-access-picker.ts
+msgid "No chat found"
+msgstr "Kein Chat gefunden"
+
+#: app/src/window/agent-access-picker.ts app/src/window/selection-model.ts
+msgid "{count} selected"
+msgid_plural "{count} selected"
+msgstr[0] "{count} ausgewählt"
+msgstr[1] "{count} ausgewählt"
 
 #: app/src/window/appearance-rows.ts
 msgid "Forest"
@@ -2855,10 +2919,6 @@ msgstr "Aussehen"
 #: app/src/window/contact-page.ts
 msgid "Give this chat its own colours and background"
 msgstr "Gib diesem Chat eigene Farben und einen eigenen Hintergrund"
-
-#: app/src/window/contact-page.ts
-msgid "Group"
-msgstr "Gruppe"
 
 #: app/src/window/contact-page.ts
 msgid "Contact"
@@ -3882,12 +3942,6 @@ msgid "Accounts and messages stay when a protocol is switched off."
 msgstr ""
 "Konten und Nachrichten bleiben erhalten, wenn ein Protokoll ausgeschaltet "
 "wird."
-
-#: app/src/window/selection-model.ts
-msgid "{count} selected"
-msgid_plural "{count} selected"
-msgstr[0] "{count} ausgewählt"
-msgstr[1] "{count} ausgewählt"
 
 #: app/src/window/selection-model.ts
 msgid "Groups cannot be merged"
@@ -6154,11 +6208,11 @@ msgstr ""
 "{count} Geräte von {jid} tragen diesen Fingerabdruck, er benennt also keines "
 "— nichts wurde geändert"
 
+#~ msgid "Add rule"
+#~ msgstr "Regel hinzufügen"
+
 #~ msgid "Phone network"
 #~ msgstr "Telefonnetz"
-
-#~ msgid "Chats"
-#~ msgstr "Chats"
 
 #~ msgid "Sending to Signal groups is not supported yet"
 #~ msgstr "Das Senden an Signal-Gruppen wird noch nicht unterstützt"

@@ -866,7 +866,11 @@ function createWindowInner(app: Adw.Application, options: WindowOptions): Adw.Ap
   mergeContacts.connect('activate', () => review());
   window.add_action(mergeContacts);
   const action = new Gio.SimpleAction({ name: 'agent-access' });
-  action.connect('activate', () => timed('present access', () => presentAgentAccess(window)));
+  action.connect('activate', () =>
+    timed('present access', () =>
+      presentAgentAccess(window, { chooseChats: process.env.CURLEW_WINDOW_OPEN_ACCESS === 'choose' }),
+    ),
+  );
   const syncAi = () => action.set_enabled(aiEnabled(loadConfig(configPath())));
   syncAi();
   window.add_action(action);

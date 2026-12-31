@@ -45,7 +45,7 @@ export default async () => {
             conversation: 'c1',
           }),
         ),
-      ).toStrictEqual(['once', 'session', 'always', 'always-group', 'deny']);
+      ).toStrictEqual(['once', 'session', 'always-group', 'deny']);
     });
 
     await it('counts down in whole seconds, never below zero', async () => {

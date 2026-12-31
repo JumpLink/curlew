@@ -125,7 +125,7 @@ const application = new AdwaitaApp({
     const size = /^(\d+)x(\d+)$/.exec(process.env.CURLEW_WINDOW_SIZE ?? '');
     if (size) window.set_default_size(Number(size[1]), Number(size[2]));
     // Likewise for the dialog screenshot: opens it as soon as the window is up.
-    if (process.env.CURLEW_WINDOW_OPEN_ACCESS === '1')
+    if (process.env.CURLEW_WINDOW_OPEN_ACCESS)
       GLib.idle_add(
         GLib.PRIORITY_DEFAULT,
         () => (window.activate_action('agent-access', null), GLib.SOURCE_REMOVE),

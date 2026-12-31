@@ -123,7 +123,9 @@ export default async () => {
 
     await it('treats a person as the account itself when any of their addresses is', async () => {
       const { asked, agent } = rig();
-      await requireParticipantsRead(aiOn(), agent, ACCOUNT, [[OWN_TELEGRAM, OTHER_SIGNAL]]);
+      await requireParticipantsRead(aiOn(), agent, ACCOUNT, [
+        { names: [OWN_TELEGRAM], needs: 'one', addresses: [OWN_TELEGRAM, OTHER_SIGNAL] },
+      ]);
       expect(asked.length).toBe(0);
     });
 
@@ -131,7 +133,10 @@ export default async () => {
       const { asked, agent } = rig();
       let refused = false;
       try {
-        await requireParticipantsRead(aiOn(), agent, ACCOUNT, [[OWN_TELEGRAM], [OTHER_SIGNAL]]);
+        await requireParticipantsRead(aiOn(), agent, ACCOUNT, [
+          { names: [OWN_TELEGRAM], needs: 'one', addresses: [] },
+          { names: [OTHER_SIGNAL], needs: 'one', addresses: [] },
+        ]);
       } catch {
         refused = true;
       }

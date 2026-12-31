@@ -22,13 +22,14 @@ import { loadConfig, type CurlewConfig } from '../config.ts';
 import { configPath, indexDbPath } from '@curlew/store';
 import {
   attachmentsDir,
+  conversationIdOfMessage,
   currentRef,
   ensurePrivateDir,
   fallbackAttachmentName,
+  getConversationHeader,
   FileSink,
   loadAttachmentHandle,
   loadAttachments,
-  messageParticipantAddresses,
   resolveDownloadPath,
 } from '@curlew/store';
 import type { IndexDatabase } from '@curlew/store';
@@ -39,7 +40,7 @@ import { builtinRegistry } from '../backends/builtin.ts';
 import { backendContext } from '../backends/context.ts';
 import { gioDaemonSendClient } from '../lib/daemon-send-client.ts';
 import { ATTACHMENT_BYTES, capLimit } from './limits.ts';
-import { requireParticipantsRead } from './message-access.ts';
+import { requireConversationRead, requireParticipantsRead } from './message-access.ts';
 
 export interface ChatSaveAttachmentParams {
   /** Which message the attachment belongs to. */
@@ -92,8 +93,11 @@ async function requireChatMessageRead(
   agent: AgentAccess,
   ref: MessageRef,
 ): Promise<void> {
-  const addresses = messageParticipantAddresses(db, ref);
-  await requireParticipantsRead(config, agent, ref.accountId, addresses);
+  const id = conversationIdOfMessage(db, ref);
+  const conversation = id === null ? null : getConversationHeader(db, id);
+  // An unknown message names nobody, which leaves the account's rule to decide.
+  if (conversation === null) return requireParticipantsRead(config, agent, ref.accountId, []);
+  await requireConversationRead(db, config, agent, conversation);
 }
 
 /** Hand the fetch to the daemon that is holding this account, or answer null when none is. */

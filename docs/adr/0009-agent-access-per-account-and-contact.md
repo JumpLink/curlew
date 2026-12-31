@@ -5,6 +5,7 @@
   session-bus prompt service, the GTK "agent access" page). Supersedes the read grant
   `messages.read` of [ADR 0008](0008-grants-restrict-agents-not-the-person.md) §5 and extends the
   grants of [ADR 0004](0004-sending-and-writing-granted-per-capability.md) §1.
+- **Amended by:** [ADR 0032](0032-an-agent-is-allowed-a-chat.md): which address a chat needs a rule for.
 - **Asked for by:** the person, 2026-11-03: "It should be possible to grant single accounts. For a
   single account it should be possible to allow read and write for all contacts. It should also be
   possible to allow access only for single contacts. It should be possible to be asked every time,

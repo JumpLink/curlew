@@ -136,10 +136,12 @@ import registry from './unit/core/registry.test.ts';
 import grants from './unit/core/grants.test.ts';
 import access from './unit/core/access.test.ts';
 import accessBroker from './unit/core/access-broker.test.ts';
+import conversationRead from './unit/core/conversation-read.test.ts';
 import accessWindowPrompt from './unit/core/access-window-prompt.test.ts';
 import agentAccess from './unit/core/agent-access.test.ts';
 import aiSwitch from './unit/core/ai-switch.test.ts';
 import windowAgentAccess from './unit/window/agent-access-model.test.ts';
+import windowAgentAccessPicker from './unit/window/agent-access-picker-model.test.ts';
 import windowAccessPrompt from './unit/window/access-prompt-model.test.ts';
 import accountRemove from './unit/core/account-remove.test.ts';
 import accountToggle from './unit/core/account-toggle.test.ts';
@@ -365,10 +367,12 @@ run({
   grants,
   access,
   accessBroker,
+  conversationRead,
   accessWindowPrompt,
   agentAccess,
   aiSwitch,
   windowAgentAccess,
+  windowAgentAccessPicker,
   windowAccessPrompt,
   windowAccounts,
   windowMismatchRestart,

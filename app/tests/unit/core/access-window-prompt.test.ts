@@ -266,8 +266,8 @@ export default async () => {
       expect(json.includes('mcp-1')).toBe(false);
     });
 
-    await it('declares the three methods and the signal at wire 12', async () => {
-      expect(DAEMON_WIRE_VERSION).toBe(12);
+    await it('declares the three methods and the signal at wire 13', async () => {
+      expect(DAEMON_WIRE_VERSION).toBe(13);
       for (const name of ['PendingAccess', 'AnswerAccess', 'AccessShown'])
         expect(DAEMON_INTERFACE_XML.includes(`<method name="${name}">`)).toBe(true);
       expect(DAEMON_INTERFACE_XML.includes('<signal name="AccessPending"/>')).toBe(true);

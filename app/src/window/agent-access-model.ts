@@ -217,6 +217,32 @@ export function addRule(rule: NewRule): PolicyEdit {
   };
 }
 
+/**
+ * Set the modes of several chats at once, as the picker does. A rule that exists keeps the kind the
+ * person did not choose; `read: deny` takes a contradicting write mode down with it, like `setMode`.
+ * All of them or none: one bad rule leaves the policy as it was.
+ */
+export function setRules(chosen: readonly NewRule[]): PolicyEdit {
+  return (policy) => {
+    if (chosen.length === 0 || chosen.some((rule) => rule.read === undefined && rule.write === undefined)) {
+      return { ok: false, error: 'needs-mode' };
+    }
+    const rules = [...policy.rules];
+    for (const rule of chosen) {
+      const index = rules.findIndex((existing) => sameScope(existing, rule));
+      const { migrated: _migrated, ...before }: PolicyRule = rules[index] ?? { account: rule.account };
+      const next: PolicyRule = { ...before, ...rule };
+      if (next.read === 'deny' && (next.write === 'allow' || next.write === 'ask')) {
+        if (rule.write !== undefined) return { ok: false, error: 'write-needs-read' };
+        next.write = 'deny';
+      }
+      if (index === -1) rules.push(next);
+      else rules[index] = next;
+    }
+    return checked({ ...policy, rules });
+  };
+}
+
 /** Remove one rule. A migrated rule is not here to remove: it lives in `grants`. */
 export function removeRule(scope: Scope): PolicyEdit {
   return (policy) => {

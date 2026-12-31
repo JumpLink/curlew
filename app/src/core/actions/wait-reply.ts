@@ -59,7 +59,9 @@ export async function waitReply(params: WaitReplyParams): Promise<WaitReplyResul
   const { senders } = config;
   // Before the first poll: the answer to "may I read this" must not wait for a reply to arrive.
   if (params.agent && params.includeBodies !== false) {
-    await requireParticipantsRead(config, params.agent, params.accountId, [params.peer]);
+    await requireParticipantsRead(config, params.agent, params.accountId, [
+      { names: [params.peer], needs: 'one', addresses: [] },
+    ]);
   }
   const conversationId = chatConversationId('xmpp', params.accountId, params.peer);
   const db = openIndex(params.dbPath ?? indexDbPath());

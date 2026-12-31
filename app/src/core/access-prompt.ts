@@ -56,30 +56,33 @@ export function promptText(ask: PromptAsk, name?: string): { summary: string; bo
     const title = sanitizeName(ask.title);
     const values = { count: String(count), account: ask.account, title: title ?? '' };
     const head =
-      title === undefined
-        ? fmt(
-            _n(
-              'Messages of a group with {count} member without a rule ({account}).',
-              'Messages of a group with {count} members without a rule ({account}).',
-              count,
-            ),
-            values,
-          )
-        : fmt(
-            _n(
-              'Messages of the group “{title}” — {count} member without a rule ({account}).',
-              'Messages of the group “{title}” — {count} members without a rule ({account}).',
-              count,
-            ),
-            values,
-          );
+      count === 0
+        ? title === undefined
+          ? fmt(_('Messages of a group ({account}).'), values)
+          : fmt(_('Messages of the group “{title}” ({account}).'), values)
+        : title === undefined
+          ? fmt(
+              _n(
+                'Messages of a group with {count} member without a rule ({account}).',
+                'Messages of a group with {count} members without a rule ({account}).',
+                count,
+              ),
+              values,
+            )
+          : fmt(
+              _n(
+                'Messages of the group “{title}” — {count} member without a rule ({account}).',
+                'Messages of the group “{title}” — {count} members without a rule ({account}).',
+                count,
+              ),
+              values,
+            );
     return {
       summary: _('An agent wants to read a group'),
-      body: `${head}\n${_('One answer applies to all of them.')}${
+      body:
         ask.conversation === undefined
-          ? ''
-          : `\n${_('“Always for this group” also covers members who join later, but not their one-to-one chats.')}`
-      }`,
+          ? `${head}\n${_('One answer applies to all of them.')}`
+          : `${head}\n${_('The answer covers everyone in the group, also members who join later, but not their one-to-one chats.')}`,
     };
   }
   const address = ask.contact === undefined ? ask.account : ask.contact;
@@ -113,10 +116,10 @@ export function actionsFor(ask: PromptAsk): string[] {
     'once',
     _('Allow once'),
     ...(ask.oneShot ? [] : ['session', _('For this session')]),
-    'always',
-    _('Always'),
+    // A question about a group has one lasting answer, for the group. A rule per member would open
+    // the one-to-one chats of all of them and still miss whoever joins next.
     ...(ask.conversation === undefined || ask.contacts === undefined
-      ? []
+      ? ['always', _('Always')]
       : ['always-group', _('Always for this group')]),
     'deny',
     _('Deny'),

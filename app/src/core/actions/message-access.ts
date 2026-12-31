@@ -6,8 +6,11 @@
  * compared exactly as the message spells them, like everywhere in the policy.
  */
 
-import type { MailAddress, MailMessageDTO } from '@curlew/protocol';
-import type { CurlewConfig } from '../config.ts';
+import type { Conversation, MailAddress, MailMessageDTO } from '@curlew/protocol';
+import { chatIdOfConversation, type IndexDatabase } from '@curlew/store';
+import { contactReadMode, type Mode } from '../agent-access.ts';
+import { type CurlewConfig, effectiveAgentAccess } from '../config.ts';
+import { type ChatPerson, chatPeople } from '../lib/chat-target.ts';
 import { type AgentAccess, requireAgentAccess } from './access.ts';
 import { findAccountBackend, isSelf } from './send.ts';
 
@@ -60,33 +63,71 @@ export async function mailContacts(
 
 /**
  * Require read access to the bodies of a chat or room, for every participant but the account
- * itself, asking ONCE for the whole set (`title` names the conversation in the prompt). A room id may not be among the participants, so a rule written for a room's address may
- * not match here — the rules of its members do.
+ * itself, asking ONCE for the whole set (`title` names the conversation in the prompt).
  *
- * A participant is one person with several addresses (the same human on Telegram and Signal).
- * Pass those as one group: the group is the account itself when ANY of its addresses is, because
- * a backend only recognises its own network's address of the person.
+ * A participant is one person with several addresses (the same human on Telegram and Signal). The
+ * person is the account itself when ANY of the addresses is, because a backend only recognises its
+ * own network's address; what has to be allowed is the chat's own address (`ChatPerson.names`).
  */
 export async function requireParticipantsRead(
   config: CurlewConfig,
   agent: AgentAccess,
   account: string,
-  participants: readonly (string | readonly string[])[],
-  options: { title?: string | null; conversation?: string } = {},
+  people: readonly ChatPerson[],
+  options: { title?: string | null; conversation?: string; askAboutGroup?: boolean } = {},
 ): Promise<void> {
   const isSelfAddress = selfChecker(config, agent);
-  const others: string[] = [];
-  for (const participant of participants) {
-    const addresses = typeof participant === 'string' ? [participant] : participant;
-    const own = await Promise.all(addresses.map((address) => isSelfAddress(account, address)));
-    if (!own.some(Boolean)) others.push(...addresses);
+  const others: ChatPerson[] = [];
+  for (const person of people) {
+    const known = [...new Set([...person.names, ...person.addresses])];
+    const own = await Promise.all(known.map((address) => isSelfAddress(account, address)));
+    if (!own.some(Boolean)) others.push(person);
   }
   // Only the account owner is in it (Saved Messages, a room of one): nobody else's words to guard.
-  if (participants.length > 0 && others.length === 0) return;
-  await requireAgentAccess(config, agent, account, others, 'read', {
+  if (people.length > 0 && others.length === 0) return;
+  const policy = effectiveAgentAccess(config);
+  // One address stands for each person: the one whose rule decides, or the first to ask about.
+  const contacts = others.flatMap(({ names, needs }) => {
+    const withMode = (test: (mode: Mode | undefined) => boolean) =>
+      names.find((name) => test(contactReadMode(policy, account, name)));
+    const deciding =
+      needs === 'one'
+        ? withMode((mode) => mode !== undefined)
+        : (withMode((mode) => mode === 'ask') ?? withMode((mode) => mode === undefined));
+    return deciding ?? names[0] ?? [];
+  });
+  await requireAgentAccess(config, agent, account, contacts, 'read', {
     title: options.title || undefined,
     conversation: options.conversation,
+    askAboutGroup: options.askAboutGroup,
+    someUnnamed: others.some(({ names }) => names.length === 0),
+    otherAddresses: others.flatMap(({ names, addresses }) => [...names, ...addresses]),
   });
+}
+
+/**
+ * Require read access to one conversation of the index, whatever is read from it: message texts
+ * and attachments go through here, so a rule for a group or a chat covers both.
+ */
+export async function requireConversationRead(
+  db: IndexDatabase,
+  config: CurlewConfig,
+  agent: AgentAccess,
+  conversation: Conversation,
+): Promise<void> {
+  const chatId = chatIdOfConversation(db, conversation.id);
+  await requireParticipantsRead(
+    config,
+    agent,
+    conversation.accountId,
+    chatPeople(conversation, chatId === null ? null : { chatId }),
+    {
+      title: conversation.title,
+      ...(conversation.kind === 'group'
+        ? { conversation: conversation.id, askAboutGroup: conversation.backend !== 'mail' }
+        : {}),
+    },
+  );
 }
 
 /** Require read access to a fetched mail message: to its sender, or to all its recipients when the account sent it. */

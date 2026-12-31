@@ -18,6 +18,7 @@ File name: `<motif>.<lang>.<scheme>.png`.
 | `accounts-off`, `accounts-empty` | all protocols off; no accounts with the daemon banner | 968×668 |
 | `protocols`, `protocols-off` | protocol list, on / all off | 968×668 |
 | `agent-access` | agent access dialog | 968×668 |
+| `agent-access-choose`, `agent-access-choose-narrow` | choosing chats for an agent | 968×668 / 360×740 |
 | `welcome` | first-run welcome | 360×740 |
 | `welcome-delta-chat` | welcome page that explains Delta Chat mode (`CURLEW_WINDOW_OPEN_WELCOME=delta-chat`) | 360×740 |
 | `contact-merged` | contact page of Sam: Delta Chat and XMPP combined | 968×668 |

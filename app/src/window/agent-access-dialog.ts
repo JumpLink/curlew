@@ -14,7 +14,10 @@ import { indexAccountLabels, loadAccountLabels } from './account-labels.ts';
 import { contactNameFromIndex, sanitizeName } from '../core/lib/contact-name.ts';
 import { groupByAccount, type EditResult, type PolicyEdit } from './agent-access-model.ts';
 import { createAgentAccessPage } from './agent-access-page.ts';
+import { chatsByScope, scopeId } from './agent-access-picker-model.ts';
 import { loadAgentAccess, updateAgentAccess } from './agent-access-store.ts';
+import type { ListEntry } from './conversation-list-model.ts';
+import { loadConversationEntriesAsync } from './conversation-list-store.ts';
 import { watchConfig } from './watch.ts';
 
 /** A read-only lookup of display names; without an index there are simply no names. */
@@ -47,7 +50,7 @@ function nameLookup(): {
   }
 }
 
-export function presentAgentAccess(parent: Gtk.Window | null): void {
+export function presentAgentAccess(parent: Gtk.Window | null, options: { chooseChats?: boolean } = {}): void {
   const path = configPath();
   const overlay = new Adw.ToastOverlay();
   const toast = (title: string) => overlay.add_toast(new Adw.Toast({ title, timeout: 4 }));
@@ -56,6 +59,7 @@ export function presentAgentAccess(parent: Gtk.Window | null): void {
   let loading = false;
   let again = false;
   let open = true;
+  let entries: readonly ListEntry[] = [];
 
   const page = createAgentAccessPage(
     (edit: PolicyEdit): EditResult => {
@@ -92,13 +96,20 @@ export function presentAgentAccess(parent: Gtk.Window | null): void {
         if (!open) return;
         const names = nameLookup();
         try {
-          const groups = groupByAccount(state.policy, labels, names.nameOf);
+          const chats = chatsByScope(entries);
+          // The name the conversation list shows wins: the person may have chosen it.
+          const nameOf = (account: string, named: string): string | undefined =>
+            chats.get(scopeId({ account, contact: named }))?.person.title ??
+            chats.get(scopeId({ account, conversation: named }))?.person.title ??
+            names.nameOf(account, named);
+          const groups = groupByAccount(state.policy, labels, nameOf);
           const accounts = [...labels].map(([id, label]) => ({ id, label }));
           page.show({
             askWithoutRule: state.policy.askWithoutRule,
             sendFilesUnasked: state.policy.sendFilesUnasked === true,
             groups,
             accounts,
+            entries,
           });
         } finally {
           names.close();
@@ -136,6 +147,14 @@ export function presentAgentAccess(parent: Gtk.Window | null): void {
   dialog.set_child(overlay);
 
   void reload();
+  // Reading every conversation takes a moment, so the rules are shown first and get their pictures then.
+  void loadConversationEntriesAsync(() => !open).then((loaded) => {
+    if (!open || loaded === null) return;
+    entries = loaded;
+    void reload().then(() => {
+      if (open && options.chooseChats) page.chooseChats();
+    });
+  });
   const stop = watchConfig(path, () => void reload());
   dialog.connect('closed', () => {
     open = false;
